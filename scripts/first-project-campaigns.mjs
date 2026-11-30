@@ -1,5 +1,5 @@
 import { routerPayout } from './vendor/busking/promotion-payout.mjs';
-import { loadPublishedCreator } from './published-creator.mjs';
+import { creatorProjectId, loadPublishedCreator } from './published-creator.mjs';
 
 export const FIRST_PROJECT_VERSION = 'canopy-first-project-v1';
 export const FIRST_PROJECT_FUND = 'decentcanopy-promotionals';
@@ -209,7 +209,7 @@ export async function mountFirstProject(admin, dialog) {
         'function setCreatorProjectApproval(address,string,bool)',
       ], w.signer);
       if (!await nft.hasRole(w.ethers.ZeroHash, w.address)) throw new Error('Creator collection administrator role required');
-      const projectId = `decent-project:${creator.toLowerCase()}:${key}`;
+      const projectId = creatorProjectId(creator, key);
       if (!confirm(`Authorize ${record.name} / ${projectId} for Supporter minting?\nPublic source ${sourceRevision}.\nNew creator edition allowance ${editionLimit}; existing creator allowances and lifetime project counts are preserved.\nCreator authorization and project approval are separate wallet transactions.`)) return;
       if (!await nft.hasRole(w.ethers.id('CREATOR_ROLE'), creator)) {
         await nft.authorizeCreator.staticCall(creator, editionLimit);

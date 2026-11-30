@@ -46,16 +46,25 @@ test('live project approval/discovery requires the current pinned signed publica
   const { loadPublishedCreator } = await import('../scripts/published-creator.mjs');
   const r = record(), envelope = await signed(r), sha = 'a'.repeat(40);
   const entry = { ...envelope, record: r, cid: CID, publishedAt: NOW.toISOString() };
-  const responses = [{ sha }, { version: 1, creators: [entry] }, { sha }];
+  const index = { version: 1, updatedAt: NOW.toISOString(), creators: [entry] };
+  const responses = [{ sha }, index, { sha }];
   const dependencies = { records: Records, verifyMessage,
-    fetchImpl: async () => ({ ok: true, json: async () => responses.shift() }) };
+    fetchImpl: async () => ({ ok: true, text: async () => JSON.stringify(responses.shift()) }) };
   assert.deepEqual((await loadPublishedCreator(owner.address, dependencies)).record, r);
-  responses.push({ sha }, { version: 1, creators: [entry] }, { sha: 'b'.repeat(40) });
+  assert.equal(Records.projectId(owner.address, 'forest'), `decent-project:${owner.address.toLowerCase()}:forest`);
+  assert.throws(() => Records.projectId(owner.address, '../forest'), /Project key/);
+  responses.push({ sha }, index, { sha: 'b'.repeat(40) });
   await assert.rejects(loadPublishedCreator(owner.address, dependencies), /source changed/);
-  responses.push({ sha }, { version: 1, creators: [{ ...entry, record: record({ name: 'Unsigned replacement' }) }] });
+  responses.push({ sha }, { ...index, creators: [{ ...entry, record: record({ name: 'Unsigned replacement' }) }] }, { sha });
   await assert.rejects(loadPublishedCreator(owner.address, dependencies), /does not match/);
-  responses.push({ sha }, { version: 1, creators: [] });
+  responses.push({ sha }, { ...index, creators: [] }, { sha });
   await assert.rejects(loadPublishedCreator(owner.address, dependencies), /current public creator/);
+  responses.push({ sha }, { ...index, creators: [entry, entry] }, { sha });
+  await assert.rejects(loadPublishedCreator(owner.address, dependencies), /duplicate/);
+  const other = record({ wallet: stranger.address, name: 'Other creator' });
+  const otherEntry = { ...(await signed(other, stranger)), record: other, cid: 'invalid-cid', publishedAt: NOW.toISOString() };
+  responses.push({ sha }, { ...index, creators: [entry, otherEntry] }, { sha });
+  await assert.rejects(loadPublishedCreator(owner.address, dependencies), /invalid signed profile/);
 });
 test('First Project UTC calendar handles leap years and invalid or empty month without rolling dates', async () => {
   const { calendarMonth, firstProjectDraft } = await import('../scripts/first-project-campaigns.mjs');

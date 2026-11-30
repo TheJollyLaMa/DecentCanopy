@@ -192,6 +192,30 @@
     if (String(verifyMessage(envelope.message, envelope.signature)).toLowerCase() !== record.wallet) throw new Error('Signature does not authorize this wallet profile.');
     return record;
   }
+  function projectId(wallet, projectKey) {
+    const creator = address(wallet, 'Creator wallet', false);
+    if (typeof projectKey !== 'string' || !/^[a-zA-Z0-9_-]{1,50}$/.test(projectKey)) throw new Error('Project key must contain 1-50 ASCII letters, numbers, underscores or hyphens.');
+    return `decent-project:${creator}:${projectKey}`;
+  }
+  function verifyPublicIndex(index, verifyMessage) {
+    if (!index || index.version !== 1 || !Array.isArray(index.creators) ||
+        typeof index.updatedAt !== 'string' || !Number.isFinite(Date.parse(index.updatedAt))) {
+      throw new Error('Unsupported or invalid public creator index.');
+    }
+    const seen = new Set();
+    const creators = index.creators.map(entry => {
+      const record = verify(entry, verifyMessage);
+      if (JSON.stringify(record) !== JSON.stringify(entry.record)) throw new Error('Public creator record does not match its signed publication.');
+      if (typeof entry.cid !== 'string' || !CID.test(entry.cid) ||
+          typeof entry.publishedAt !== 'string' || !Number.isFinite(Date.parse(entry.publishedAt))) {
+        throw new Error('Creator index contains an invalid signed profile.');
+      }
+      if (seen.has(record.wallet)) throw new Error('Creator index contains a duplicate signed profile.');
+      seen.add(record.wallet);
+      return { entry, record };
+    });
+    return { updatedAt: index.updatedAt, creators };
+  }
   function assertNext(record, existing) {
     if (existing && record.revision === existing.record.revision && message(record) === existing.message) return 'duplicate';
     if (record.revision !== (existing ? existing.record.revision + 1 : 1)
@@ -289,7 +313,7 @@
     if (!record.projects.some(p => p.key === project.key)) throw new Error('This project is no longer in your profile. Reopen your latest profile before editing.');
     return validate({ ...record, projects: record.projects.map(p => p.key === project.key ? project : p) });
   }
-  const api = { validate, message, parse, verify, assertNext, apply, replaceProject, repository, repositories, CID, MAX_BYTES, CHAINS, REF };
+  const api = { validate, message, parse, verify, verifyPublicIndex, projectId, assertNext, apply, replaceProject, repository, repositories, CID, MAX_BYTES, CHAINS, REF };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.DecentCreatorRecords = api;
 }(typeof globalThis !== 'undefined' ? globalThis : this));
