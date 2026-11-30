@@ -11,7 +11,9 @@ window.CanopyProjectSales = {
       const response = await fetch('community-rewards.json', { cache: 'no-store', signal: AbortSignal.timeout(20000) });
       if (!response.ok) throw new Error(`Supporter sale configuration unavailable (${response.status})`);
       const config = (await response.json()).firstProject;
-      if (!config?.collectionAddress || !config.listingsAddress) throw new Error('Project sales unavailable until the verified creator/listings deployment is activated');
+      if (!config?.collectionAddress || !config.minterAddress || !config.listingsAddress) {
+        throw new Error('Project sales unavailable until the verified Base v0.2 collection, creator-minter sidecar and seller-listings deployment is activated');
+      }
       const wallet = targets[0].dataset.creatorWallet, { record } = await loadPublishedCreator(wallet);
       const keys = targets.map(target => target.dataset.projectKey);
       if (targets.some(target => target.dataset.creatorWallet !== wallet) || keys.some(key => !record.projects.some(p => p.key === key))) throw new Error('Displayed projects are no longer in this creator’s current signed public profile');
