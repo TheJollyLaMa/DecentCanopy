@@ -787,9 +787,9 @@
       </div>
       <section id="first-project-admin" class="admin-section" aria-labelledby="first-project-admin-title">
         <h3 id="first-project-admin-title">DCal · community campaigns</h3>
-        <p class="payroll-description">First Project: 12 reviewed participants × $5 native Base USDC. $60 total. Profile → project → steward approval → Supporter mint → active listing → reviewed reward. A draft does not fund or publish an offer.</p>
+        <p class="payroll-description">First Project: 12 reviewed participants × $5 native Base USDC. Optional ETH/Ommm bonuses and Supporter gifts can be added. Profile → project → steward approval → Supporter mint → active listing → reviewed reward. A draft does not fund or publish an offer.</p>
         <button type="button" class="toolbar-btn" data-first-project-draft>First Project · prepare editable draft</button>
-        <button type="button" class="toolbar-btn" data-campaign-funding>Prepare $60 allocation controls</button>
+        <button type="button" class="toolbar-btn" data-campaign-funding>Review campaign funding</button>
         <button type="button" class="toolbar-btn" data-campaign-refresh>Refresh campaigns</button>
         <button type="button" class="toolbar-btn" data-open-admin-dcal data-admin-gated="Schedule community events and promotional campaigns" aria-disabled="true">⚸ 🗓️ Open Admin DCal</button>
         <form data-campaign-editor class="admin-form" hidden>
@@ -798,6 +798,19 @@
           <label>Closes · UTC<input type="datetime-local" name="endsAt" required></label>
           <label>Claim deadline · UTC<input type="datetime-local" name="claimDeadline" required></label>
           <p>$5 each · twelve rewards · $60 total. These reviewed economics cannot be changed in this quick campaign.</p>
+          <fieldset>
+            <legend>Optional bonus · per approved participant</legend>
+            <label>Ξ ETH<input name="ethReward" inputmode="decimal" placeholder="0.002"></label>
+            <label>🕉 Ommm<input name="ommmReward" inputmode="decimal" placeholder="100"></label>
+            <small>Each bonus is multiplied by 12 and must be funded separately in the named allocation.</small>
+          </fieldset>
+          <fieldset>
+            <legend>Optional Supporter gift</legend>
+            <label>ERC-1155 contract<input name="supporterContract" inputmode="text" maxlength="42" placeholder="0x…"></label>
+            <label>Token ID<input name="supporterTokenId" inputmode="numeric" maxlength="78" placeholder="75"></label>
+            <small>One gift per approved participant · twelve copies must be available in the admin wallet before publishing.</small>
+          </fieldset>
+          <p data-campaign-budget aria-live="polite">12 awards · $60 USDC</p>
           <button type="submit" class="toolbar-btn" data-campaign-save disabled>Sign &amp; save draft only</button>
         </form>
         <p data-campaign-status role="status" aria-live="polite">Campaign worker and contract configuration must be available before publication.</p>
@@ -816,7 +829,7 @@
         <div data-campaign-claims></div>
       </section>
       <details class="admin-section">
-        <summary>Fund allocations &amp; USDC deposits</summary>
+        <summary>Fund allocations &amp; reward deposits</summary>
         <p class="payroll-description">Named balances on the shared Settlement Router, not new contracts. Creating a fund does not enable a reward or change queue routing.</p>
         <form id="admin-fund-form" class="admin-form">
           <label>Allocation slug <input id="admin-fund-slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" maxlength="80" placeholder="decentcanopy-repo-dev" autocomplete="off"></label>
@@ -828,10 +841,17 @@
           <button id="admin-create-button" class="toolbar-btn" type="submit" disabled>Create inspected allocation</button>
         </form>
         <form id="admin-deposit-form" class="admin-form">
-          <label>Deposit USDC <input id="admin-deposit-amount" type="text" inputmode="decimal" required pattern="[0-9]+(\.[0-9]{1,6})?" placeholder="10.00" autocomplete="off"></label>
-          <button id="admin-deposit-button" class="toolbar-btn" type="submit" disabled>Approve &amp; deposit</button>
+          <label>Reward asset
+            <select id="admin-deposit-asset">
+              <option value="USDC">USDC</option>
+              <option value="ETH">ETH</option>
+              <option value="Ommm">Ommm</option>
+            </select>
+          </label>
+          <label>Deposit amount <input id="admin-deposit-amount" type="text" inputmode="decimal" required pattern="[0-9]+(\.[0-9]{1,18})?" placeholder="10.00" autocomplete="off"></label>
+          <button id="admin-deposit-button" class="toolbar-btn" type="submit" disabled>Deposit selected asset</button>
         </form>
-        <p class="payroll-description">Only your connected admin wallet can use these controls. Creation also requires DEFAULT_ADMIN_ROLE. Deposits require Base USDC and ETH for gas. Approval is for the exact deposit, never unlimited. Nothing is sent until you confirm.</p>
+        <p class="payroll-description">Only your connected admin wallet can use these controls. Creation also requires DEFAULT_ADMIN_ROLE. ETH deposits use the native Base asset; USDC/Ommm approvals are exact, never unlimited. The selected asset must be enabled on the shared router. Nothing is sent until you confirm.</p>
         <div id="admin-router-status" class="payroll-panel-status" role="status" aria-live="polite">No allocation changes submitted.</div>
         <div id="admin-router-transactions" class="admin-transactions" aria-live="polite"></div>
       </details>

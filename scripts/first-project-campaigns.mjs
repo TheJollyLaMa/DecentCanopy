@@ -21,16 +21,57 @@ export function firstProjectAuthorization({ address, origin, issuedAt, command }
   return ['DecentCanopy Promotions authorization v1', `Wallet: ${address.toLowerCase()}`,
     `Origin: ${origin}`, `Issued: ${issuedAt}`, JSON.stringify(command)].join('\n');
 }
+function campaignRewardUnits(value, asset) {
+  const decimals = REWARD_ASSETS[asset].decimals;
+  const amount = String(value ?? '').trim();
+  if (!/^(?:0|[1-9]\d{0,29})(?:\.\d{1,18})?$/.test(amount) ||
+      amount.split('.')[1]?.length > decimals) throw new Error(`Enter a valid ${REWARD_ASSETS[asset].symbol} amount`);
+  const [whole, fraction = ''] = amount.split('.');
+  const units = BigInt(whole) * 10n ** BigInt(decimals) + BigInt(fraction.padEnd(decimals, '0'));
+  const limit = asset === 'eth' ? 100n * 10n ** 18n : 10000000n * 10n ** 18n;
+  if (units <= 0n || units > limit) throw new Error(`${REWARD_ASSETS[asset].symbol} reward must be positive and within the campaign limit`);
+  return units.toString();
+}
+function campaignRewardInput(units, asset) {
+  if (!/^\d{1,78}$/.test(String(units ?? ''))) return '';
+  const scale = 10n ** BigInt(REWARD_ASSETS[asset].decimals), value = BigInt(units);
+  const fraction = String(value % scale).padStart(REWARD_ASSETS[asset].decimals, '0').replace(/0+$/, '');
+  return `${value / scale}${fraction ? `.${fraction}` : ''}`;
+}
 export function firstProjectDraft(startsAt, endsAt, claimDeadline, extra = {}) {
   for (const date of [startsAt, endsAt, claimDeadline]) {
     if (!Number.isFinite(Date.parse(date)) || !date.endsWith('Z')) throw new Error('Use explicit UTC campaign timestamps');
   }
   if (Date.parse(endsAt) <= Date.parse(startsAt) || Date.parse(claimDeadline) < Date.parse(endsAt)) throw new Error('Campaign dates are out of order');
-  return { ...extra, application: 'decentcanopy', template: 'first-project', qualificationVersion: FIRST_PROJECT_VERSION,
+  const extraRewards = [];
+  for (const asset of ['eth', 'ommm']) {
+    const value = extra[`${asset}Reward`];
+    if (String(value ?? '').trim()) {
+      const rewardUnits = campaignRewardUnits(value, asset);
+      extraRewards.push({ asset, rewardUnits, budgetUnits: (BigInt(rewardUnits) * 12n).toString() });
+    }
+  }
+  const supporterContract = String(extra.supporterContract ?? '').trim();
+  const supporterTokenId = String(extra.supporterTokenId ?? '').trim();
+  const hasSupporter = supporterContract || supporterTokenId;
+  if (hasSupporter && (!/^0x[0-9a-f]{40}$/i.test(supporterContract) || /^0x0{40}$/i.test(supporterContract) ||
+      !/^(?:0|[1-9]\d{0,77})$/.test(supporterTokenId) || BigInt(supporterTokenId) >= 2n ** 256n)) {
+    throw new Error('Enter a valid Base Supporter ERC-1155 contract and token ID');
+  }
+  const supporterRewards = hasSupporter
+    ? [{ chainId: 8453, contract: supporterContract.toLowerCase(), tokenId: supporterTokenId, quantity: 1 }] : [];
+  const rewardTerms = [
+    ...extraRewards.map(reward => `Plus ${formatRewardUnits(reward.rewardUnits, reward.asset)} per approved participant; this amount is fixed.`),
+    ...(supporterRewards.length ? [`Plus Supporter #${supporterTokenId} for each approved participant; twelve ERC-1155 copies must be available before publishing.`] : []),
+  ];
+  return { application: 'decentcanopy', template: 'first-project', qualificationVersion: FIRST_PROJECT_VERSION,
     title: extra.title || 'First Project', asset: 'usdc', fund: FIRST_PROJECT_FUND,
     rewardUnits: '5000000', budgetUnits: '60000000', maxAwards: 12, startsAt, endsAt, claimDeadline,
     criteria: 'Published signed creator profile and project, steward creator/project approval, a new Supporter mint after joining, and an active Market/Canopy listing.',
-    terms: '5 native Base USDC per participant after steward review; twelve rewards, 60 USDC total. Once per participant across First Project campaigns. Wallets are not proof of unique people. Existing published profiles may join; mint must occur after joining, inside the campaign. All registrations, public evidence and review notes are published on IPFS and may persist permanently. Do not submit secrets or personal information about others. Budget is earmarked, not escrowed. No automatic or guaranteed payment. Mint/listing gas is separate.' };
+    ...(extraRewards.length ? { extraRewards } : {}),
+    supporterRewards,
+    terms: ['5 native Base USDC per participant after steward review; twelve rewards, 60 USDC total.',
+      ...rewardTerms, 'Once per participant across First Project campaigns. Wallets are not proof of unique people. Existing published profiles may join; mint must occur after joining, inside the campaign. All registrations, public evidence and review notes are published on IPFS and may persist permanently. Do not submit secrets or personal information about others. Budget is earmarked, not escrowed. No automatic or guaranteed payment. Mint/listing gas is separate.'].join(' ') };
 }
 export function studioProjectLink(wallet, key, campaignId = '') {
   if (!/^0x[0-9a-f]{40}$/i.test(wallet || '') || !/^[a-zA-Z0-9_-]{1,50}$/.test(key || '')) throw new Error('Choose your published Canopy project');
@@ -50,7 +91,7 @@ export function formatRewardUnits(units, assetId) {
   const asset = REWARD_ASSETS[assetId];
   if (!asset || !/^\d{1,78}$/.test(String(units ?? ''))) return null;
   const value = BigInt(units), scale = 10n ** BigInt(asset.decimals);
-  const fraction = String(value % scale).padStart(asset.decimals, '0').slice(0, 6).replace(/0+$/, '');
+  const fraction = String(value % scale).padStart(asset.decimals, '0').replace(/0+$/, '');
   return `${(value / scale).toLocaleString('en-US')}${fraction ? `.${fraction}` : ''} ${asset.symbol}`;
 }
 // Every promised reward a campaign carries: primary asset, extra asset bonuses and Supporter NFTs.
@@ -235,6 +276,7 @@ export async function mountFirstProject(admin, dialog) {
     admin.querySelector('[data-campaign-save]').disabled = !isOwner;
     admin.querySelector('[data-campaign-offers]').innerHTML = campaigns().map(c => `<article>
       <h4>${escape(c.title)}</h4><p>${escape(c.status)} · $5 each · ${c.remainingAwards}/12 rewards available · $60 total</p>
+      <p>${rewardChips(c).map(chip => `${escape(chip.icon)} ${escape(chip.label)}`).join(' · ')}</p>
       <p>${escape(c.startsAt)} to ${escape(c.endsAt)} · claim by ${escape(c.claimDeadline)}</p>
       <p>${escape(c.terms)}</p>
       ${c.status === 'draft' ? `<button type="button" data-campaign-edit="${escape(c.id)}">Edit draft</button>` : ''}
@@ -242,14 +284,14 @@ export async function mountFirstProject(admin, dialog) {
         .map(next => `<button type="button" data-campaign-state="${next}" data-campaign-id="${escape(c.id)}" ${!isOwner || next === 'published' && !available ? 'disabled' : ''}>${next === 'published' ? 'Publish funded offer' : escape(next)}</button>`).join('')}
       ${!available ? '<p>Publication unavailable until the worker and creator contracts are configured.</p>' : ''}</article>`).join('');
     admin.querySelector('[data-campaign-claims]').innerHTML = (state?.claims || []).filter(c => c.application === 'decentcanopy').map(c => `<article data-claim="${escape(c.id)}">
-      <p>${escape(c.wallet)} · ${escape(c.status)} · 5 USDC</p><p>${escape(c.evidence)}</p>
+      <p>${escape(c.wallet)} · ${escape(c.status)} · 5 USDC base reward</p><p>${escape(c.evidence)}</p>
       <a href="https://basescan.org/tx/${escape(c.qualification.mintTxHash)}" target="_blank" rel="noopener noreferrer">Mint receipt</a>
       <a href="${escape(studioProjectLink(c.wallet, c.qualification.projectKey, c.campaignId))}" target="_blank" rel="noopener noreferrer">Project's Supporter Studio</a>
       <label>Review reason / recovery explanation<input data-review-reason maxlength="2000"></label>
       <label><input type="checkbox" data-human-review> I reviewed this participant and their creator/project approvals.</label>
       <button type="button" data-claim-action="approve" ${!isOwner || !['submitted', 'needs-evidence'].includes(c.status) ? 'disabled' : ''}>Approve reviewed reward</button>
       <button type="button" data-claim-action="reject" ${!isOwner || !['submitted', 'needs-evidence'].includes(c.status) ? 'disabled' : ''}>Reject</button>
-      <button type="button" data-claim-action="pay" ${!isOwner || c.status !== 'approved' ? 'disabled' : ''}>Enable recipient &amp; pay 5 USDC</button>
+      <button type="button" data-claim-action="pay" ${!isOwner || c.status !== 'approved' ? 'disabled' : ''}>Enable recipient &amp; pay 5 USDC base</button>
       <label>Wallet transaction hash<input data-payment-hash value="${escape(c.txHash || '')}" maxlength="66"></label>
       <button type="button" data-claim-action="reconcile" ${!isOwner ? 'disabled' : ''}>Reconcile existing payment</button>
       <label><input type="checkbox" data-no-broadcast> Wallet history confirms no payment was broadcast.</label>
@@ -274,12 +316,35 @@ export async function mountFirstProject(admin, dialog) {
     const form = admin.querySelector('[data-campaign-editor]');
     form.dataset.campaignId = campaign?.id || '';
     form.elements.title.value = campaign?.title || 'First Project';
+    const rewards = Object.fromEntries((campaign?.extraRewards || []).map(reward => [reward.asset, reward.rewardUnits]));
+    form.elements.ethReward.value = campaignRewardInput(rewards.eth, 'eth');
+    form.elements.ommmReward.value = campaignRewardInput(rewards.ommm, 'ommm');
+    const supporter = campaign?.supporterRewards?.[0];
+    form.elements.supporterContract.value = supporter?.contract || '';
+    form.elements.supporterTokenId.value = supporter?.tokenId || '';
     const start = campaign?.startsAt || new Date().toISOString();
     for (const [key, days] of [['startsAt', 0], ['endsAt', 7], ['claimDeadline', 14]]) {
       form.elements[key].value = (campaign?.[key] || new Date(Date.parse(start) + days * 86400000).toISOString()).slice(0, 16);
     }
     form.hidden = false;
+    updateRewardSummary(form);
     form.elements.title.focus();
+  }
+  function updateRewardSummary(form) {
+    const output = form.querySelector('[data-campaign-budget]');
+    if (!output) return;
+    try {
+      const draft = firstProjectDraft('2026-01-01T00:00:00Z', '2026-01-02T00:00:00Z', '2026-01-02T00:00:00Z', {
+        ethReward: form.elements.ethReward.value, ommmReward: form.elements.ommmReward.value,
+        supporterContract: form.elements.supporterContract.value, supporterTokenId: form.elements.supporterTokenId.value,
+      });
+      const extras = draft.extraRewards.map(reward =>
+        `${formatRewardUnits(reward.rewardUnits, reward.asset)} × 12 = ${formatRewardUnits(reward.budgetUnits, reward.asset)} budget`);
+      output.textContent = `12 awards · $60 USDC${extras.length ? ` · ${extras.join(' · ')}` : ''}` +
+        `${draft.supporterRewards.length ? ` · ✦ Supporter #${draft.supporterRewards[0].tokenId} × 12` : ''}`;
+    } catch (error) {
+      output.textContent = `Check reward details · ${error.message}`;
+    }
   }
   async function pay(claim) {
     const w = await wallet();
@@ -355,10 +420,14 @@ export async function mountFirstProject(admin, dialog) {
     if (button.dataset.campaignEdit) edit(campaigns().find(c => c.id === button.dataset.campaignEdit));
     if (button.matches('[data-campaign-funding]')) {
       document.getElementById('admin-fund-slug').value = FIRST_PROJECT_FUND;
+      const asset = document.getElementById('admin-deposit-asset');
+      asset.value = 'USDC';
+      asset.dispatchEvent(new Event('change', { bubbles: true }));
+      document.getElementById('admin-fund-slug').dispatchEvent(new Event('input', { bubbles: true }));
       document.getElementById('admin-deposit-amount').value = '60.00';
       document.getElementById('admin-fund-form').closest('details').open = true;
       document.getElementById('admin-fund-slug').focus();
-      notice('Inspect the Canopy promotional allocation, supply public metadata, then explicitly create/fund it. Nothing has been sent.');
+      notice('Inspect the Canopy promotional allocation. Deposit the $60 USDC base budget and any ETH/Ommm bonus budgets shown above separately; Supporter gifts require 12 ERC-1155 copies. Nothing has been sent.');
     }
     if (button.dataset.campaignState) void guard(async () => {
       if (!confirm(`Set this offer to ${button.dataset.campaignState}? Publishing freezes its terms; no automatic funding or payout.`)) return;
@@ -384,11 +453,14 @@ export async function mountFirstProject(admin, dialog) {
     void guard(async () => {
       const form = event.currentTarget, dates = ['startsAt', 'endsAt', 'claimDeadline'].map(key => `${form.elements[key].value}:00.000Z`);
       await command({ action: 'save', campaignId: form.dataset.campaignId || undefined,
-        campaign: firstProjectDraft(...dates, { title: form.elements.title.value }) });
+        campaign: firstProjectDraft(...dates, { title: form.elements.title.value,
+          ethReward: form.elements.ethReward.value, ommmReward: form.elements.ommmReward.value,
+          supporterContract: form.elements.supporterContract.value, supporterTokenId: form.elements.supporterTokenId.value }) });
       form.hidden = true;
       notice('Saved a public, editable draft. No funding, publication or payment has occurred.');
     });
   });
+  admin.querySelector('[data-campaign-editor]').addEventListener('input', event => updateRewardSummary(event.currentTarget));
   dialog.querySelector('[data-participant-form]').addEventListener('submit', event => {
     event.preventDefault();
     const form = event.currentTarget;

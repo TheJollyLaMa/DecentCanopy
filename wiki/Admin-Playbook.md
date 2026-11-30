@@ -23,16 +23,20 @@ The workspace intentionally does not offer global role grants, token allowlist c
 
 Configured shared [router on BaseScan](https://basescan.org/address/0x8ecca903e2a6Daa8CCbB933700e4F2C58C44A4B5):
 `0x8ecca903e2a6Daa8CCbB933700e4F2C58C44A4B5`.
-Base USDC: `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` (six decimals).
+Base reward assets: USDC `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` (six decimals), native ETH, and shared Ommm v1 `0xD3244Ac3552e983bdf2b9DD5c0FE51410447b778` (18 decimals).
 
-1. Expand **Fund allocations & USDC deposits**.
+1. Expand **Fund allocations & reward deposits**.
 2. Enter a lowercase slug (letters/numbers, single hyphens) and **Inspect allocation**. The ID is `keccak256(UTF-8 slug)`, equivalent to `ethers.id(slug)`. IDs are global on this shared router: inspect before using a name.
 3. If missing, provide a public `https://` or `ipfs://` metadata URI and **Create inspected allocation**. Keep sensitive material out of metadata. Creation makes an active named balance; it does not deploy a contract.
-4. Inspect again, enter a positive USDC amount with at most six decimals, and **Approve & deposit**.
-5. Review the app confirmation and wallet requests. If allowance is insufficient, the app requests exactly the deposit amount, waits for approval, rechecks the wallet/network and fund, then simulates and sends `fundToken`.
+4. Inspect again, choose USDC, ETH or Ommm, enter a positive amount at the asset's precision, and **Deposit selected asset**. ETH uses native Base currency; token deposits use their configured token contract.
+5. Review the app confirmation and wallet requests. Token deposits request only the exact allowance needed, then recheck the wallet/network and fund before simulating and sending `fundToken`. ETH deposits use `fundNative` and do not request token approval. An asset must already be approved on the shared router.
 6. Wait for confirmation and retain the BaseScan links. Inspect again to refresh the balance. Approval alone is not a deposit; if a later step fails, approval may remain. Review its transaction and allowance before retrying.
 
 No direct token-transfer fallback or unlimited approval is used. An existing sufficient allowance is reused, not increased. Funds enter the named allocation, not the router's unallocated balance. This panel does not offer withdrawal or allocation transfers.
+
+## First Project campaign rewards
+
+The primary First Project offer remains fixed at twelve reviewed awards of 5 USDC each (60 USDC total). Optional ETH/Ommm bonuses are per participant and reserve the amount multiplied by all twelve possible awards; deposit each asset's full budget into `decentcanopy-promotionals` before publication. Ommm rewards require shared Ommm v1 to be approved on the router. Optional Supporter gifts require twelve available ERC-1155 copies in the admin wallet before publication; delivery remains manual after review. Drafting a campaign neither funds nor publishes it.
 
 **Routing is separate from creation.** Current dev and pinner queues both use `decentcanopy-repo-dev`. You may later create purpose-specific allocations for pinning, onboarding or tasks, but they do not automatically receive queued payouts. Changing routing requires coordinated queue generation, validation, browser payout and settlement configuration/code. Do not change only a fund slug and assume old entries moved. Onboarding airdrops are retired; future incentives need an explicit new policy and implementation.
 

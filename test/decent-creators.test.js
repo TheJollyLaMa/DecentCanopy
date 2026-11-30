@@ -70,14 +70,45 @@ test('First Project drafts reject out-of-order UTC dates', async () => {
   const { firstProjectDraft } = await import('../scripts/first-project-campaigns.mjs');
   assert.throws(() => firstProjectDraft('2026-10-08T12:00:00Z', '2026-10-07T12:00:00Z', '2026-10-09T12:00:00Z'), /out of order/);
 });
+test('First Project drafts keep the USDC base fixed and budget optional rewards for twelve participants', async () => {
+  const { firstProjectDraft } = await import('../scripts/first-project-campaigns.mjs');
+  const campaign = firstProjectDraft('2026-10-01T12:00:00Z', '2026-10-08T12:00:00Z', '2026-10-15T12:00:00Z', {
+    title: 'First Project', ethReward: '0.002', ommmReward: '250',
+    supporterContract: '0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b', supporterTokenId: '75',
+  });
+  assert.equal(campaign.asset, 'usdc');
+  assert.equal(campaign.rewardUnits, '5000000');
+  assert.equal(campaign.budgetUnits, '60000000');
+  assert.deepEqual(campaign.extraRewards, [
+    { asset: 'eth', rewardUnits: '2000000000000000', budgetUnits: '24000000000000000' },
+    { asset: 'ommm', rewardUnits: '250000000000000000000', budgetUnits: '3000000000000000000000' },
+  ]);
+  assert.deepEqual(campaign.supporterRewards, [{
+    chainId: 8453, contract: '0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b', tokenId: '75', quantity: 1,
+  }]);
+  assert.match(campaign.terms, /Plus 0\.002 ETH per approved participant/);
+  assert.match(campaign.terms, /Supporter #75/);
+  assert.equal('ethReward' in campaign, false);
+});
+test('First Project optional rewards reject invalid precision, limits and incomplete Supporter selections', async () => {
+  const { firstProjectDraft } = await import('../scripts/first-project-campaigns.mjs');
+  const dates = ['2026-10-01T12:00:00Z', '2026-10-08T12:00:00Z', '2026-10-15T12:00:00Z'];
+  assert.throws(() => firstProjectDraft(...dates, { ethReward: '0.0000000000000000001' }), /valid ETH/);
+  assert.throws(() => firstProjectDraft(...dates, { ethReward: '101' }), /within the campaign limit/);
+  assert.throws(() => firstProjectDraft(...dates, { supporterContract: '0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b' }), /contract and token ID/);
+  assert.throws(() => firstProjectDraft(...dates, {
+    supporterContract: '0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b', supporterTokenId: '01',
+  }), /contract and token ID/);
+});
 test('First Project shows every promised reward asset and Supporter NFT', async () => {
-  const { rewardChips } = await import('../scripts/first-project-campaigns.mjs');
+  const { formatRewardUnits, rewardChips } = await import('../scripts/first-project-campaigns.mjs');
   const chips = rewardChips({ asset: 'usdc', rewardUnits: '5000000',
     extraRewards: [{ asset: 'ommm', rewardUnits: '100000000000000000000' }, { asset: 'eth', rewardUnits: '500000000000000' }, { asset: 'doge', rewardUnits: '1' }],
     supporterRewards: [{ chainId: 8453, contract: '0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b', tokenId: '75', quantity: 1 }] });
   assert.deepEqual(chips.map(c => `${c.icon} ${c.label}`), ['💵 5 USDC', '🕉 100 Ommm', 'Ξ 0.0005 ETH', '✦ Supporter #75']);
   assert.match(chips[3].href, /basescan\.org\/token\/0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b\?a=75$/);
   assert.deepEqual(rewardChips(null, '5'), [{ kind: 'usdc', icon: '💵', label: '5 USDC', proposed: true }]);
+  assert.equal(formatRewardUnits('1', 'eth'), '0.000000000000000001 ETH');
 });
 test('First Project journey marks the next step and an unlaunched minter', async () => {
   const { journeySteps } = await import('../scripts/first-project-campaigns.mjs');
