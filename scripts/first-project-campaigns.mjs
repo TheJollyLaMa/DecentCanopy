@@ -1,9 +1,11 @@
 import { routerPayout } from './vendor/busking/promotion-payout.mjs';
 import { creatorProjectId, loadPublishedCreator } from './published-creator.mjs';
+import { FIRST_PROJECT_VERSION, FIRST_PROJECT_FUND, REWARD_ASSETS, firstProjectRewards,
+  rewardJournal, sendFirstProjectReward, reconcileFirstProjectReward, releaseFirstProjectReward,
+  enableFirstProjectRecipient } from './first-project-settlement.mjs';
+export { FIRST_PROJECT_VERSION, FIRST_PROJECT_FUND, REWARD_ASSETS };
 
-export const FIRST_PROJECT_VERSION = 'canopy-first-project-v1';
-export const FIRST_PROJECT_FUND = 'decentcanopy-promotionals';
-const USDC = { address: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', decimals: 6, symbol: 'USDC' };
+const USDC = REWARD_ASSETS.usdc;
 const STUDIO = 'https://thejollylama.github.io/DecentMarket/studio.html';
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const ROUTER_ABI = [
@@ -19,7 +21,7 @@ const ROUTER_ABI = [
 
 export function firstProjectAuthorization({ address, origin, issuedAt, command }) {
   return ['DecentCanopy Promotions authorization v1', `Wallet: ${address.toLowerCase()}`,
-    `Origin: ${origin}`, `Issued: ${issuedAt}`, JSON.stringify(command)].join('\n');
+    `Origin: ${origin}`, `Issued: ${issuedAt}`, `Command: ${JSON.stringify(command)}`].join('\n');
 }
 function campaignRewardUnits(value, asset) {
   const decimals = REWARD_ASSETS[asset].decimals;
@@ -68,7 +70,7 @@ export function firstProjectDraft(startsAt, endsAt, claimDeadline, extra = {}) {
     title: extra.title || 'First Project', asset: 'usdc', fund: FIRST_PROJECT_FUND,
     rewardUnits: '5000000', budgetUnits: '60000000', maxAwards: 12, startsAt, endsAt, claimDeadline,
     criteria: 'Published signed creator profile and project, steward creator/project approval, a new Supporter mint after joining, and an active Market/Canopy listing.',
-    ...(extraRewards.length ? { extraRewards } : {}),
+    extraRewards,
     supporterRewards,
     terms: ['5 native Base USDC per participant after steward review; twelve rewards, 60 USDC total.',
       ...rewardTerms, 'Once per participant across First Project campaigns. Wallets are not proof of unique people. Existing published profiles may join; mint must occur after joining, inside the campaign. All registrations, public evidence and review notes are published on IPFS and may persist permanently. Do not submit secrets or personal information about others. Budget is earmarked, not escrowed. No automatic or guaranteed payment. Mint/listing gas is separate.'].join(' ') };
@@ -81,12 +83,6 @@ export function studioProjectLink(wallet, key, campaignId = '') {
   if (campaignId) url.searchParams.set('canopyCampaign', campaignId);
   return url.href;
 }
-// Same asset ids, symbols and icons as Busking's promotions model (USDC, ETH, shared Base Ommm v1).
-export const REWARD_ASSETS = Object.freeze({
-  usdc: Object.freeze({ id: 'usdc', symbol: 'USDC', icon: '💵', decimals: 6 }),
-  eth: Object.freeze({ id: 'eth', symbol: 'ETH', icon: 'Ξ', decimals: 18 }),
-  ommm: Object.freeze({ id: 'ommm', symbol: 'Ommm', icon: '🕉', decimals: 18 }),
-});
 export function formatRewardUnits(units, assetId) {
   const asset = REWARD_ASSETS[assetId];
   if (!asset || !/^\d{1,78}$/.test(String(units ?? ''))) return null;
@@ -124,6 +120,7 @@ export function journeySteps({ connected, published, joined, approved, minted, c
 }
 export async function mountFirstProject(admin, dialog) {
   let state, busy = false, owner, settings, config;
+  const externalBusy = new Set();
   const status = admin.querySelector('[data-campaign-status]');
   const participantStatus = dialog.querySelector('[data-campaign-status]');
   const notice = message => { status.textContent = participantStatus.textContent = message; };
@@ -170,12 +167,22 @@ export async function mountFirstProject(admin, dialog) {
     return state;
   }
   async function guard(action) {
-    if (busy) return;
+    if (busy || externalBusy.size) { notice('Wait for the current campaign, funding or payroll operation to finish.'); return; }
     busy = true;
+    window.dispatchEvent(new CustomEvent('decentcanopy:campaign-busy', { detail: true }));
     for (const root of [admin, dialog]) { root.setAttribute('aria-busy', 'true'); root.inert = true; }
     try { await action(); }
     catch (error) { notice(error.message); console.error('[Canopy First Project]', error); }
-    finally { busy = false; for (const root of [admin, dialog]) { root.removeAttribute('aria-busy'); root.inert = false; } }
+    finally {
+      busy = false;
+      for (const root of [admin, dialog]) { root.removeAttribute('aria-busy'); root.inert = false; }
+      window.dispatchEvent(new CustomEvent('decentcanopy:campaign-busy', { detail: false }));
+    }
+  }
+  for (const eventName of ['decentcanopy:router-busy', 'decentcanopy:payroll-busy']) {
+    window.addEventListener(eventName, event => {
+      if (event.detail) externalBusy.add(eventName); else externalBusy.delete(eventName);
+    });
   }
   const campaigns = () => (state?.campaigns || []).filter(c => c.application === 'decentcanopy');
   let creatorIndex = null, approval = { key: '', value: null, pending: false }, bannerFor = '';
@@ -265,13 +272,51 @@ export async function mountFirstProject(admin, dialog) {
     dialog.querySelector('[data-fp-rewards]').innerHTML = rewardChips(campaign, config?.rewardUSDC).map(chip =>
       `<li class="fp-reward" data-kind="${escape(chip.kind)}">${chip.href ? `<a href="${escape(chip.href)}" target="_blank" rel="noopener noreferrer">` : ''}<span aria-hidden="true">${escape(chip.icon)}</span> ${escape(chip.label)}${chip.proposed ? ' <small>proposed</small>' : ''}${chip.href ? '</a>' : ''}</li>`).join('');
   }
+  function renderClaimRewards(claim, isOwner) {
+    return firstProjectRewards(state, claim.id).map((item, index) => {
+      const label = item.kind === 'bonus'
+        ? `${REWARD_ASSETS[item.asset].icon} ${formatRewardUnits(item.amountUnits, item.asset)}`
+        : `✦ Supporter #${item.token.tokenId}`;
+      let saved, journalError = '';
+      try { saved = rewardJournal(localStorage, item); }
+      catch (error) { journalError = error.message; }
+      const ready = ['approved', 'owed'].includes(item.status);
+      const complete = ['paid', 'delivered'].includes(item.status);
+      const pending = ['payment-pending', 'transfer-pending'].includes(item.status);
+      const hash = saved?.hash || item.txHash;
+      const supported = state?.features?.firstProject === FIRST_PROJECT_VERSION &&
+        (item.kind === 'bonus' ? state.features.campaignExtraRewards?.includes(item.asset) : state.features.campaignSupporterRewards === true);
+      const panelId = `fp-recovery-${encodeURIComponent(claim.id)}-${index}`;
+      const showRecovery = pending || !!saved || !!journalError;
+      return `<section class="fp-settlement-row" data-reward-index="${index}" aria-label="${escape(label)}">
+        <div class="fp-settlement-heading"><strong>${escape(label)}</strong><span>${escape(item.status)}</span>
+          ${hash && /^0x[0-9a-f]{64}$/i.test(hash) ? `<a href="https://basescan.org/tx/${escape(hash)}" target="_blank" rel="noopener noreferrer">↗ Receipt</a>` : ''}
+          ${!complete && item.status !== 'not-earned' ? `<button type="button" data-reward-action="send"
+            ${!isOwner || !ready || saved || journalError || !supported ? 'disabled' : ''}>${item.kind === 'bonus' ? 'Pay bonus' : 'Send gift'}</button>
+            <button type="button" class="fp-icon-btn" data-fp-info aria-controls="${panelId}" aria-expanded="${showRecovery}"
+              aria-label="Receipt and recovery for ${escape(label)}">ⓘ</button>` : ''}
+        </div>
+        ${journalError ? `<p role="status">${escape(journalError)}</p>` : ''}
+        ${!supported ? '<p>Settlement unavailable until the compatible campaign worker is deployed.</p>' : ''}
+        ${item.status === 'unavailable' ? '<p>Worker award unavailable. Refresh before attempting settlement.</p>' : ''}
+        ${!complete && item.status !== 'not-earned' ? `<div id="${panelId}" class="fp-info" ${showRecovery ? '' : 'hidden'}>
+          <label>Base transaction hash<input data-reward-hash value="${escape(hash || '')}" maxlength="66"></label>
+          <button type="button" data-reward-action="reconcile" ${!isOwner ? 'disabled' : ''}>Check receipt</button>
+          ${pending && !hash && !journalError ? `<label><input type="checkbox" data-reward-no-broadcast> Wallet history shows no broadcast.</label>
+            <label>Wallet-history review<input data-reward-reason maxlength="2000"></label>
+            <button type="button" data-reward-action="release" ${!isOwner ? 'disabled' : ''}>Release unsent attempt</button>` : ''}
+        </div>` : ''}
+      </section>`;
+    }).join('');
+  }
   function render() {
     window.dispatchEvent(new CustomEvent('decentcanopy:first-project-campaigns', { detail: campaigns() }));
     const options = campaigns().filter(c => !['draft', 'archived'].includes(c.status));
     const selector = dialog.querySelector('[name="campaignId"]'), selected = selector.value;
     selector.innerHTML = options.map(c => `<option value="${escape(c.id)}">${escape(c.title)} · ${escape(c.status)} · ${c.remainingAwards} awards left</option>`).join('');
     if (options.some(c => c.id === selected)) selector.value = selected;
-    const isOwner = window.decentCanopyWallet?.address?.toLowerCase() === owner?.toLowerCase();
+    const isOwner = window.decentCanopyWallet?.chainId === 8453 &&
+      window.decentCanopyWallet?.address?.toLowerCase() === owner?.toLowerCase();
     const available = state?.features?.firstProject === FIRST_PROJECT_VERSION;
     admin.querySelector('[data-campaign-save]').disabled = !isOwner;
     admin.querySelector('[data-campaign-offers]').innerHTML = campaigns().map(c => `<article>
@@ -296,6 +341,7 @@ export async function mountFirstProject(admin, dialog) {
       <button type="button" data-claim-action="reconcile" ${!isOwner ? 'disabled' : ''}>Reconcile existing payment</button>
       <label><input type="checkbox" data-no-broadcast> Wallet history confirms no payment was broadcast.</label>
       <button type="button" data-claim-action="release" ${!isOwner || c.status !== 'payment-pending' || c.txHash ? 'disabled' : ''}>Release unbroadcast preparation</button>
+      ${renderClaimRewards(c, isOwner)}
       ${c.history.map(h => `<p>${escape(h.at)} · ${escape(h.action)}: ${escape(h.reason)}</p>`).join('')}</article>`).join('');
     const campaign = options.find(c => c.id === selector.value);
     const connected = window.decentCanopyWallet?.address && window.decentCanopyWallet.chainId === 8453;
@@ -348,25 +394,21 @@ export async function mountFirstProject(admin, dialog) {
   }
   async function pay(claim) {
     const w = await wallet();
-    if (w.address.toLowerCase() !== owner.toLowerCase() || !confirm(`Pay 5 Base USDC to ${claim.wallet} after the reviewed First Project checks? Recipient enablement and payout require separate wallet confirmations.`)) return;
-    const router = new w.ethers.Contract(settings.routerAddress, ROUTER_ABI, w.signer);
-    const existing = await router.contributors(claim.wallet);
-    if (!existing.approved) {
-      const identity = existing.githubIdHash !== w.ethers.ZeroHash ? existing.githubIdHash : w.ethers.id(`promotions:${claim.wallet}`);
-      if (!confirm(`Enable ${claim.wallet} on the shared settlement router? This is separate from payment and enables eligible payouts from other funds too. The new identifier is wallet-based, not GitHub identity verification.`)) return;
-      await router.setContributorApproved.staticCall(claim.wallet, identity, true);
-      await w.check();
-      const tx = await router.setContributorApproved(claim.wallet, identity, true);
-      notice(`Recipient enablement submitted: ${tx.hash}. This is not payment.`);
-      await tx.wait(2);
-      await w.check();
-    }
+    if (w.address.toLowerCase() !== owner.toLowerCase()) throw new Error('Connect the registered admin wallet on Base');
+    if (!confirm(`Pay 5 Base USDC to ${claim.wallet} after the reviewed First Project checks? Recipient enablement and payout require separate wallet confirmations.`)) return;
+    if (!await enableFirstProjectRecipient({ w, settings, routerAbi: ROUTER_ABI, recipient: claim.wallet, status, confirmAction: confirm })) return;
+    let reconciled;
     await routerPayout({ w, routerAddress: settings.routerAddress, routerAbi: ROUTER_ABI, fund: FIRST_PROJECT_FUND,
       asset: USDC, recipientWallet: claim.wallet, amountUnits: '5000000',
       reference: `decentcanopy:first-project:v1:8453:${claim.wallet}`, repository: 'TheJollyLaMa/DecentCanopy',
       key: `decentcanopy:first-project-payment:${claim.id}`, storage: localStorage, status,
       prepare: () => command({ action: 'prepare-payment', claimId: claim.id }),
-      reconcile: txHash => command({ action: 'reconcile', claimId: claim.id, txHash }),
+      confirmationTimeout: 120000,
+      reconcile: async txHash => {
+        if (reconciled?.claims.find(c => c.id === claim.id)?.status === 'paid') return reconciled;
+        reconciled = await command({ action: 'reconcile', claimId: claim.id, txHash });
+        return reconciled;
+      },
       isPaid: result => result.claims.find(c => c.id === claim.id)?.status === 'paid' });
   }
   async function approveProject() {
@@ -432,6 +474,22 @@ export async function mountFirstProject(admin, dialog) {
     if (button.dataset.campaignState) void guard(async () => {
       if (!confirm(`Set this offer to ${button.dataset.campaignState}? Publishing freezes its terms; no automatic funding or payout.`)) return;
       await command({ action: 'status', campaignId: button.dataset.campaignId, status: button.dataset.campaignState });
+    });
+    if (button.dataset.rewardAction) void guard(async () => {
+      const row = button.closest('[data-reward-index]'), claimId = row.closest('[data-claim]').dataset.claim;
+      const item = firstProjectRewards(state, claimId)[Number(row.dataset.rewardIndex)];
+      if (!item) throw new Error('Reward not found; refresh the campaign');
+      const txHash = row.querySelector('[data-reward-hash]')?.value || '';
+      const reason = row.querySelector('[data-reward-reason]')?.value || '';
+      const confirmNoBroadcast = row.querySelector('[data-reward-no-broadcast]')?.checked === true;
+      const w = await wallet();
+      const options = { state, item, w, owner, settings, routerAbi: ROUTER_ABI, command,
+        storage: localStorage, status, confirmAction: confirm, txHash, reason, confirmNoBroadcast };
+      try {
+        if (button.dataset.rewardAction === 'send') await sendFirstProjectReward(options);
+        else if (button.dataset.rewardAction === 'reconcile') await reconcileFirstProjectReward(options);
+        else if (button.dataset.rewardAction === 'release') await releaseFirstProjectReward(options);
+      } finally { render(); }
     });
     if (button.dataset.claimAction) void guard(async () => {
       const row = button.closest('[data-claim]'), claim = state.claims.find(c => c.id === row.dataset.claim);

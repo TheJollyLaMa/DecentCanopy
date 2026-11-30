@@ -27,3 +27,12 @@ Earlier versions released under a previous license remain available under
 that license; this notice applies to the project from 2026-10-21 onward.
 
 Support the work: https://thejollylama.github.io/DecentMarket/ (Supporter DNFTs)
+
+scripts/first-project-settlement.mjs adapts the gift settlement and direct
+Supporter delivery flows from TheJollyLaMa/DecentBusking js/promotions-ui.mjs
+and js/supporter-payroll.mjs at commit 3252ee4.
+Copyright 2026 The Jolly LaMa / A Decent Agency contributors.
+Project: https://github.com/TheJollyLaMa/DecentBusking
+Licensed under Apache-2.0; the donor LICENSE and NOTICE are retained in
+scripts/vendor/busking/. Modified for Canopy's owner, Base assets, campaign
+fund, signed worker commands and local journals; escrow management omitted.

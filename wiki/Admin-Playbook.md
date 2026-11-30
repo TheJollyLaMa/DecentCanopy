@@ -38,6 +38,20 @@ No direct token-transfer fallback or unlimited approval is used. An existing suf
 
 The primary First Project offer remains fixed at twelve reviewed awards of 5 USDC each (60 USDC total). Optional ETH/Ommm bonuses are per participant and reserve the amount multiplied by all twelve possible awards; deposit each asset's full budget into `decentcanopy-promotionals` before publication. Ommm rewards require shared Ommm v1 to be approved on the router. Optional Supporter gifts require twelve available ERC-1155 copies in the admin wallet before publication; delivery remains manual after review. Drafting a campaign neither funds nor publishes it.
 
+### Reviewed reward settlement
+
+In **Steward reviews & settlement**, each claim shows its ETH/Ommm bonuses and Supporter gifts separately from the 5 USDC base payment. The worker must approve the claim and record the awards first; an unavailable award is not a payment promise.
+
+1. Connect the registered owner on Base and refresh the campaign. Review the participant's published project, mint and listing evidence.
+2. Pay the base USDC reward and each approved bonus separately. Bonus payments use their own asset balance in `decentcanopy-promotionals`, never a converted USDC amount. Recipient enablement, if needed, is a separate confirmation.
+3. **Send gift** transfers one existing ERC-1155 copy from admin inventory. It does not mint, grant creator privileges or use an escrow fallback.
+4. Use each reward's **ⓘ receipt/recovery** controls if interrupted. Reconcile the actual Base transaction hash; do not resend or clear browser storage. Only the worker's receipt verification marks it paid/delivered after two confirmations. A verified reverted attempt can be retried after review.
+5. Release a preparation only when no transaction hash is recorded locally or by the worker, wallet history confirms no broadcast, and you provide a review reason. A rejected wallet prompt is not an automatic release.
+
+Deploy the compatible campaign worker before enabling these controls in the site. Keep campaign publication and transfers subject to explicit approval. Creator self-minting is a separate, steward-authorized flow: both the creator wallet and published project need approval on the configured creator-minter sidecar.
+
+Reuse: [settlement code](../scripts/first-project-settlement.mjs) adapts DecentBusking `js/promotions-ui.mjs` gift settlement and `js/supporter-payroll.mjs` direct delivery at commit `3252ee4`, using the existing vendored router payout helper. Canopy retains its own signing application, owner, fund, storage journal and repository metadata. Bonus work references retain the worker's shared gift namespace for receipt compatibility; the base reward retains its once-per-creator Canopy reference. No Busking radio/referral lifecycle or escrow management is imported.
+
 **Routing is separate from creation.** Current dev and pinner queues both use `decentcanopy-repo-dev`. You may later create purpose-specific allocations for pinning, onboarding or tasks, but they do not automatically receive queued payouts. Changing routing requires coordinated queue generation, validation, browser payout and settlement configuration/code. Do not change only a fund slug and assume old entries moved. Onboarding airdrops are retired; future incentives need an explicit new policy and implementation.
 
 ## Pay, then settle

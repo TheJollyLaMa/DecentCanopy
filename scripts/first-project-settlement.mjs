@@ -1,0 +1,202 @@
+import { routerPayout } from './vendor/busking/promotion-payout.mjs';
+
+export const FIRST_PROJECT_VERSION = 'canopy-first-project-v1';
+export const FIRST_PROJECT_FUND = 'decentcanopy-promotionals';
+export const REWARD_ASSETS = Object.freeze({
+  usdc: Object.freeze({ id: 'usdc', address: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', symbol: 'USDC', icon: '💵', decimals: 6 }),
+  eth: Object.freeze({ id: 'eth', address: '0x0000000000000000000000000000000000000000', symbol: 'ETH', icon: 'Ξ', decimals: 18 }),
+  ommm: Object.freeze({ id: 'ommm', address: '0xD3244Ac3552e983bdf2b9DD5c0FE51410447b778', symbol: 'Ommm', icon: '🕉', decimals: 18 }),
+});
+const NFT_ABI = [
+  'function supportsInterface(bytes4) view returns(bool)',
+  'function balanceOf(address,uint256) view returns(uint256)',
+  'function safeTransferFrom(address,address,uint256,uint256,bytes)',
+];
+const reviewed = status => ['approved', 'payment-pending', 'paid'].includes(status);
+const address = value => /^0x[0-9a-f]{40}$/i.test(value || '') && !/^0x0{40}$/i.test(value);
+const hashPattern = /^0x[0-9a-f]{64}$/i;
+const sameWallet = (a, b) => typeof a === 'string' && typeof b === 'string' && a.toLowerCase() === b.toLowerCase();
+
+export function firstProjectRewards(state, claimId) {
+  const claim = state?.claims?.find(item => item.id === claimId);
+  const campaign = state?.campaigns?.find(item => item.id === claim?.campaignId);
+  if (!claim || claim.application !== 'decentcanopy' || campaign?.application !== 'decentcanopy' ||
+      campaign.template !== 'first-project' || campaign.qualificationVersion !== FIRST_PROJECT_VERSION ||
+      campaign.fund !== FIRST_PROJECT_FUND || !address(claim.wallet)) return [];
+  const earned = reviewed(claim.status) && ['published', 'paused', 'closed', 'archived'].includes(campaign.status);
+  const common = { campaignId: campaign.id, claimId, wallet: claim.wallet.toLowerCase(), title: campaign.title };
+  const bonuses = (campaign.extraRewards || []).map(extra => {
+    const award = campaign.bonusAwards?.find(item => item.claimId === claimId && item.asset === extra.asset);
+    if (!['eth', 'ommm'].includes(extra.asset) || !/^[1-9]\d{0,29}$/.test(extra.rewardUnits) ||
+        award && (award.id !== `${extra.asset}-${claimId}` || award.kind !== 'campaign-bonus' ||
+          !sameWallet(award.wallet, claim.wallet) || award.amountUnits !== extra.rewardUnits ||
+          !['approved', 'payment-pending', 'paid'].includes(award.status))) {
+      throw new Error('Campaign bonus does not match the reviewed claim and published terms');
+    }
+    return { ...common, kind: 'bonus', id: `${extra.asset}-${claimId}`, asset: extra.asset, amountUnits: extra.rewardUnits,
+      status: !earned ? 'not-earned' : award?.status || 'unavailable',
+      txHash: award?.txHash || '', lastRevertedHash: award?.lastRevertedHash || '' };
+  });
+  const supporters = (campaign.supporterRewards || []).map(token => {
+    if (token.chainId !== 8453 || !address(token.contract) || !/^(?:0|[1-9]\d{0,77})$/.test(token.tokenId) ||
+        BigInt(token.tokenId) >= 2n ** 256n || token.quantity !== 1) throw new Error('Invalid Base Supporter reward');
+    const id = `${token.contract.toLowerCase()}:${token.tokenId}`;
+    const delivery = campaign.supporterToken?.deliveries?.find(item => sameWallet(item.wallet, claim.wallet) && item.tokenKey === id);
+    if (delivery && !['owed', 'transfer-pending', 'delivered'].includes(delivery.status)) throw new Error('Invalid Supporter delivery state');
+    const eligible = campaign.supporterToken?.eligibleWallets?.some(wallet => sameWallet(wallet, claim.wallet));
+    return { ...common, kind: 'supporter', id, token,
+      status: !earned ? 'not-earned' : !eligible ? 'unavailable' : delivery?.status || 'owed',
+      txHash: delivery?.txHash || '', lastRevertedHash: delivery?.lastRevertedHash || '' };
+  });
+  return [...bonuses, ...supporters];
+}
+
+export const rewardJournalKey = item =>
+  `decentcanopy:first-project-${item.kind}:${item.campaignId}:${item.wallet}:${item.id}`;
+export function rewardJournal(storage, item) {
+  const raw = storage.getItem(rewardJournalKey(item));
+  if (!raw) return null;
+  let saved;
+  try { saved = JSON.parse(raw); }
+  catch { throw new Error('Reward journal is unreadable; inspect wallet history and reconcile the transaction hash'); }
+  if (!saved || !(hashPattern.test(saved.hash || '') || saved.status === 'awaiting-wallet' && !saved.hash)) {
+    throw new Error('Reward journal is invalid; inspect wallet history before proceeding');
+  }
+  return saved;
+}
+function currentReward(state, item) {
+  const current = firstProjectRewards(state, item.claimId).find(row => row.kind === item.kind && row.id === item.id);
+  if (!current || current.campaignId !== item.campaignId || current.wallet !== item.wallet) {
+    throw new Error('Reward is missing from the campaign; refresh and check wallet history before retrying');
+  }
+  return current;
+}
+async function assertOwner({ w, owner, settings }) {
+  if (!address(owner) || !sameWallet(w.address, owner) || settings.chainId !== 8453 ||
+      Number((await w.provider.getNetwork()).chainId) !== 8453) throw new Error('Connect the registered admin wallet on Base');
+  await w.check();
+}
+function target(item) {
+  return { campaignId: item.campaignId, wallet: item.wallet,
+    ...(item.kind === 'bonus' ? { giftId: item.id } : { tokenKey: item.id }) };
+}
+function recordResult(next, item, hash, storage, status) {
+  const updated = currentReward(next, item);
+  const complete = ['paid', 'delivered'].includes(updated.status);
+  const reverted = ['approved', 'owed'].includes(updated.status) && sameWallet(updated.lastRevertedHash, hash);
+  if (complete && !sameWallet(updated.txHash, hash)) throw new Error('Worker returned a different receipt; do not send again');
+  if (complete || reverted) storage.removeItem(rewardJournalKey(item));
+  else if (['payment-pending', 'transfer-pending'].includes(updated.status) && sameWallet(updated.txHash, hash)) {
+    storage.setItem(rewardJournalKey(item), JSON.stringify({ hash: updated.txHash }));
+  } else throw new Error('Worker has not recorded this receipt; keep the hash and reconcile before retrying');
+  status.textContent = complete ? `Reward ${updated.status} and verified on Base: ${hash}` :
+    reverted ? `Reverted attempt verified: ${hash}. No reward delivered; review before retrying.` :
+      `Reward pending: ${hash}. Do not send again; check its receipt after two confirmations.`;
+  return { next, complete, reverted };
+}
+
+export async function enableFirstProjectRecipient({ w, settings, routerAbi, recipient, status, confirmAction }) {
+  const router = new w.ethers.Contract(settings.routerAddress, routerAbi, w.signer);
+  const existing = await router.contributors(recipient);
+  if (existing.approved) return true;
+  const identity = existing.githubIdHash !== w.ethers.ZeroHash ? existing.githubIdHash : w.ethers.id(`promotions:${recipient}`);
+  if (!confirmAction(`Enable ${recipient} on the shared settlement router? This separate transaction also enables eligible payouts from other funds; it is not a reward payment.`)) {
+    status.textContent = 'Recipient enablement cancelled. No reward payment sent.';
+    return false;
+  }
+  await router.setContributorApproved.staticCall(recipient, identity, true);
+  await w.check();
+  const tx = await router.setContributorApproved(recipient, identity, true);
+  status.textContent = `Recipient enablement submitted: ${tx.hash}. This is not payment.`;
+  const receipt = await tx.wait(2, 120000);
+  if (receipt?.status !== 1) throw new Error(`Recipient enablement did not confirm: ${tx.hash}`);
+  await w.check();
+  return true;
+}
+
+export async function sendFirstProjectReward(options) {
+  const { state, item, w, owner, settings, routerAbi, command, storage, status, confirmAction } = options;
+  await assertOwner(options);
+  const reward = currentReward(state, item);
+  const ready = reward.kind === 'bonus' ? 'approved' : 'owed';
+  if (state.features?.firstProject !== FIRST_PROJECT_VERSION ||
+      !(reward.kind === 'bonus' ? state.features.campaignExtraRewards?.includes(reward.asset) : state.features.campaignSupporterRewards === true)) {
+    throw new Error('Deploy the compatible campaign worker before sending these rewards');
+  }
+  if (reward.status !== ready) throw new Error('Reward is not ready; reconcile any pending attempt instead');
+  if (rewardJournal(storage, reward)) throw new Error('A reward attempt is unresolved. Check wallet history; do not send again.');
+  const label = reward.kind === 'bonus'
+    ? `${w.ethers.formatUnits(reward.amountUnits, REWARD_ASSETS[reward.asset].decimals)} ${REWARD_ASSETS[reward.asset].symbol}`
+    : `1 Supporter #${reward.token.tokenId} from ${reward.token.contract}`;
+  if (!confirmAction(`Send ${label} on Base to ${reward.wallet} for "${reward.title}"?\nThis is separate from the 5 USDC base reward. No other rewards will be sent.`)) {
+    status.textContent = 'Cancelled. No reward sent.';
+    return;
+  }
+  let last;
+  const reconcile = async hash => {
+    if (last?.complete || last?.reverted) return last.next;
+    await w.check();
+    const next = await command({ action: reward.kind === 'bonus' ? 'reconcile-gift' : 'reconcile-supporter', ...target(reward), txHash: hash });
+    last = recordResult(next, reward, hash, storage, status);
+    return next;
+  };
+  if (reward.kind === 'bonus') {
+    if (!await enableFirstProjectRecipient({ w, settings, routerAbi, recipient: reward.wallet, status, confirmAction })) return;
+    await routerPayout({ w, routerAddress: settings.routerAddress, routerAbi, fund: FIRST_PROJECT_FUND,
+      asset: REWARD_ASSETS[reward.asset], recipientWallet: reward.wallet, amountUnits: reward.amountUnits,
+      // Bonus work references use the shared worker's gift protocol, not the base award's once-per-creator reference.
+      reference: `decentbusking:promotions:v1:8453:${reward.campaignId}:${reward.wallet}:${reward.id}`,
+      repository: 'TheJollyLaMa/DecentCanopy', key: rewardJournalKey(reward), storage, status, confirmationTimeout: 120000,
+      prepare: () => command({ action: 'prepare-gift', ...target(reward) }), reconcile,
+      isPaid: next => currentReward(next, reward).status === 'paid' });
+  } else {
+    const token = new w.ethers.Contract(reward.token.contract, NFT_ABI, w.signer);
+    if (!await token.supportsInterface('0xd9b67a26') || await token.balanceOf(owner, reward.token.tokenId) < 1n) {
+      throw new Error('Admin must hold this Base ERC-1155 Supporter token; no minting or escrow fallback is used');
+    }
+    const args = [w.address, reward.wallet, BigInt(reward.token.tokenId), 1n, '0x'];
+    await token.safeTransferFrom.staticCall(...args);
+    await w.check();
+    await command({ action: 'prepare-supporter', ...target(reward) });
+    await w.check();
+    storage.setItem(rewardJournalKey(reward), JSON.stringify({ status: 'awaiting-wallet' }));
+    const tx = await token.safeTransferFrom(...args);
+    try { storage.setItem(rewardJournalKey(reward), JSON.stringify({ hash: tx.hash })); }
+    catch (error) { throw new Error(`Supporter sent as ${tx.hash}, but its journal failed: ${error.message}. Reconcile this hash; do not send again.`); }
+    status.textContent = `Supporter pending: ${tx.hash}. Do not send again.`;
+    await reconcile(tx.hash);
+    if (!last.complete && !last.reverted) {
+      await tx.wait(2, 120000);
+      await w.check();
+      await reconcile(tx.hash);
+    }
+  }
+}
+
+export async function reconcileFirstProjectReward(options) {
+  const { state, item, command, storage, status, txHash = '' } = options;
+  await assertOwner(options);
+  const reward = currentReward(state, item);
+  const hash = String(txHash.trim() || rewardJournal(storage, reward)?.hash || reward.txHash || '').trim();
+  if (!hashPattern.test(hash)) throw new Error('Enter the Base transaction hash or review an unbroadcast attempt');
+  const next = await command({ action: reward.kind === 'bonus' ? 'reconcile-gift' : 'reconcile-supporter',
+    ...target(reward), txHash: hash });
+  recordResult(next, reward, hash, storage, status);
+}
+
+export async function releaseFirstProjectReward(options) {
+  const { state, item, command, storage, status, reason, confirmNoBroadcast } = options;
+  await assertOwner(options);
+  const reward = currentReward(state, item);
+  if (!['payment-pending', 'transfer-pending'].includes(reward.status) ||
+      reward.txHash || rewardJournal(storage, reward)?.hash || confirmNoBroadcast !== true || !reason?.trim()) {
+    throw new Error('Release only an unbroadcast pending attempt after checking wallet history and recording a reason');
+  }
+  const next = await command({ action: reward.kind === 'bonus' ? 'release-gift-preparation' : 'release-supporter-preparation',
+    ...target(reward), reason: reason.trim(), confirmNoBroadcast: true });
+  if (currentReward(next, reward).status !== (reward.kind === 'bonus' ? 'approved' : 'owed')) {
+    throw new Error('Worker did not release the pending attempt; do not send again');
+  }
+  storage.removeItem(rewardJournalKey(reward));
+  status.textContent = 'Unbroadcast preparation released after wallet-history review. No reward was delivered.';
+}

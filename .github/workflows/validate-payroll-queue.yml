@@ -30,6 +30,8 @@ on:
       - test/decent-creators.test.js
       - test/creator-publishing-ui.test.js
       - test/router-admin.test.js
+      - test/first-project-settlement.test.js
+      - styles/first-project.css
       - test/decent-funds.test.js
       - data/decent-creators.json
       - data/artizen-archive.json
@@ -78,6 +80,8 @@ on:
       - test/decent-creators.test.js
       - test/creator-publishing-ui.test.js
       - test/router-admin.test.js
+      - test/first-project-settlement.test.js
+      - styles/first-project.css
       - test/decent-funds.test.js
       - data/decent-creators.json
       - data/artizen-archive.json
@@ -126,6 +130,9 @@ jobs:
 
       - name: Test map rendering budgets
         run: node --test test/map-performance.test.js
+
+      - name: Test First Project settlement
+        run: node --test test/first-project-settlement.test.js
 
       - name: Test Supporter release readiness
         run: node --test test/supporter-release.test.js test/agency-current-evidence.test.js

@@ -136,6 +136,7 @@
     let selectedFund = null;
     let busy = false;
     let payrollBusy = false;
+    let campaignBusy = false;
     let generation = 0;
     const transactionLinks = new Map();
     function status(text, error = false) {
@@ -148,10 +149,10 @@
       return Boolean(owner && wallet?.address?.toLowerCase() === owner.toLowerCase() && wallet.chainId === 8453);
     }
     function updateControls() {
-      const locked = busy || payrollBusy || !enabled();
+      const locked = busy || payrollBusy || campaignBusy || !enabled();
       byId('admin-create-button').disabled = locked || !selectedFund || selectedFund.exists;
       byId('admin-deposit-button').disabled = locked || !selectedFund?.exists || !selectedFund.active || !selectedFund.approved || selectedFund.paused;
-      byId('admin-fund-form').querySelector('button').disabled = busy || payrollBusy;
+      byId('admin-fund-form').querySelector('button').disabled = busy || payrollBusy || campaignBusy;
       byId('admin-fund-slug').disabled = busy;
       byId('admin-fund-metadata').disabled = busy;
       byId('admin-deposit-amount').disabled = busy;
@@ -244,7 +245,7 @@
       };
     }
     async function run(action) {
-      if (busy || payrollBusy) { status('Wait for the current router/payroll operation to finish.', true); return; }
+      if (busy || payrollBusy || campaignBusy) { status('Wait for the current funding, payroll or campaign operation to finish.', true); return; }
       busy = true;
       updateControls();
       window.dispatchEvent(new window.CustomEvent('decentcanopy:router-busy', { detail: true }));
@@ -310,6 +311,7 @@
         updateControls();
       });
       window.addEventListener('decentcanopy:payroll-busy', event => { payrollBusy = event.detail; updateControls(); });
+      window.addEventListener('decentcanopy:campaign-busy', event => { campaignBusy = event.detail; updateControls(); });
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initDom);
     else initDom();

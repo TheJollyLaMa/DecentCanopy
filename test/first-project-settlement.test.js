@@ -1,0 +1,245 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const ethers = require('../relay/node_modules/ethers');
+
+async function fixture() {
+  const api = await import('../scripts/first-project-settlement.mjs');
+  const owner = '0x' + '11'.repeat(20), wallet = '0x' + '22'.repeat(20);
+  const contract = '0x' + '33'.repeat(20), routerAddress = '0x' + '44'.repeat(20);
+  const hash = '0x' + 'ab'.repeat(32), claimId = 'claim-1';
+  const campaign = {
+    id: 'campaign-1', application: 'decentcanopy', template: 'first-project',
+    qualificationVersion: api.FIRST_PROJECT_VERSION, fund: api.FIRST_PROJECT_FUND, title: 'First Project', status: 'published',
+    extraRewards: [{ asset: 'eth', rewardUnits: '2000000000000000' }, { asset: 'ommm', rewardUnits: '250000000000000000000' }],
+    supporterRewards: [{ chainId: 8453, contract, tokenId: '75', quantity: 1 }],
+    supporterToken: { eligibleWallets: [wallet], deliveries: [] },
+  };
+  campaign.bonusAwards = campaign.extraRewards.map(extra => ({
+    id: `${extra.asset}-${claimId}`, claimId, kind: 'campaign-bonus', asset: extra.asset,
+    amountUnits: extra.rewardUnits, wallet, status: 'approved',
+  }));
+  const state = {
+    features: { firstProject: api.FIRST_PROJECT_VERSION, campaignExtraRewards: ['eth', 'usdc', 'ommm'], campaignSupporterRewards: true },
+    campaigns: [campaign], claims: [{ id: claimId, campaignId: campaign.id, application: 'decentcanopy', wallet, status: 'approved' }],
+  };
+  const f = { api, state, campaign, hash, claimId, writes: [], commands: [], journal: new Map(),
+    confirmed: false, pending: false, reverted: false, recipientApproved: true, confirm: true };
+  const tx = () => ({ hash, wait: async () => { if (!f.pending) f.confirmed = true; return { status: 1 }; } });
+  const method = name => Object.assign(async (...args) => {
+    if (f.rejectWallet) throw Object.assign(new Error('Wallet rejected'), { code: 4001 });
+    f.writes.push({ name, args });
+    if (name === 'enable') f.recipientApproved = true;
+    return tx();
+  }, { staticCall: async () => true });
+  const router = {
+    completedWorkReferences: async () => false, PAYROLL_ROLE: async () => ethers.ZeroHash, hasRole: async () => true,
+    paused: async () => false, approvedAssets: async () => true,
+    contributors: async () => ({ approved: f.recipientApproved, githubIdHash: ethers.id('existing-identity') }),
+    setContributorApproved: method('enable'), funds: async () => ({ exists: true, active: true }),
+    fundBalances: async () => 10n ** 30n, payout: method('payout'),
+  };
+  const token = { supportsInterface: async () => !f.not1155, balanceOf: async () => f.noStock ? 0n : 12n,
+    safeTransferFrom: method('transfer') };
+  const w = { address: owner, provider: { getNetwork: async () => ({ chainId: f.wrongChain ? 10n : 8453n }) },
+    signer: {}, check: async () => { if (f.walletChanged) throw new Error('Wallet changed'); },
+    ethers: { ...ethers, Contract: function (at) {
+      if (at === routerAddress) return router;
+      if (at === contract) return token;
+      throw new Error(`Unexpected contract ${at}`);
+    } },
+  };
+  const command = async command => {
+    f.commands.push(command);
+    if (f.commandError) throw new Error(f.commandError);
+    const nft = command.action.includes('supporter');
+    let reward = nft ? campaign.supporterToken.deliveries.find(item => item.tokenKey === command.tokenKey)
+      : campaign.bonusAwards.find(item => item.id === command.giftId);
+    if (command.action.startsWith('prepare')) {
+      if (nft && !reward) campaign.supporterToken.deliveries.push(reward = { wallet, tokenKey: command.tokenKey });
+      reward.status = nft ? 'transfer-pending' : 'payment-pending';
+    } else if (command.action.startsWith('reconcile')) {
+      if (f.badReceipt) throw new Error('Wrong recipient or asset in receipt');
+      if (['paid', 'delivered'].includes(reward.status)) throw new Error('Receipt already reconciled');
+      reward.txHash = command.txHash;
+      if (f.reverted) {
+        reward.status = nft ? 'owed' : 'approved';
+        reward.lastRevertedHash = command.txHash;
+        reward.txHash = '';
+      } else reward.status = f.confirmed ? nft ? 'delivered' : 'paid' : nft ? 'transfer-pending' : 'payment-pending';
+    } else if (command.action.startsWith('release')) reward.status = nft ? 'owed' : 'approved';
+    return structuredClone(state);
+  };
+  f.options = {
+    state, owner, w, settings: { chainId: 8453, routerAddress }, routerAbi: [], command,
+    storage: {
+      getItem: key => f.journal.get(key) || null,
+      setItem: (key, value) => {
+        if (f.journalFails && JSON.parse(value).hash) throw new Error('Storage unavailable');
+        f.journal.set(key, value);
+      },
+      removeItem: key => f.journal.delete(key),
+    },
+    status: { textContent: '' }, confirmAction: () => f.confirm,
+  };
+  f.optionsFor = id => ({ ...f.options, item: api.firstProjectRewards(state, claimId)
+    .find(item => item.asset === id || item.kind === id) });
+  return f;
+}
+
+test('review and worker eligibility determine owed rows; missing awards are not invented', async () => {
+  const f = await fixture();
+  assert.deepEqual(f.api.firstProjectRewards(f.state, f.claimId).map(item => item.status), ['approved', 'approved', 'owed']);
+  f.campaign.bonusAwards = [];
+  f.campaign.supporterToken.eligibleWallets = [];
+  assert.deepEqual(f.api.firstProjectRewards(f.state, f.claimId).map(item => item.status), ['unavailable', 'unavailable', 'unavailable']);
+  f.state.claims[0].status = 'submitted';
+  assert.ok(f.api.firstProjectRewards(f.state, f.claimId).every(item => item.status === 'not-earned'));
+  f.state.claims[0].application = 'decentbusking';
+  assert.deepEqual(f.api.firstProjectRewards(f.state, f.claimId), []);
+});
+
+test('ETH and Ommm bonuses use their own asset, exact units and the worker gift reference', async () => {
+  for (const asset of ['eth', 'ommm']) {
+    const f = await fixture(), options = f.optionsFor(asset);
+    await f.api.sendFirstProjectReward(options);
+    const { args } = f.writes.find(item => item.name === 'payout');
+    assert.equal(args[0], ethers.id('decentcanopy-promotionals'));
+    assert.equal(args[1], f.api.REWARD_ASSETS[asset].address);
+    assert.equal(args[2], options.item.wallet);
+    assert.equal(args[3], BigInt(options.item.amountUnits));
+    assert.equal(args[4], ethers.id(`decentbusking:promotions:v1:8453:campaign-1:${options.item.wallet}:${asset}-${f.claimId}`));
+    assert.equal(args[5], ethers.id('TheJollyLaMa/DecentCanopy'));
+    assert.equal(f.commands[0].action, 'prepare-gift');
+    assert.ok(f.commands.every(command => command.giftId === `${asset}-${f.claimId}`));
+    assert.equal(f.journal.size, 0);
+    assert.match(options.status.textContent, /paid and verified/);
+    assert.equal(f.state.claims[0].status, 'approved', 'bonus must not mark the base reward paid');
+  }
+});
+
+test('Supporter delivery transfers one existing token from the admin and confirms via worker', async () => {
+  const f = await fixture(), options = f.optionsFor('supporter');
+  await f.api.sendFirstProjectReward(options);
+  assert.deepEqual(f.writes, [{ name: 'transfer', args: [options.owner, options.item.wallet, 75n, 1n, '0x'] }]);
+  assert.equal(f.commands[0].action, 'prepare-supporter');
+  assert.ok(f.commands.every(command => command.tokenKey === options.item.id));
+  assert.equal(f.journal.size, 0);
+  assert.match(options.status.textContent, /delivered and verified/);
+});
+
+test('recipient enablement preserves identity and requires its own confirmation before paying', async () => {
+  const f = await fixture();
+  f.recipientApproved = false;
+  await f.api.sendFirstProjectReward(f.optionsFor('eth'));
+  assert.deepEqual(f.writes.map(write => write.name), ['enable', 'payout']);
+  assert.deepEqual(f.writes[0].args, [f.state.claims[0].wallet, ethers.id('existing-identity'), true]);
+  const g = await fixture();
+  g.recipientApproved = false;
+  let confirmations = 0;
+  g.options.confirmAction = () => ++confirmations === 1;
+  await g.api.sendFirstProjectReward(g.optionsFor('ommm'));
+  assert.equal(confirmations, 2);
+  assert.equal(g.writes.length, 0);
+  assert.equal(g.commands.length, 0);
+  assert.match(g.options.status.textContent, /enablement cancelled/);
+});
+
+test('owner, network, review, stock and worker checks stop writes; cancellation is not success', async () => {
+  for (const setup of [
+    f => { f.options.w.address = f.state.claims[0].wallet; },
+    f => { f.wrongChain = true; }, f => { f.walletChanged = true; },
+    f => { f.noStock = true; }, f => { f.not1155 = true; },
+    f => { f.state.claims[0].status = 'submitted'; },
+    f => { f.state.features.campaignSupporterRewards = false; },
+    f => { f.commandError = 'Promotions changed; refresh'; },
+  ]) {
+    const f = await fixture();
+    setup(f);
+    await assert.rejects(f.api.sendFirstProjectReward(f.optionsFor('supporter')));
+    assert.equal(f.writes.length, 0);
+  }
+  const f = await fixture();
+  f.confirm = false;
+  await f.api.sendFirstProjectReward(f.optionsFor('eth'));
+  assert.equal(f.commands.length, 0);
+  assert.equal(f.writes.length, 0);
+  assert.match(f.options.status.textContent, /Cancelled/);
+});
+
+test('pending rewards survive reload, reject resend/release with a hash and reconcile once', async () => {
+  for (const asset of ['eth', 'supporter']) {
+    const f = await fixture(), options = f.optionsFor(asset);
+    f.pending = true;
+    await f.api.sendFirstProjectReward(options);
+    assert.equal(f.api.rewardJournal(options.storage, options.item).hash, f.hash);
+    await assert.rejects(f.api.sendFirstProjectReward(f.optionsFor(asset)), /not ready/);
+    await assert.rejects(f.api.releaseFirstProjectReward({
+      ...f.optionsFor(asset), reason: 'Inspected wallet', confirmNoBroadcast: true,
+    }), /unbroadcast/);
+    f.confirmed = true;
+    await f.api.reconcileFirstProjectReward(f.optionsFor(asset));
+    assert.equal(f.journal.size, 0);
+    assert.equal(f.writes.length, 1);
+    const g = await fixture();
+    g.confirmed = true;
+    await g.api.sendFirstProjectReward(g.optionsFor(asset));
+    assert.equal(g.commands.filter(command => command.action.startsWith('reconcile')).length, 1);
+  }
+});
+
+test('wrong receipts and journal failures never report delivery or permit duplicate sends', async () => {
+  for (const failure of ['badReceipt', 'journalFails']) {
+    const f = await fixture(), options = f.optionsFor('supporter');
+    f[failure] = true;
+    await assert.rejects(f.api.sendFirstProjectReward(options), failure === 'journalFails' ? /Supporter sent as 0x.*journal failed/ : /Wrong recipient/);
+    assert.equal(f.writes.length, 1);
+    assert.equal(f.journal.size, 1);
+    await assert.rejects(f.api.sendFirstProjectReward(f.optionsFor('supporter')), /not ready/);
+  }
+});
+
+test('unbroadcast attempts require an explicit reviewed release; verified reverts clear the journal', async () => {
+  for (const asset of ['ommm', 'supporter']) {
+    const f = await fixture(), options = f.optionsFor(asset);
+    f.rejectWallet = true;
+    await assert.rejects(f.api.sendFirstProjectReward(options), /Wallet rejected/);
+    assert.equal(f.writes.length, 0);
+    await assert.rejects(f.api.releaseFirstProjectReward({ ...f.optionsFor(asset), confirmNoBroadcast: true }), /recording a reason/);
+    await f.api.releaseFirstProjectReward({ ...f.optionsFor(asset), confirmNoBroadcast: true, reason: 'Wallet rejected; no broadcast in history' });
+    assert.equal(f.optionsFor(asset).item.status, asset === 'supporter' ? 'owed' : 'approved');
+    assert.equal(f.journal.size, 0);
+    f.rejectWallet = false;
+    f.pending = true;
+    await f.api.sendFirstProjectReward(f.optionsFor(asset));
+    f.reverted = true;
+    await f.api.reconcileFirstProjectReward(f.optionsFor(asset));
+    assert.equal(f.journal.size, 0);
+    assert.match(f.options.status.textContent, /Reverted attempt verified/);
+  }
+});
+
+test('corrupt browser journals block sends but an explicit verified receipt can recover them', async () => {
+  const f = await fixture(), options = f.optionsFor('supporter');
+  const key = f.api.rewardJournalKey(options.item);
+  f.journal.set(key, '{broken');
+  await assert.rejects(f.api.sendFirstProjectReward(options), /journal is unreadable/);
+  assert.equal(f.writes.length, 0);
+  f.campaign.supporterToken.deliveries.push({ wallet: options.item.wallet, tokenKey: options.item.id, status: 'transfer-pending' });
+  f.confirmed = true;
+  await f.api.reconcileFirstProjectReward({ ...options, txHash: f.hash });
+  assert.equal(f.journal.size, 0);
+});
+
+test('Canopy signs the shared worker protocol and explicitly clears optional rewards in drafts', async () => {
+  const { firstProjectAuthorization, firstProjectDraft } = await import('../scripts/first-project-campaigns.mjs');
+  const wallet = ethers.Wallet.createRandom();
+  const command = { revision: 4, action: 'prepare-gift', campaignId: 'campaign-1', giftId: 'eth-claim-1', wallet: wallet.address };
+  const issuedAt = '2026-11-30T12:00:00Z';
+  const expected = ['DecentCanopy Promotions authorization v1', `Wallet: ${wallet.address.toLowerCase()}`,
+    'Origin: https://canopy.example', `Issued: ${issuedAt}`, `Command: ${JSON.stringify(command)}`].join('\n');
+  const signature = await wallet.signMessage(firstProjectAuthorization({ address: wallet.address, origin: 'https://canopy.example', issuedAt, command }));
+  assert.equal(ethers.verifyMessage(expected, signature), wallet.address);
+  const draft = firstProjectDraft('2026-11-01T00:00:00Z', '2026-11-02T00:00:00Z', '2026-11-03T00:00:00Z');
+  assert.deepEqual(draft.extraRewards, []);
+  assert.deepEqual(draft.supporterRewards, []);
+});

@@ -120,3 +120,8 @@ img.fp-step-icon { padding: 4px; box-sizing: border-box; }
 .fp-step-body a:hover, .fp-step-body a:focus-visible { text-decoration: underline; }
 .fp-step > *, .fp-projects, .fp-project, .fp-project > span:not([aria-hidden]) { min-width: 0; }
 .fp-project small { overflow-wrap: anywhere; }
+.fp-settlement-row { min-width: 0; padding: 12px; border: 1px solid #759d7866; border-radius: 12px; background: #142e23; }
+.fp-settlement-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.fp-settlement-heading strong { flex: 1 1 160px; overflow-wrap: anywhere; }
+.fp-settlement-heading > span { color: #cfe3cf; font-size: .85rem; }
+.fp-settlement-row button { white-space: normal; }
