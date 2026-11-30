@@ -32,3 +32,91 @@
   .first-project-dialog { padding: 14px; }
   .first-project-dialog .toolbar-btn, #first-project-admin .toolbar-btn { white-space: normal; max-width: 100%; }
 }
+
+/* ✦ Mint-your-Supporter journey: icon steps, ⓘ help, ENS/project banner. */
+.fp-journey { padding: 0; width: min(560px, calc(100vw - 24px)); }
+.fp-journey > :not(.fp-banner) { margin-inline: 18px; }
+.fp-banner {
+  --fp-banner: none;
+  position: relative; display: flex; align-items: center; gap: 12px; min-height: 92px; padding: 16px 14px 14px 18px;
+  background: linear-gradient(180deg, #0e241b33, #0e241bf2), var(--fp-banner) center / cover no-repeat, radial-gradient(circle at 15% 20%, #2f6b4f, #0e241b 70%);
+  border-bottom: 1px solid #759d7866;
+}
+.fp-avatar {
+  flex: none; display: grid; place-items: center; width: 56px; height: 56px; overflow: hidden; border-radius: 50%;
+  border: 2px solid #7ff3e6aa; background: #142e23; font-size: 1.6rem; box-shadow: 0 0 14px #7ff3e655;
+}
+.fp-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.fp-heading { flex: 1; min-width: 0; }
+.fp-heading h2 { margin: 0; font-size: 1.25rem; }
+.fp-who { margin: 4px 0 0; color: #cfe3cf; font-size: .9rem; overflow-wrap: anywhere; }
+.fp-icon-btn {
+  flex: none; min-width: 32px; height: 32px; padding: 0 6px; border: 1px solid #759d7888; border-radius: 999px;
+  background: #142e23cc; color: #eff6ec; font: inherit; line-height: 1; cursor: pointer;
+}
+.fp-icon-btn[aria-expanded="true"] { border-color: #f2d17b; color: #f2d17b; }
+.fp-info { margin: 6px 0 0; padding: 8px 12px 8px 28px; border-left: 2px solid #f2d17b88; border-radius: 0 10px 10px 0; background: #142e23; font-size: .9rem; }
+div.fp-info { padding-left: 12px; }
+.fp-info p { margin: 4px 0; }
+.fp-info li { margin: 3px 0; }
+.fp-rewards { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 14px 4px; padding: 0; list-style: none; }
+.fp-reward { padding: 6px 12px; border: 1px solid #f2d17b77; border-radius: 999px; background: #f2d17b14; font-weight: 600; }
+.fp-reward[data-kind="ommm"] { border-color: #c9a5ff88; background: #c9a5ff14; }
+.fp-reward[data-kind="eth"] { border-color: #9fc3ff88; background: #9fc3ff14; }
+.fp-reward[data-kind="supporter"] { border-color: #7ff3e688; background: #7ff3e614; }
+.fp-reward a { color: inherit; text-decoration: none; }
+.fp-reward small { opacity: .7; font-weight: 400; }
+.fp-journey form { display: block; }
+.fp-steps { margin: 8px 0 0; padding: 0; list-style: none; counter-reset: fp; }
+.fp-step {
+  display: grid; grid-template-columns: 32px 1fr auto auto; align-items: center; gap: 4px 10px;
+  margin: 0; padding: 10px 0; border-bottom: 1px dashed #759d7855; opacity: .62;
+}
+.fp-step[data-state="current"], .fp-step[data-state="waiting"], .fp-step[data-state="done"] { opacity: 1; }
+.fp-step-icon { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #142e23; font-size: 1.05rem; object-fit: contain; }
+img.fp-step-icon { padding: 4px; box-sizing: border-box; }
+.fp-step[data-state="current"] .fp-step-icon { box-shadow: 0 0 0 2px #f2d17b, 0 0 12px #f2d17b66; }
+.fp-step[data-state="done"] .fp-step-icon { box-shadow: 0 0 0 2px #7ff3e6aa; }
+.fp-step-label { font-weight: 650; }
+.fp-state { color: #cfe3cf; font-size: .85rem; white-space: nowrap; }
+.fp-step[data-state="done"] .fp-state { color: #7ff3e6; }
+.fp-step[data-state="current"] .fp-state { color: #f2d17b; }
+.fp-step > .fp-info, .fp-step-body { grid-column: 2 / -1; }
+.fp-step-body { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; }
+.fp-step:not([data-state="current"]):not([data-state="waiting"]) .fp-step-body { display: none; }
+.fp-step[data-fp-step="publish"] .fp-step-body:has([data-fp-record]:not([hidden])) { display: flex; }
+.fp-steps:has([data-fp-step="publish"][data-state="done"]) [data-fp-step="mint"] .fp-step-body { display: flex; }
+.fp-journey label.fp-compact { display: flex; align-items: center; gap: 6px; margin: 0; flex: 1 1 160px; min-width: 0; }
+.fp-journey label.fp-compact > :is(input, select) { flex: 1; min-width: 0; padding: 8px; }
+.fp-journey label.fp-check { display: flex; align-items: center; gap: 6px; margin: 0; flex-basis: 100%; }
+.fp-projects { display: flex; flex-wrap: wrap; gap: 8px; flex-basis: 100%; }
+.fp-project {
+  display: flex; align-items: center; gap: 8px; max-width: 100%; padding: 4px 12px 4px 4px; border: 1px solid #759d7888; border-radius: 999px;
+  background: #142e23; color: #eff6ec; font: inherit; text-align: left; cursor: pointer;
+}
+.fp-project img, .fp-project > span[aria-hidden] { flex: none; width: 34px; height: 34px; border-radius: 50%; object-fit: cover; display: grid; place-items: center; background: #0e241b; }
+.fp-project small { display: block; color: #7ff3e6; font-size: .75rem; }
+.fp-project[aria-pressed="true"] { border-color: #f2d17b; box-shadow: 0 0 10px #f2d17b44; }
+.fp-muted { margin: 0; color: #cfe3cf; font-size: .9rem; }
+.fp-status { margin-block: 12px 4px; font-size: .9rem; color: #cfe3cf; }
+.fp-results:empty { display: none; }
+.fp-journey > :last-child { margin-bottom: 18px; }
+@media (max-width: 375px) {
+  .fp-journey { padding: 0; }
+  .fp-journey > :not(.fp-banner) { margin-inline: 12px; }
+  .fp-banner { flex-wrap: wrap; gap: 8px; padding: 12px; }
+  .fp-avatar { width: 44px; height: 44px; }
+  .fp-heading { flex-basis: calc(100% - 56px); }
+  .fp-banner .fp-icon-btn:first-of-type { margin-left: auto; }
+  .fp-step { grid-template-columns: 30px 1fr auto; }
+  .fp-step > .fp-icon-btn { grid-column: 3; grid-row: 1; }
+  .fp-state { grid-column: 2; grid-row: 2; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fp-step[data-state="current"] .fp-step-icon { animation: fp-glow 2.4s ease-in-out infinite; }
+}
+@keyframes fp-glow { 50% { box-shadow: 0 0 0 2px #f2d17b, 0 0 20px #f2d17baa; } }
+.fp-step-body a { color: #7ff3e6; text-decoration: none; }
+.fp-step-body a:hover, .fp-step-body a:focus-visible { text-decoration: underline; }
+.fp-step > *, .fp-projects, .fp-project, .fp-project > span:not([aria-hidden]) { min-width: 0; }
+.fp-project small { overflow-wrap: anywhere; }

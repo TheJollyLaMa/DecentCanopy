@@ -802,7 +802,8 @@
         </form>
         <p data-campaign-status role="status" aria-live="polite">Campaign worker and contract configuration must be available before publication.</p>
         <div data-campaign-offers></div>
-        <h4>Before minting · steward creator/project approval</h4>
+        <h4>⚸ Before minting · steward creator/project approval <button type="button" class="fp-icon-btn" data-fp-info aria-controls="fp-info-steward" aria-expanded="false" aria-label="About steward approval">ⓘ</button></h4>
+        <ol id="fp-info-steward" class="fp-info" hidden><li>👀 Check the creator's current signed project</li><li>⚸ Authorize the creator, then approve the project, on the creator-minter sidecar (two wallet confirmations)</li><li>✦ Mints land in the existing Base Supporter collection v0.2; no migration</li></ol>
         <form data-project-approval class="admin-form">
           <label>Published creator wallet<input name="creatorWallet" required maxlength="42" placeholder="0x…"></label>
           <label>Published project key<input name="projectKey" required maxlength="50" pattern="[a-zA-Z0-9_-]{1,50}"></label>
@@ -871,25 +872,86 @@
       </details>
     </aside>
 
-    <dialog id="first-project-dialog" aria-labelledby="first-project-title" class="first-project-dialog">
-      <button type="button" class="toolbar-btn" data-campaign-close>Close</button>
-      <h2 id="first-project-title">Grow your First Project</h2>
-      <p>Connect your Base wallet, publish your creator profile and project, receive steward approval, mint a Supporter edition and offer it for sale. A steward then reviews your $5 USDC reward. Twelve participants maximum; no automatic payout.</p>
-      <button type="button" class="toolbar-btn" data-creator-open>Create / edit my public creator profile</button>
-      <button type="button" class="toolbar-btn" data-campaign-refresh>Refresh campaign records</button>
+    <dialog id="first-project-dialog" aria-labelledby="first-project-title" class="first-project-dialog fp-journey">
+      <header class="fp-banner" data-fp-banner>
+        <span class="fp-avatar" data-fp-avatar aria-hidden="true">🌱</span>
+        <div class="fp-heading">
+          <h2 id="first-project-title">✦ Mint your Supporter</h2>
+          <p class="fp-who" data-fp-who>👛 Connect a Base wallet to begin</p>
+        </div>
+        <button type="button" class="fp-icon-btn" data-campaign-refresh aria-label="Refresh campaign records">↻</button>
+        <button type="button" class="fp-icon-btn" data-fp-info aria-controls="fp-about" aria-expanded="false" aria-label="About First Project">ⓘ</button>
+        <button type="button" class="fp-icon-btn" data-campaign-close aria-label="Close">✕</button>
+      </header>
+      <div id="fp-about" class="fp-info" hidden>
+        <p>🌱 Publish → ⚸ approval → ✦ mint → 🏷️ list → 🎁 reviewed reward.</p>
+        <p>✋ 12 places · 🧾 a steward reviews every reward · ⛽ mint/list gas is yours · 📌 records are public on IPFS.</p>
+      </div>
+      <ul class="fp-rewards" data-fp-rewards aria-label="Rewards"></ul>
       <form data-participant-form>
-        <label>Published campaign<select name="campaignId" required></select></label>
-        <p data-participant-terms></p>
-        <label><input type="checkbox" name="acceptTerms"> I accept these published terms and the public IPFS record policy.</label>
-        <button type="submit" value="join" class="toolbar-btn">Sign &amp; join before minting</button>
-        <label>My published project key<input name="projectKey" maxlength="50" pattern="[a-zA-Z0-9_-]{1,50}"></label>
-        <button type="button" class="toolbar-btn" data-open-studio>Open my project in Supporter Studio</button>
-        <label>Supporter mint transaction<input name="mintTxHash" maxlength="66" placeholder="0x…"></label>
-        <label>Active seller listing ID<input name="listingId" inputmode="numeric" pattern="0|[1-9][0-9]*"></label>
-        <button type="submit" value="claim" class="toolbar-btn">Sign &amp; submit verified mint/listing for review</button>
+        <ol class="fp-steps">
+          <li class="fp-step" data-fp-step="wallet">
+            <span class="fp-step-icon" aria-hidden="true">👛</span>
+            <span class="fp-step-label">Connect on Base</span>
+            <span class="fp-state" data-fp-state></span>
+            <button type="button" class="fp-icon-btn" data-fp-info aria-controls="fp-info-wallet" aria-expanded="false" aria-label="How to connect">ⓘ</button>
+            <ol id="fp-info-wallet" class="fp-info" hidden><li>🦊 Header → <strong>Connect wallet</strong></li><li>⛓️ Choose <strong>Base</strong></li><li>↻ Come back here</li></ol>
+          </li>
+          <li class="fp-step" data-fp-step="publish">
+            <img class="fp-step-icon" src="assets/ipfs-logo.png" alt="" width="24" height="24">
+            <span class="fp-step-label">Publish creator &amp; project</span>
+            <span class="fp-state" data-fp-state></span>
+            <button type="button" class="fp-icon-btn" data-fp-info aria-controls="fp-info-publish" aria-expanded="false" aria-label="How to publish">ⓘ</button>
+            <ol id="fp-info-publish" class="fp-info" hidden><li>🌱 Open <strong>My creator</strong></li><li>🖼️ Add a project with artwork (and ENS if you have one)</li><li>✍️ Sign · free, no gas</li><li>📌 It pins to IPFS and appears on the map</li></ol>
+            <div class="fp-step-body"><button type="button" class="toolbar-btn" data-creator-open>🌱 My creator</button><a data-fp-record hidden target="_blank" rel="noopener noreferrer">📌 IPFS record ↗</a></div>
+          </li>
+          <li class="fp-step" data-fp-step="join">
+            <span class="fp-step-icon" aria-hidden="true">🤝</span>
+            <span class="fp-step-label">Join the campaign</span>
+            <span class="fp-state" data-fp-state></span>
+            <button type="button" class="fp-icon-btn" data-fp-info aria-controls="fp-info-join" aria-expanded="false" aria-label="Campaign terms">ⓘ</button>
+            <div id="fp-info-join" class="fp-info" hidden><p data-participant-terms></p></div>
+            <div class="fp-step-body">
+              <label class="fp-compact">🗓️<span class="sr-only">Published campaign</span><select name="campaignId" required></select></label>
+              <label class="fp-check"><input type="checkbox" name="acceptTerms"> I accept the terms (ⓘ)</label>
+              <button type="submit" value="join" class="toolbar-btn">✍️ Sign &amp; join</button>
+            </div>
+          </li>
+          <li class="fp-step" data-fp-step="approve">
+            <span class="fp-step-icon" aria-hidden="true">⚸</span>
+            <span class="fp-step-label">Steward approval</span>
+            <span class="fp-state" data-fp-state></span>
+            <button type="button" class="fp-icon-btn" data-fp-info aria-controls="fp-info-approve" aria-expanded="false" aria-label="About approval">ⓘ</button>
+            <ol id="fp-info-approve" class="fp-info" hidden><li>👀 A steward checks your signed project</li><li>⚸ They approve it on the creator minter</li><li>✦ Then minting unlocks for that project only</li></ol>
+          </li>
+          <li class="fp-step" data-fp-step="mint">
+            <span class="fp-step-icon" aria-hidden="true">✦</span>
+            <span class="fp-step-label">Mint &amp; list</span>
+            <span class="fp-state" data-fp-state></span>
+            <button type="button" class="fp-icon-btn" data-fp-info aria-controls="fp-info-mint" aria-expanded="false" aria-label="How to mint and list">ⓘ</button>
+            <ol id="fp-info-mint" class="fp-info" hidden><li>🖼️ Pick your project</li><li>✦ Open Studio · review art and terms</li><li>🦊 Confirm mint, then 🏷️ list for sale</li><li>↩️ Studio returns your receipts here</li></ol>
+            <div class="fp-step-body">
+              <div class="fp-projects" data-fp-projects role="group" aria-label="My published projects"></div>
+              <label class="fp-compact">🔑<span class="sr-only">Project key</span><input name="projectKey" maxlength="50" pattern="[a-zA-Z0-9_-]{1,50}" placeholder="project key"></label>
+              <button type="button" class="toolbar-btn" data-open-studio>✦ Open Studio ↗</button>
+            </div>
+          </li>
+          <li class="fp-step" data-fp-step="claim">
+            <span class="fp-step-icon" aria-hidden="true">🎁</span>
+            <span class="fp-step-label">Claim your reward</span>
+            <span class="fp-state" data-fp-state></span>
+            <button type="button" class="fp-icon-btn" data-fp-info aria-controls="fp-info-claim" aria-expanded="false" aria-label="How to claim">ⓘ</button>
+            <ol id="fp-info-claim" class="fp-info" hidden><li>🧾 Paste the mint tx and listing # (Studio fills these)</li><li>✍️ Sign · free</li><li>👀 A steward verifies on Base, then pays</li></ol>
+            <div class="fp-step-body">
+              <label class="fp-compact">🧾<span class="sr-only">Supporter mint transaction</span><input name="mintTxHash" maxlength="66" placeholder="mint tx 0x…"></label>
+              <label class="fp-compact">🏷️<span class="sr-only">Active seller listing ID</span><input name="listingId" inputmode="numeric" pattern="0|[1-9][0-9]*" placeholder="listing #"></label>
+              <button type="submit" value="claim" class="toolbar-btn">✍️ Submit for review</button>
+            </div>
+          </li>
+        </ol>
       </form>
-      <p data-campaign-status role="status" aria-live="polite">Loading campaign configuration.</p>
-      <p data-participant-results aria-live="polite"></p>
+      <p class="fp-status" data-campaign-status role="status" aria-live="polite">Loading campaign configuration.</p>
+      <p class="fp-results" data-participant-results aria-live="polite"></p>
     </dialog>
 
     <dialog id="canopy-creator-dcal" class="dbcal-dialog canopy-dcal-dialog" aria-labelledby="canopy-creator-dcal-title">

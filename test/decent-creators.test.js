@@ -70,6 +70,25 @@ test('First Project drafts reject out-of-order UTC dates', async () => {
   const { firstProjectDraft } = await import('../scripts/first-project-campaigns.mjs');
   assert.throws(() => firstProjectDraft('2026-10-08T12:00:00Z', '2026-10-07T12:00:00Z', '2026-10-09T12:00:00Z'), /out of order/);
 });
+test('First Project shows every promised reward asset and Supporter NFT', async () => {
+  const { rewardChips } = await import('../scripts/first-project-campaigns.mjs');
+  const chips = rewardChips({ asset: 'usdc', rewardUnits: '5000000',
+    extraRewards: [{ asset: 'ommm', rewardUnits: '100000000000000000000' }, { asset: 'eth', rewardUnits: '500000000000000' }, { asset: 'doge', rewardUnits: '1' }],
+    supporterRewards: [{ chainId: 8453, contract: '0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b', tokenId: '75', quantity: 1 }] });
+  assert.deepEqual(chips.map(c => `${c.icon} ${c.label}`), ['💵 5 USDC', '🕉 100 Ommm', 'Ξ 0.0005 ETH', '✦ Supporter #75']);
+  assert.match(chips[3].href, /basescan\.org\/token\/0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b\?a=75$/);
+  assert.deepEqual(rewardChips(null, '5'), [{ kind: 'usdc', icon: '💵', label: '5 USDC', proposed: true }]);
+});
+test('First Project journey marks the next step and an unlaunched minter', async () => {
+  const { journeySteps } = await import('../scripts/first-project-campaigns.mjs');
+  const states = facts => Object.fromEntries(journeySteps(facts).map(s => [s.id, s.state]));
+  assert.deepEqual(states({}), { wallet: 'current', publish: 'todo', join: 'todo', approve: 'todo', mint: 'todo', claim: 'todo' });
+  assert.equal(states({ connected: true, published: true, joined: true, approved: null }).approve, 'waiting');
+  assert.equal(states({ connected: true, published: true, joined: true, approved: false }).approve, 'current');
+  const claimed = journeySteps({ connected: true, published: true, joined: true, approved: true, claim: { status: 'submitted' } });
+  assert.ok(claimed.every(s => s.state === 'done'));
+  assert.equal(claimed.at(-1).detail, 'submitted');
+});
 test('consent, URLs, amounts, limits and dates are enforced', () => {
   assert.throws(() => record({ consent: false }), /consent/);
   assert.throws(() => record({ website: 'javascript:alert(1)' }), /HTTPS/);

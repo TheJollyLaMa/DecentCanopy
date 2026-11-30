@@ -40,6 +40,47 @@ export function studioProjectLink(wallet, key, campaignId = '') {
   if (campaignId) url.searchParams.set('canopyCampaign', campaignId);
   return url.href;
 }
+// Same asset ids, symbols and icons as Busking's promotions model (USDC, ETH, shared Base Ommm v1).
+export const REWARD_ASSETS = Object.freeze({
+  usdc: Object.freeze({ id: 'usdc', symbol: 'USDC', icon: '💵', decimals: 6 }),
+  eth: Object.freeze({ id: 'eth', symbol: 'ETH', icon: 'Ξ', decimals: 18 }),
+  ommm: Object.freeze({ id: 'ommm', symbol: 'Ommm', icon: '🕉', decimals: 18 }),
+});
+export function formatRewardUnits(units, assetId) {
+  const asset = REWARD_ASSETS[assetId];
+  if (!asset || !/^\d{1,78}$/.test(String(units ?? ''))) return null;
+  const value = BigInt(units), scale = 10n ** BigInt(asset.decimals);
+  const fraction = String(value % scale).padStart(asset.decimals, '0').slice(0, 6).replace(/0+$/, '');
+  return `${(value / scale).toLocaleString('en-US')}${fraction ? `.${fraction}` : ''} ${asset.symbol}`;
+}
+// Every promised reward a campaign carries: primary asset, extra asset bonuses and Supporter NFTs.
+export function rewardChips(campaign, fallbackUSDC = '') {
+  if (!campaign) return fallbackUSDC ? [{ kind: 'usdc', icon: '💵', label: `${fallbackUSDC} USDC`, proposed: true }] : [];
+  const chips = [];
+  const add = (assetId, units) => {
+    const label = formatRewardUnits(units, assetId);
+    if (label && BigInt(units) > 0n) chips.push({ kind: assetId, icon: REWARD_ASSETS[assetId].icon, label });
+  };
+  add(campaign.asset || 'usdc', campaign.rewardUnits);
+  for (const extra of Array.isArray(campaign.extraRewards) ? campaign.extraRewards : []) add(extra?.asset, extra?.rewardUnits);
+  for (const token of Array.isArray(campaign.supporterRewards) ? campaign.supporterRewards : []) {
+    if (/^0x[0-9a-f]{40}$/i.test(token?.contract || '') && /^\d{1,78}$/.test(token?.tokenId || '')) {
+      chips.push({ kind: 'supporter', icon: '✦', label: `Supporter #${token.tokenId}${Number(token.quantity) > 1 ? ` ×${token.quantity}` : ''}`,
+        href: `https://basescan.org/token/${token.contract}?a=${token.tokenId}` });
+    }
+  }
+  return chips;
+}
+const STEP_ORDER = ['wallet', 'publish', 'join', 'approve', 'mint', 'claim'];
+// approved: true, false, or null when the creator minter is not live/readable yet.
+export function journeySteps({ connected, published, joined, approved, minted, claim } = {}) {
+  const done = { wallet: !!connected, publish: !!published, join: !!joined, approve: approved === true,
+    mint: !!minted || !!claim, claim: !!claim };
+  const current = STEP_ORDER.find(id => !done[id]) || null;
+  return STEP_ORDER.map(id => ({ id,
+    state: done[id] ? 'done' : id === 'approve' && approved === null && done.join ? 'waiting' : id === current ? 'current' : 'todo',
+    detail: id === 'claim' && claim ? claim.status : '' }));
+}
 export async function mountFirstProject(admin, dialog) {
   let state, busy = false, owner, settings, config;
   const status = admin.querySelector('[data-campaign-status]');
@@ -96,6 +137,93 @@ export async function mountFirstProject(admin, dialog) {
     finally { busy = false; for (const root of [admin, dialog]) { root.removeAttribute('aria-busy'); root.inert = false; } }
   }
   const campaigns = () => (state?.campaigns || []).filter(c => c.application === 'decentcanopy');
+  let creatorIndex = null, approval = { key: '', value: null, pending: false }, bannerFor = '';
+  const BASE_RPC = 'https://mainnet.base.org';
+  const short = address => `${address.slice(0, 6)}…${address.slice(-4)}`;
+  const picture = value => { try { return window.DecentCreatorImages?.imageUrl(value) || ''; } catch { return ''; } };
+  const myEntry = () => {
+    const address = window.decentCanopyWallet?.address?.toLowerCase();
+    return address ? creatorIndex?.creators?.find(c => c.record?.wallet?.toLowerCase() === address) || null : null;
+  };
+  async function loadCreators() {
+    try { creatorIndex = await json('data/decent-creators.json'); }
+    catch (error) { console.warn('[Canopy First Project creators]', error); }
+    renderJourney();
+  }
+  // null = creator minter not configured; undefined = checking; boolean = on-chain answer.
+  function approvalFor(wallet, key) {
+    if (!window.ethers?.isAddress(config?.minterAddress || '')) return null;
+    if (!wallet || !key) return false;
+    const cacheKey = `${wallet}:${key}`.toLowerCase();
+    if (approval.key === cacheKey) return approval.pending ? undefined : approval.value;
+    approval = { key: cacheKey, value: null, pending: true };
+    (async () => {
+      const provider = new window.ethers.JsonRpcProvider(BASE_RPC, 8453, { staticNetwork: true });
+      try {
+        const minter = new window.ethers.Contract(config.minterAddress, ['function isCreatorProjectApproved(address,bytes32) view returns(bool)'], provider);
+        const value = await minter.isCreatorProjectApproved(wallet, window.ethers.id(creatorProjectId(wallet, key)));
+        if (approval.key === cacheKey) approval = { key: cacheKey, value, pending: false };
+      } catch (error) {
+        console.warn('[Canopy First Project approval]', error);
+        if (approval.key === cacheKey) approval = { key: cacheKey, value: null, pending: false };
+      } finally { provider.destroy(); renderJourney(); }
+    })();
+    return undefined;
+  }
+  function setBanner(project, wallet) {
+    const banner = dialog.querySelector('[data-fp-banner]');
+    const id = project ? `${wallet}:${project.key}` : '';
+    if (bannerFor === id) return;
+    bannerFor = id;
+    const art = project?.image ? picture(project.image) : '';
+    banner.style.setProperty('--fp-banner', art ? `url("${art}")` : 'none');
+    const ens = project && window.DecentENS?.nameFor(wallet, project);
+    if (!ens) return;
+    window.DecentENS.artworkProfile(ens).then(profile => {
+      if (bannerFor !== id) return;
+      if (profile.header) banner.style.setProperty('--fp-banner', `url("${profile.header}")`);
+      const avatar = dialog.querySelector('[data-fp-avatar]');
+      if (profile.avatar && !avatar.querySelector('img')) avatar.innerHTML = `<img src="${escape(profile.avatar)}" alt="" referrerpolicy="no-referrer">`;
+    }).catch(error => console.warn('[Canopy First Project ENS]', error));
+  }
+  function renderJourney() {
+    const w = window.decentCanopyWallet, connected = !!w?.address && w.chainId === 8453;
+    const entry = connected ? myEntry() : null, record = entry?.record;
+    const form = dialog.querySelector('[data-participant-form]');
+    const key = form.elements.projectKey.value.trim();
+    const project = record?.projects?.find(p => p.key === key) || null;
+    const avatarUrl = record?.avatar ? picture(record.avatar) : '';
+    dialog.querySelector('[data-fp-avatar]').innerHTML = avatarUrl ? `<img src="${escape(avatarUrl)}" alt="" referrerpolicy="no-referrer">` : '🌱';
+    dialog.querySelector('[data-fp-who]').textContent = connected ? `${record ? record.name : '🌱 New creator'} · ${short(w.address)}${project ? ` · 🖼️ ${project.name}` : ''}`
+      : w?.address ? '⛓️ Switch your wallet to Base' : '👛 Connect a Base wallet to begin';
+    setBanner(project, w?.address?.toLowerCase());
+    const recordLink = dialog.querySelector('[data-fp-record]');
+    recordLink.hidden = !entry?.cid;
+    if (entry?.cid) recordLink.href = `https://gateway.pinata.cloud/ipfs/${encodeURIComponent(entry.cid)}`;
+    dialog.querySelector('[data-fp-projects]').innerHTML = (record?.projects || []).map(p => {
+      const art = p.image ? picture(p.image) : '', ens = window.DecentENS?.nameFor(record.wallet, p) || '';
+      return `<button type="button" class="fp-project" data-fp-project="${escape(p.key)}" aria-pressed="${p.key === key}">
+        ${art ? `<img src="${escape(art)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<span aria-hidden="true">🌱</span>'}
+        <span>${escape(p.name)}${ens ? `<small>${escape(ens)}</small>` : ''}</span></button>`;
+    }).join('') || (connected && creatorIndex ? '<p class="fp-muted">🌱 Publish a project first</p>' : '');
+    const campaign = campaigns().find(c => c.id === form.elements.campaignId.value);
+    const address = w?.address?.toLowerCase();
+    const joined = !!campaign && (state?.members || []).some(m => m.campaignId === campaign.id && m.wallet === address);
+    const claim = (state?.claims || []).find(c => c.application === 'decentcanopy' && c.wallet === address && (!campaign || c.campaignId === campaign.id));
+    const approved = connected && project ? approvalFor(address, key) : window.ethers?.isAddress(config?.minterAddress || '') ? false : null;
+    const steps = journeySteps({ connected, published: !!record?.projects?.length, joined, approved: approved ?? null,
+      minted: /^0x[0-9a-f]{64}$/i.test(form.elements.mintTxHash.value.trim()), claim });
+    const marks = { done: '✓', current: '➜', waiting: '⏳', todo: '' };
+    for (const step of steps) {
+      const row = dialog.querySelector(`[data-fp-step="${step.id}"]`);
+      row.dataset.state = step.state;
+      if (step.state === 'current') row.setAttribute('aria-current', 'step'); else row.removeAttribute('aria-current');
+      const note = step.id === 'approve' && approved === null ? '🔒 not live yet' : step.id === 'approve' && approved === undefined ? '…' : step.detail;
+      row.querySelector('[data-fp-state]').textContent = `${marks[step.state]}${note ? ` ${note}` : ''}`;
+    }
+    dialog.querySelector('[data-fp-rewards]').innerHTML = rewardChips(campaign, config?.rewardUSDC).map(chip =>
+      `<li class="fp-reward" data-kind="${escape(chip.kind)}">${chip.href ? `<a href="${escape(chip.href)}" target="_blank" rel="noopener noreferrer">` : ''}<span aria-hidden="true">${escape(chip.icon)}</span> ${escape(chip.label)}${chip.proposed ? ' <small>proposed</small>' : ''}${chip.href ? '</a>' : ''}</li>`).join('');
+  }
   function render() {
     window.dispatchEvent(new CustomEvent('decentcanopy:first-project-campaigns', { detail: campaigns() }));
     const options = campaigns().filter(c => !['draft', 'archived'].includes(c.status));
@@ -139,7 +267,8 @@ export async function mountFirstProject(admin, dialog) {
     dialog.querySelector('[data-participant-terms]').textContent = campaign?.terms || 'No published First Project offer is available. Drafts are not funded promises.';
     dialog.querySelector('[data-participant-results]').textContent = (state?.claims || []).filter(c =>
       c.application === 'decentcanopy' && c.wallet === window.decentCanopyWallet?.address?.toLowerCase())
-      .map(c => `${c.status}: ${c.qualification.projectId}${c.txHash ? ` · ${c.txHash}` : ''}`).join('\n');
+      .map(c => `🧾 ${c.status}: ${c.qualification.projectId}${c.txHash ? ` · ${c.txHash}` : ''}`).join('\n');
+    renderJourney();
   }
   function edit(campaign) {
     const form = admin.querySelector('[data-campaign-editor]');
@@ -178,21 +307,26 @@ export async function mountFirstProject(admin, dialog) {
   async function approveProject() {
       const form = admin.querySelector('[data-project-approval]'), w = await wallet();
       if (w.address.toLowerCase() !== owner.toLowerCase() || !form.elements.reviewed.checked) throw new Error('The steward must review this creator and published project before authorizing minting');
-      const collection = config.collectionAddress;
-      if (!window.ethers.isAddress(collection) || state?.features?.supporterContracts?.collectionAddress !== collection.toLowerCase()) {
-        throw new Error('Configure the verified creator collection v0.4 first; do not use the legacy Agency collection');
+      const { collectionAddress: collection, minterAddress } = config;
+      const deployed = state?.features?.supporterContracts;
+      if (![collection, minterAddress].every(a => window.ethers.isAddress(a)) ||
+          deployed?.collectionAddress !== collection.toLowerCase() || deployed?.minterAddress !== minterAddress.toLowerCase()) {
+        throw new Error('Configure the deployed creator-minter sidecar and Base Supporter collection v0.2 (matching the campaign worker) first');
       }
       const creator = form.elements.creatorWallet.value.trim(), key = form.elements.projectKey.value.trim();
       const { record, sourceRevision } = await loadPublishedCreator(creator);
       if (!record.projects.some(p => p.key === key)) throw new Error('Project is missing from the current signed public creator profile');
       const editionLimit = form.elements.editionLimit.value;
       if (!/^[1-9]\d{0,19}$/.test(editionLimit) || BigInt(editionLimit) >= 2n ** 64n) throw new Error('Enter a positive uint64 edition allowance');
-      const nft = new w.ethers.Contract(collection, [
+      // Creator roles and project approvals live on the sidecar; the v0.2 collection only grants the sidecar its minter role.
+      const nft = new w.ethers.Contract(minterAddress, [
+        'function collection() view returns(address)',
         'function hasRole(bytes32,address) view returns(bool)', 'function authorizeCreator(address,uint64)',
         'function isCreatorProjectApproved(address,bytes32) view returns(bool)',
         'function setCreatorProjectApproval(address,string,bool)',
       ], w.signer);
-      if (!await nft.hasRole(w.ethers.ZeroHash, w.address)) throw new Error('Creator collection administrator role required');
+      if ((await nft.collection()).toLowerCase() !== collection.toLowerCase()) throw new Error('Creator minter points at a different collection');
+      if (!await nft.hasRole(w.ethers.ZeroHash, w.address)) throw new Error('Creator-minter administrator role required');
       const projectId = creatorProjectId(creator, key);
       if (!confirm(`Authorize ${record.name} / ${projectId} for Supporter minting?\nPublic source ${sourceRevision}.\nNew creator edition allowance ${editionLimit}; existing creator allowances and lifetime project counts are preserved.\nCreator authorization and project approval are separate wallet transactions.`)) return;
       if (!await nft.hasRole(w.ethers.id('CREATOR_ROLE'), creator)) {
@@ -274,11 +408,28 @@ export async function mountFirstProject(admin, dialog) {
     catch (error) { notice(error.message); }
   });
   const refresh = () => guard(async () => {
+    void loadCreators();
     state = await request();
     render();
     if (window.decentCanopyWallet?.address) await command({ action: 'view' });
     notice('Campaign records loaded. Review signed terms before joining; no reward is automatic.');
   });
+  // ⓘ buttons reveal their short step-by-step help in place.
+  for (const root of [admin, dialog]) root.addEventListener('click', event => {
+    const info = event.target.closest('[data-fp-info]');
+    if (!info) return;
+    const panel = document.getElementById(info.getAttribute('aria-controls'));
+    if (!panel) return;
+    panel.hidden = !panel.hidden;
+    info.setAttribute('aria-expanded', String(!panel.hidden));
+  });
+  dialog.querySelector('[data-fp-projects]').addEventListener('click', event => {
+    const chip = event.target.closest('[data-fp-project]');
+    if (!chip) return;
+    dialog.querySelector('[name="projectKey"]').value = chip.dataset.fpProject;
+    renderJourney();
+  });
+  dialog.querySelector('[data-participant-form]').addEventListener('input', () => renderJourney());
   document.querySelectorAll('[data-first-project-open]').forEach(button => button.addEventListener('click', () => { dialog.showModal(); void refresh(); }));
   for (const root of [admin, dialog]) root.querySelector('[data-campaign-refresh]').addEventListener('click', refresh);
   dialog.querySelector('[data-campaign-close]').addEventListener('click', () => dialog.close());
