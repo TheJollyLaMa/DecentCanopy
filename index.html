@@ -36,6 +36,7 @@
     <link rel="stylesheet" href="styles/creators.css" />
     <link rel="stylesheet" href="styles/first-project.css" />
   <link rel="stylesheet" href="styles/supporter-dnfts.css" />
+    <link rel="stylesheet" href="styles/canopy-dcal.css" />
   </head>
   <body>
     <header class="decent-head" aria-label="DecentCanopy header">
@@ -53,6 +54,18 @@
             <span>IPFS</span>
             <span id="ipfs-state-label" class="orb-state">checking</span>
           </span>
+        </div>
+        <div class="ankh-grove-wrap ankh-left" data-ankh-menu>
+          <button class="ankh-grove" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="ankh-menu-left" aria-label="Steward menu">
+            <span class="ankh-tree ankh-tree-a" aria-hidden="true">🌲</span>
+            <span class="ankh-tree ankh-tree-b" aria-hidden="true">🌳</span>
+            <span class="ankh-tree ankh-tree-c" aria-hidden="true">🌴</span>
+            <span class="ankh-coin" aria-hidden="true">☥</span>
+          </button>
+          <ul id="ankh-menu-left" class="ankh-menu" role="menu" aria-label="Steward menu" hidden>
+            <li role="none"><button type="button" role="menuitem" data-open-admin-dcal data-admin-gated="Schedule community events and promotional campaigns" aria-disabled="true">⚸ 🗓️ Admin DCal ⨘ 🜐</button></li>
+            <li role="none"><button type="button" role="menuitem" data-ankh-proxy="admin-tree-button">🔑 Admin workspace</button></li>
+          </ul>
         </div>
       </div>
       <div class="decent-head-brand">
@@ -91,6 +104,19 @@
         <span class="canopy-critter critter-owl">🦉</span>
       </div>
       <div class="decent-head-right">
+        <div class="ankh-grove-wrap ankh-right" data-ankh-menu>
+          <button class="ankh-grove" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="ankh-menu-right" aria-label="Creator menu">
+            <span class="ankh-tree ankh-tree-a" aria-hidden="true">🌴</span>
+            <span class="ankh-tree ankh-tree-b" aria-hidden="true">🌳</span>
+            <span class="ankh-tree ankh-tree-c" aria-hidden="true">🌲</span>
+            <span class="ankh-coin" aria-hidden="true">☥</span>
+          </button>
+          <ul id="ankh-menu-right" class="ankh-menu" role="menu" aria-label="Creator menu" hidden>
+            <li role="none"><button type="button" role="menuitem" data-open-creator-dcal>☿🗓️ DCal ⨘ 🜐</button></li>
+            <li role="none"><button type="button" role="menuitem" data-first-project-open>✦ First Project</button></li>
+            <li role="none"><button type="button" role="menuitem" data-creator-open>🌱 My creator</button></li>
+          </ul>
+        </div>
         <div class="header-control-dock wallet-dock">
           <span class="dock-tree dock-tree-one" aria-hidden="true">🌳</span>
           <span class="dock-tree dock-tree-two" aria-hidden="true">🌲</span>
@@ -765,11 +791,7 @@
         <button type="button" class="toolbar-btn" data-first-project-draft>First Project · prepare editable draft</button>
         <button type="button" class="toolbar-btn" data-campaign-funding>Prepare $60 allocation controls</button>
         <button type="button" class="toolbar-btn" data-campaign-refresh>Refresh campaigns</button>
-        <label>Calendar month · UTC <input type="month" name="campaignMonth" required></label>
-        <div class="first-project-dcal" aria-label="Community campaign calendar, UTC">
-          <div class="first-project-weekdays" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
-          <div data-dcal-days class="first-project-days"></div>
-        </div>
+        <button type="button" class="toolbar-btn" data-open-admin-dcal data-admin-gated="Schedule community events and promotional campaigns" aria-disabled="true">⚸ 🗓️ Open Admin DCal</button>
         <form data-campaign-editor class="admin-form" hidden>
           <label>Draft title<input name="title" maxlength="100" required></label>
           <label>Opens · UTC<input type="datetime-local" name="startsAt" required></label>
@@ -870,6 +892,75 @@
       <p data-participant-results aria-live="polite"></p>
     </dialog>
 
+    <dialog id="canopy-creator-dcal" class="dbcal-dialog canopy-dcal-dialog" aria-labelledby="canopy-creator-dcal-title">
+      <header class="dbcal-head">
+        <span aria-hidden="true"></span>
+        <h2 id="canopy-creator-dcal-title">☿🗓️ DecentCanopy, DecentCalendar ⨘ 🜐</h2>
+        <button type="button" class="dbcal-close" data-dcal-close aria-label="Close the community calendar">✕</button>
+      </header>
+      <div class="dbcal-clockbar">
+        <span aria-hidden="true"></span>
+        <time data-dcal-clock></time>
+        <span class="dbcal-clock-actions">
+          <button type="button" class="dbcal-icon" data-dcal-refresh aria-label="Refresh the community calendar">↻</button>
+          <button type="button" class="dbcal-icon" data-dcal-info aria-controls="canopy-creator-dcal-about" aria-expanded="false" aria-label="About this calendar">ⓘ</button>
+        </span>
+      </div>
+      <div id="canopy-creator-dcal-about" class="dbcal-about" hidden>
+        <p>🌳 Canopy stewards schedule <strong>✦ promotional campaigns</strong> and <strong>☿ community events</strong> here. Open an entry to see what it asks, what it offers and how to join.</p>
+        <p>📅 All times are UTC. <em>Tentative</em> entries are placeholders whose dates may move. A campaign pays only once a Base receipt exists; nothing here is a guarantee.</p>
+      </div>
+      <p class="dbcal-status" data-dcal-status role="status" aria-live="polite">Loading the community calendar…</p>
+      <section data-dcal-widget aria-label="Community calendar"></section>
+    </dialog>
+
+    <dialog id="canopy-admin-dcal" class="dbcal-dialog canopy-dcal-dialog is-admin" aria-labelledby="canopy-admin-dcal-title">
+      <header class="dbcal-head">
+        <div class="dbcal-admin-title">
+          <h2 id="canopy-admin-dcal-title">☿ Admin Community Calendar</h2>
+          <button type="button" class="dbcal-icon" data-dcal-refresh aria-label="Refresh the published calendar">↻</button>
+          <p>Build your season. Drop a promotional campaign or community event onto the calendar.</p>
+        </div>
+        <time data-dcal-clock class="dbcal-admin-clock"></time>
+        <div class="dbcal-admin-wallet">
+          <span data-dcal-wallet>Not connected</span>
+          <button type="button" class="dbcal-icon" data-dcal-info aria-controls="canopy-admin-dcal-about" aria-expanded="false" aria-label="How Admin DCal publishes">ⓘ</button>
+          <button type="button" class="dbcal-close" data-dcal-close aria-label="Close Admin DCal">✕</button>
+        </div>
+      </header>
+      <div id="canopy-admin-dcal-about" class="dbcal-about" hidden>
+        <p>① Choose a preset chip and drop it on a day (or click a day number) · ② adjust it in the editor and Save · ③ Export or Copy the calendar · ④ commit <code>data/community-calendar.json</code> through a reviewed pull request.</p>
+        <p>Saves stay in this browser until published. Drafts never show publicly; tentative, scheduled and cancelled entries do. Signed First Project offers appear as a read-only layer; prepare them from an entry with “✦ Prepare signed worker offer”.</p>
+      </div>
+      <div class="dbcal-admin-toolbar">
+        <div data-dcal-palette class="dcal-palette" aria-label="Calendar presets"></div>
+        <button type="button" class="toolbar-btn" data-dcal-export data-dcal-admin-only disabled>⇩ Export JSON</button>
+        <button type="button" class="toolbar-btn" data-dcal-copy data-dcal-admin-only disabled>⧉ Copy JSON</button>
+        <button type="button" class="toolbar-btn" data-dcal-clear-local hidden>Copy &amp; clear unreadable local edits</button>
+      </div>
+      <p class="dbcal-status" data-dcal-status role="status" aria-live="polite">Loading…</p>
+      <section data-dcal-widget aria-label="Admin calendar"></section>
+      <dialog class="dbcal-popup dbcal-editor" data-dcal-editor-dialog aria-labelledby="canopy-dcal-editor-title">
+        <form data-dcal-editor class="admin-form">
+          <h3 id="canopy-dcal-editor-title" data-dcal-editor-title>Propose an entry</h3>
+          <p data-dcal-template-note class="dbcal-callout" hidden>✦ First Project: $5 Base USDC each · first 12 reviewed creators · $60 from decentcanopy-promotionals. Economics are fixed; only dates and copy change here.</p>
+          <label>Kind<select name="kind"><option value="campaign">✦ Promotional campaign</option><option value="event">☿ Community event</option></select></label>
+          <label>Title<input name="title" maxlength="100" required></label>
+          <label>Status<select name="status"><option value="draft">Draft · admin only</option><option value="tentative">Tentative · public, dates may move</option><option value="published">Scheduled · public</option><option value="cancelled">Cancelled · public</option></select></label>
+          <label>Starts · UTC<input type="datetime-local" name="startUtc" required></label>
+          <label>Ends · UTC<input type="datetime-local" name="endUtc" required></label>
+          <label data-dcal-claim>Reward claim deadline · UTC<input type="datetime-local" name="claimDeadlineUtc"></label>
+          <label>Description<textarea name="description" maxlength="1200" rows="4"></textarea></label>
+          <label>Link (optional HTTPS)<input type="url" name="link" placeholder="https://…"></label>
+          <p data-dcal-editor-status class="dbcal-status" role="status" aria-live="polite"></p>
+          <div class="dbcal-editor-actions">
+            <button type="button" class="toolbar-btn" data-dcal-cancel>Cancel</button>
+            <button type="submit" class="toolbar-btn" data-dcal-admin-only disabled>Save in this browser</button>
+          </div>
+        </form>
+      </dialog>
+    </dialog>
+
     <script src="https://cdn.jsdelivr.net/npm/ethers@6.14.4/dist/ethers.umd.min.js"></script>
     <script src="scripts/decent-head.js"></script>
     <script src="scripts/canopy-radio.js"></script>
@@ -923,6 +1014,7 @@
     <script src="scripts/community-rewards-ui.js"></script>
     <script type="module" src="scripts/canopy-ipfs-ui.mjs"></script>
     <script type="module" src="scripts/first-project-campaigns.mjs"></script>
+    <script type="module" src="scripts/canopy-dcal.mjs"></script>
     <script type="module" src="scripts/project-supporter-sales.mjs"></script>
   </body>
 </html>

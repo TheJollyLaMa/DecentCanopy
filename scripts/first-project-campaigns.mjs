@@ -40,21 +40,10 @@ export function studioProjectLink(wallet, key, campaignId = '') {
   if (campaignId) url.searchParams.set('canopyCampaign', campaignId);
   return url.href;
 }
-export function calendarMonth(month) {
-  if (!/^\d{4}-\d{2}$/.test(month)) throw new Error('Choose a calendar month');
-  const first = new Date(`${month}-01T00:00:00Z`);
-  if (!Number.isFinite(first.getTime()) || first.toISOString().slice(0, 7) !== month) throw new Error('Invalid calendar month');
-  const last = new Date(first);
-  last.setUTCMonth(last.getUTCMonth() + 1, 0);
-  const days = last.getUTCDate();
-  return { offset: first.getUTCDay(), dates: Array.from({ length: days }, (_, i) => `${month}-${String(i + 1).padStart(2, '0')}`) };
-}
-
 export async function mountFirstProject(admin, dialog) {
   let state, busy = false, owner, settings, config;
   const status = admin.querySelector('[data-campaign-status]');
   const participantStatus = dialog.querySelector('[data-campaign-status]');
-  admin.querySelector('[name="campaignMonth"]').value = new Date().toISOString().slice(0, 7);
   const notice = message => { status.textContent = participantStatus.textContent = message; };
   const json = async url => {
     const response = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(20000) });
@@ -108,12 +97,7 @@ export async function mountFirstProject(admin, dialog) {
   }
   const campaigns = () => (state?.campaigns || []).filter(c => c.application === 'decentcanopy');
   function render() {
-    const month = admin.querySelector('[name="campaignMonth"]').value;
-    const { offset, dates } = calendarMonth(month);
-    admin.querySelector('[data-dcal-days]').innerHTML = `${'<span></span>'.repeat(offset)}${dates.map(date => {
-      const offers = campaigns().filter(c => date >= c.startsAt.slice(0, 10) && date <= c.endsAt.slice(0, 10));
-      return `<button type="button" data-campaign-date="${date}" aria-label="${date}${offers.length ? ': campaign window' : ''}">${date.slice(-2)}${offers.map(c => `<small>${escape(c.title)} · ${escape(c.status)}</small>`).join('')}</button>`;
-    }).join('')}`;
+    window.dispatchEvent(new CustomEvent('decentcanopy:first-project-campaigns', { detail: campaigns() }));
     const options = campaigns().filter(c => !['draft', 'archived'].includes(c.status));
     const selector = dialog.querySelector('[name="campaignId"]'), selected = selector.value;
     selector.innerHTML = options.map(c => `<option value="${escape(c.id)}">${escape(c.title)} · ${escape(c.status)} · ${c.remainingAwards} awards left</option>`).join('');
@@ -234,11 +218,6 @@ export async function mountFirstProject(admin, dialog) {
     const button = event.target.closest('button');
     if (!button) return;
     if (button.matches('[data-first-project-draft]')) edit();
-    if (button.dataset.campaignDate) {
-      const start = `${button.dataset.campaignDate}T12:00:00.000Z`;
-      edit({ startsAt: start, endsAt: new Date(Date.parse(start) + 7 * 86400000).toISOString(),
-        claimDeadline: new Date(Date.parse(start) + 14 * 86400000).toISOString() });
-    }
     if (button.dataset.campaignEdit) edit(campaigns().find(c => c.id === button.dataset.campaignEdit));
     if (button.matches('[data-campaign-funding]')) {
       document.getElementById('admin-fund-slug').value = FIRST_PROJECT_FUND;
@@ -304,13 +283,19 @@ export async function mountFirstProject(admin, dialog) {
   for (const root of [admin, dialog]) root.querySelector('[data-campaign-refresh]').addEventListener('click', refresh);
   dialog.querySelector('[data-campaign-close]').addEventListener('click', () => dialog.close());
   dialog.querySelector('[name="campaignId"]').addEventListener('change', () => void guard(async () => render()));
-  admin.querySelector('[name="campaignMonth"]').addEventListener('change', () => void guard(async () => render()));
+  // DCal hands a scheduled First Project entry to this signed editor; saving still requires the owner signature.
+  window.addEventListener('decentcanopy:first-project-edit', event => {
+    const { title, startsAt, endsAt, claimDeadline } = event.detail || {};
+    const panel = document.getElementById('payroll-panel');
+    if (!panel?.classList.contains('open')) document.getElementById('admin-tree-button')?.click();
+    edit({ title, startsAt, endsAt, claimDeadline });
+    notice('DCal dates loaded into an unsigned draft. Review, then sign to save; nothing is funded or published.');
+  });
   window.addEventListener('decentcanopy:wallet-change', () => { state = undefined; render(); notice('Wallet changed; refresh campaign records before continuing.'); });
   const [policy, accounts, assets] = await Promise.all([json('community-rewards.json'), json('contributor-accounts.json'), json('payroll-assets.json')]);
   config = policy.firstProject; settings = assets;
   owner = accounts.contributors?.find(c => c.role === 'owner')?.walletAddress;
   if (!window.ethers.isAddress(owner) || settings.chainId !== 8453 || !window.ethers.isAddress(settings.routerAddress)) throw new Error('First Project owner/router configuration is invalid');
-  admin.querySelector('[name="campaignMonth"]').value = new Date().toISOString().slice(0, 7);
   render();
   const linkedCampaign = new URLSearchParams(location.search).get('canopyCampaign');
   const returnParams = new URLSearchParams(location.search);

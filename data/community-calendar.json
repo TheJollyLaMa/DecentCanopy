@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "timeZone": "UTC",
+  "_comment": "Public DecentCanopy community calendar. Admin DCal exports entries for review here. Tentative, published and cancelled entries appear on the public creator calendar; drafts stay admin-only. Entries are announcements, not funding or payment promises.",
+  "entries": [
+    {
+      "id": "canopy-first-project-2026-12",
+      "kind": "campaign",
+      "template": "first-project",
+      "title": "Canopy First Project campaign",
+      "status": "tentative",
+      "startUtc": "2026-12-07T15:00:00.000Z",
+      "endUtc": "2026-12-21T15:00:00.000Z",
+      "claimDeadlineUtc": "2026-12-28T15:00:00.000Z",
+      "description": "Tentative dates for steward review. Publish your creator profile and project, receive steward approval, mint a project Supporter edition and list it for sale. A steward then reviews each reward. Not funded or open yet.",
+      "link": ""
+    },
+    {
+      "id": "dlang-voice-week-tentative",
+      "kind": "event",
+      "title": "DLang voice week",
+      "status": "tentative",
+      "startUtc": "2026-12-14T00:00:00.000Z",
+      "endUtc": "2026-12-21T00:00:00.000Z",
+      "description": "Dates TBD. Placeholder week for the admin to adjust: a community week of DLang voice practice and reviewed recordings.",
+      "link": "https://thejollylama.github.io/DLang/"
+    }
+  ]
+}

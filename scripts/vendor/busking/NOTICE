@@ -58,3 +58,13 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+dcal-core.mjs adapts generic calendar helpers from
+TheJollyLaMa/DecentBusking js/dbusk-calendar-core.mjs at commit
+f3e82ae (DecentCalendar widget and Admin DCal, PRs #518, #519 and #523).
+Copyright 2026 The Jolly LaMa (TheJollyLaMa) and A Decent Agency contributors.
+Modified for DecentCanopy: UTC days; radio, booking, receipt and personal-wallet
+layers removed. Canopy's calendar UI (scripts/canopy-dcal.mjs and
+styles/canopy-dcal.css) follows the Busking widget's structure, classes,
+preset chips, detail lines and portals at DecentBusking commit c91c0fc.
+Licensed under Apache-2.0; see LICENSE.

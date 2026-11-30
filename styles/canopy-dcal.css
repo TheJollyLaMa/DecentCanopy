@@ -1,0 +1,218 @@
+@charset "UTF-8";
+/* Canopy DCal: structure adapted from DecentBusking css/dbusk-calendar.css and
+   css/radio-programming.css (Apache-2.0, see scripts/vendor/busking/NOTICE), in Canopy's forest palette. */
+
+/* ☥ ankh groves: a glowing ankh coin ringed by trees, like the admin grove. */
+.ankh-grove-wrap { position: relative; flex: 0 0 auto; margin: 0 4px; }
+.ankh-grove {
+  position: relative; width: 46px; height: 46px; padding: 0; cursor: pointer;
+  border: 1px solid rgba(94, 234, 212, .32); border-radius: 50%;
+  background: radial-gradient(circle, rgba(16, 78, 66, .42), rgba(7, 17, 35, .16) 70%);
+  box-shadow: inset 0 0 10px rgba(34, 211, 238, .12), 0 0 12px rgba(34, 211, 238, .14);
+  transition: scale 180ms ease;
+}
+.ankh-tree { position: absolute; font-size: 13px; line-height: 1; pointer-events: none; filter: drop-shadow(0 0 3px rgba(134, 239, 172, .5)); }
+.ankh-tree-a { left: -6px; top: 18px; }
+.ankh-tree-b { left: 16px; top: -9px; }
+.ankh-tree-c { right: -6px; top: 18px; }
+.ankh-coin {
+  position: absolute; inset: 8px; display: grid; place-items: center;
+  border: 2px solid #00e5ff; border-radius: 50%; background: #040a19;
+  color: #fde68a; font: 700 17px/1 system-ui, sans-serif;
+  box-shadow: 0 0 6px #00e5ff, 0 0 12px #00ffff, 0 0 24px #7300ff;
+  animation: ankh-energy 4s ease-in-out infinite;
+}
+.ankh-coin::after { content: "✨"; position: absolute; right: -9px; top: -10px; font-size: 10px; animation: admin-grove-sparkle 1.6s ease-in-out infinite alternate; }
+.ankh-grove:hover, .ankh-grove:focus-visible, .ankh-grove[aria-expanded="true"] { scale: 1.12; outline: none; }
+.ankh-grove:focus-visible { outline: 2px solid #6ee7b7; outline-offset: 4px; }
+@keyframes ankh-energy {
+  50% { box-shadow: 0 0 10px #00e5ff, 0 0 20px #00ffff, 0 0 34px #7300ff; }
+}
+.ankh-menu {
+  position: absolute; top: calc(100% + 10px); z-index: 60; min-width: 210px; margin: 0; padding: 6px;
+  list-style: none; border: 1px solid #00e5ff; border-radius: 12px;
+  background: rgba(0, 0, 0, .88); box-shadow: 0 0 14px rgba(0, 229, 255, .35), 0 14px 40px #000a;
+}
+.ankh-left .ankh-menu { left: 0; }
+.ankh-right .ankh-menu { right: 0; }
+.ankh-menu[hidden] { display: none; }
+.ankh-menu button {
+  display: block; width: 100%; padding: 9px 12px; border: 0; border-radius: 8px; text-align: left;
+  color: #d5eee4; background: transparent; font: 600 13px/1.3 system-ui, sans-serif; cursor: pointer; white-space: nowrap;
+}
+.ankh-menu button:hover, .ankh-menu button:focus-visible { outline: none; color: #86efac; background: rgba(134, 239, 172, .12); }
+.ankh-menu button[aria-disabled="true"] { color: #7d8c99; cursor: not-allowed; }
+
+/* Dialog shells */
+.canopy-dcal-dialog {
+  box-sizing: border-box; width: min(1200px, 96vw); max-width: 96vw; max-height: 94dvh; overflow-y: auto;
+  padding: clamp(12px, 2vw, 24px); border: 1px solid #759d78; border-radius: 22px;
+  color: #eff6ec; background: radial-gradient(ellipse at top, #12321f, #0e241b 45%, #071510);
+  box-shadow: 0 24px 100px #000c, 0 0 30px rgba(134, 239, 172, .12); font: .9rem/1.45 system-ui, sans-serif;
+}
+.canopy-dcal-dialog::backdrop { background: #020a08c4; backdrop-filter: blur(6px); }
+.dbcal-head { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px; }
+.dbcal-head h2 { margin: 0; font-size: clamp(1rem, 2.2vw, 1.45rem); text-align: center; text-wrap: balance; color: #d9fbe5; text-shadow: 0 0 14px rgba(134, 239, 172, .35); }
+.dbcal-head > .dbcal-close { justify-self: end; }
+.dbcal-admin-title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; }
+.dbcal-admin-title h2 { text-align: left; }
+.dbcal-admin-title p { flex-basis: 100%; margin: 0; color: #b9d5bd; font-size: .82rem; }
+.dbcal-admin-clock { color: #b6f1dc; font: 600 .95rem system-ui; font-variant-numeric: tabular-nums; }
+.dbcal-admin-wallet { justify-self: end; display: flex; align-items: center; gap: 8px; color: #c4dcc6; font-size: .8rem; font-variant-numeric: tabular-nums; }
+.dbcal-clockbar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; margin: 16px 0 8px; }
+.dbcal-clockbar time { grid-column: 2; color: #b6f1dc; font: 600 .95rem system-ui; font-variant-numeric: tabular-nums; }
+.dbcal-clock-actions { grid-column: 3; display: flex; align-items: center; gap: 8px; padding-left: 8px; }
+.canopy-dcal-dialog .dbcal-icon, .canopy-dcal-dialog .dbcal-close, .canopy-dcal .dbcal-popup > button:first-child {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 36px; min-height: 36px; padding: 4px;
+  border: 1px solid #6bada580; border-radius: 50%; color: #d7fff1; background: #193428; cursor: pointer; font-size: 1.05rem;
+}
+.canopy-dcal-dialog .dbcal-icon:hover, .canopy-dcal-dialog .dbcal-close:hover { box-shadow: 0 0 12px #86efac44; }
+.dbcal-about { margin: 8px 0; padding: 12px 16px; border-left: 3px solid #86efac; border-radius: 0 12px 12px 0; background: #86efac10; color: #d5eadb; }
+.dbcal-about p { margin: 6px 0; }
+.dbcal-status { min-height: 1.2em; margin: 8px 0; color: #c4dcc6; }
+.dbcal-status[data-tone="error"] { color: #fbbf24; }
+.dbcal-admin-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 6px; }
+.dbcal-admin-toolbar [hidden] { display: none; }
+.canopy-dcal-dialog .toolbar-btn { padding: 8px 12px; border: 1px solid #759d78; border-radius: 12px; color: #eff6ec; background: #1d3a29; font: 600 .82rem system-ui; cursor: pointer; }
+.canopy-dcal-dialog .toolbar-btn:disabled { opacity: .5; cursor: not-allowed; }
+.canopy-dcal-dialog :is(button, input, select, textarea, a, summary):focus-visible { outline: 3px solid #f2d17b; outline-offset: 2px; }
+
+/* Preset chips (Busking draggablePresetControl) */
+.dcal-palette { display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 260px; }
+.dcal-preset-control { position: relative; }
+.dcal-chip {
+  display: inline-flex; align-items: center; gap: 6px; list-style: none; padding: 8px 14px; border: 1px dashed #86efac;
+  border-radius: 999px; color: #f3fff6; background: linear-gradient(90deg, #4c2f72, #1f5a5f); cursor: grab; font-weight: 700; user-select: none;
+}
+.dcal-chip::-webkit-details-marker { display: none; }
+.dcal-chip::after { content: "▾"; opacity: .75; }
+.dcal-chip[data-kind="event"] { background: linear-gradient(90deg, #1f5a3c, #335d2a); }
+.dcal-chip:active { cursor: grabbing; }
+.dcal-preset-options { position: absolute; z-index: 10; top: calc(100% + 6px); left: 0; display: grid; gap: 4px; min-width: 220px; padding: 6px; border: 1px solid #759d78; border-radius: 12px; background: #0b1d15; box-shadow: 0 12px 30px #000a; }
+.dcal-preset-options button { padding: 8px 10px; border: 0; border-radius: 8px; text-align: left; color: #eff6ec; background: transparent; font: inherit; cursor: pointer; }
+.dcal-preset-options button[aria-pressed="true"] { background: #2b5a3b; }
+.dcal-preset-options button:hover { background: #1d3a29; }
+
+/* Calendar widget */
+.canopy-dcal { margin: 12px 0 0; padding: 14px; border: 1px solid #3f6a4c; border-radius: 20px; background: #0b1c14; font: .88rem/1.4 system-ui, sans-serif; }
+.canopy-dcal .dbcal-controls, .canopy-dcal .dbcal-options { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; margin-bottom: 12px; }
+.canopy-dcal .dbcal-controls h3 { flex: 1 1 220px; margin: 0; font-size: 1.15rem; color: #d9fbe5; }
+.canopy-dcal button, .canopy-dcal input[type=month], .canopy-dcal select, .canopy-dcal .dbcal-detail a {
+  box-sizing: border-box; padding: 8px 12px; border: 1px solid #5d8566; border-radius: 12px; color: #eff6ec; background: #1d3a29; font: inherit; cursor: pointer; text-decoration: none;
+}
+.canopy-dcal button:hover, .canopy-dcal .dbcal-detail a:hover { background: #2b5a3b; }
+.canopy-dcal :is(button, input, select, a):focus-visible, .canopy-dcal .dbcal-scroll:focus-visible { outline: 3px solid #f2d17b; outline-offset: 2px; z-index: 5; }
+.canopy-dcal .dbcal-controls [aria-pressed=true] { background: #2f6a49; border-color: #86efac; }
+.canopy-dcal .dbcal-options { justify-content: space-between; color: #b9d5bd; font-size: .8rem; }
+.canopy-dcal .dbcal-scroll { overflow: auto; max-height: 58dvh; border: 1px solid #3f6a4c; border-radius: 16px; background: #0f2419; }
+.canopy-dcal .dbcal-headings, .canopy-dcal .dbcal-days, .canopy-dcal .dbcal-bars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.canopy-dcal .dbcal-headings { position: sticky; top: 0; z-index: 4; background: #183524; }
+.canopy-dcal .dbcal-headings h4 { margin: 0; padding: 10px 4px; font-size: .78rem; text-align: center; border-right: 1px solid #3f6a4c; }
+.canopy-dcal .dbcal-headings .is-today { background: #2f6a49; color: #e3fff2; }
+.canopy-dcal .dbcal-day { position: relative; min-width: 0; min-height: 74px; padding: 4px; border-right: 1px solid #3f6a4c; border-bottom: 1px solid #3f6a4c; display: grid; align-content: start; gap: 3px; }
+.canopy-dcal .dbcal-day.is-outside { opacity: .45; }
+.canopy-dcal .dbcal-day.is-today { box-shadow: inset 0 0 0 2px #86efac66; }
+.canopy-dcal .dbcal-day.is-drop-target { background: #86efac22; box-shadow: inset 0 0 0 2px #f2d17b; }
+.canopy-dcal .dbcal-date { justify-self: start; min-width: 30px; padding: 2px 7px; border-radius: 999px; font-size: .76rem; }
+.canopy-dcal span.dbcal-date { color: #b9d5bd; }
+.canopy-dcal[data-audience="admin"] button.dbcal-date:hover { background: #86efac33; }
+.canopy-dcal .dbcal-event { position: relative; display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 5px; text-align: left; overflow: hidden; overflow-wrap: anywhere;
+  border: 1px solid #6ab88c; border-left: 3px solid #86efac; background: #234d36; font-size: .72rem; }
+.canopy-dcal .dbcal-event strong { min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.canopy-dcal .dbcal-symbol { color: #fde68a; }
+.canopy-dcal .dbcal-status-badge { font-size: .62rem; font-weight: 700; color: #fde68a; }
+.canopy-dcal .dbcal-status-badge.is-local { color: #a5f3fc; }
+.canopy-dcal .dbcal-event.is-draft { border-style: dashed; opacity: .82; }
+.canopy-dcal .dbcal-event.is-tentative { border-style: dashed; }
+.canopy-dcal .dbcal-event.is-cancelled { opacity: .8; border-color: #ff5555; }
+.canopy-dcal .dbcal-cancel-stamp { position: absolute; left: 20%; top: 10%; padding: 1px 5px; border: 2px solid currentColor; color: #ff5555; font-weight: 900; transform: rotate(-12deg); pointer-events: none; }
+.canopy-dcal .dbcal-event.is-projection { opacity: .72; border-style: dotted; }
+.canopy-dcal .dbcal-bars { gap: 4px 0; padding: 5px 0; }
+.canopy-dcal[data-mode=week] .dbcal-bars { position: sticky; top: 38px; z-index: 3; background: #0f2419; }
+/* Half-height campaign/event bars with a slow shine, as in Busking's promotional bars. */
+.canopy-dcal .dbcal-event.is-interval {
+  flex-direction: row; align-items: center; gap: 6px; height: 22px; margin: 0 3px; padding: 0 10px; border-radius: 999px;
+  background: linear-gradient(90deg, #5a3a80, #24606a); white-space: nowrap; isolation: isolate;
+}
+.canopy-dcal .dbcal-event.is-interval.is-event { background: linear-gradient(90deg, #1f5a3c, #3c6a2a); }
+.canopy-dcal .dbcal-event.is-interval strong { display: block; overflow: hidden; text-overflow: ellipsis; }
+.canopy-dcal .dbcal-event.is-interval .dbcal-cancel-stamp { top: 0; font-size: .6rem; }
+.canopy-dcal .dbcal-event.is-interval::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(100deg, transparent 30%, #ffffff2e 50%, transparent 70%) -200% 0 / 200% 100% no-repeat;
+  animation: dcal-shine 6s ease-in-out infinite;
+}
+@keyframes dcal-shine { 60%, 100% { background-position: 200% 0; } }
+.canopy-dcal .dbcal-event.is-off-day { opacity: .45; }
+.canopy-dcal .continues-before { border-left-style: dashed; border-top-left-radius: 4px !important; border-bottom-left-radius: 4px !important; }
+.canopy-dcal .continues-after { border-right-style: dashed; border-top-right-radius: 4px !important; border-bottom-right-radius: 4px !important; }
+.canopy-dcal .dbcal-agenda { display: grid; gap: 6px; margin-top: 12px; }
+.canopy-dcal .dbcal-agenda h4 { margin: 4px 0; color: #b9d5bd; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; }
+.canopy-dcal .dbcal-event.is-agenda { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 8px 12px; border-radius: 12px; font-size: .82rem; }
+.canopy-dcal .dbcal-event.is-agenda small:last-child { margin-left: auto; color: #b9d5bd; }
+.canopy-dcal .dbcal-day-picker { display: none; }
+
+/* Popups: entry detail and the admin editor */
+.dbcal-popup { box-sizing: border-box; position: fixed; inset: 0; margin: auto; width: min(640px, 92vw); max-height: 85dvh; overflow-y: auto;
+  padding: clamp(18px, 4vw, 34px); border: 1px solid #86efac; border-radius: 24px; color: #eff6ec;
+  background: radial-gradient(ellipse at top, #1f4a32, #0e241b 70%); box-shadow: 0 24px 100px #000b; font: .95rem/1.6 system-ui, sans-serif; }
+.dbcal-popup::backdrop { background: #020a08bf; backdrop-filter: blur(7px); }
+.canopy-dcal .dbcal-popup > button:first-child { float: right; }
+.dbcal-detail-symbol { margin: 6px 0 14px; font-size: 2.6rem; color: #fde68a; text-shadow: 0 0 18px #fde68a66; }
+.dbcal-popup h4, .dbcal-popup h3 { margin: 8px 0 14px; font-size: 1.35rem; line-height: 1.3; }
+.dbcal-detail-state { display: inline-block; padding: 4px 14px; border: 1px solid #86efac55; border-radius: 999px; color: #c9f7d8; }
+.dbcal-detail-facts { display: grid; gap: 10px; margin: 20px 0; }
+.dbcal-detail-facts p { margin: 0; padding: 14px; border: 1px solid #86efac33; border-radius: 14px; background: #86efac09; }
+.dbcal-detail-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.dbcal-progress { display: grid; gap: 8px; margin: 18px 0 0; padding: 16px; border: 1px solid #f2d17b66; border-radius: 16px;
+  background: radial-gradient(120% 140% at 0 0, #f2d17b18, transparent 60%), #86efac09; animation: dbcal-progress-glow 3s ease-in-out infinite; }
+.dbcal-progress progress { width: 100%; height: 12px; accent-color: #f2d17b; }
+.dbcal-progress span { color: #d5eadb; font-size: .9rem; }
+@keyframes dbcal-progress-glow { 50% { box-shadow: 0 0 18px #f2d17b33; } }
+.dbcal-callout { padding: 12px 16px; border-left: 3px solid #d5a8ff; background: #d5a8ff12; }
+.dbcal-editor .admin-form { display: grid; gap: 4px; }
+.dbcal-editor label { display: grid; gap: 6px; margin: 8px 0; }
+.dbcal-editor label[hidden] { display: none; }
+.dbcal-editor :is(input, select, textarea) { box-sizing: border-box; width: 100%; min-width: 0; padding: 9px; border: 1px solid #5d8566; border-radius: 10px; color: #eff6ec; background: #10281b; font: inherit; color-scheme: dark; }
+.dbcal-editor :is(input, select, textarea):disabled { opacity: .7; }
+.dbcal-editor-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
+
+@media (max-width: 620px) {
+  .ankh-grove-wrap { position: absolute; top: 44px; margin: 0; z-index: 3; }
+  .ankh-left { right: -4px; }
+  .ankh-right { left: -4px; }
+  .decent-head-left, .decent-head-right { position: relative; }
+  .ankh-grove { width: 32px; height: 32px; }
+  .ankh-coin { inset: 5px; font-size: 12px; border-width: 1.5px; }
+  .ankh-coin::after { display: none; }
+  .ankh-tree { font-size: 9px; }
+  .ankh-tree-a { left: -4px; top: 13px; }
+  .ankh-tree-b { left: 11px; top: -6px; }
+  .ankh-tree-c { right: -4px; top: 13px; }
+  .ankh-menu { position: fixed; top: 86px; min-width: 0; width: min(260px, calc(100vw - 16px)); }
+  .ankh-left .ankh-menu { left: 8px; right: auto; }
+  .ankh-right .ankh-menu { right: 8px; left: auto; }
+  .ankh-menu button { white-space: normal; }
+  .dbcal-clockbar { grid-template-columns: minmax(0, 1fr) auto; }
+  .dbcal-clockbar > span[aria-hidden] { display: none; }
+  .dbcal-clockbar time { grid-column: 1; }
+  .dbcal-clock-actions { grid-column: 2; }
+  .canopy-dcal-dialog { padding: 10px; border-radius: 16px; }
+  .dbcal-head { grid-template-columns: minmax(0, 1fr) auto; }
+  .dbcal-head > span[aria-hidden] { display: none; }
+  .dbcal-admin-clock { display: none; }
+  .dbcal-admin-wallet { grid-column: 1 / -1; grid-row: 2; justify-self: stretch; justify-content: space-between; }
+  .canopy-dcal { padding: 8px; }
+  .canopy-dcal .dbcal-controls h3 { flex-basis: 100%; }
+  .canopy-dcal .dbcal-controls button, .canopy-dcal input[type=month] { padding: 6px 9px; }
+  .canopy-dcal .dbcal-day { min-height: 54px; padding: 2px; }
+  .canopy-dcal .dbcal-headings h4 { padding: 8px 1px; font-size: .68rem; }
+  .canopy-dcal .dbcal-days .dbcal-event:not(.is-interval) .dbcal-status-badge { display: none; }
+  .canopy-dcal .dbcal-event.is-interval { padding: 0 6px; font-size: .66rem; }
+  .canopy-dcal[data-mode=week] .dbcal-day-picker { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ankh-coin, .ankh-coin::after, .dbcal-progress, .canopy-dcal .dbcal-event.is-interval::after { animation: none; }
+  .ankh-grove { transition: none; }
+}

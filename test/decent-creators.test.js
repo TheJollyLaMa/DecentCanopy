@@ -66,12 +66,8 @@ test('live project approval/discovery requires the current pinned signed publica
   responses.push({ sha }, { ...index, creators: [entry, otherEntry] }, { sha });
   await assert.rejects(loadPublishedCreator(owner.address, dependencies), /invalid signed profile/);
 });
-test('First Project UTC calendar handles leap years and invalid or empty month without rolling dates', async () => {
-  const { calendarMonth, firstProjectDraft } = await import('../scripts/first-project-campaigns.mjs');
-  assert.equal(calendarMonth('2028-02').dates.length, 29);
-  assert.equal(calendarMonth('0000-02').dates.length, 29);
-  assert.throws(() => calendarMonth(''), /calendar month/);
-  assert.throws(() => calendarMonth('2026-13'), /Invalid calendar month/);
+test('First Project drafts reject out-of-order UTC dates', async () => {
+  const { firstProjectDraft } = await import('../scripts/first-project-campaigns.mjs');
   assert.throws(() => firstProjectDraft('2026-10-08T12:00:00Z', '2026-10-07T12:00:00Z', '2026-10-09T12:00:00Z'), /out of order/);
 });
 test('consent, URLs, amounts, limits and dates are enforced', () => {
