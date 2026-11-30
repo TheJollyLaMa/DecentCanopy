@@ -1,5 +1,6 @@
 import { routerPayout } from './vendor/busking/promotion-payout.mjs';
-import { creatorProjectId, loadPublishedCreator } from './published-creator.mjs';
+import { creatorProjectId } from './published-creator.mjs';
+import { approveReviewedProject, matchingApprovalDeployment, readyApprovalMinter } from './first-project-approval.mjs';
 import { FIRST_PROJECT_VERSION, FIRST_PROJECT_FUND, REWARD_ASSETS, firstProjectRewards,
   rewardJournal, sendFirstProjectReward, reconcileFirstProjectReward, releaseFirstProjectReward,
   enableFirstProjectRecipient } from './first-project-settlement.mjs';
@@ -200,20 +201,20 @@ export async function mountFirstProject(admin, dialog) {
   }
   // null = creator minter not configured; undefined = checking; boolean = on-chain answer.
   function approvalFor(wallet, key) {
-    if (!window.ethers?.isAddress(config?.minterAddress || '')) return null;
+    if (!matchingApprovalDeployment(config, state?.features, window.ethers)) return null;
     if (!wallet || !key) return false;
-    const cacheKey = `${wallet}:${key}`.toLowerCase();
+    const cacheKey = `${wallet.toLowerCase()}:${key}`;
     if (approval.key === cacheKey) return approval.pending ? undefined : approval.value;
-    approval = { key: cacheKey, value: null, pending: true };
+    const reading = approval = { key: cacheKey, value: null, pending: true };
     (async () => {
-      const provider = new window.ethers.JsonRpcProvider(BASE_RPC, 8453, { staticNetwork: true });
+      const provider = new window.ethers.JsonRpcProvider(BASE_RPC, 8453);
       try {
-        const minter = new window.ethers.Contract(config.minterAddress, ['function isCreatorProjectApproved(address,bytes32) view returns(bool)'], provider);
+        const minter = await readyApprovalMinter(config, state?.features, window.ethers, provider);
         const value = await minter.isCreatorProjectApproved(wallet, window.ethers.id(creatorProjectId(wallet, key)));
-        if (approval.key === cacheKey) approval = { key: cacheKey, value, pending: false };
+        if (approval === reading) approval = { key: cacheKey, value, pending: false };
       } catch (error) {
         console.warn('[Canopy First Project approval]', error);
-        if (approval.key === cacheKey) approval = { key: cacheKey, value: null, pending: false };
+        if (approval === reading) approval = { key: cacheKey, value: null, pending: false };
       } finally { provider.destroy(); renderJourney(); }
     })();
     return undefined;
@@ -258,7 +259,7 @@ export async function mountFirstProject(admin, dialog) {
     const address = w?.address?.toLowerCase();
     const joined = !!campaign && (state?.members || []).some(m => m.campaignId === campaign.id && m.wallet === address);
     const claim = (state?.claims || []).find(c => c.application === 'decentcanopy' && c.wallet === address && (!campaign || c.campaignId === campaign.id));
-    const approved = connected && project ? approvalFor(address, key) : window.ethers?.isAddress(config?.minterAddress || '') ? false : null;
+    const approved = connected && project ? approvalFor(address, key) : matchingApprovalDeployment(config, state?.features, window.ethers) ? false : null;
     const steps = journeySteps({ connected, published: !!record?.projects?.length, joined, approved: approved ?? null,
       minted: /^0x[0-9a-f]{64}$/i.test(form.elements.mintTxHash.value.trim()), claim });
     const marks = { done: '✓', current: '➜', waiting: '⏳', todo: '' };
@@ -266,7 +267,7 @@ export async function mountFirstProject(admin, dialog) {
       const row = dialog.querySelector(`[data-fp-step="${step.id}"]`);
       row.dataset.state = step.state;
       if (step.state === 'current') row.setAttribute('aria-current', 'step'); else row.removeAttribute('aria-current');
-      const note = step.id === 'approve' && approved === null ? '🔒 not live yet' : step.id === 'approve' && approved === undefined ? '…' : step.detail;
+      const note = step.id === 'approve' && approved === null ? '🔒 unavailable' : step.id === 'approve' && approved === undefined ? '…' : step.detail;
       row.querySelector('[data-fp-state]').textContent = `${marks[step.state]}${note ? ` ${note}` : ''}`;
     }
     dialog.querySelector('[data-fp-rewards]').innerHTML = rewardChips(campaign, config?.rewardUSDC).map(chip =>
@@ -319,6 +320,8 @@ export async function mountFirstProject(admin, dialog) {
       window.decentCanopyWallet?.address?.toLowerCase() === owner?.toLowerCase();
     const available = state?.features?.firstProject === FIRST_PROJECT_VERSION;
     admin.querySelector('[data-campaign-save]').disabled = !isOwner;
+    admin.querySelector('[data-project-approval] button[type="submit"]').disabled =
+      !isOwner || !matchingApprovalDeployment(config, state?.features, window.ethers);
     admin.querySelector('[data-campaign-offers]').innerHTML = campaigns().map(c => `<article>
       <h4>${escape(c.title)}</h4><p>${escape(c.status)} · $5 each · ${c.remainingAwards}/12 rewards available · $60 total</p>
       <p>${rewardChips(c).map(chip => `${escape(chip.icon)} ${escape(chip.label)}`).join(' · ')}</p>
@@ -412,49 +415,22 @@ export async function mountFirstProject(admin, dialog) {
       isPaid: result => result.claims.find(c => c.id === claim.id)?.status === 'paid' });
   }
   async function approveProject() {
-      const form = admin.querySelector('[data-project-approval]'), w = await wallet();
-      if (w.address.toLowerCase() !== owner.toLowerCase() || !form.elements.reviewed.checked) throw new Error('The steward must review this creator and published project before authorizing minting');
-      const { collectionAddress: collection, minterAddress } = config;
-      const deployed = state?.features?.supporterContracts;
-      if (![collection, minterAddress].every(a => window.ethers.isAddress(a)) ||
-          deployed?.collectionAddress !== collection.toLowerCase() || deployed?.minterAddress !== minterAddress.toLowerCase()) {
-        throw new Error('Configure the deployed creator-minter sidecar and Base Supporter collection v0.2 (matching the campaign worker) first');
+    const form = admin.querySelector('[data-project-approval]'), w = await wallet();
+    if (w.address.toLowerCase() !== owner.toLowerCase() || !form.elements.reviewed.checked) throw new Error('The steward must review this creator and published project before authorizing minting');
+    try {
+      if (await approveReviewedProject({ w, config, loadFeatures: async () => (await request()).features,
+        creator: form.elements.creatorWallet.value.trim(), key: form.elements.projectKey.value.trim(),
+        editionLimit: form.elements.editionLimit.value, confirm, notice })) {
+        notice('Creator and published project approved for minting. This does not approve or pay a campaign reward.');
       }
-      const creator = form.elements.creatorWallet.value.trim(), key = form.elements.projectKey.value.trim();
-      const { record, sourceRevision } = await loadPublishedCreator(creator);
-      if (!record.projects.some(p => p.key === key)) throw new Error('Project is missing from the current signed public creator profile');
-      const editionLimit = form.elements.editionLimit.value;
-      if (!/^[1-9]\d{0,19}$/.test(editionLimit) || BigInt(editionLimit) >= 2n ** 64n) throw new Error('Enter a positive uint64 edition allowance');
-      // Creator roles and project approvals live on the sidecar; the v0.2 collection only grants the sidecar its minter role.
-      const nft = new w.ethers.Contract(minterAddress, [
-        'function collection() view returns(address)',
-        'function hasRole(bytes32,address) view returns(bool)', 'function authorizeCreator(address,uint64)',
-        'function isCreatorProjectApproved(address,bytes32) view returns(bool)',
-        'function setCreatorProjectApproval(address,string,bool)',
-      ], w.signer);
-      if ((await nft.collection()).toLowerCase() !== collection.toLowerCase()) throw new Error('Creator minter points at a different collection');
-      if (!await nft.hasRole(w.ethers.ZeroHash, w.address)) throw new Error('Creator-minter administrator role required');
-      const projectId = creatorProjectId(creator, key);
-      if (!confirm(`Authorize ${record.name} / ${projectId} for Supporter minting?\nPublic source ${sourceRevision}.\nNew creator edition allowance ${editionLimit}; existing creator allowances and lifetime project counts are preserved.\nCreator authorization and project approval are separate wallet transactions.`)) return;
-      if (!await nft.hasRole(w.ethers.id('CREATOR_ROLE'), creator)) {
-        await nft.authorizeCreator.staticCall(creator, editionLimit);
-        await w.check();
-        const tx = await nft.authorizeCreator(creator, editionLimit);
-        notice(`Creator authorization submitted: ${tx.hash}. No mint or reward has occurred.`);
-        await tx.wait(2); await w.check();
-      }
-      if (!await nft.isCreatorProjectApproved(creator, w.ethers.id(projectId))) {
-        await nft.setCreatorProjectApproval.staticCall(creator, projectId, true);
-        await w.check();
-        const tx = await nft.setCreatorProjectApproval(creator, projectId, true);
-        notice(`Project approval submitted: ${tx.hash}. No mint or reward has occurred.`);
-        await tx.wait(2); await w.check();
-      }
-      notice('Creator and published project approved for minting. This does not approve or pay a campaign reward.');
+    } finally {
+      approval = { key: '', value: null, pending: false };
+      renderJourney();
     }
-    admin.querySelector('[data-project-approval]').addEventListener('submit', event => {
-      event.preventDefault(); void guard(approveProject);
-    });
+  }
+  admin.querySelector('[data-project-approval]').addEventListener('submit', event => {
+    event.preventDefault(); void guard(approveProject);
+  });
   admin.addEventListener('click', event => {
     const button = event.target.closest('button');
     if (!button) return;
@@ -539,8 +515,9 @@ export async function mountFirstProject(admin, dialog) {
   });
   const refresh = () => guard(async () => {
     void loadCreators();
-    state = await request();
-    render();
+    try { state = await request(); }
+    catch (error) { state = undefined; throw error; }
+    finally { approval = { key: '', value: null, pending: false }; render(); }
     if (window.decentCanopyWallet?.address) await command({ action: 'view' });
     notice('Campaign records loaded. Review signed terms before joining; no reward is automatic.');
   });
