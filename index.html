@@ -816,7 +816,7 @@
         <p data-campaign-status role="status" aria-live="polite">Campaign worker and contract configuration must be available before publication.</p>
         <div data-campaign-offers></div>
         <h4>⚸ Before minting · steward creator/project approval <button type="button" class="fp-icon-btn" data-fp-info aria-controls="fp-info-steward" aria-expanded="false" aria-label="About steward approval">ⓘ</button></h4>
-        <ol id="fp-info-steward" class="fp-info" hidden><li>👀 Check the creator's current signed project</li><li>⚸ Authorize the creator, then approve the project, on the creator-minter sidecar (two wallet confirmations)</li><li>✦ Mints land in the existing Base Supporter collection v0.2; no migration</li></ol>
+        <ol id="fp-info-steward" class="fp-info" hidden><li>👀 Check the creator's current signed project</li><li>⚠️ The sidecar needs the v0.2 collection's collection-wide admin role; review this trust boundary before deployment and activation</li><li>⚸ Authorize the creator, then approve the project on the sidecar (separate wallet confirmations)</li><li>✦ Mints land in the existing Base Supporter collection v0.2; no migration</li></ol>
         <form data-project-approval class="admin-form">
           <label>Published creator wallet<input name="creatorWallet" required maxlength="42" placeholder="0x…"></label>
           <label>Published project key<input name="projectKey" required maxlength="50" pattern="[a-zA-Z0-9_-]{1,50}"></label>

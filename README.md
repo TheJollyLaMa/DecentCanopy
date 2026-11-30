@@ -713,22 +713,33 @@ Licenses and source notices accompany vendored helpers.
 
 Activation order:
 
-1. Separately approve/deploy creator collection v0.4 and seller listings, configure
-   collection provenance, allowed assets, reviewed fees and gift recipient.
+1. Use Market's CreatorSupporterMinter v0.1 sidecar with the existing Base v0.2
+   collection; do not activate the incompatible v0.4 path for this integration.
+   The collection admin must grant the sidecar `DEFAULT_ADMIN_ROLE`, which carries
+   collection-wide v0.2 authority. Review that trust boundary before any grant.
+   Separately deploy/configure seller listings, provenance, assets, fees and gift
+   recipient as described in Market's
+   [creator-minter runbook](https://github.com/TheJollyLaMa/DecentMarket/blob/feat/supporter-community-integration/docs/CREATOR-PERMISSIONS.md).
 2. Upgrade the existing Busking worker, retain its durable campaign store and set
-   `SUPPORTER_CREATOR_COLLECTION_ADDRESS` / `SUPPORTER_SELLER_LISTINGS_ADDRESS`.
-   Add Canopy's actual ENS/IPFS origins to `IPFS_ALLOWED_ORIGINS`; GitHub Pages shares
+   `SUPPORTER_CREATOR_COLLECTION_ADDRESS`, `SUPPORTER_CREATOR_MINTER_ADDRESS` and
+   `SUPPORTER_SELLER_LISTINGS_ADDRESS` to the verified matching contracts. Add
+   Canopy's actual ENS/IPFS origins to `IPFS_ALLOWED_ORIGINS`; GitHub Pages shares
    the existing permitted origin. Radio-only origins do not authorize mutations.
-3. Set the matching verified addresses in `firstProject` in
-   `community-rewards.json` and Market's `community-supporter.json`. Null means
+3. Set those same verified addresses in `firstProject` in `community-rewards.json`
+   and Market's `community-supporter.json`. The creator minter's
+   `collection()` and listings' `creatorSource(collection)` must match. Null means
    unavailable; never substitute legacy Agency NFT/escrow addresses.
-4. Explicitly create/fund the separate allocation and publish the reviewed draft.
+4. Re-run the local mint/list/purchase and First Project rehearsals, then obtain
+   separate approval for deployment, role grants, campaign funding and publication.
 
 Receiving verification: creator/router/community tests cover publication changes and
 calendar edge cases; Market's local cross-app `FirstProjectCampaign.cjs` rehearses a
 real mint/list and five synthetic USDC payout. Its `community-supporter.browser.mjs`
 checks Canopy's controls and unavailable deployment state at desktop/375/320.
-These local tests are not live funding or a deployment approval.
+These local tests are not live funding or a deployment approval. The sidecar and
+listings contract remain prototypes until their deployment addresses and verified
+configuration are supplied; Canopy keeps creator approval and minting gated while
+those values are null.
 
 ### Weekly USDC for community pinners
 
