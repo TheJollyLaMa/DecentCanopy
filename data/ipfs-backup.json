@@ -1,12 +1,12 @@
 {
   "provider": "Pinata",
-  "cid": "bafybeidmuytzhyraxsjfvgjzt5ylsoddmx4nbenxlv7yrx73vwmcut35ku",
-  "uri": "ipfs://bafybeidmuytzhyraxsjfvgjzt5ylsoddmx4nbenxlv7yrx73vwmcut35ku",
-  "gatewayUrl": "https://gateway.pinata.cloud/ipfs/bafybeidmuytzhyraxsjfvgjzt5ylsoddmx4nbenxlv7yrx73vwmcut35ku",
-  "pinnedAt": "2026-11-28T14:44:14.585Z",
-  "dataSha256": "7e1ecf3f629590bb05426ab83634545cb45767ba54bd4ef5c926c1b39b96c930",
-  "payloadSha256": "dc6359e3810193c582ad7f451071bf51515abe907da4fdcbccff8e62e2535252",
-  "payloadBytes": 6205599,
+  "cid": "bafybeickhwpikrl4pryeaj3crd47oakk3py46ks5wtk34iaab3hqnjtx2q",
+  "uri": "ipfs://bafybeickhwpikrl4pryeaj3crd47oakk3py46ks5wtk34iaab3hqnjtx2q",
+  "gatewayUrl": "https://gateway.pinata.cloud/ipfs/bafybeickhwpikrl4pryeaj3crd47oakk3py46ks5wtk34iaab3hqnjtx2q",
+  "pinnedAt": "2026-11-30T14:44:17.288Z",
+  "dataSha256": "daed515893f75d391d2b355f8c6f12107746b8f2e5a55e20b1edc771a530ad82",
+  "payloadSha256": "e2ce93603542a2bf5325ecb37a6d988d244e6451f38d6f2c7348044741066dc6",
+  "payloadBytes": 6210087,
   "files": [
     "contributor-accounts.json",
     "data/activity.json",
@@ -29,6 +29,16 @@
     "community-rewards.json"
   ],
   "recentCids": [
+    {
+      "cid": "bafybeickhwpikrl4pryeaj3crd47oakk3py46ks5wtk34iaab3hqnjtx2q",
+      "pinnedAt": "2026-11-30T14:44:17.288Z",
+      "payloadSha256": "e2ce93603542a2bf5325ecb37a6d988d244e6451f38d6f2c7348044741066dc6"
+    },
+    {
+      "cid": "bafybeicyg2nrgpdot5snje3pyd6u6ugizz7tcorjixhergtzec4bqlwshe",
+      "pinnedAt": "2026-11-29T14:44:27.665Z",
+      "payloadSha256": "aad2ccee58b26de7b2cd9166ae5a5db971af9c398e3e9a3cdddab51497f2b882"
+    },
     {
       "cid": "bafybeidmuytzhyraxsjfvgjzt5ylsoddmx4nbenxlv7yrx73vwmcut35ku",
       "pinnedAt": "2026-11-28T14:44:14.585Z",
@@ -68,16 +78,6 @@
       "cid": "bafybeibnkont5xsbxgu7acavuf4vgdtmht56hylcxgp4fikianr43bcxee",
       "pinnedAt": "2026-11-21T14:44:15.598Z",
       "payloadSha256": "df4c61b274fff88ee0b2c3a9597956c3f1da7875528641644fd1a1d04f67a76b"
-    },
-    {
-      "cid": "bafybeihdbg2wk3v4cymib2nid36u3zmsmjldw2qgzjotjpr464crvnqpla",
-      "pinnedAt": "2026-11-20T14:44:50.673Z",
-      "payloadSha256": "99ad05c7d069916654ad0ec1d8df1e65d6a94c271a0b5cd965d16f04227a6d10"
-    },
-    {
-      "cid": "bafybeichcyh73mjx3gdoi425l5yfebel63eqlengbcstolqklnbhpdcnzy",
-      "pinnedAt": "2026-11-19T14:44:53.578Z",
-      "payloadSha256": "251d771b105d40f411b3d820831e7db66bf4d8e21ddd23ad8c03af3dfd4c6cd1"
     }
   ]
 }
