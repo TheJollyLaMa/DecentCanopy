@@ -229,4 +229,5 @@ test('signed Canopy campaigns become iconned DCal entries with award progress', 
     ['worker:pinner-1', '📌', 'published', 'pinner-1'], ['worker:ref-draft', '🤝', 'draft', 'ref-draft']]);
   assert.equal(entries[0].progress.label, '1 of 2 awards reserved · 1 left');
   assert.match(entries[0].details[0], /^📌 Pin Canopy data 3 full days → Ξ0\.00003 · first 2/);
+  assert.match(canopyCampaignEntries([offer('pinner', { qualifyingDays: 1 })])[0].details[0], /data 1 full day → /);
 });

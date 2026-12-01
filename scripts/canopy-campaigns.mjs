@@ -108,7 +108,7 @@ const chipList = campaign => `<ul class="fp-rewards cc-rewards" aria-label="Rewa
 const STATUS_ICONS = { submitted: '👀', 'needs-evidence': '↩', approved: '✓', 'payment-pending': '⏳', paid: '💸', rejected: '✕' };
 const claimBadge = claim => `<span class="cc-badge" data-status="${esc(claim.status)}">${STATUS_ICONS[claim.status] || '🧾'} ${esc(claim.status)}</span>`;
 const PINNER_STEPS = need => ['① 🌱 Publish your Canopy creator', '② 📡 Run IPFS Desktop · a steward approves your node in the Pinner Canopy · you join automatically',
-  `③ 📅 ${need} full New York days · 20+ checks a day · 90%+ passing`, '④ 🎁 First finishers · 👀 steward review → paid from 📌 dcanopy-pinners'];
+  `③ 📅 ${need} full New York day${need === 1 ? '' : 's'} · 20+ checks a day · 90%+ passing`, '④ 🎁 First finishers · 👀 steward review → paid from 📌 dcanopy-pinners'];
 const REFERRAL_STEPS = ['① ✍️ Join → 🔗 copy your link', '② 🌱 A new creator joins through it, publishes and gets ⚸ approval',
   '③ ✦ They mint their own Supporter series in Studio', '④ 🧾 Either of you submits the mint · 👀 review → paid from 🤝 dcanopy-referral'];
 
@@ -299,7 +299,7 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
       </ol>${p.claim ? `<p class="cc-claim-line">${claimBadge(p.claim)} ${esc(campaignMoney(p.claim.amountUnits, c.asset))}</p>` : ''}`;
     } else body = '<p class="fp-muted">👛 Connect on Base to see your node and days</p>';
     return `<article class="cc-card" data-cc-campaign="${esc(c.id)}" data-template="pinner">${header(c, phase, PINNER_STEPS(c.qualifyingDays))}
-      ${chipList(c)}<p class="cc-meta">📅 ${esc(c.qualifyingDays)} days · 🎯 ${esc(left)}/${esc(c.maxAwards)} left · ⏳ ${esc(day(c.endsAt))}</p>${body}</article>`;
+      ${chipList(c)}<p class="cc-meta">📅 ${esc(c.qualifyingDays)} day${Number(c.qualifyingDays) === 1 ? '' : 's'} · 🎯 ${esc(left)}/${esc(c.maxAwards)} left · ⏳ ${esc(day(c.endsAt))}</p>${body}</article>`;
   }
 
   function referralCard(c, me, now) {

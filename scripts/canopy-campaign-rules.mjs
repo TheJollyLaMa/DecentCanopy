@@ -192,7 +192,7 @@ export function canopyCampaignEntries(campaigns = []) {
     const gifts = [campaignMoney(c.rewardUnits, c.asset), ...(c.extraRewards || []).map(x => campaignMoney(x.rewardUnits, x.asset)),
       ...(c.supporterRewards || []).map(t => `✦ Supporter #${t.tokenId}`)].join(' + ');
     const details = kind.template === 'pinner'
-      ? [`📌 Pin Canopy data ${c.qualifyingDays} full days → ${gifts} · first ${max}.`,
+      ? [`📌 Pin Canopy data ${c.qualifyingDays} full day${Number(c.qualifyingDays) === 1 ? '' : 's'} → ${gifts} · first ${max}.`,
         `🏦 From ${c.fund} · earmarked on Base, not escrowed.`,
         '① Publish your creator profile · ② run an approved IPFS node · ③ stay 90%+ available · ④ steward review → Payroll.']
       : [`🤝 Refer a creator who mints a Supporter series → ${gifts} each · up to ${max}.`,
