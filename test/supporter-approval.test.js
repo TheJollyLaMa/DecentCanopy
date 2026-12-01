@@ -1,0 +1,161 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const test = require('node:test');
+const { Wallet, id } = require('../relay/node_modules/ethers');
+const Records = require('../scripts/creator-records');
+const { HEAD_URL, loadPublicIndex, verifyPublicProject, prepare } = require('../scripts/prepare-supporter-approval');
+
+const wallet = new Wallet('0x' + '44'.repeat(32));
+const revision = 'a'.repeat(40);
+const CID = 'bafy' + 'a'.repeat(55);
+
+async function fixture() {
+  const record = Records.validate({
+    format: 'decentcanopy-creator', version: 1, consent: true, wallet: wallet.address,
+    revision: 1, previousCid: null, updatedAt: '2026-10-08T12:00:00.000Z',
+    name: 'Forest Maker', bio: '', website: '', avatar: '', location: null,
+    projects: [{ key: 'forest', name: 'Forest', description: '', website: '', image: '', status: 'active', archiveId: '' }],
+    funding: [], journey: [],
+  });
+  const message = Records.message(record);
+  const entry = {
+    record, message, signature: await wallet.signMessage(message), cid: CID, publishedAt: '2026-10-08T12:01:00.000Z',
+  };
+  return { version: 1, updatedAt: entry.publishedAt, creators: [entry] };
+}
+
+function response(body, status = 200) {
+  return { ok: status === 200, status, text: async () => JSON.stringify(body) };
+}
+
+test('prepares an immutable public snapshot and the exact wallet-bound project approval', async () => {
+  const index = await fixture(), calls = [];
+  const fetchImpl = async url => {
+    calls.push(url);
+    return response(url === HEAD_URL ? { sha: revision } : index);
+  };
+  const result = await prepare(wallet.address, 'forest', fetchImpl);
+  const projectId = `decent-project:${wallet.address.toLowerCase()}:forest`;
+  const { creatorProjectId } = await import('../scripts/published-creator.mjs');
+  assert.equal(result.project.id, projectId);
+  assert.equal(creatorProjectId(wallet.address, 'forest', Records), projectId);
+  assert.equal(result.project.hash, id(projectId));
+  assert.deepEqual(result.proposedApproval.args, [wallet.address.toLowerCase(), projectId, true]);
+  assert.equal(result.creator.recordRevision, 1);
+  assert.equal(result.source, `https://github.com/TheJollyLaMa/DecentCanopy/blob/${revision}/data/decent-creators.json`);
+  assert.deepEqual(calls, [
+    HEAD_URL,
+    `https://raw.githubusercontent.com/TheJollyLaMa/DecentCanopy/${revision}/data/decent-creators.json`,
+    HEAD_URL,
+  ]);
+});
+
+test('fails closed on invalid signatures, changed records, bad CIDs and duplicate wallets', async () => {
+  const index = await fixture(), entry = index.creators[0];
+  const cases = [
+    { ...entry, signature: await new Wallet('0x' + '55'.repeat(32)).signMessage(entry.message) },
+    { ...entry, record: { ...entry.record, name: 'Changed' } },
+    { ...entry, cid: 'not-a-cid' },
+    { ...entry, publishedAt: 'not-a-date' },
+  ];
+  for (const bad of cases) {
+    assert.throws(() => verifyPublicProject({ ...index, creators: [bad] }, wallet.address, 'forest'));
+  }
+  assert.throws(() => verifyPublicProject({ ...index, creators: [entry, entry] }, wallet.address, 'forest'), /duplicate/);
+  assert.throws(() => verifyPublicProject(index, wallet.address, 'missing'), /not found/);
+  assert.throws(() => verifyPublicProject(index, '0x' + '66'.repeat(20), 'forest'), /not found/);
+  assert.throws(() => verifyPublicProject(index, wallet.address, '../forest'), /Project key/);
+  assert.throws(() => verifyPublicProject({ version: 1, creators: [] }, wallet.address, 'forest'), /index/);
+});
+
+test('does not fall back to a local index when the public source fails or changes', async () => {
+  await assert.rejects(loadPublicIndex(async () => response({}, 503)), /HTTP 503/);
+  let heads = 0;
+  const index = await fixture();
+  await assert.rejects(loadPublicIndex(async url => {
+    if (url !== HEAD_URL) return response(index);
+    heads++;
+    return response({ sha: heads === 1 ? revision : 'b'.repeat(40) });
+  }), /changed during verification/);
+});
+
+function stewardFixture() {
+  const ethers = require('../relay/node_modules/ethers');
+  const config = { collectionAddress: '0xe63EC9f8228720bAAC2fD528C0A6d06B3Dc5439B',
+    minterAddress: `0x${'22'.repeat(20)}`, listingsAddress: `0x${'33'.repeat(20)}` };
+  const features = { firstProject: 'canopy-first-project-v1', supporterContracts: { ...config, chainId: 8453 } };
+  const record = { name: 'Forest', projects: [{ key: 'Forest' }] };
+  const creator = wallet.address, steward = `0x${'66'.repeat(20)}`, series = Records.projectId(creator, 'Forest');
+  const state = { chain: 8453n, authority: true, source: config.minterAddress, authorized: false, approved: false, fee: 1000n };
+  const writes = [], signer = {}, provider = { getNetwork: async () => ({ chainId: state.chain }) };
+  const action = (name, check, complete) => Object.assign(async (...args) => {
+    check(...args); writes.push(name);
+    return { hash: name, wait: async confirmations => { assert.equal(confirmations, 2); complete(); } };
+  }, { staticCall: async (...args) => check(...args) });
+  const minter = {
+    collection: () => config.collectionAddress, paused: () => false,
+    hasRole: (role, who) => (role === ethers.ZeroHash && who === steward) ||
+      (role === ethers.id('CREATOR_ROLE') && who === creator && state.authorized),
+    isCreatorProjectApproved: (who, hash) => state.authorized && state.approved && who === creator && hash === ethers.id(series),
+    connect: runner => {
+      assert.equal(runner, signer);
+      return { ...minter, authorizeCreator: action('creator', (...args) => assert.deepEqual(args, [creator, '100']), () => { state.authorized = true; }),
+        setCreatorProjectApproval: action('project', (...args) => assert.deepEqual(args, [creator, series, true]), () => { state.approved = true; }) };
+    },
+  };
+  const byAddress = {
+    [config.collectionAddress]: { hasRole: (role, who) => role === ethers.ZeroHash && who === config.minterAddress && state.authority },
+    [config.minterAddress]: minter,
+    [config.listingsAddress]: { creatorSource: () => state.source, allowedCollection: () => true, useProductCreator: () => true,
+      allowedPayToken: () => true, feesConfigured: () => true, paused: () => false,
+      creatorSaleFeeBps: () => state.fee, resaleFeeBps: () => 500n, feeRecipient: () => steward },
+  };
+  function Contract(address, abi, runner) { assert.equal(runner, provider); return byAddress[address]; }
+  const options = { config, w: { address: steward, ethers: { ...ethers, Contract }, provider, signer, check: async () => {} },
+    creator, key: 'Forest', editionLimit: '100', records: Records, confirm: () => true, notice: () => {},
+    loadFeatures: async () => features, loadCreator: async () => ({ record, sourceRevision: revision, cid: CID }) };
+  return { options, state, features, writes };
+}
+
+test('steward approves only the reviewed case-sensitive project and preserves existing authorization on retry', async () => {
+  const { approveReviewedProject } = await import('../scripts/first-project-approval.mjs');
+  const f = stewardFixture();
+  assert.equal(await approveReviewedProject(f.options), true);
+  assert.deepEqual(f.writes, ['creator', 'project']);
+  f.state.approved = false;
+  assert.equal(await approveReviewedProject(f.options), true);
+  assert.deepEqual(f.writes, ['creator', 'project', 'project']);
+  await assert.rejects(approveReviewedProject({ ...f.options, key: 'forest' }), /missing from the current signed/);
+});
+
+test('wrong Base deployment, revoked collection authority and changed Market terms stop the first signature', async () => {
+  const { approveReviewedProject } = await import('../scripts/first-project-approval.mjs');
+  for (const [change, error] of [
+    [f => { f.features.supporterContracts.listingsAddress = null; }, /match all three/],
+    [f => { f.state.chain = 1n; }, /on Base/],
+    [f => { f.state.authority = false; }, /collection role/],
+    [f => { f.state.source = f.options.config.collectionAddress; }, /Seller listings/],
+    [f => { f.state.fee = 999n; }, /fee settings/],
+  ]) {
+    const f = stewardFixture(); change(f);
+    await assert.rejects(approveReviewedProject(f.options), error);
+    assert.deepEqual(f.writes, []);
+  }
+});
+
+test('a changed worker or signed publication between receipts does not authorize the project', async () => {
+  const { approveReviewedProject } = await import('../scripts/first-project-approval.mjs');
+  for (const drift of ['worker', 'publication']) {
+    const f = stewardFixture();
+    const options = { ...f.options,
+      loadFeatures: () => f.writes.length && drift === 'worker' ? null : f.features,
+      loadCreator: async () => {
+        const published = await f.options.loadCreator();
+        return f.writes.length && drift === 'publication' ? { ...published, record: { ...published.record, projects: [] } } : published;
+      } };
+    await assert.rejects(approveReviewedProject(options), drift === 'worker' ? /match all three/ : /publication changed/);
+    assert.deepEqual(f.writes, ['creator']);
+    assert.equal(f.state.approved, false);
+  }
+});

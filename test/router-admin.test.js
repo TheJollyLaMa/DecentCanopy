@@ -9,6 +9,7 @@ const config = require('../payroll-assets.json');
 
 function fixture(overrides = {}) {
   const calls = [];
+  const assetConfig = overrides.assetConfig || { address: config.campaignAssets.USDC.address, decimals: 6, symbol: 'USDC' };
   let allowance = overrides.allowance ?? 0n;
   const tx = label => ({
     hash: `0x${label === 'approve' ? 'a' : 'b'}`.padEnd(66, '0'),
@@ -30,8 +31,10 @@ function fixture(overrides = {}) {
   const context = {
     ethers,
     owner: '0x807061DF657A7697c04045dA7d16D941861cAABc',
-    asset: config.assets.USDC.address,
+    asset: assetConfig.address,
+    assetConfig,
     routerAddress: config.routerAddress,
+    provider: { getBalance: async () => overrides.balance ?? 1000000000000000000n },
     router: {
       funds: async () => ({ metadataUri: 'ipfs://example', active: overrides.active ?? true, exists: overrides.exists ?? true }),
       fundBalances: async () => 0n,
@@ -39,10 +42,11 @@ function fixture(overrides = {}) {
       paused: async () => overrides.paused ?? false,
       hasRole: async role => { calls.push(['role', role]); return overrides.admin ?? true; },
       createFund: method('create'),
+      fundNative: method('native'),
       fundToken: method('deposit'),
     },
     token: {
-      decimals: async () => overrides.decimals ?? 6,
+      decimals: async () => overrides.decimals ?? assetConfig.decimals,
       balanceOf: async () => overrides.balance ?? 10000000n,
       allowance: async () => allowance,
       approve: method('approve'),
@@ -55,7 +59,7 @@ function fixture(overrides = {}) {
   };
   return { context, calls };
 }
-const writes = calls => calls.filter(call => Array.isArray(call) && ['create', 'approve', 'deposit'].includes(call[0]));
+const writes = calls => calls.filter(call => Array.isArray(call) && ['create', 'approve', 'deposit', 'native'].includes(call[0]));
 
 test('allocation identifiers, public metadata and exact USDC amounts are validated', () => {
   assert.equal(Admin.allocationId('decentcanopy-repo-dev', ethers), ethers.id(config.fundSlug));
@@ -72,6 +76,8 @@ test('allocation identifiers, public metadata and exact USDC amounts are validat
   for (const amount of ['0', '-1', '1e6', '.5', '1.', '1.1234567', 'Infinity', '9'.repeat(80)]) {
     assert.throws(() => Admin.depositAmount(amount, ethers), /amount|range/);
   }
+  assert.equal(Admin.depositAmount('0.000000000000000001', ethers, 18, 'ETH'), 1n);
+  assert.throws(() => Admin.depositAmount('0.0000000000000000001', ethers, 18, 'ETH'), /18 decimal places/);
 });
 
 test('creation checks default admin, simulates and confirms a named fund without depositing', async () => {
@@ -120,12 +126,42 @@ test('deposit rejects unavailable funds, unapproved assets, paused router and in
   for (const [options, error] of [
     [{ exists: false }, /exist and be active/], [{ active: false }, /exist and be active/],
     [{ approved: false }, /not approved/], [{ paused: true }, /paused/],
-    [{ decimals: 18 }, /six decimals/], [{ balance: 1n }, /insufficient/],
+    [{ decimals: 18 }, /unexpected decimals/], [{ balance: 1n }, /insufficient/],
     [{ ownerError: true }, /changed/], [{ approveResult: false }, /refused approval/],
     [{ simulationError: true }, /simulation reverted/],
   ]) {
     const { context, calls } = fixture(options);
     await assert.rejects(Admin.deposit(context, config.fundSlug, '10'), error);
+    assert.deepEqual(writes(calls), []);
+  }
+});
+
+test('native ETH deposits use fundNative without requesting a token approval', async () => {
+  const { context, calls } = fixture({ assetConfig: config.campaignAssets.ETH });
+  await Admin.deposit(context, 'decentcanopy-promotionals', '0.01');
+  assert.deepEqual(writes(calls), [
+    ['native', ethers.id('decentcanopy-promotionals'), { value: 10000000000000000n }],
+  ]);
+  assert.ok(calls.some(call => call[0] === 'native:simulate'));
+  assert.equal(calls.some(call => call[0] === 'approve'), false);
+});
+
+test('Ommm deposits use the configured token and eighteen-decimal units', async () => {
+  const { context, calls } = fixture({ assetConfig: config.campaignAssets.Ommm, balance: 2000000000000000000n });
+  await Admin.deposit(context, 'decentcanopy-promotionals', '1.25');
+  assert.deepEqual(writes(calls), [
+    ['approve', config.routerAddress, 1250000000000000000n],
+    ['deposit', ethers.id('decentcanopy-promotionals'), config.campaignAssets.Ommm.address, 1250000000000000000n],
+  ]);
+});
+
+test('native ETH deposits reject insufficient balance or disabled router asset before writes', async () => {
+  for (const [options, error] of [
+    [{ assetConfig: config.campaignAssets.ETH, balance: 1n }, /insufficient ETH/],
+    [{ assetConfig: config.campaignAssets.ETH, approved: false }, /ETH is not approved/],
+  ]) {
+    const { context, calls } = fixture(options);
+    await assert.rejects(Admin.deposit(context, 'decentcanopy-promotionals', '0.01'), error);
     assert.deepEqual(writes(calls), []);
   }
 });

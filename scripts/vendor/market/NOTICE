@@ -1,0 +1,6 @@
+DecentMarket Supporter listings reader
+Source repository: https://github.com/TheJollyLaMa/DecentMarket
+Source file: js/supporter-listings.mjs
+Source state: DecentMarket commit 9fdc4563b00e3020d9feae009d80e0a60627be70.
+Canopy adapts the sidecar-aware reader for project sale rendering; creator/project provenance comes from the minter sidecar while listing custody remains with the v0.2 collection. Keep its behavior aligned with DecentMarket.
+Apache-2.0; see LICENSE.

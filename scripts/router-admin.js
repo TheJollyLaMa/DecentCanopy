@@ -16,6 +16,7 @@
     'function approvedAssets(address asset) view returns (bool)',
     'function paused() view returns (bool)',
     'function createFund(bytes32 fundId, string metadataUri)',
+    'function fundNative(bytes32 fundId) payable',
     'function fundToken(bytes32 fundId, address asset, uint256 amount)',
   ];
   const TOKEN_ABI = [
@@ -42,10 +43,15 @@
     return text;
   }
 
-  function depositAmount(value, ethers) {
-    if (!/^\d+(?:\.\d{1,6})?$/.test(value)) throw new Error('Use a positive USDC amount with at most six decimal places.');
-    const amount = ethers.parseUnits(value, 6);
-    if (amount <= 0n || amount > ethers.MaxUint256) throw new Error('The USDC amount is outside the valid range.');
+  function depositAmount(value, ethers, decimals = 6, symbol = 'USDC') {
+    if (!Number.isInteger(decimals) || decimals < 1 || decimals > 18 ||
+        !new RegExp(`^\\d+(?:\\.\\d{1,${decimals}})?$`).test(value)) {
+      throw new Error(`Use a positive ${symbol} amount with at most ${decimals} decimal places.`);
+    }
+    let amount;
+    try { amount = ethers.parseUnits(value, decimals); }
+    catch { throw new Error(`The ${symbol} amount is outside the valid range.`); }
+    if (amount <= 0n || amount > ethers.MaxUint256) throw new Error(`The ${symbol} amount is outside the valid range.`);
     return amount;
   }
 
@@ -83,28 +89,42 @@
   }
 
   async function deposit(context, slug, value) {
-    const { ethers, router, token } = context;
+    const { ethers, router } = context;
+    const asset = context.assetConfig || { address: context.asset, decimals: 6, symbol: 'USDC' };
     const id = allocationId(slug, ethers);
-    const amount = depositAmount(value, ethers);
+    const amount = depositAmount(value, ethers, asset.decimals, asset.symbol);
     async function check() {
       await context.assertOwner();
-      const fund = await inspect(router, id, context.asset);
+      const fund = await inspect(router, id, asset.address);
       if (!fund.exists || !fund.active) throw new Error('The allocation must exist and be active before depositing.');
-      if (!fund.approved) throw new Error('USDC is not approved on the router.');
+      if (!fund.approved) throw new Error(`${asset.symbol} is not approved on the router.`);
       if (fund.paused) throw new Error('The router is paused. Deposits are unavailable.');
-      if (Number(await token.decimals()) !== 6) throw new Error('The configured USDC token does not have six decimals.');
-      if (await token.balanceOf(context.owner) < amount) throw new Error('The admin wallet has insufficient USDC.');
+      if (asset.native) {
+        if (await context.provider.getBalance(context.owner) < amount) throw new Error('The admin wallet has insufficient ETH.');
+      } else {
+        const { token } = context;
+        if (!token || Number(await token.decimals()) !== asset.decimals) {
+          throw new Error(`The configured ${asset.symbol} token has unexpected decimals.`);
+        }
+        if (await token.balanceOf(context.owner) < amount) throw new Error(`The admin wallet has insufficient ${asset.symbol}.`);
+      }
     }
     await check();
+    if (asset.native) {
+      await router.fundNative.staticCall(id, { value: amount });
+      await context.assertOwner();
+      return confirmed(await router.fundNative(id, { value: amount }), `${asset.symbol} deposit`, context);
+    }
+    const { token } = context;
     if (await token.allowance(context.owner, context.routerAddress) < amount) {
       if (!(await token.approve.staticCall(context.routerAddress, amount))) throw new Error('The token refused approval.');
       await context.assertOwner();
-      await confirmed(await token.approve(context.routerAddress, amount), 'USDC approval', context);
+      await confirmed(await token.approve(context.routerAddress, amount), `${asset.symbol} approval`, context);
     }
     await check();
-    await router.fundToken.staticCall(id, context.asset, amount);
+    await router.fundToken.staticCall(id, asset.address, amount);
     await context.assertOwner();
-    return confirmed(await router.fundToken(id, context.asset, amount), 'USDC deposit', context);
+    return confirmed(await router.fundToken(id, asset.address, amount), `${asset.symbol} deposit`, context);
   }
 
   function init(window) {
@@ -116,6 +136,7 @@
     let selectedFund = null;
     let busy = false;
     let payrollBusy = false;
+    let campaignBusy = false;
     let generation = 0;
     const transactionLinks = new Map();
     function status(text, error = false) {
@@ -128,13 +149,14 @@
       return Boolean(owner && wallet?.address?.toLowerCase() === owner.toLowerCase() && wallet.chainId === 8453);
     }
     function updateControls() {
-      const locked = busy || payrollBusy || !enabled();
+      const locked = busy || payrollBusy || campaignBusy || !enabled();
       byId('admin-create-button').disabled = locked || !selectedFund || selectedFund.exists;
       byId('admin-deposit-button').disabled = locked || !selectedFund?.exists || !selectedFund.active || !selectedFund.approved || selectedFund.paused;
-      byId('admin-fund-form').querySelector('button').disabled = busy || payrollBusy;
+      byId('admin-fund-form').querySelector('button').disabled = busy || payrollBusy || campaignBusy;
       byId('admin-fund-slug').disabled = busy;
       byId('admin-fund-metadata').disabled = busy;
       byId('admin-deposit-amount').disabled = busy;
+      byId('admin-deposit-asset').disabled = busy;
     }
     async function load() {
       const read = async path => {
@@ -147,8 +169,14 @@
       if (!window.ethers?.isAddress(registered) || settings.chainId !== 8453 ||
         !window.ethers.isAddress(settings.routerAddress) ||
         settings.assets?.USDC?.address?.toLowerCase() !== '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913' ||
-        settings.assets.USDC.decimals !== 6) {
-        throw new Error('Admin registry or Base USDC/router configuration is invalid.');
+        settings.assets.USDC.decimals !== 6 ||
+        settings.campaignAssets?.USDC?.address?.toLowerCase() !== settings.assets.USDC.address.toLowerCase() ||
+        settings.campaignAssets.USDC.decimals !== 6 ||
+        settings.campaignAssets?.ETH?.address !== '0x0000000000000000000000000000000000000000' ||
+        settings.campaignAssets.ETH.decimals !== 18 || settings.campaignAssets.ETH.native !== true ||
+        settings.campaignAssets?.Ommm?.address?.toLowerCase() !== '0xd3244ac3552e983bdf2b9dd5c0fe51410447b778' ||
+        settings.campaignAssets.Ommm.decimals !== 18 || settings.campaignAssets.Ommm.native) {
+        throw new Error('Admin registry or Base campaign reward asset configuration is invalid.');
       }
       config = settings;
       owner = registered;
@@ -166,13 +194,15 @@
       await load();
       const slug = byId('admin-fund-slug').value.trim();
       const id = allocationId(slug, window.ethers);
-      const fund = await inspect(reader(), id, config.assets.USDC.address);
+      const asset = config.campaignAssets[byId('admin-deposit-asset').value];
+      if (!asset) throw new Error('Choose a supported campaign reward asset.');
+      const fund = await inspect(reader(), id, asset.address);
       if (current !== generation) return;
       selectedSlug = slug;
       selectedFund = fund;
       byId('admin-fund-info').textContent =
-        `${slug} · ${fund.exists ? fund.active ? 'active' : 'inactive' : 'not created'} · ${window.ethers.formatUnits(fund.balance, 6)} USDC\n` +
-        `ID: ${id}\nMetadata: ${fund.metadata || 'none'}\nUSDC ${fund.approved ? 'approved' : 'not approved'} · Router ${fund.paused ? 'paused' : 'unpaused'}`;
+        `${slug} · ${fund.exists ? fund.active ? 'active' : 'inactive' : 'not created'} · ${window.ethers.formatUnits(fund.balance, asset.decimals)} ${asset.symbol}\n` +
+        `ID: ${id}\nMetadata: ${fund.metadata || 'none'}\n${asset.symbol} ${fund.approved ? 'approved' : 'not approved'} · Router ${fund.paused ? 'paused' : 'unpaused'}`;
       status(enabled() ? 'Allocation inspected. Review the slug and amount before confirming a transaction.' : 'Connect the registered admin wallet on Base to transact.');
       updateControls();
     }
@@ -193,10 +223,13 @@
         }
       };
       await assertOwner();
+      const assetConfig = config.campaignAssets[byId('admin-deposit-asset').value];
+      if (!assetConfig) throw new Error('Choose a supported campaign reward asset.');
       return {
-        ethers, owner: expectedOwner, asset: config.assets.USDC.address, routerAddress: config.routerAddress, assertOwner,
+        ethers, owner: expectedOwner, asset: assetConfig.address, assetConfig, routerAddress: config.routerAddress, assertOwner,
+        provider,
         router: new ethers.Contract(config.routerAddress, ROUTER_ABI, signer),
-        token: new ethers.Contract(config.assets.USDC.address, TOKEN_ABI, signer),
+        token: assetConfig.native ? null : new ethers.Contract(assetConfig.address, TOKEN_ABI, signer),
         onTransaction(hash, label, complete) {
           let link = transactionLinks.get(hash);
           if (!link) {
@@ -212,7 +245,7 @@
       };
     }
     async function run(action) {
-      if (busy || payrollBusy) { status('Wait for the current router/payroll operation to finish.', true); return; }
+      if (busy || payrollBusy || campaignBusy) { status('Wait for the current funding, payroll or campaign operation to finish.', true); return; }
       busy = true;
       updateControls();
       window.dispatchEvent(new window.CustomEvent('decentcanopy:router-busy', { detail: true }));
@@ -237,6 +270,12 @@
         byId('admin-fund-info').textContent = 'Slug changed; inspect this allocation again.';
         updateControls();
       });
+      byId('admin-deposit-asset').addEventListener('change', () => {
+        generation++;
+        selectedFund = null;
+        byId('admin-fund-info').textContent = 'Reward asset changed; inspect this allocation again.';
+        updateControls();
+      });
       for (const [form, action] of [['admin-create-form', 'create'], ['admin-deposit-form', 'deposit']]) {
         byId(form).addEventListener('submit', event => {
           event.preventDefault();
@@ -244,16 +283,17 @@
             if (!selectedSlug || selectedSlug !== byId('admin-fund-slug').value.trim()) throw new Error('Inspect the selected allocation first.');
             const slug = selectedSlug;
             const value = action === 'create' ? metadataUri(byId('admin-fund-metadata').value) : byId('admin-deposit-amount').value.trim();
-            if (action === 'deposit') depositAmount(value, window.ethers);
+            const asset = config.campaignAssets[byId('admin-deposit-asset').value];
+            if (action === 'deposit') depositAmount(value, window.ethers, asset.decimals, asset.symbol);
             const ctx = await context();
             const question = action === 'create'
               ? `Create ${slug} on the shared Base router?\nMetadata: ${value}\nThis does not activate rewards or change payroll routing.`
-              : `Deposit ${value} USDC from your wallet into ${slug} on Base?\nA separate exact-amount token approval may be needed. This is not a payout.`;
+              : `Deposit ${value} ${asset.symbol} from your wallet into ${slug} on Base?\n${asset.native ? 'This uses native ETH and needs no token approval.' : 'A separate exact-amount token approval may be needed.'} This is not a payout.`;
             if (!window.confirm(question)) { status('Cancelled. No transaction submitted.'); return; }
             status('Confirm the transaction(s) in your wallet. Waiting for Base confirmation…');
             if (action === 'create') await createAllocation(ctx, slug, value);
             else await deposit(ctx, slug, value);
-            status(`${action === 'create' ? 'Allocation created' : 'USDC deposited'} and confirmed on Base. Payroll routing is unchanged.`);
+            status(`${action === 'create' ? 'Allocation created' : `${asset.symbol} deposited`} and confirmed on Base. Payroll routing is unchanged.`);
             selectedFund = null;
             updateControls();
             window.dispatchEvent(new window.CustomEvent('decentcanopy:router-updated'));
@@ -271,6 +311,7 @@
         updateControls();
       });
       window.addEventListener('decentcanopy:payroll-busy', event => { payrollBusy = event.detail; updateControls(); });
+      window.addEventListener('decentcanopy:campaign-busy', event => { campaignBusy = event.detail; updateControls(); });
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initDom);
     else initDom();

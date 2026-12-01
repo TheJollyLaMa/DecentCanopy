@@ -680,6 +680,78 @@ The backup also includes the public community registries (`data/community-creato
 
 The community pinning program queues **USDC** through the existing payroll. Settings are in [`community-rewards.json`](community-rewards.json). New creator profiles have no joining reward and require no historical token verification. Legacy records are retained, not deleted.
 
+### First Project creator campaign (implemented; not activated)
+
+The toolbar **First Project** opens public onboarding. Admin **DCal** prepares an
+editable draft: twelve registrations maximum, five native Base USDC per reviewed
+participant, sixty USDC total. Joining is public; minting requires steward approval
+of both the creator and their current signed, published project. Existing published
+profiles may join, but the Supporter mint must follow registration and fall within
+the campaign window. An active creator-owned sale listing is required at claim,
+review and payment preparation. Human review remains necessary: wallets are not
+unique people. The once-per-wallet router reference is independent of campaign ID.
+
+**Prepare allocation controls** only fills `decentcanopy-promotionals` / `60.00`.
+Creation, token approval, deposit, campaign publication, creator/project authorization
+and reward payment remain separate explicit actions. There is no automatic payment
+or chain-enforced atomic listing check at payout. Steward review authorizes minting
+separately from approving a reward, and preserves existing creator allowances.
+
+Reuse: the existing Busking campaign journal and guarded
+`routerPayout` (uncommitted `feat/ommm-campaign-rewards`, base `1c3a7a6`) supply
+campaign settlement, not a second Canopy ledger. The canonical creator-record verifier
+at `e9fceef06afb381ec93164e08ea4c0cc440394b8` verifies current public GitHub
+publications. The read-only steward CLI in draft #77 and the First Project browser
+approval now share `published-creator.mjs` for revision-pinned index loading,
+`creator-records.js` for whole-index signature/CID/duplicate checks, and its
+canonical project-ID helper. The Node CLI itself is not imported into the browser.
+The unchanged Market `readCreatorListings` reader
+(uncommitted `feat/supporter-community-integration`, base `95460b1`) renders only
+creator-owned inventory for currently published projects, not all-market/resale
+indexing. Over 100 recorded seller listings produces explicit unavailability.
+Licenses and source notices accompany vendored helpers.
+
+Activation order:
+
+Live Base contracts (deployed, configured, verified and granted December 1, 2026):
+
+| Role | Address |
+| --- | --- |
+| Collection: DecentNFT v0.2 | `0xe63EC9f8228720bAAC2fD528C0A6d06B3Dc5439B` |
+| Creator minter: CreatorSupporterMinter v0.1 | [`0x3E62Ef3E204799fFD658B37b32Ff8A359c0AF4aD`](https://basescan.org/address/0x3E62Ef3E204799fFD658B37b32Ff8A359c0AF4aD#code) |
+| Seller listings: DecentSupporterListings v0.1 | [`0x77a4D39E1926dB9870De6172aB8079c2CfA68946`](https://basescan.org/address/0x77a4D39E1926dB9870De6172aB8079c2CfA68946#code) |
+
+Steps 1 and 3 are done. Step 2 waits for the Busking campaign worker release.
+
+1. Use Market's CreatorSupporterMinter v0.1 sidecar with the existing Base v0.2
+   collection; do not activate the incompatible v0.4 path for this integration.
+   The collection admin must grant the sidecar `DEFAULT_ADMIN_ROLE`, which carries
+   collection-wide v0.2 authority. Review that trust boundary before any grant.
+   Separately deploy/configure seller listings, provenance, assets, fees and gift
+   recipient as described in Market's
+   [creator-minter runbook](https://github.com/TheJollyLaMa/DecentMarket/blob/feat/supporter-community-integration/docs/CREATOR-PERMISSIONS.md).
+2. Upgrade the existing Busking worker, retain its durable campaign store and set
+   `SUPPORTER_CREATOR_COLLECTION_ADDRESS`, `SUPPORTER_CREATOR_MINTER_ADDRESS` and
+   `SUPPORTER_SELLER_LISTINGS_ADDRESS` to the verified matching contracts. Add
+   Canopy's actual ENS/IPFS origins to `IPFS_ALLOWED_ORIGINS`; GitHub Pages shares
+   the existing permitted origin. Radio-only origins do not authorize mutations.
+3. Set those same verified addresses in `firstProject` in `community-rewards.json`
+   and Market's `community-supporter.json`. The creator minter's
+   `collection()` and listings' `creatorSource(collection)` must match. Null means
+   unavailable; never substitute legacy Agency NFT/escrow addresses.
+4. Re-run the local mint/list/purchase and First Project rehearsals, then obtain
+   separate approval for deployment, role grants, campaign funding and publication.
+
+Receiving verification: creator/router/community tests cover publication changes and
+calendar edge cases; Market's local cross-app `FirstProjectCampaign.cjs` rehearses a
+real mint/list and five synthetic USDC payout. Its `community-supporter.browser.mjs`
+checks Canopy's controls and unavailable deployment state at desktop/375/320.
+These local tests are not live funding or a deployment approval. Market's
+`npm run accept:creator-supporter:live-fork` replays steward authorization, mint,
+gift, listing, purchase and the Busking First Project verifier against the deployed
+contracts on a fork of the latest Base block. Canopy keeps creator approval and minting
+gated whenever any of these values is null or the on-chain wiring does not match.
+
 ### Weekly USDC for community pinners
 
 Anyone can help keep the dataset decentralized:
@@ -720,6 +792,33 @@ A gateway check shows that the data is **available** through that gateway. It is
 - Exports contain the original signed message and signature. Other tools can recover its EVM signing wallet and validate the schema without trusting the repo or Artizen. Keep the export, pin it yourself, or reference its CID elsewhere.
 - Updating removes a profile only from the latest discovery index, not from old IPFS copies. There is no wallet-recovery or public-profile removal flow yet. Lost signing keys cannot be recovered by a login.
 - This bootstrap still depends on the relay, GitHub index and community pinning availability. It does not claim censorship-resistant discovery or permanent availability from a single pinning account.
+
+### Steward preparation for Supporter project approval
+
+The draft DecentMarket creator collection requires both an authorized creator
+wallet and a separate, manually approved Canopy project. Before approving a
+project, a steward can prepare a **read-only** review from the current public
+index (the Node signature dependency is installed with `npm ci --prefix relay`):
+
+```sh
+node scripts/prepare-supporter-approval.js <creator-wallet> <project-key>
+```
+
+The tool reads the public GitHub `main` revision and its immutable index
+snapshot, checks that `main` did not change during the read, verifies canonical
+wallet signatures and indexed records, and rejects invalid CIDs, duplicate
+wallets, or missing projects. It reports the source revision, observation time,
+record revision, project ID and hash, and the proposed contract-call arguments.
+The CID is checked for format only, not IPFS availability or content. The
+profile is a signed **self-report**, not independent proof of project ownership.
+It does not use a local browser draft, choose a contract or chain, connect a
+wallet, sign, send a transaction or automatically approve anything.
+
+Review the evidence and re-run the check immediately before a separately
+authorized approval. An approval does not stay synchronized with Canopy: a
+steward must monitor eligibility and manually revoke it if needed. Project
+keys are case-sensitive. Test the preparer with
+`node --test test/supporter-approval.test.js`.
 
 ### In-app requests and the relay
 

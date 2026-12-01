@@ -23,16 +23,40 @@ The workspace intentionally does not offer global role grants, token allowlist c
 
 Configured shared [router on BaseScan](https://basescan.org/address/0x8ecca903e2a6Daa8CCbB933700e4F2C58C44A4B5):
 `0x8ecca903e2a6Daa8CCbB933700e4F2C58C44A4B5`.
-Base USDC: `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` (six decimals).
+Base reward assets: USDC `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` (six decimals), native ETH, and shared Ommm v1 `0xD3244Ac3552e983bdf2b9DD5c0FE51410447b778` (18 decimals).
 
-1. Expand **Fund allocations & USDC deposits**.
+1. Expand **Fund allocations & reward deposits**.
 2. Enter a lowercase slug (letters/numbers, single hyphens) and **Inspect allocation**. The ID is `keccak256(UTF-8 slug)`, equivalent to `ethers.id(slug)`. IDs are global on this shared router: inspect before using a name.
 3. If missing, provide a public `https://` or `ipfs://` metadata URI and **Create inspected allocation**. Keep sensitive material out of metadata. Creation makes an active named balance; it does not deploy a contract.
-4. Inspect again, enter a positive USDC amount with at most six decimals, and **Approve & deposit**.
-5. Review the app confirmation and wallet requests. If allowance is insufficient, the app requests exactly the deposit amount, waits for approval, rechecks the wallet/network and fund, then simulates and sends `fundToken`.
+4. Inspect again, choose USDC, ETH or Ommm, enter a positive amount at the asset's precision, and **Deposit selected asset**. ETH uses native Base currency; token deposits use their configured token contract.
+5. Review the app confirmation and wallet requests. Token deposits request only the exact allowance needed, then recheck the wallet/network and fund before simulating and sending `fundToken`. ETH deposits use `fundNative` and do not request token approval. An asset must already be approved on the shared router.
 6. Wait for confirmation and retain the BaseScan links. Inspect again to refresh the balance. Approval alone is not a deposit; if a later step fails, approval may remain. Review its transaction and allowance before retrying.
 
 No direct token-transfer fallback or unlimited approval is used. An existing sufficient allowance is reused, not increased. Funds enter the named allocation, not the router's unallocated balance. This panel does not offer withdrawal or allocation transfers.
+
+## First Project campaign rewards
+
+The primary First Project offer remains fixed at twelve reviewed awards of 5 USDC each (60 USDC total). Optional ETH/Ommm bonuses are per participant and reserve the amount multiplied by all twelve possible awards; deposit each asset's full budget into `decentcanopy-promotionals` before publication. Ommm rewards require shared Ommm v1 to be approved on the router. Optional Supporter gifts require twelve available ERC-1155 copies in the admin wallet before publication; delivery remains manual after review. Drafting a campaign neither funds nor publishes it.
+
+### Reviewed reward settlement
+
+In **Steward reviews & settlement**, each claim shows its ETH/Ommm bonuses and Supporter gifts separately from the 5 USDC base payment. The worker must approve the claim and record the awards first; an unavailable award is not a payment promise.
+
+1. Connect the registered owner on Base and refresh the campaign. Review the participant's published project, mint and listing evidence.
+2. Pay the base USDC reward and each approved bonus separately. Bonus payments use their own asset balance in `decentcanopy-promotionals`, never a converted USDC amount. Recipient enablement, if needed, is a separate confirmation.
+3. **Send gift** transfers one existing ERC-1155 copy from admin inventory. It does not mint, grant creator privileges or use an escrow fallback.
+4. Use each reward's **ⓘ receipt/recovery** controls if interrupted. Reconcile the actual Base transaction hash; do not resend or clear browser storage. Only the worker's receipt verification marks it paid/delivered after two confirmations. A verified reverted attempt can be retried after review.
+5. Release a preparation only when no transaction hash is recorded locally or by the worker, wallet history confirms no broadcast, and you provide a review reason. A rejected wallet prompt is not an automatic release.
+
+Creator self-minting is separate from campaign rewards. The selected integration uses Market's CreatorSupporterMinter v0.1 sidecar with the existing Base DecentNFT v0.2 collection. The sidecar (`0x3E62Ef3E204799fFD658B37b32Ff8A359c0AF4aD`) and seller listings (`0x77a4D39E1926dB9870De6172aB8079c2CfA68946`) are deployed, verified on BaseScan and configured, and the sidecar holds the reviewed v0.2 grant. If either is redeployed or the configuration is changed, re-run Market's rollout `check` before enabling the flow, verify the sidecar's collection, its `DEFAULT_ADMIN_ROLE` on v0.2, and the listings contract's creator source. That collection role gives the sidecar collection-wide v0.2 authority, including abilities retained by other v0.2 admins; grant it only after the explicit trust-boundary review. A creator still needs separate steward authorization and project approval. This is not a public mint permission or proof of project ownership.
+
+Deploy the compatible campaign worker before enabling campaign controls in the site, with its collection, sidecar and listings addresses matching `community-rewards.json` and Market. Keep campaign publication and transfers subject to explicit approval.
+
+Canopy project Supporter cards use the sidecar for creator/project provenance and the v0.2 collection for balances and ERC-1155 listing custody. They require all three verified Base addresses, with `minter.collection()` and `listings.creatorSource(collection)` matching. A missing or mismatched deployment is unavailable, not an empty project or a successful listing check.
+
+The First Project steward form and creator approval indicator check the configured Base v0.2 collection, minter and listings against the worker. Before each approval transaction Canopy checks the sidecar's collection role and pause state, listings provenance, Base USDC and the Studio's 10%/5% fee terms. If the deployment or reviewed publication changes between signatures, stop and review again: the first authorization can already be confirmed, but does not approve the project. Refresh the journey to recheck current approval; these checks never grant the collection role, mint a token or pay a claim.
+
+Reuse: [settlement code](../scripts/first-project-settlement.mjs) adapts DecentBusking `js/promotions-ui.mjs` gift settlement and `js/supporter-payroll.mjs` direct delivery at commit `3252ee4`, using the existing vendored router payout helper. Canopy retains its own signing application, owner, fund, storage journal and repository metadata. Bonus work references retain the worker's shared gift namespace for receipt compatibility; the base reward retains its once-per-creator Canopy reference. No Busking radio/referral lifecycle or escrow management is imported. Creator-mint configuration follows the v0.2 sidecar integration in [DecentMarket draft PR #93](https://github.com/TheJollyLaMa/DecentMarket/pull/93); `community-rewards.json#firstProject` now carries the verified addresses. Campaign controls still depend on the matching worker setup.
 
 **Routing is separate from creation.** Current dev and pinner queues both use `decentcanopy-repo-dev`. You may later create purpose-specific allocations for pinning, onboarding or tasks, but they do not automatically receive queued payouts. Changing routing requires coordinated queue generation, validation, browser payout and settlement configuration/code. Do not change only a fund slug and assume old entries moved. Onboarding airdrops are retired; future incentives need an explicit new policy and implementation.
 

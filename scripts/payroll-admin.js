@@ -57,6 +57,7 @@
     wallet: null,
     busyIndex: null,
     adminBusy: false,
+    campaignBusy: false,
     error: null,
     localTxByReference: new Map(),
   };
@@ -305,7 +306,7 @@
         ${handoff}
         <div class="payroll-entry-actions">
           ${paidTx ? `<a href="${explorerTransactionUrl(paidTx)}" target="_blank" rel="noopener noreferrer">View confirmed transaction</a>` : '<span></span>'}
-          <button class="payroll-pay-button" type="button" data-pay-index="${index}" ${!requiresReadiness || state.busyIndex !== null || state.adminBusy ? 'disabled' : ''}>
+          <button class="payroll-pay-button" type="button" data-pay-index="${index}" ${!requiresReadiness || state.busyIndex !== null || state.adminBusy || state.campaignBusy ? 'disabled' : ''}>
             ${state.busyIndex === index ? 'Processing…' : status === 'paid' ? 'Paid on-chain' : 'Pay from fund'}
           </button>
         </div>
@@ -411,7 +412,7 @@
 
   async function payEntry(index) {
     const entry = state.queue?.pending?.[index];
-    if (!entry || state.busyIndex !== null || state.adminBusy) return;
+    if (!entry || state.busyIndex !== null || state.adminBusy || state.campaignBusy) return;
     if (!window.ethereum || !state.wallet) {
       setStatus('Connect the registered repository owner wallet from the header before paying.', 'error');
       return;
@@ -595,6 +596,10 @@
     });
     window.addEventListener('decentcanopy:router-busy', event => {
       state.adminBusy = event.detail;
+      renderEntries();
+    });
+    window.addEventListener('decentcanopy:campaign-busy', event => {
+      state.campaignBusy = event.detail;
       renderEntries();
     });
     panel.addEventListener('keydown', event => {
