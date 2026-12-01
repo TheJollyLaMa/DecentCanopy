@@ -175,7 +175,7 @@ DecentCanopy provides:
 - **Public Wallet Links** — Ethereum, Optimism, and Base explorer links, matching-address associations, and requested read-only native balances
 - **Distributed Globe** — Consent-based country/city/precise locations and symbolic off-Earth markers, with accessible card navigation
 - **Decent Creators** — Wallet-authorized profiles, editable projects, journey updates, optional exit experiences, and prospective or reported funding sources
-- **Pinner Canopy** — community IPFS nodes hold every Canopy, DecentMarket and DecentBusking CID; verified nodes earn from campaigns funded by `dcanopy-pinners` (ETH now; USDC, Ommm and Supporter NFTs optional). **⚸ ✨ Fund Us ✨ ⚸** shows and tops up the pinner, referral and promotional funds
+- **Pinner Canopy** — community IPFS nodes hold every Canopy, Supporter DNFT and DecentMarket CID, and the map links each dapp's own pinning branch (🎸 DecentBusking live, 🥜 BigNuten soon); verified nodes earn from campaigns funded by `dcanopy-pinners` (ETH now; USDC, Ommm and Supporter NFTs optional). **⚸ ✨ Fund Us ✨ ⚸** shows and tops up the pinner, referral and promotional funds
 
 ## How to use everything (quick guide)
 
@@ -297,8 +297,8 @@ No expanded allowance is enabled yet; current size and repository-count limits r
 
 ### Pinning the canopy data (Pinner Canopy)
 
-1. Open the **IPFS** popover and click **📡 Pinner Canopy · hold the data** (also in the right ankh menu and About). The map shows every app's data hanging from the Canopy and the pinners holding it.
-2. Under **My node**, follow the checklist: wallet, published creator record, IPFS Desktop, **📌 Pin the Canopy**, then **Join**. A steward approves the node.
+1. Click the header **IPFS** orb: it opens the **📡 Pinner Canopy** (also in the right ankh menu and About). The map shows every branch's data hanging from the Canopy and the pinners holding it.
+2. Under the map, **📌 Pin & earn with** picks a branch: 🌳 Canopy here, or 🎸 DecentBusking, which hands off to its own program. Under **My node**, follow the checklist: wallet, published creator record, IPFS Desktop, **📌 Pin the Canopy**, then **Join**. A steward approves the node.
 3. The verifier probes your node about hourly. A full New York day with 20+ checks at 90%+ passing counts toward pinner campaigns paid from `dcanopy-pinners`. Checks are not payments. See [Canopy pinner network](wiki/IPFS-and-Pinning.md#canopy-pinner-network).
 4. **⚸ ✨ Fund Us ✨ ⚸** shows each fund's balance and lets anyone add ETH, USDC or Ommm on Base.
 
@@ -658,7 +658,7 @@ Location and wallet drafts persist only in browser storage with the rest of part
 
 ### The whole canopy on IPFS
 
-**Pin Canopy Site to IPFS** ([workflow](.github/workflows/pin-site-ipfs.yml), [script](scripts/pinSite.js)) runs after each successful GitHub Pages publish, daily, or on demand. It pins the exact files Pages serves ([`scripts/siteFiles.js`](scripts/siteFiles.js)) as **one folder** (CIDv1) and writes the root [`ipfs-site.json`](ipfs-site.json) with the CID, gateway links, file digest and the 5 most recent versions (older site versions are unpinned from the community account). An unchanged site is not re-pinned. The header **IPFS** popover links to the latest copy.
+**Pin Canopy Site to IPFS** ([workflow](.github/workflows/pin-site-ipfs.yml), [script](scripts/pinSite.js)) runs after each successful GitHub Pages publish, daily, or on demand. It pins the exact files Pages serves ([`scripts/siteFiles.js`](scripts/siteFiles.js)) as **one folder** (CIDv1) and writes the root [`ipfs-site.json`](ipfs-site.json) with the CID, gateway links, file digest and the 5 most recent versions (older site versions are unpinned from the community account). An unchanged site is not re-pinned. 🌐 on the Pinner Canopy hub card links to the latest copy.
 
 - Open it at `https://<cid>.ipfs.inbrowser.link/` (verifies content in your browser) or `https://<cid>.ipfs.dweb.link/`. Use a **subdomain** gateway: each site gets its own origin, so wallet signing, local drafts and relay publishing work. Path gateways (`…/ipfs/<cid>/`) still show the map but share one origin with every other site, so the relay does not accept publishing from them.
 - The canopy is at the root and the Rabbit Hole at `/rabbit-hole/`; its back link returns to the same IPFS copy.
@@ -756,8 +756,9 @@ gated whenever any of these values is null or the on-chain wiring does not match
 
 Anyone can help keep the dataset decentralized:
 
-- **Pin a backup:** **IPFS → Storage providers · verify / recover** copies the backup CID for your own node or pins it with your own Pinata JWT (used once in that tab, sent only to `api.pinata.cloud`, never stored).
-- **Hold the whole Canopy:** **📡 Pinner Canopy** pins every CID in the [Canopy pin manifest](wiki/IPFS-and-Pinning.md#three-kinds-of-records) to IPFS Desktop. That covers Canopy creators and sites, ENS art, DecentMarket Supporter DNFT metadata/art/media and DecentBusking audio.
+- **Verify a backup:** 🧰 on the Pinner Canopy hub card verifies the published backup bytes, downloads a recovery copy, or pins it in your own IPFS Desktop.
+- **Hold the whole Canopy:** **📡 Pinner Canopy** pins every CID in the [Canopy pin manifest](wiki/IPFS-and-Pinning.md#three-kinds-of-records) to IPFS Desktop, six at a time. That covers Canopy creators and sites, ENS art, and DecentMarket Supporter DNFT metadata/art/media.
+- **Branches:** each data-producing dapp runs its own [pinning branch](wiki/IPFS-and-Pinning.md#pinning-branches) and fund. DecentBusking's music is rewarded in DecentBusking, so the Canopy manifest leaves those CIDs out and no CID is paid twice.
 - **Earn:** published Canopy creators enroll their node with a signed **Join**, and a steward approves it. The shared verifier on the DecentBusking worker (`/api/canopy/pinners`) probes the ownership marker and random manifest CIDs about hourly. A full New York day with 20+ checks at 90%+ passing counts toward pinner campaigns paid from `dcanopy-pinners`.
 - **Fund it:** **⚸ ✨ Fund Us ✨ ⚸** shows `dcanopy-pinners`, `dcanopy-referral` and `decentcanopy-promotionals` balances on the Base router and accepts ETH, USDC or Ommm from anyone.
 

@@ -50,7 +50,7 @@
           <span class="dock-tree dock-tree-three" aria-hidden="true">🌲</span>
           <span class="dock-critter dock-critter-bird" aria-hidden="true">🐦</span>
           <span class="dock-critter dock-critter-squirrel" aria-hidden="true">🐿️</span>
-          <button id="ipfs-status-button" class="decent-head-orb ipfs-orb" type="button" aria-label="IPFS backup status" aria-expanded="false" aria-controls="ipfs-status-popover">
+          <button id="ipfs-status-button" class="decent-head-orb ipfs-orb" type="button" aria-label="Open the Pinner Canopy" aria-haspopup="dialog" aria-controls="canopy-pinners-dialog" title="Pinner Canopy">
             <img class="orb-logo ipfs-logo" src="assets/ipfs-logo.png" alt="" />
           </button>
           <span class="dock-caption">
@@ -137,13 +137,6 @@
             <span id="wallet-address-label" class="orb-state" title="No wallet connected">Not connected</span>
           </span>
         </div>
-      </div>
-      <div id="ipfs-status-popover" class="ipfs-status-popover" role="status" hidden>
-        <p id="ipfs-backup-status">Checking for a published IPFS backup…</p>
-        <p id="ipfs-community-pinners" class="ipfs-community-pinners" hidden></p>
-        <p id="ipfs-site-status" class="ipfs-community-pinners" hidden></p>
-        <button id="ipfs-data-controls" class="ipfs-pin-yourself" type="button">Storage providers · verify / recover</button>
-        <button id="ipfs-pin-yourself" class="ipfs-pin-yourself" type="button" data-canopy-pinners-open>📡 Pinner Canopy · hold the data</button>
       </div>
       <p id="wallet-status-message" class="wallet-status-message" role="status" aria-live="polite"></p>
     </header>
@@ -254,44 +247,24 @@
 
     <dialog id="pin-yourself-dialog" class="pin-yourself-dialog" aria-labelledby="pin-yourself-title">
       <form method="dialog">
-        <button class="canopy-about-close" type="submit" aria-label="Close pinning guide">×</button>
+        <button class="canopy-about-close" type="submit" aria-label="Close backup recovery">×</button>
       </form>
-      <h2 id="pin-yourself-title">📌 Pin the canopy yourself</h2>
-      <p>Every copy makes the community dataset harder to lose. Pin the latest backup:</p>
-      <p class="pin-cid-row"><code id="pin-yourself-cid">No backup CID published yet</code> <button id="pin-copy-cid" class="toolbar-btn" type="button">Copy CID</button></p>
-      <h3>With your own IPFS node (Kubo)</h3>
-      <p><code id="pin-kubo-command">ipfs pin add &lt;cid&gt;</code> <button id="pin-copy-kubo" class="toolbar-btn" type="button">Copy</button></p>
-      <h3>With IPFS Desktop</h3>
-      <p>Open Files → Import → From IPFS, paste the backup CID, and retain the pin. To pin every Canopy record and join pinner campaigns, open the 📡 Pinner Canopy.</p>
+      <h2 id="pin-yourself-title">🧰 Verify · recover the Canopy backup</h2>
+      <p class="pin-cid-row"><img src="assets/ipfs-logo.png" alt="" width="20" height="20" /> <code id="pin-yourself-cid">No backup CID published yet</code> <button id="pin-copy-cid" class="toolbar-btn" type="button">📋 CID</button></p>
+      <p class="pin-cid-row"><code id="pin-kubo-command">ipfs pin add &lt;cid&gt;</code> <button id="pin-copy-kubo" class="toolbar-btn" type="button">📋</button></p>
       <section id="canopy-ipfs-controls" aria-labelledby="canopy-ipfs-title">
-        <h3 id="canopy-ipfs-title">Storage provider · verify and recover</h3>
-        <p>These controls use only the published public Canopy backup. Browser-local creator drafts, wallet secrets and unpublished edits are excluded. Opening controls or selecting a provider uploads nothing.</p>
-        <form id="canopy-ipfs-provider-form" class="reward-form" autocomplete="off">
-          <label>Storage provider
-            <select id="canopy-ipfs-provider">
-              <option value="pinata">Pinata · own account for pinning</option>
-              <option value="local">IPFS Desktop / local Kubo</option>
-            </select>
-          </label>
-          <label id="canopy-ipfs-key-field">Own Pinata JWT (pinning only; sent directly to Pinata)
-            <input id="canopy-ipfs-jwt" type="password" autocomplete="off" spellcheck="false" />
-          </label>
-          <p id="canopy-ipfs-local-note" hidden>Start your local Kubo node at http://127.0.0.1:5001 and allow this website's exact origin in its API CORS settings. Some browsers block HTTPS-to-localhost requests; manual Desktop/Kubo instructions above remain available.</p>
-          <button class="toolbar-btn" type="submit">Use provider</button>
-        </form>
-        <p id="canopy-ipfs-provider-status" role="status">Pinata selected. No personal key configured; public retrieval needs no wallet or key.</p>
+        <h3 id="canopy-ipfs-title">🔍 Check the published bytes</h3>
         <div class="participation-actions">
-          <button id="canopy-ipfs-verify" class="toolbar-btn" type="button">Verify published backup</button>
-          <button id="canopy-ipfs-download" class="toolbar-btn" type="button">Verify &amp; download recovery JSON</button>
+          <button id="canopy-ipfs-verify" class="toolbar-btn" type="button">✓ Verify backup</button>
+          <button id="canopy-ipfs-download" class="toolbar-btn" type="button">⬇ Verify &amp; download</button>
         </div>
-        <label class="reward-check"><input id="canopy-ipfs-consent" type="checkbox" /> I consent to pin this published public backup with my selected provider.</label>
-        <button id="canopy-ipfs-pin" class="toolbar-btn" type="button">Verify &amp; pin public backup</button>
+        <label class="reward-check"><input id="canopy-ipfs-consent" type="checkbox" /> I consent to pin this public backup in my IPFS Desktop.</label>
+        <button id="canopy-ipfs-pin" class="toolbar-btn" type="button">📌 Verify &amp; pin in IPFS Desktop</button>
         <p id="canopy-ipfs-status" role="status" aria-live="polite">Not yet verified in this tab.</p>
-        <p class="participation-card-note">Verification compares exact byte length and SHA-256 with the published manifest and checks the backup format and public file list. Recovery downloads preserve those bytes; they do not replace the live index or publish records. Credentials stay in this tab and are cleared on close. Pin requests already submitted may still finish after closing. Pin acceptance and retrieval do not prove retention, independent storage, reward approval or payment.</p>
-        <p><a href="https://github.com/TheJollyLaMa/DecentCanopy/blob/main/wiki/IPFS-and-Pinning.md" target="_blank" rel="noopener noreferrer">Storage and recovery guide ↗</a></p>
+        <p class="participation-card-note">Verify compares exact bytes and SHA-256 with the published manifest; drafts and wallet secrets are never included. Recovery downloads do not replace live records. Pinning here adds a copy but earns nothing: earning pinners join the 📡 Pinner Canopy. <a href="https://github.com/TheJollyLaMa/DecentCanopy/blob/main/wiki/IPFS-and-Pinning.md" target="_blank" rel="noopener noreferrer">Guide ↗</a></p>
       </section>
       <p id="pin-yourself-status" class="pin-yourself-status" role="status" aria-live="polite"></p>
-      <p class="pin-yourself-status"><button class="toolbar-btn" type="button" data-canopy-pinners-open>📡 Pinner Canopy · join the pinner network</button></p>
+      <p class="pin-yourself-status"><button class="toolbar-btn" type="button" data-canopy-pinners-open>📡 Pinner Canopy · pin &amp; earn</button></p>
     </dialog>
 
     <dialog id="canopy-pinners-dialog" class="cp-dialog" aria-labelledby="canopy-pinners-title">

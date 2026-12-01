@@ -46,6 +46,9 @@
 .cp-star { fill: #e2e8f0; animation: cp-twinkle 4s ease-in-out infinite; animation-delay: var(--d); }
 .cp-orbit { fill: none; stroke: #50edca1f; stroke-dasharray: 2 7; }
 .cp-strand { fill: none; stroke: #5eead4; stroke-opacity: 0.32; stroke-linecap: round; stroke-dasharray: 5 7; animation: cp-trail 7s linear infinite; animation-delay: var(--d); }
+.cp-strand.is-branch { stroke: #c4b5fd; stroke-opacity: 0.4; stroke-dasharray: 9 6; }
+.cp-strand.is-planned { stroke: #94a3b8; stroke-opacity: 0.18; stroke-dasharray: 2 9; animation: none; }
+.cp-shared { fill: none; stroke: #f0abfc; stroke-opacity: 0.35; stroke-width: 1.1; stroke-dasharray: 1 6; stroke-linecap: round; animation: cp-trail 9s linear infinite; animation-delay: var(--d); }
 .cp-hold { fill: none; stroke: #f2b84b; stroke-opacity: 0.32; stroke-dasharray: 3 6; }
 .cp-hold.is-verified { stroke: #50edca; stroke-opacity: 0.5; stroke-dasharray: 2 8; animation: cp-trail 6s linear infinite; }
 .cp-hold.is-suspended { stroke: #9b9ba8; stroke-opacity: 0.25; }
@@ -56,6 +59,9 @@
 .cp-app-dot { fill: #12343b; stroke: #5eead4; stroke-width: 1.8; filter: drop-shadow(0 0 6px #50edca66); }
 .cp-app:hover .cp-app-halo, .cp-app.is-selected .cp-app-halo, .cp-app:focus-visible .cp-app-halo { opacity: 0.4; }
 .cp-app.is-selected .cp-app-dot, .cp-app:focus-visible .cp-app-dot { stroke: #fff; stroke-width: 3; }
+.cp-app.is-branch .cp-app-dot { fill: #241a3d; stroke: #c4b5fd; stroke-dasharray: 5 3; filter: drop-shadow(0 0 6px #a78bfa66); }
+.cp-app.is-branch .cp-app-halo { fill: #c4b5fd; }
+.cp-app.is-planned { opacity: 0.55; }
 .cp-glyph { font-size: 17px; pointer-events: none; }
 .cp-glyph.is-small { font-size: 11px; }
 .cp-label { fill: #d1fae5; font: 600 10.5px system-ui, sans-serif; pointer-events: none; paint-order: stroke; stroke: #060d14; stroke-width: 3px; }
@@ -81,6 +87,7 @@
 .cp-legend-chip i { width: 9px; height: 9px; border-radius: 50%; background: #f2b84b; }
 .cp-legend-chip.is-verified i { background: #50edca; box-shadow: 0 0 6px #50edca; }
 .cp-legend-chip.is-suspended i { background: #9b9ba8; }
+.cp-legend-chip.is-branch i { width: 18px; height: 0; border-radius: 0; background: none; border-top: 2px dashed #c4b5fd; }
 .cp-legend-chip.is-strand i { width: 18px; height: 4px; border-radius: 2px; background: #5eead4; }
 
 .cp-card { position: relative; display: grid; gap: 0.45rem; padding: 0.85rem 2.6rem 0.85rem 1rem; border-radius: 1rem; background: #ffffff08; border: 1px solid #50edca33; animation: cp-rise 0.25s ease-out; }
@@ -92,6 +99,19 @@
 .cp-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0; }
 .cp-chip { padding: 0.2rem 0.6rem; border-radius: 999px; background: #ffffff12; color: #d3f5ea; font-size: 0.74rem; }
 .cp-chip.is-ok { background: #50edca33; }
+.cp-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin: 0; }
+
+.cp-branches { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.45rem; margin: 0; padding: 0.6rem 0.4rem 0.2rem; border: 0; }
+.cp-branches legend { width: 100%; padding: 0 0 0.35rem; text-align: center; color: #a7f3d0; font-size: 0.78rem; font-weight: 700; }
+.cp-branch { position: relative; display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.4rem; padding: 0.3rem 0.8rem 0.3rem 0.45rem; border-radius: 999px; border: 1px solid #ffffff26; background: #ffffff0a; color: #e0fdf4; font-size: 0.82rem; cursor: pointer; transition: border-color 0.2s, background 0.2s; }
+.cp-branch input { width: 1rem; height: 1rem; margin: 0; accent-color: #50edca; }
+.cp-branch-icon { font-size: 1.1rem; }
+.cp-branch-name { font-weight: 700; }
+.cp-branch-mark { color: #94a3b8; font-size: 0.68rem; }
+.cp-branch.is-active { border-color: #50edca; background: #50edca1f; box-shadow: 0 0 12px #50edca40; }
+.cp-branch.is-active .cp-branch-mark { color: #a7f3d0; }
+.cp-branch.is-soon { opacity: 0.55; cursor: not-allowed; }
+.cp-branch:focus-within { outline: 2px solid #fde68a; outline-offset: 2px; }
 .cp-link { color: #67e8f9; font-size: 0.8rem; }
 
 .cp-mine, .cp-admin { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.85rem; padding-top: 1rem; border-top: 1px solid #ffffff1a; }
@@ -102,7 +122,7 @@
 .cp-flow-step small { font-size: 0.68rem; color: #b9d8cf; text-align: center; }
 .cp-flow-icon { display: grid; place-items: center; width: 50px; height: 50px; overflow: hidden; border-radius: 50%; font-size: 1.6rem; background: #ffffff10; border: 1px solid #ffffff2a; box-shadow: 0 6px 14px #0006; }
 .cp-flow-icon img { width: 100%; height: 100%; object-fit: cover; }
-.cp-flow-step.is-payout .cp-flow-icon { width: 64px; height: 56px; border-radius: 28px; font-size: 0.95rem; color: #fde68a; border-color: #50edca; box-shadow: 0 0 18px #50edca88; animation: cp-glow 2.6s ease-in-out infinite; }
+.cp-flow-step.is-payout .cp-flow-icon { width: 60px; height: 60px; border-color: #50edca; background: #000; box-shadow: 0 0 18px #50edca88; animation: cp-glow 2.6s ease-in-out infinite; }
 .cp-flow-op { color: #50edca; font: 800 1.2rem system-ui, sans-serif; animation: cp-fade 2.4s ease-in-out infinite; }
 .cp-checklist { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
 .cp-checklist li { display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem; padding: 0.55rem 0.85rem; border-radius: 0.9rem; background: #ffffff08; border: 1px solid #ffffff1a; }
@@ -122,8 +142,6 @@
 .cp-pill { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2rem; padding: 0.3rem 0.85rem; border-radius: 999px; color: #d3fff2; background: #ffffff10; border: 1px solid #5b998d; text-decoration: none; font: inherit; font-size: 0.8rem; cursor: pointer; }
 .cp-pill:hover, .cp-pill:focus-visible, .cp-pill.is-selected { border-color: #5eead4; background: #50edca26; outline: none; }
 .cp-pill:disabled { opacity: 0.5; cursor: not-allowed; }
-.cp-provider { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; font-size: 0.8rem; }
-.cp-provider label { display: inline-flex; align-items: center; gap: 0.4rem; }
 .cp-dialog select, .cp-dialog input { min-height: 2rem; padding: 0.25rem 0.6rem; border-radius: 0.6rem; color: #e2e8f0; background: #0b1725; border: 1px solid #ffffff30; font: inherit; }
 .cp-report p { margin: 0; font-size: 0.8rem; }
 .cp-report p.is-error, .cp-status.is-error, .cp-muted.is-error { color: #fca5a5; }
@@ -184,18 +202,22 @@ button.about-repo-link, button.about-issue-button, .admin-link-button { font: in
   .cp-flow-step { width: 52px; }
   .cp-flow-step small { font-size: 0.58rem; }
   .cp-flow-icon { width: 36px; height: 36px; font-size: 1.1rem; }
-  .cp-flow-step.is-payout .cp-flow-icon { width: 48px; height: 42px; font-size: 0.7rem; }
+  .cp-flow-step.is-payout .cp-flow-icon { width: 44px; height: 44px; }
   .cp-flow-op { font-size: 0.95rem; }
   .cp-stats span { min-width: 3rem; padding: 0.3rem 0.4rem; }
+  .cp-branches { gap: 0.35rem; }
+  .cp-branch { padding: 0.25rem 0.6rem 0.25rem 0.4rem; font-size: 0.76rem; }
 }
 
 @media (max-width: 360px) {
   .cp-flow-step { width: 42px; }
   .cp-flow-step small { font-size: 0.52rem; }
   .cp-flow-icon { width: 30px; height: 30px; font-size: 0.95rem; }
-  .cp-flow-step.is-payout .cp-flow-icon { width: 40px; height: 36px; font-size: 0.6rem; }
+  .cp-flow-step.is-payout .cp-flow-icon { width: 36px; height: 36px; }
   .cp-flow-op { font-size: 0.8rem; }
   .cp-fund-sky { letter-spacing: 0.25rem; font-size: 1rem; }
+  .cp-branch { gap: 0.25rem; padding: 0.2rem 0.5rem 0.2rem 0.35rem; font-size: 0.72rem; }
+  .cp-branch-mark { font-size: 0.6rem; }
 }
 @keyframes cp-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 @keyframes cp-spin { to { transform: rotate(360deg); } }
@@ -206,6 +228,6 @@ button.about-repo-link, button.about-issue-button, .admin-link-button { font: in
 @keyframes cp-trail { to { stroke-dashoffset: -60; } }
 @keyframes cp-rise { from { opacity: 0; transform: translateY(6px); } }
 @media (prefers-reduced-motion: reduce) {
-  .cp-dialog h2 img, .cp-fund-sky, .cp-star, .cp-strand, .cp-hold, .cp-mote, .cp-pulse, .cp-pot-amount, .cp-flow-step, .cp-flow-step.is-payout .cp-flow-icon,
+  .cp-dialog h2 img, .cp-fund-sky, .cp-star, .cp-strand, .cp-shared, .cp-hold, .cp-mote, .cp-pulse, .cp-pot-amount, .cp-flow-step, .cp-flow-step.is-payout .cp-flow-icon,
   .cp-flow-op, .cp-card, .cp-about-flow li, .cp-about-op { animation: none; }
 }

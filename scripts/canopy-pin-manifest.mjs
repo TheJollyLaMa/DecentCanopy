@@ -1,12 +1,13 @@
-// Builds DecentCanopy's pin manifest: every CID that holds Canopy, creator, Supporter DNFT, Market and Busking data.
-// Pinner nodes registered with Canopy are probed against random entries, so holding the whole list keeps the
-// ecosystem's database readable without any single host.
+// Builds DecentCanopy's pin manifest: every CID that holds Canopy, creator, Supporter DNFT, Market and project data.
+// Canopy pinner nodes are probed against random entries. CIDs that another branch's live pinner program already
+// rewards (DecentBusking's music and DBusk DNFTs) stay with that program, so no CID is paid for twice; the
+// `branches` summary still maps every branch so the Canopy can show the whole ecosystem.
 import fs from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 export const SCHEMA = 'decentcanopy/pin-manifest/v1';
-export const BUSKING_MANIFEST_URL = 'https://decentbusking.onrender.com/api/pinners/manifest';
+export const BRANCHES_SCHEMA = 'decentcanopy/pinning-branches/v1';
 export const COLLECTION = '0xe63EC9f8228720bAAC2fD528C0A6d06B3Dc5439B';
 export const MAX_ENTRIES = 50000;
 const GATEWAYS = ['https://gateway.pinata.cloud/ipfs/', 'https://ipfs.io/ipfs/', 'https://dweb.link/ipfs/'];
@@ -15,6 +16,7 @@ const NFT_ABI = ['function nextTokenId() view returns (uint256)', 'function uri(
   'function kindOf(uint256) view returns (uint8)'];
 const ROOT = new URL('../', import.meta.url);
 const OUTPUT = 'data/canopy-pin-manifest.json';
+const BRANCHES = 'data/pinning-branches.json';
 
 const CID = '(Qm[1-9A-HJ-NP-Za-km-z]{44}|baf[a-z2-7]{50,100})';
 const CID_FORMS = [new RegExp(`^${CID}$`), new RegExp(`^ipfs://(?:ipfs/)?${CID}(?:[/?#]|$)`),
@@ -120,17 +122,6 @@ export function registryEntries(registry, add) {
   }
 }
 
-export function buskingEntries(manifest, add) {
-  for (const entry of manifest?.entries || []) {
-    const cid = cidOf(entry?.cid);
-    const kinds = Array.isArray(entry.kinds) && entry.kinds.length ? entry.kinds : ['busking'];
-    const titles = Array.isArray(entry.titles) && entry.titles.length ? entry.titles : [''];
-    for (const kind of kinds.slice(0, 4)) for (const title of titles.slice(0, 3)) {
-      add(cid, { kind: String(kind).slice(0, 40), title, app: 'decentbusking', project: 'thejollylama/decentbusking', source: 'decentbusking' });
-    }
-  }
-}
-
 export function validateManifest(manifest) {
   if (manifest?.schema !== SCHEMA || manifest.schemaVersion !== 1 || manifest.chainId !== 8453 ||
       !Array.isArray(manifest.entries) || !manifest.entries.length || manifest.entries.length > MAX_ENTRIES ||
@@ -144,16 +135,58 @@ export function validateManifest(manifest) {
   return manifest;
 }
 
-export function buildManifest({ files, registry, busking, sources, generatedAt = new Date().toISOString() }) {
+const SLUG = /^[a-z0-9][a-z0-9-]{1,40}$/;
+const HTTPS = value => { try { return new URL(value).protocol === 'https:'; } catch { return false; } };
+export function validateBranches(registry) {
+  const branches = registry?.schema === BRANCHES_SCHEMA && Array.isArray(registry.branches) ? registry.branches : null;
+  if (!branches?.length || branches.length > 40 || branches.filter(branch => branch?.id === 'decentcanopy').length !== 1) {
+    throw new Error('Pinning branch registry is invalid');
+  }
+  const seen = new Set();
+  for (const branch of branches) {
+    if (!SLUG.test(branch.id || '') || seen.has(branch.id) || typeof branch.label !== 'string' || !branch.label ||
+        typeof branch.icon !== 'string' || !branch.icon || !HTTPS(branch.url) || !['agency', 'ally'].includes(branch.affiliation) ||
+        !['live', 'planned', 'none'].includes(branch.program) ||
+        ['manifestUrl', 'stateUrl', 'joinUrl'].some(key => branch[key] !== undefined && !HTTPS(branch[key]))) {
+      throw new Error(`Invalid pinning branch ${branch?.id}`);
+    }
+    seen.add(branch.id);
+  }
+  return branches;
+}
+
+const tally = (list, field) => {
+  const counts = {};
+  for (const entry of list) for (const value of entry[field] || []) counts[value] = (counts[value] || 0) + 1;
+  return counts;
+};
+
+// `programs` maps a branch id to the CIDs its own live pinner program rewards.
+export function buildManifest({ files, registry, branches, programs = {}, sources, generatedAt = new Date().toISOString() }) {
   const { add, entries } = collector();
   canopyEntries(files, add);
   registryEntries(registry, add);
-  buskingEntries(busking, add);
-  const list = entries();
-  const apps = {};
-  for (const entry of list) for (const app of entry.apps) apps[app] = (apps[app] || 0) + 1;
+  const all = entries(), heldBy = new Map();
+  for (const [id, program] of Object.entries(programs)) {
+    if (id === 'decentcanopy') continue;
+    for (const entry of program?.entries || []) {
+      const cid = cidOf(entry?.cid);
+      if (cid && !heldBy.has(cid)) heldBy.set(cid, id);
+    }
+  }
+  const list = all.filter(entry => !heldBy.has(entry.cid));
+  const apps = tally(list, 'apps');
+  const summary = validateBranches(branches).map(branch => {
+    const { manifestUrl, ...rest } = branch;
+    if (branch.id === 'decentcanopy') return { ...rest, entryCount: list.length, apps };
+    const program = programs[branch.id];
+    if (!program) return { ...rest, entryCount: 0 };
+    const shared = all.filter(entry => heldBy.get(entry.cid) === branch.id);
+    return { ...rest, entryCount: program.entryCount ?? program.entries.length, kinds: program.kinds || tally(program.entries, 'kinds'),
+      sharedApps: tally(shared, 'apps'), sharedCids: shared.map(entry => entry.cid) };
+  });
   return validateManifest({ schema: SCHEMA, schemaVersion: 1, chainId: 8453, generatedAt, entryCount: list.length,
-    sources, apps, registry, entries: list });
+    sources, apps, branches: summary, registry, entries: list });
 }
 
 async function fetchJson(url, fetchImpl, limit = 2_000_000) {
@@ -207,6 +240,15 @@ export async function scanRegistry({ call, fetchImpl = fetch, previous, seeds = 
   return { chainId: 8453, contract: COLLECTION.toLowerCase(), tokens };
 }
 
+// Keeps the last known split so an outage never moves another program's CIDs (and their rewards) into the Canopy.
+// Manifests built before the split listed that program's CIDs as entries from its source.
+export function lastKnownProgram(previous, id) {
+  const last = previous?.branches?.find(item => item.id === id);
+  const entries = last ? (last.sharedCids || []).map(cid => ({ cid }))
+    : (previous?.entries || []).filter(entry => entry.sources?.includes(id)).map(entry => ({ cid: entry.cid, kinds: entry.kinds }));
+  return { entries, entryCount: last?.entryCount ?? entries.length, kinds: last?.kinds };
+}
+
 const read = async name => JSON.parse(await fs.readFile(new URL(name, ROOT), 'utf8'));
 const optional = async name => { try { return await read(name); } catch { return null; } };
 const comparable = manifest => JSON.stringify({ ...manifest, generatedAt: null,
@@ -218,17 +260,18 @@ export async function main({ fetchImpl = fetch } = {}) {
   const [site, backup, agencyPins, ensDeployments, creators, supporterDnfts, repositoryActivity] = await Promise.all([
     'ipfs-site.json', 'data/ipfs-backup.json', 'data/agency-pins.json', 'data/ens-project-deployments.json',
     'data/decent-creators.json', 'data/supporter-dnfts.json', 'data/repository-activity.json'].map(optional));
-  const attemptedAt = new Date().toISOString(), sources = {};
-  let busking = null;
-  try {
-    busking = await fetchJson(BUSKING_MANIFEST_URL, fetchImpl, 10_000_000);
-    if (busking?.schemaVersion !== 1 || busking.chainId !== 8453 || !Array.isArray(busking.entries)) throw new Error('unexpected manifest shape');
-    sources.decentbusking = { status: 'ok', attemptedAt, entries: busking.entries.length };
-  } catch (error) {
-    // Keep the last known Busking entries so a worker restart never shrinks what Canopy pinners hold.
-    busking = { entries: (previous?.entries || []).filter(entry => entry.sources.includes('decentbusking'))
-      .map(entry => ({ cid: entry.cid, kinds: entry.kinds, titles: entry.titles })) };
-    sources.decentbusking = { status: 'stale', attemptedAt, entries: busking.entries.length, error: error.message.slice(0, 200) };
+  const branchRegistry = await read(BRANCHES), branches = validateBranches(branchRegistry);
+  const attemptedAt = new Date().toISOString(), sources = {}, programs = {};
+  for (const branch of branches.filter(item => item.id !== 'decentcanopy' && item.program === 'live' && item.manifestUrl)) {
+    try {
+      const value = await fetchJson(branch.manifestUrl, fetchImpl, 10_000_000);
+      if (value?.schemaVersion !== 1 || value.chainId !== 8453 || !Array.isArray(value.entries)) throw new Error('unexpected manifest shape');
+      programs[branch.id] = { entries: value.entries.filter(entry => cidOf(entry?.cid)) };
+      sources[branch.id] = { status: 'ok', attemptedAt, entries: programs[branch.id].entries.length };
+    } catch (error) {
+      programs[branch.id] = lastKnownProgram(previous, branch.id);
+      sources[branch.id] = { status: 'stale', attemptedAt, entries: programs[branch.id].entryCount, error: error.message.slice(0, 200) };
+    }
   }
   let registry;
   try {
@@ -254,13 +297,14 @@ export async function main({ fetchImpl = fetch } = {}) {
   }
   sources.decentcanopy = { status: 'ok', attemptedAt };
   const manifest = buildManifest({ files: { site, backup, agencyPins, ensDeployments, creators, supporterDnfts, repositoryActivity },
-    registry, busking, sources });
+    registry, branches: branchRegistry, programs, sources });
   if (previous && comparable(previous) === comparable(manifest)) {
     console.log(`Canopy pin manifest unchanged (${manifest.entryCount} entries)`);
     return previous;
   }
   await fs.writeFile(new URL(OUTPUT, ROOT), JSON.stringify(manifest, null, 2) + '\n');
-  console.log(`Canopy pin manifest: ${manifest.entryCount} entries`, manifest.apps);
+  console.log(`Canopy pin manifest: ${manifest.entryCount} entries`, manifest.apps,
+    Object.fromEntries(manifest.branches.map(branch => [branch.id, branch.entryCount])));
   return manifest;
 }
 

@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { canopyWeb, dayStanding, imageSources, manifestBatches, networkSummary, pinnerHealth, serviceBase, validateCanopyManifest,
-  validatePinnerState } from '../scripts/canopy-pinners.mjs';
+import { readFileSync } from 'node:fs';
+import { branchPinners, canopyWeb, dayStanding, imageSources, networkSummary, pinInLanes, pinnerHealth, pinningBranches, serviceBase,
+  validateCanopyManifest, validatePinnerState } from '../scripts/canopy-pinners.mjs';
 import { PINNER_POLICY } from '../scripts/vendor/busking/pinner-client.mjs';
 
 const NOW = Date.parse('2026-06-10T12:00:00Z');
@@ -29,22 +30,78 @@ test('only the Canopy instance of the shared verifier is accepted', () => {
   assert.throws(() => serviceBase('http://decentbusking.onrender.com'));
 });
 
-test('large manifests pin in batches the vendored pinner accepts', () => {
-  const large = manifest({ decentbusking: 1700, decentmarket: 800 });
-  assert.deepEqual(manifestBatches(large).map(batch => batch.entries.length), [1000, 1000, 500]);
-  assert.ok(manifestBatches(large).every(batch => batch.chainId === 8453 && batch.schemaVersion === 1));
-  assert.throws(() => validateCanopyManifest({ ...large, entryCount: 1 }), /Invalid Canopy pin manifest/);
-  assert.throws(() => manifestBatches(large, 1001), /Invalid batch size/);
+test('pinning runs in parallel lanes and keeps every failure', async () => {
+  const entries = Array.from({ length: 13 }, (_, index) => ({ cid: cid(index), apps: ['decentmarket'] }));
+  let active = 0, peak = 0;
+  const progress = [];
+  const result = await pinInLanes(entries, async entry => {
+    peak = Math.max(peak, ++active);
+    await new Promise(resolve => setTimeout(resolve, 2));
+    active--;
+    if (entry.cid === cid(3)) throw new Error('offline');
+    return entry.cid === cid(5) ? { successes: [], failures: [{ cid: entry.cid, error: 'no pin' }] } : { successes: [entry.cid], failures: [] };
+  }, { lanes: 4, onProgress: ({ completed, total }) => progress.push(`${completed}/${total}`) });
+  assert.equal(peak, 4);
+  assert.equal(result.successes.length, 11);
+  assert.deepEqual(result.failures.map(failure => failure.error).sort(), ['no pin', 'offline']);
+  assert.equal(progress.at(-1), '13/13');
+  assert.deepEqual(await pinInLanes([], () => { throw new Error('unused'); }), { successes: [], failures: [] });
+  await assert.rejects(pinInLanes(entries, () => {}, { lanes: 0 }), /Invalid pin lanes/);
+  assert.throws(() => validateCanopyManifest({ ...manifest({ decentmarket: 2 }), entryCount: 1 }), /Invalid Canopy pin manifest/);
+});
+
+const registry = JSON.parse(readFileSync(new URL('../data/pinning-branches.json', import.meta.url), 'utf8'));
+const counts = { decentcanopy: { entryCount: 159 }, bignuten: { entryCount: 0 },
+  decentbusking: { entryCount: 339, kinds: { audio: 321, album: 17 }, sharedApps: { decentmarket: 62 }, sharedCids: [cid(900)] } };
+const canopyManifest = () => ({ ...manifest({ decentmarket: 146, decentcanopy: 13 }),
+  branches: registry.branches.map(({ manifestUrl, ...branch }) => ({ ...branch, ...counts[branch.id] })) });
+
+test('each pinning branch keeps its own program, counts and safe links', () => {
+  const branches = pinningBranches(registry, canopyManifest());
+  assert.deepEqual(branches.map(branch => [branch.id, branch.program, branch.entryCount]),
+    [['decentcanopy', 'live', 159], ['decentbusking', 'live', 339], ['bignuten', 'planned', 0]]);
+  const busking = branches[1];
+  assert.equal(busking.joinUrl, 'https://thejollylama.github.io/DecentBusking/?pinning=mine');
+  assert.match(busking.stateUrl, /^https:\/\/.+\/api\/pinners$/);
+  assert.deepEqual(busking.sharedApps, { decentmarket: 62 });
+  const unsafe = pinningBranches({ branches: [{ ...registry.branches[1], joinUrl: 'javascript:alert(1)', url: 'http://example.com' }] }, canopyManifest());
+  assert.deepEqual(unsafe.map(branch => branch.id), ['decentcanopy', 'decentbusking']);
+  assert.equal(unsafe[1].joinUrl, '');
+  assert.equal(unsafe[1].url, '');
+  assert.deepEqual(pinningBranches(null, canopyManifest()).map(branch => branch.id), ['decentcanopy', 'decentbusking', 'bignuten']);
+  assert.deepEqual(pinningBranches(null, manifest({ decentmarket: 2 })).map(branch => branch.id), ['decentcanopy']);
 });
 
 test('the Canopy web is thickest around DecentBusking and DecentMarket', () => {
-  const web = canopyWeb(manifest({ decentbusking: 339, decentmarket: 208, decentcanopy: 13 }));
-  assert.deepEqual(web.map(app => app.app), ['decentbusking', 'decentmarket', 'decentcanopy']);
-  assert.ok(web[0].width > web[1].width && web[1].width > web[2].width);
-  assert.ok(web[0].strands > web[2].strands);
-  assert.equal(web[0].strands, 7);
-  assert.deepEqual(web[0].kinds, { audio: 339 });
-  assert.equal(web[1].ens, 'decentmarket.decentagency.eth');
+  const value = canopyManifest();
+  const web = canopyWeb(value, pinningBranches(registry, value));
+  assert.deepEqual(web.map(app => app.app), ['decentbusking', 'decentmarket', 'decentcanopy', 'bignuten']);
+  const [busking, market, canopy, nuten] = web;
+  assert.ok(busking.width > market.width && market.width > canopy.width);
+  assert.equal(busking.strands, 7);
+  assert.equal(busking.branch, true);
+  assert.equal(busking.share, 1);
+  assert.deepEqual(busking.sharedApps, { decentmarket: 62 });
+  assert.deepEqual(market.kinds, { 'dnft-metadata': 146 });
+  assert.equal(market.branch, false);
+  assert.equal(market.ens, 'decentmarket.decentagency.eth');
+  assert.deepEqual([nuten.program, nuten.count, nuten.icon], ['planned', 0, '🥜']);
+  // A manifest from before the split already listed DecentBusking as a held app; it becomes the branch, not a duplicate.
+  const legacy = manifest({ decentbusking: 339, decentmarket: 208 });
+  const legacyWeb = canopyWeb(legacy, pinningBranches(registry, legacy));
+  assert.equal(legacyWeb.filter(app => app.app === 'decentbusking').length, 1);
+  assert.equal(legacyWeb.find(app => app.app === 'decentbusking').branch, true);
+});
+
+test('other branches\' pinner states are drawn only when they are well formed', () => {
+  const busking = { chainId: 8453, app: 'decentbusking', fund: { exists: true, availableUnits: '16720000' },
+    participants: [pinner(), pinner({ wallet: 'not-a-wallet' }), pinner({ status: 'approved' })] };
+  const parsed = branchPinners(busking, 'decentbusking');
+  assert.equal(parsed.participants.length, 1);
+  assert.equal(parsed.potUnits, '16720000');
+  assert.equal(branchPinners({ ...busking, app: 'decentcanopy' }, 'decentbusking'), null);
+  assert.equal(branchPinners({ ...busking, chainId: 1 }, 'decentbusking'), null);
+  assert.equal(branchPinners({ ...busking, fund: { exists: false } }, 'decentbusking').potUnits, '');
 });
 
 test('node health and campaign-day standing follow the 20 checks at 90% rule', () => {
