@@ -17,18 +17,39 @@ const address = value => /^0x[0-9a-f]{40}$/i.test(value || '') && !/^0x0{40}$/i.
 const hashPattern = /^0x[0-9a-f]{64}$/i;
 const sameWallet = (a, b) => typeof a === 'string' && typeof b === 'string' && a.toLowerCase() === b.toLowerCase();
 
-export function firstProjectRewards(state, claimId) {
+// Each Canopy campaign kind settles from its own router fund. First Project bonus references keep the
+// shared worker's original decentbusking gift prefix; pinner and referral gifts use decentcanopy.
+export const CAMPAIGN_SETTLEMENT_KINDS = Object.freeze({
+  'first-project': Object.freeze({ template: 'first-project', version: FIRST_PROJECT_VERSION, fund: FIRST_PROJECT_FUND,
+    feature: 'firstProject', extraFeature: 'campaignExtraRewards', bonusKind: 'campaign-bonus', bonusAssets: ['eth', 'ommm'], giftPrefix: 'decentbusking', label: 'First Project' }),
+  pinner: Object.freeze({ template: 'pinner', version: 'pinner-eth-v2', fund: 'dcanopy-pinners',
+    feature: 'canopyPinnerCampaign', extraFeature: 'pinnerExtraRewards', bonusKind: 'pinner-bonus', bonusAssets: ['eth', 'usdc', 'ommm'], giftPrefix: 'decentcanopy', label: 'Canopy pinner' }),
+  'supporter-referral': Object.freeze({ template: 'supporter-referral', version: 'canopy-supporter-referral-v1', fund: 'dcanopy-referral',
+    feature: 'supporterReferral', extraFeature: 'campaignExtraRewards', bonusKind: 'campaign-bonus', bonusAssets: ['eth', 'usdc', 'ommm'], giftPrefix: 'decentcanopy', label: 'Supporter referral' }),
+});
+// The worker must advertise this campaign kind and the bonus asset (or Supporter gifts) before anything is sent.
+export function rewardSupported(features, item) {
+  const kind = CAMPAIGN_SETTLEMENT_KINDS[item?.template];
+  if (!kind || features?.[kind.feature] !== kind.version) return false;
+  return item.kind === 'bonus' ? !!features[kind.extraFeature]?.includes(item.asset) : features.campaignSupporterRewards === true;
+}
+export function campaignSettlementKind(campaign) {
+  const kind = CAMPAIGN_SETTLEMENT_KINDS[campaign?.template];
+  return kind && campaign.application === 'decentcanopy' && campaign.qualificationVersion === kind.version &&
+    campaign.fund === kind.fund ? kind : null;
+}
+
+export function campaignRewards(state, claimId) {
   const claim = state?.claims?.find(item => item.id === claimId);
   const campaign = state?.campaigns?.find(item => item.id === claim?.campaignId);
-  if (!claim || claim.application !== 'decentcanopy' || campaign?.application !== 'decentcanopy' ||
-      campaign.template !== 'first-project' || campaign.qualificationVersion !== FIRST_PROJECT_VERSION ||
-      campaign.fund !== FIRST_PROJECT_FUND || !address(claim.wallet)) return [];
+  const kind = campaignSettlementKind(campaign);
+  if (!claim || claim.application !== 'decentcanopy' || !kind || !address(claim.wallet)) return [];
   const earned = reviewed(claim.status) && ['published', 'paused', 'closed', 'archived'].includes(campaign.status);
-  const common = { campaignId: campaign.id, claimId, wallet: claim.wallet.toLowerCase(), title: campaign.title };
+  const common = { campaignId: campaign.id, claimId, wallet: claim.wallet.toLowerCase(), title: campaign.title, template: kind.template };
   const bonuses = (campaign.extraRewards || []).map(extra => {
     const award = campaign.bonusAwards?.find(item => item.claimId === claimId && item.asset === extra.asset);
-    if (!['eth', 'ommm'].includes(extra.asset) || !/^[1-9]\d{0,29}$/.test(extra.rewardUnits) ||
-        award && (award.id !== `${extra.asset}-${claimId}` || award.kind !== 'campaign-bonus' ||
+    if (!kind.bonusAssets.includes(extra.asset) || extra.asset === campaign.asset || !/^[1-9]\d{0,29}$/.test(extra.rewardUnits) ||
+        award && (award.id !== `${extra.asset}-${claimId}` || award.kind !== kind.bonusKind ||
           !sameWallet(award.wallet, claim.wallet) || award.amountUnits !== extra.rewardUnits ||
           !['approved', 'payment-pending', 'paid'].includes(award.status))) {
       throw new Error('Campaign bonus does not match the reviewed claim and published terms');
@@ -50,6 +71,9 @@ export function firstProjectRewards(state, claimId) {
   });
   return [...bonuses, ...supporters];
 }
+export function firstProjectRewards(state, claimId) {
+  return campaignRewards(state, claimId).filter(item => item.template === 'first-project');
+}
 
 export const rewardJournalKey = item =>
   `decentcanopy:first-project-${item.kind}:${item.campaignId}:${item.wallet}:${item.id}`;
@@ -65,7 +89,7 @@ export function rewardJournal(storage, item) {
   return saved;
 }
 function currentReward(state, item) {
-  const current = firstProjectRewards(state, item.claimId).find(row => row.kind === item.kind && row.id === item.id);
+  const current = campaignRewards(state, item.claimId).find(row => row.kind === item.kind && row.id === item.id);
   if (!current || current.campaignId !== item.campaignId || current.wallet !== item.wallet) {
     throw new Error('Reward is missing from the campaign; refresh and check wallet history before retrying');
   }
@@ -118,17 +142,15 @@ export async function sendFirstProjectReward(options) {
   const { state, item, w, owner, settings, routerAbi, command, storage, status, confirmAction } = options;
   await assertOwner(options);
   const reward = currentReward(state, item);
+  const kind = CAMPAIGN_SETTLEMENT_KINDS[reward.template];
   const ready = reward.kind === 'bonus' ? 'approved' : 'owed';
-  if (state.features?.firstProject !== FIRST_PROJECT_VERSION ||
-      !(reward.kind === 'bonus' ? state.features.campaignExtraRewards?.includes(reward.asset) : state.features.campaignSupporterRewards === true)) {
-    throw new Error('Deploy the compatible campaign worker before sending these rewards');
-  }
+  if (!rewardSupported(state.features, reward)) throw new Error('Deploy the compatible campaign worker before sending these rewards');
   if (reward.status !== ready) throw new Error('Reward is not ready; reconcile any pending attempt instead');
   if (rewardJournal(storage, reward)) throw new Error('A reward attempt is unresolved. Check wallet history; do not send again.');
   const label = reward.kind === 'bonus'
     ? `${w.ethers.formatUnits(reward.amountUnits, REWARD_ASSETS[reward.asset].decimals)} ${REWARD_ASSETS[reward.asset].symbol}`
     : `1 Supporter #${reward.token.tokenId} from ${reward.token.contract}`;
-  if (!confirmAction(`Send ${label} on Base to ${reward.wallet} for "${reward.title}"?\nThis is separate from the 5 USDC base reward. No other rewards will be sent.`)) {
+  if (!confirmAction(`Send ${label} on Base to ${reward.wallet} for "${reward.title}"?\nThis is separate from the ${reward.template === 'first-project' ? '5 USDC base reward' : 'campaign\'s main reward'}. No other rewards will be sent.`)) {
     status.textContent = 'Cancelled. No reward sent.';
     return;
   }
@@ -142,10 +164,10 @@ export async function sendFirstProjectReward(options) {
   };
   if (reward.kind === 'bonus') {
     if (!await enableFirstProjectRecipient({ w, settings, routerAbi, recipient: reward.wallet, status, confirmAction })) return;
-    await routerPayout({ w, routerAddress: settings.routerAddress, routerAbi, fund: FIRST_PROJECT_FUND,
+    await routerPayout({ w, routerAddress: settings.routerAddress, routerAbi, fund: kind.fund,
       asset: REWARD_ASSETS[reward.asset], recipientWallet: reward.wallet, amountUnits: reward.amountUnits,
       // Bonus work references use the shared worker's gift protocol, not the base award's once-per-creator reference.
-      reference: `decentbusking:promotions:v1:8453:${reward.campaignId}:${reward.wallet}:${reward.id}`,
+      reference: `${kind.giftPrefix}:promotions:v1:8453:${reward.campaignId}:${reward.wallet}:${reward.id}`,
       repository: 'TheJollyLaMa/DecentCanopy', key: rewardJournalKey(reward), storage, status, confirmationTimeout: 120000,
       prepare: () => command({ action: 'prepare-gift', ...target(reward) }), reconcile,
       isPaid: next => currentReward(next, reward).status === 'paid' });

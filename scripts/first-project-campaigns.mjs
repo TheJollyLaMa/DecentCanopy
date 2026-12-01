@@ -2,14 +2,14 @@ import { routerPayout } from './vendor/busking/promotion-payout.mjs';
 import { creatorProjectId } from './published-creator.mjs';
 import { approveReviewedProject, matchingApprovalDeployment, readyApprovalMinter } from './first-project-approval.mjs';
 import { FIRST_PROJECT_VERSION, FIRST_PROJECT_FUND, REWARD_ASSETS, firstProjectRewards,
-  rewardJournal, sendFirstProjectReward, reconcileFirstProjectReward, releaseFirstProjectReward,
+  rewardJournal, rewardSupported, sendFirstProjectReward, reconcileFirstProjectReward, releaseFirstProjectReward,
   enableFirstProjectRecipient } from './first-project-settlement.mjs';
 export { FIRST_PROJECT_VERSION, FIRST_PROJECT_FUND, REWARD_ASSETS };
 
 const USDC = REWARD_ASSETS.usdc;
 const STUDIO = 'https://thejollylama.github.io/DecentMarket/studio.html';
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const ROUTER_ABI = [
+export const ROUTER_ABI = [
   'function PAYROLL_ROLE() view returns(bytes32)', 'function hasRole(bytes32,address) view returns(bool)',
   'function paused() view returns(bool)', 'function approvedAssets(address) view returns(bool)',
   'function contributors(address) view returns(bytes32 githubIdHash,bool approved,bool exists)',
@@ -167,25 +167,33 @@ export async function mountFirstProject(admin, dialog) {
     render();
     return state;
   }
+  // Canopy pinner/referral campaigns share the campaign-busy signal; ignore only our own announcements.
+  let announcing = false;
+  const announce = detail => {
+    announcing = true;
+    try { window.dispatchEvent(new CustomEvent('decentcanopy:campaign-busy', { detail })); } finally { announcing = false; }
+  };
   async function guard(action) {
     if (busy || externalBusy.size) { notice('Wait for the current campaign, funding or payroll operation to finish.'); return; }
     busy = true;
-    window.dispatchEvent(new CustomEvent('decentcanopy:campaign-busy', { detail: true }));
+    announce(true);
     for (const root of [admin, dialog]) { root.setAttribute('aria-busy', 'true'); root.inert = true; }
     try { await action(); }
     catch (error) { notice(error.message); console.error('[Canopy First Project]', error); }
     finally {
       busy = false;
       for (const root of [admin, dialog]) { root.removeAttribute('aria-busy'); root.inert = false; }
-      window.dispatchEvent(new CustomEvent('decentcanopy:campaign-busy', { detail: false }));
+      announce(false);
     }
   }
-  for (const eventName of ['decentcanopy:router-busy', 'decentcanopy:payroll-busy']) {
+  for (const eventName of ['decentcanopy:router-busy', 'decentcanopy:payroll-busy', 'decentcanopy:campaign-busy']) {
     window.addEventListener(eventName, event => {
+      if (announcing) return;
       if (event.detail) externalBusy.add(eventName); else externalBusy.delete(eventName);
     });
   }
-  const campaigns = () => (state?.campaigns || []).filter(c => c.application === 'decentcanopy');
+  const campaigns = () => (state?.campaigns || []).filter(c => c.application === 'decentcanopy' && c.template === 'first-project');
+  const fpClaim = claim => claim.application === 'decentcanopy' && campaigns().some(c => c.id === claim.campaignId);
   let creatorIndex = null, approval = { key: '', value: null, pending: false }, bannerFor = '';
   const BASE_RPC = 'https://mainnet.base.org';
   const short = address => `${address.slice(0, 6)}…${address.slice(-4)}`;
@@ -258,7 +266,7 @@ export async function mountFirstProject(admin, dialog) {
     const campaign = campaigns().find(c => c.id === form.elements.campaignId.value);
     const address = w?.address?.toLowerCase();
     const joined = !!campaign && (state?.members || []).some(m => m.campaignId === campaign.id && m.wallet === address);
-    const claim = (state?.claims || []).find(c => c.application === 'decentcanopy' && c.wallet === address && (!campaign || c.campaignId === campaign.id));
+    const claim = (state?.claims || []).find(c => fpClaim(c) && c.wallet === address && (!campaign || c.campaignId === campaign.id));
     const approved = connected && project ? approvalFor(address, key) : matchingApprovalDeployment(config, state?.features, window.ethers) ? false : null;
     const steps = journeySteps({ connected, published: !!record?.projects?.length, joined, approved: approved ?? null,
       minted: /^0x[0-9a-f]{64}$/i.test(form.elements.mintTxHash.value.trim()), claim });
@@ -285,8 +293,7 @@ export async function mountFirstProject(admin, dialog) {
       const complete = ['paid', 'delivered'].includes(item.status);
       const pending = ['payment-pending', 'transfer-pending'].includes(item.status);
       const hash = saved?.hash || item.txHash;
-      const supported = state?.features?.firstProject === FIRST_PROJECT_VERSION &&
-        (item.kind === 'bonus' ? state.features.campaignExtraRewards?.includes(item.asset) : state.features.campaignSupporterRewards === true);
+      const supported = rewardSupported(state?.features, item);
       const panelId = `fp-recovery-${encodeURIComponent(claim.id)}-${index}`;
       const showRecovery = pending || !!saved || !!journalError;
       return `<section class="fp-settlement-row" data-reward-index="${index}" aria-label="${escape(label)}">
@@ -331,7 +338,7 @@ export async function mountFirstProject(admin, dialog) {
       ${({ draft: ['published', 'archived'], published: ['paused', 'closed'], paused: ['published', 'closed'], closed: ['archived'], archived: [] }[c.status] || [])
         .map(next => `<button type="button" data-campaign-state="${next}" data-campaign-id="${escape(c.id)}" ${!isOwner || next === 'published' && !available ? 'disabled' : ''}>${next === 'published' ? 'Publish funded offer' : escape(next)}</button>`).join('')}
       ${!available ? '<p>Publication unavailable until the worker and creator contracts are configured.</p>' : ''}</article>`).join('');
-    admin.querySelector('[data-campaign-claims]').innerHTML = (state?.claims || []).filter(c => c.application === 'decentcanopy').map(c => `<article data-claim="${escape(c.id)}">
+    admin.querySelector('[data-campaign-claims]').innerHTML = (state?.claims || []).filter(fpClaim).map(c => `<article data-claim="${escape(c.id)}">
       <p>${escape(c.wallet)} · ${escape(c.status)} · 5 USDC base reward</p><p>${escape(c.evidence)}</p>
       <a href="https://basescan.org/tx/${escape(c.qualification.mintTxHash)}" target="_blank" rel="noopener noreferrer">Mint receipt</a>
       <a href="${escape(studioProjectLink(c.wallet, c.qualification.projectKey, c.campaignId))}" target="_blank" rel="noopener noreferrer">Project's Supporter Studio</a>
@@ -357,7 +364,7 @@ export async function mountFirstProject(admin, dialog) {
       !['published', 'closed'].includes(campaign.status) || now > Date.parse(campaign.claimDeadline);
     dialog.querySelector('[data-participant-terms]').textContent = campaign?.terms || 'No published First Project offer is available. Drafts are not funded promises.';
     dialog.querySelector('[data-participant-results]').textContent = (state?.claims || []).filter(c =>
-      c.application === 'decentcanopy' && c.wallet === window.decentCanopyWallet?.address?.toLowerCase())
+      fpClaim(c) && c.wallet === window.decentCanopyWallet?.address?.toLowerCase())
       .map(c => `🧾 ${c.status}: ${c.qualification.projectId}${c.txHash ? ` · ${c.txHash}` : ''}`).join('\n');
     renderJourney();
   }
@@ -561,7 +568,13 @@ export async function mountFirstProject(admin, dialog) {
     const value = returnParams.get(key);
     if (value) dialog.querySelector(`[name="${key}"]`).value = value;
   }
-  if (linkedCampaign) { dialog.showModal(); await refresh(); dialog.querySelector('[name="campaignId"]').value = linkedCampaign; render(); }
+  // Studio returns to Canopy with ?canopyCampaign for every campaign kind; open this dialog only for First Project offers.
+  if (linkedCampaign) {
+    let firstProject = true;
+    try { firstProject = (await request()).campaigns?.some(c => c.id === linkedCampaign && c.template === 'first-project'); }
+    catch (error) { console.warn('[Canopy First Project link]', error); }
+    if (firstProject) { dialog.showModal(); await refresh(); dialog.querySelector('[name="campaignId"]').value = linkedCampaign; render(); }
+  }
 }
 
 if (typeof document !== 'undefined') {

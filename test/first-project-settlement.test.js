@@ -243,3 +243,28 @@ test('Canopy signs the shared worker protocol and explicitly clears optional rew
   assert.deepEqual(draft.extraRewards, []);
   assert.deepEqual(draft.supporterRewards, []);
 });
+
+test('pinner and referral rewards need their own worker version and extra-reward list', async () => {
+  const { rewardSupported } = await import('../scripts/first-project-settlement.mjs');
+  const features = { canopyPinnerCampaign: 'pinner-eth-v2', supporterReferral: 'canopy-supporter-referral-v1',
+    pinnerExtraRewards: ['usdc'], campaignExtraRewards: ['ommm'], campaignSupporterRewards: true };
+  assert.equal(rewardSupported(features, { template: 'pinner', kind: 'bonus', asset: 'usdc' }), true);
+  assert.equal(rewardSupported(features, { template: 'pinner', kind: 'bonus', asset: 'ommm' }), false, 'pinners use pinnerExtraRewards');
+  assert.equal(rewardSupported(features, { template: 'supporter-referral', kind: 'bonus', asset: 'ommm' }), true);
+  assert.equal(rewardSupported(features, { template: 'supporter-referral', kind: 'supporter' }), true);
+  assert.equal(rewardSupported({ ...features, supporterReferral: 'old' }, { template: 'supporter-referral', kind: 'bonus', asset: 'ommm' }), false);
+  assert.equal(rewardSupported(features, { template: 'unknown', kind: 'bonus', asset: 'eth' }), false);
+});
+
+test('approved pinner bonuses use the worker pinner-bonus award kind', async () => {
+  const { campaignRewards } = await import('../scripts/first-project-settlement.mjs');
+  const wallet = '0x' + '22'.repeat(20);
+  const campaign = { id: 'pin-1', application: 'decentcanopy', template: 'pinner', qualificationVersion: 'pinner-eth-v2',
+    fund: 'dcanopy-pinners', title: 'Hold the Canopy', status: 'published', asset: 'eth',
+    extraRewards: [{ asset: 'usdc', rewardUnits: '50000', budgetUnits: '50000' }],
+    bonusAwards: [{ id: 'usdc-k1', claimId: 'k1', kind: 'pinner-bonus', asset: 'usdc', amountUnits: '50000', wallet, status: 'approved' }] };
+  const state = { campaigns: [campaign], claims: [{ id: 'k1', campaignId: 'pin-1', application: 'decentcanopy', wallet, status: 'approved' }] };
+  assert.deepEqual(campaignRewards(state, 'k1').map(r => [r.kind, r.asset, r.status]), [['bonus', 'usdc', 'approved']]);
+  campaign.bonusAwards[0].kind = 'campaign-bonus';
+  assert.throws(() => campaignRewards(state, 'k1'), /does not match/);
+});

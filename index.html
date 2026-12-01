@@ -38,6 +38,7 @@
   <link rel="stylesheet" href="styles/supporter-dnfts.css" />
     <link rel="stylesheet" href="styles/canopy-dcal.css" />
     <link rel="stylesheet" href="styles/canopy-pinners.css" />
+    <link rel="stylesheet" href="styles/canopy-campaigns.css" />
   </head>
   <body>
     <header class="decent-head" aria-label="DecentCanopy header">
@@ -115,6 +116,7 @@
           <ul id="ankh-menu-right" class="ankh-menu" role="menu" aria-label="Creator menu" hidden>
             <li role="none"><button type="button" role="menuitem" data-open-creator-dcal>☿🗓️ DCal ⨘ 🜐</button></li>
             <li role="none"><button type="button" role="menuitem" data-first-project-open>✦ First Project</button></li>
+            <li role="none"><button type="button" role="menuitem" data-canopy-campaigns-open>🎁 Campaigns · 📌 🤝</button></li>
             <li role="none"><button type="button" role="menuitem" data-creator-open>🌱 My creator</button></li>
             <li role="none"><button type="button" role="menuitem" data-canopy-pinners-open>📡 Pinner Canopy</button></li>
             <li role="none"><button type="button" role="menuitem" data-fund-us-open>⚸ ✨ Fund Us ✨ ⚸</button></li>
@@ -836,6 +838,27 @@
         </ol>
         <div data-campaign-claims></div>
       </section>
+      <section id="canopy-campaign-admin" class="admin-section cc-admin" aria-labelledby="canopy-campaign-admin-title">
+        <h3 id="canopy-campaign-admin-title">📌 🤝 Pinner &amp; referral campaigns <button type="button" class="fp-icon-btn" data-cc-info aria-controls="cc-admin-info" aria-expanded="false" aria-label="How pinner and referral campaigns work">ⓘ</button></h3>
+        <ol id="cc-admin-info" class="fp-info" hidden>
+          <li>🗓️ Drop 📌 or 🤝 on a day in the Admin DCal, or start one here</li>
+          <li>✍️ Sign the draft → 🏦 the editor tops up the fund from your wallet → ▶ activate</li>
+          <li>📡 Approved pinner nodes join automatically; their claims file themselves</li>
+          <li>👀 Review each claim → 💸 pay from its fund → Ξ 💵 🕉 ✦ extras separately</li>
+        </ol>
+        <div class="cc-row">
+          <button type="button" class="toolbar-btn" data-cc-new="pinner" data-cc-admin-only disabled>📌 New pinner</button>
+          <button type="button" class="toolbar-btn" data-cc-new="supporter-referral" data-cc-admin-only disabled>🤝 New referral</button>
+          <button type="button" class="toolbar-btn" data-cc-load data-cc-admin-only disabled>✍️ Load drafts &amp; claims</button>
+          <button type="button" class="toolbar-btn" data-open-admin-dcal data-admin-gated="Schedule pinner and referral campaigns" aria-disabled="true">🗓️ Admin DCal</button>
+          <button type="button" class="toolbar-btn" data-fund-us-open>⚸ Fund Us</button>
+        </div>
+        <div class="cc-funds" data-cc-funds></div>
+        <p class="fp-status" data-cc-status role="status" aria-live="polite">⏳ Loading campaigns…</p>
+        <div class="cc-cards" data-cc-offers></div>
+        <h4>🧾 Claims</h4>
+        <div class="cc-cards" data-cc-claims></div>
+      </section>
       <details class="admin-section">
         <summary>Fund allocations &amp; reward deposits</summary>
         <p class="payroll-description">Named balances on the shared Settlement Router, not new contracts. Creating a fund does not enable a reward or change queue routing.</p>
@@ -978,6 +1001,33 @@
       <p class="fp-results" data-participant-results aria-live="polite"></p>
     </dialog>
 
+    <dialog id="canopy-campaign-dialog" aria-labelledby="canopy-campaign-title" class="first-project-dialog fp-journey cc-journey">
+      <header class="fp-banner" data-cc-banner>
+        <span class="fp-avatar" data-cc-avatar aria-hidden="true">🌱</span>
+        <div class="fp-heading">
+          <h2 id="canopy-campaign-title">🎁 Canopy campaigns</h2>
+          <p class="fp-who" data-cc-who>👛 Connect a Base wallet to begin</p>
+        </div>
+        <button type="button" class="fp-icon-btn" data-cc-refresh aria-label="Refresh campaigns">↻</button>
+        <button type="button" class="fp-icon-btn" data-cc-info aria-controls="cc-about" aria-expanded="false" aria-label="About Canopy campaigns">ⓘ</button>
+        <button type="button" class="fp-icon-btn" data-cc-close aria-label="Close">✕</button>
+      </header>
+      <div id="cc-about" class="fp-info cc-about" hidden>
+        <img class="cc-about-art" src="assets/ipfs-logo.png" alt="" width="44" height="44">
+        <p>📌 Hold Canopy's creator, project &amp; ✦ Supporter data on your IPFS node → 📅 verified days → 🎁</p>
+        <p>🤝 Invite a new creator → ✦ they mint their own Supporter series → 🎁</p>
+        <p>🏦 Public Base funds · 👀 every claim is reviewed · Ξ 💵 🕉 ✦</p>
+        <nav class="cc-about-links" aria-label="Campaign links">
+          <button type="button" class="toolbar-btn" data-canopy-pinners-open>📡 Pinner Canopy</button>
+          <button type="button" class="toolbar-btn" data-fund-us-open>⚸ Fund Us</button>
+          <a class="toolbar-btn" href="https://github.com/TheJollyLaMa/DecentCanopy/blob/main/wiki/IPFS-and-Pinning.md" target="_blank" rel="noopener noreferrer">📘 Pinning guide ↗</a>
+        </nav>
+      </div>
+      <div class="cc-funds" data-cc-funds></div>
+      <div class="cc-cards" data-cc-cards></div>
+      <p class="fp-status" data-cc-status role="status" aria-live="polite"></p>
+    </dialog>
+
     <dialog id="canopy-creator-dcal" class="dbcal-dialog canopy-dcal-dialog" aria-labelledby="canopy-creator-dcal-title">
       <header class="dbcal-head">
         <span aria-hidden="true"></span>
@@ -1103,5 +1153,6 @@
     <script type="module" src="scripts/project-supporter-sales.mjs"></script>
     <script type="module" src="scripts/canopy-pinners.mjs"></script>
     <script type="module" src="scripts/canopy-fund-us.mjs"></script>
+    <script type="module" src="scripts/canopy-campaigns.mjs"></script>
   </body>
 </html>

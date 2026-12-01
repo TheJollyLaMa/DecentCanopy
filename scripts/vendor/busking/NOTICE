@@ -80,3 +80,16 @@ scripts/canopy-funds.mjs) and styles/canopy-pinners.css follow the same
 commit's js/pinner-rewards-ui.mjs, js/pinner-network-view.mjs,
 js/fund-contribution.mjs and css/styles.css pinner and Fund Us layers.
 Licensed under Apache-2.0; see LICENSE.
+
+campaign-rules.mjs adapts the campaign amount, New York day and terms rules of
+TheJollyLaMa/DecentBusking js/promotions.mjs and js/payroll-week.mjs, and
+promotion-payout.mjs reuses js/promotion-payout.mjs unchanged, both at commit
+0963fb7 (Canopy pinner and Supporter referral campaigns).
+Copyright 2026 The Jolly LaMa (TheJollyLaMa) and A Decent Agency contributors.
+Modified for DecentCanopy: Canopy funds, the decentcanopy application and the
+Supporter referral template. The campaign popout editor
+(scripts/canopy-campaign-editor.mjs), participant and steward cards
+(scripts/canopy-campaigns.mjs) and styles/canopy-campaigns.css follow the same
+commit's js/pinner-campaign-editor.mjs, js/promotions.mjs and
+css/radio-programming.css, recoloured to the Canopy palette.
+Licensed under Apache-2.0; see LICENSE.

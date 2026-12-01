@@ -1,0 +1,646 @@
+// Canopy pinner and Supporter referral campaigns: the participant dialog, the steward's campaign cards and claim settlement.
+// Worker client, review and payout flow follow scripts/first-project-campaigns.mjs; cards and progress follow
+// TheJollyLaMa/DecentBusking js/promotions.mjs at commit 0963fb7 (Apache-2.0; see scripts/vendor/busking/NOTICE).
+import { routerPayout } from './vendor/busking/promotion-payout.mjs';
+import { infoTip } from './vendor/busking/pinner-tip.mjs';
+import { firstProjectAuthorization, studioProjectLink, rewardChips, ROUTER_ABI } from './first-project-campaigns.mjs';
+import { REWARD_ASSETS, campaignRewards, rewardJournal, rewardSupported, sendFirstProjectReward,
+  reconcileFirstProjectReward, releaseFirstProjectReward, enableFirstProjectRecipient } from './first-project-settlement.mjs';
+import { CANOPY_CAMPAIGN_KINDS, CAMPAIGN_ASSETS, isCanopyCampaign, referralLink, parseReferralParams,
+  claimPaymentReference, campaignMoney } from './canopy-campaign-rules.mjs';
+import { openCanopyCampaignEditor } from './canopy-campaign-editor.mjs';
+import { BASE_RPC, FUND_ASSET_ORDER, readCanopyFunds, formatFundUnits } from './canopy-funds.mjs';
+
+export const INVITE_KEY = 'decentcanopy:canopy-referral';
+export const PHASES = Object.freeze({ draft: '📝 Draft', upcoming: '🌅 Opens soon', open: '🟢 Open', paused: '⏸ Paused',
+  claims: '⏳ Claims open', ended: '🏁 Ended', archived: '🗄 Archived' });
+const HELD = ['approved', 'payment-pending', 'paid'];
+const TX = /^0x[0-9a-f]{64}$/i;
+const lower = value => String(value || '').toLowerCase();
+const short = address => address ? `${address.slice(0, 6)}…${address.slice(-4)}` : '';
+
+export function canopyCampaigns(state) {
+  return (state?.campaigns || []).filter(isCanopyCampaign);
+}
+export function campaignPhase(campaign, now = Date.now()) {
+  if (['draft', 'archived', 'paused'].includes(campaign.status)) return campaign.status;
+  if (now > Date.parse(campaign.claimDeadline)) return 'ended';
+  if (campaign.status === 'closed' || now >= Date.parse(campaign.endsAt)) return 'claims';
+  return now < Date.parse(campaign.startsAt) ? 'upcoming' : 'open';
+}
+// Worker claims are accepted while published, paused or closed and before the claim deadline.
+export const claimsOpen = (campaign, now = Date.now()) => ['published', 'paused', 'closed'].includes(campaign.status) &&
+  now >= Date.parse(campaign.startsAt) && now <= Date.parse(campaign.claimDeadline);
+
+// A referee joined through a link; a referrer shares one. A referee may also share their own link.
+export function referralProgress(state, campaignId, wallet) {
+  const me = lower(wallet);
+  const members = (state?.members || []).filter(m => m.campaignId === campaignId);
+  const claims = (state?.claims || []).filter(c => c.campaignId === campaignId);
+  const member = me ? members.find(m => m.wallet === me) || null : null;
+  const referred = me ? members.filter(m => m.referrer === me).map(m => ({ wallet: m.wallet, joinedAt: m.joinedAt,
+    claim: claims.find(c => c.subjectWallet === m.wallet) || null })) : [];
+  const ownClaim = member?.referrer ? claims.find(c => c.subjectWallet === me) || null : null;
+  return { member, role: !member ? 'none' : member.referrer ? 'referee' : 'referrer', referrer: member?.referrer || '',
+    ownClaim, referred, earned: claims.filter(c => c.wallet === me && HELD.includes(c.status)).length,
+    eligibleReferee: !!member?.referrer && !ownClaim };
+}
+
+// Mirrors the worker's join checks so a bad invite explains itself before anyone signs.
+export function referralInvite(state, invite, wallet, now = Date.now()) {
+  if (!invite?.campaignId) return null;
+  const campaign = canopyCampaigns(state).find(c => c.id === invite.campaignId && c.template === 'supporter-referral') || null;
+  const me = lower(wallet), referrer = lower(invite.referrer), members = state?.members || [];
+  const recorded = (state?.inviters || []).find(i => i.wallet === me);
+  const phase = campaign && campaignPhase(campaign, now);
+  const problem = !campaign ? '🔎 This referral offer is not live'
+    : phase !== 'open' ? `${PHASES[phase]} · joining is closed`
+    : !referrer ? '🔗 This link has no inviter'
+    : !me ? ''
+    : referrer === me ? '🙃 This is your own link'
+    : members.some(m => m.campaignId === campaign.id && m.wallet === me) ? '✓ Already joined'
+    : members.some(m => m.wallet === me) ? '🌳 Referral links are for wallets new to Canopy and Busking promotions'
+    : !members.some(m => m.campaignId === campaign.id && m.wallet === referrer) ? '🤝 Your inviter has not joined this offer yet'
+    : recorded && recorded.referrer !== referrer ? '🧭 A different inviter is already recorded for you'
+    : '';
+  return { campaignId: invite.campaignId, referrer, campaign, problem };
+}
+
+export function pinnerProgress(state, campaign, wallet, now = Date.now()) {
+  const me = lower(wallet);
+  const enrolled = !!me && (state?.members || []).some(m => m.campaignId === campaign.id && m.wallet === me);
+  const signed = !!me && state?.viewerWallet === me;
+  const stats = signed ? (state.participantStats || []).find(s => s.campaignId === campaign.id && s.template === 'pinner') || null : null;
+  const claim = me ? (state?.claims || []).find(c => c.campaignId === campaign.id && c.wallet === me) || null : null;
+  const need = Number(campaign.qualifyingDays) || 0;
+  const done = Math.min(need, Number(stats?.completedDays) || 0);
+  return { enrolled, signed, stats, claim, need, done, rank: stats?.rank || null, eligible: !!stats?.eligible,
+    canClaim: !!stats?.eligible && !claim && claimsOpen(campaign, now) };
+}
+
+export function claimEvidence(claim) {
+  const q = claim?.qualification || {};
+  const lines = [];
+  if (claim?.subjectWallet) lines.push({ icon: '🌱', text: `Referred ${short(claim.subjectWallet)}`, href: `https://basescan.org/address/${claim.subjectWallet}` });
+  if (TX.test(q.mintTxHash || '')) lines.push({ icon: '✦', text: `Supporter${q.tokenId ? ` #${q.tokenId}` : ''} mint`, href: `https://basescan.org/tx/${q.mintTxHash}` });
+  if (Array.isArray(q.days)) {
+    lines.push({ icon: '📅', text: `${q.days.length} verified day${q.days.length === 1 ? '' : 's'}${q.completedAt ? ` · done ${String(q.completedAt).slice(0, 10)}` : ''}` });
+  }
+  if (claim?.evidence) lines.push({ icon: '🧾', text: String(claim.evidence) });
+  return lines;
+}
+
+export function storedInvite(storage) {
+  try { return parseReferralParams(new URLSearchParams(JSON.parse(storage.getItem(INVITE_KEY) || 'null') || {}).toString()); }
+  catch { return null; }
+}
+export function rememberInvite(storage, search) {
+  const invite = parseReferralParams(search);
+  if (invite) try { storage.setItem(INVITE_KEY, JSON.stringify({ canopyReferral: invite.campaignId, ref: invite.referrer })); } catch {}
+  return invite;
+}
+
+const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const day = iso => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+const tipSlot = (lines, label) => `<span data-cc-tip="${esc(JSON.stringify([].concat(lines)))}" data-cc-tip-label="${esc(label)}"></span>`;
+const chipList = campaign => `<ul class="fp-rewards cc-rewards" aria-label="Rewards per award">${rewardChips(campaign).map(chip =>
+  `<li class="fp-reward" data-kind="${esc(chip.kind)}">${chip.href ? `<a href="${esc(chip.href)}" target="_blank" rel="noopener noreferrer">` : ''}<span aria-hidden="true">${esc(chip.icon)}</span> ${esc(chip.label)}${chip.href ? '</a>' : ''}</li>`).join('')}</ul>`;
+const STATUS_ICONS = { submitted: '👀', 'needs-evidence': '↩', approved: '✓', 'payment-pending': '⏳', paid: '💸', rejected: '✕' };
+const claimBadge = claim => `<span class="cc-badge" data-status="${esc(claim.status)}">${STATUS_ICONS[claim.status] || '🧾'} ${esc(claim.status)}</span>`;
+const PINNER_STEPS = need => ['① 🌱 Publish your Canopy creator', '② 📡 Run IPFS Desktop · a steward approves your node in the Pinner Canopy · you join automatically',
+  `③ 📅 ${need} full New York days · 20+ checks a day · 90%+ passing`, '④ 🎁 First finishers · 👀 steward review → paid from 📌 dcanopy-pinners'];
+const REFERRAL_STEPS = ['① ✍️ Join → 🔗 copy your link', '② 🌱 A new creator joins through it, publishes and gets ⚸ approval',
+  '③ ✦ They mint their own Supporter series in Studio', '④ 🧾 Either of you submits the mint · 👀 review → paid from 🤝 dcanopy-referral'];
+
+export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
+  const win = doc.defaultView;
+  let state, config, settings, owner, busy = false, announcing = false;
+  let creatorIndex = null, funds = null, fundsError = '', fundProvider = null, focusId = '', pendingMint = null, bannerFor = '';
+  const externalBusy = new Set();
+  const adminStatus = admin.querySelector('[data-cc-status]'), status = dialog.querySelector('[data-cc-status]');
+  const notice = message => { adminStatus.textContent = status.textContent = message; };
+  const json = async url => {
+    const response = await win.fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(20000) });
+    if (!response.ok) throw new Error(`Campaign source unavailable (HTTP ${response.status})`);
+    return response.json();
+  };
+  const viewer = () => {
+    const w = win.decentCanopyWallet;
+    return w?.address && w.chainId === 8453 ? lower(w.address) : '';
+  };
+  const isAdmin = () => !!owner && viewer() === lower(owner);
+  async function wallet() {
+    const current = win.decentCanopyWallet;
+    if (!current?.address || current.chainId !== 8453 || !win.ethereum) throw new Error('Connect your wallet on Base using the header');
+    const provider = new win.ethers.BrowserProvider(win.ethereum);
+    const signer = await provider.getSigner();
+    const check = async () => {
+      const accounts = await win.ethereum.request({ method: 'eth_accounts' });
+      if (win.decentCanopyWallet !== current || lower(accounts[0]) !== lower(current.address) ||
+          Number(await win.ethereum.request({ method: 'eth_chainId' })) !== 8453 ||
+          lower(await signer.getAddress()) !== lower(current.address)) throw new Error('Wallet or Base network changed; refresh before continuing');
+    };
+    await check();
+    return { address: current.address, signer, provider, ethers: win.ethers, check };
+  }
+  async function request(body) {
+    if (!config?.serviceUrl) throw new Error('Campaign service is not configured');
+    const url = new URL(config.serviceUrl);
+    if (url.protocol !== 'https:' || url.username || url.password) throw new Error('Campaign service must be configured with a credential-free HTTPS URL');
+    const response = await win.fetch(`${url.href.replace(/\/$/, '')}/api/promotions`, body ? {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(45000),
+    } : { cache: 'no-store', signal: AbortSignal.timeout(20000) });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || `Campaign request failed (${response.status})`);
+    if (lower(result.routerAddress) !== lower(settings.routerAddress)) throw new Error('Campaign service uses a different settlement router');
+    return result;
+  }
+  // Public reads omit drafts, archives and personal progress; keep the last signed copies for the same wallet.
+  async function refresh() {
+    const previous = state, next = await request();
+    if (previous?.viewerWallet && previous.viewerWallet === viewer()) {
+      const ids = new Set(next.campaigns.map(c => c.id));
+      next.campaigns = [...next.campaigns, ...previous.campaigns.filter(c => !ids.has(c.id) && ['draft', 'archived'].includes(c.status))];
+      next.participantStats = previous.participantStats;
+      next.viewerWallet = previous.viewerWallet;
+    }
+    state = next;
+    render();
+    return state;
+  }
+  async function command(input) {
+    const w = await wallet();
+    if (!state) await refresh();
+    const body = { address: w.address, origin: win.location.origin, issuedAt: new Date().toISOString(),
+      application: 'decentcanopy', command: { revision: state.revision, ...input } };
+    body.signature = await w.signer.signMessage(firstProjectAuthorization(body));
+    await w.check();
+    state = await request(body);
+    await w.check();
+    render();
+    return state;
+  }
+  const fresh = async input => { await refresh(); return command(input); };
+  const announce = detail => {
+    announcing = true;
+    try { win.dispatchEvent(new win.CustomEvent('decentcanopy:campaign-busy', { detail })); } finally { announcing = false; }
+  };
+  async function withBusy(fn) {
+    if (busy || externalBusy.size) throw new Error('Wait for the current campaign, funding or payroll step to finish');
+    busy = true;
+    announce(true);
+    for (const root of [admin, dialog]) { root.setAttribute('aria-busy', 'true'); root.inert = true; }
+    try { return await fn(); }
+    finally {
+      busy = false;
+      for (const root of [admin, dialog]) { root.removeAttribute('aria-busy'); root.inert = false; }
+      announce(false);
+    }
+  }
+  const guard = fn => withBusy(fn).catch(error => { notice(error.shortMessage || error.message); console.error('[Canopy campaigns]', error); });
+  for (const name of ['decentcanopy:router-busy', 'decentcanopy:payroll-busy', 'decentcanopy:campaign-busy']) {
+    win.addEventListener(name, event => {
+      if (announcing) return;
+      if (event.detail) externalBusy.add(name); else externalBusy.delete(name);
+    });
+  }
+  const api = { refresh, command, withBusy, wallet, isAdmin, owner: () => owner };
+  const requireAdmin = () => { if (!isAdmin()) throw new Error('Connect the Canopy admin wallet on Base'); };
+
+  const picture = value => { try { return win.DecentCreatorImages?.imageUrl(value) || ''; } catch { return ''; } };
+  const creatorFor = address => creatorIndex?.creators?.find(c => lower(c.record?.wallet) === lower(address)) || null;
+  const person = address => {
+    const record = creatorFor(address)?.record, art = record?.avatar ? picture(record.avatar) : '';
+    return `<span class="cc-person">${art ? `<img src="${esc(art)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<span aria-hidden="true">🌱</span>'}${esc(record?.name || short(address))}</span>`;
+  };
+  async function loadCreators() {
+    try { creatorIndex = await json('data/decent-creators.json'); render(); }
+    catch (error) { console.warn('[Canopy campaigns creators]', error); }
+  }
+  async function loadFunds() {
+    if (!win.ethers) return;
+    try {
+      fundProvider ||= new win.ethers.JsonRpcProvider(BASE_RPC, 8453, { staticNetwork: true, batchMaxCount: 1 });
+      funds = await readCanopyFunds({ ethers: win.ethers, provider: fundProvider });
+      fundsError = '';
+    } catch (error) { fundsError = error.shortMessage || error.message; }
+    render();
+  }
+  const fundChips = slugs => {
+    if (!funds) return `<p class="fp-muted">${fundsError ? `⚠️ ${esc(fundsError)}` : '⏳ Reading Base funds…'}</p>`;
+    return funds.filter(f => slugs.includes(f.slug)).map(f => {
+      const amounts = FUND_ASSET_ORDER.filter(id => /^\d+$/.test(f.balances?.[id] || '') && BigInt(f.balances[id]) > 0n)
+        .map(id => `${REWARD_ASSETS[id].icon} ${formatFundUnits(f.balances[id], id)}`);
+      return `<div class="cc-fund"><span class="cc-fund-icon" aria-hidden="true">${esc(f.icon)}</span>
+        <span class="cc-fund-text"><strong>${esc(f.slug)}</strong><small>${esc(f.error ? '⚠️ unreadable' : !f.exists ? 'not created' : amounts.join(' · ') || 'empty')}</small></span>
+        <button type="button" class="fp-icon-btn" data-fund-us-open data-fund-slug="${esc(f.slug)}" aria-label="Fund ${esc(f.slug)}">⚸</button></div>`;
+    }).join('');
+  };
+  function hydrateTips(root) {
+    root.querySelectorAll('[data-cc-tip]').forEach(slot => {
+      try { slot.replaceWith(infoTip(doc, JSON.parse(slot.dataset.ccTip), slot.dataset.ccTipLabel)); } catch { slot.remove(); }
+    });
+  }
+  function setBanner(record, address) {
+    const banner = dialog.querySelector('[data-cc-banner]');
+    const project = record?.projects?.find(p => p.image) || record?.projects?.[0] || null;
+    const id = record ? `${address}:${project?.key || ''}` : '';
+    if (bannerFor === id) return;
+    bannerFor = id;
+    const art = project?.image ? picture(project.image) : '';
+    banner.style.setProperty('--fp-banner', art ? `url("${art}")` : 'none');
+    const ens = project && win.DecentENS?.nameFor(address, project);
+    if (!ens) return;
+    win.DecentENS.artworkProfile(ens).then(profile => {
+      if (bannerFor !== id) return;
+      if (profile.header) banner.style.setProperty('--fp-banner', `url("${profile.header}")`);
+      const avatar = dialog.querySelector('[data-cc-avatar]');
+      if (profile.avatar && !avatar.querySelector('img')) avatar.innerHTML = `<img src="${esc(profile.avatar)}" alt="" referrerpolicy="no-referrer">`;
+    }).catch(error => console.warn('[Canopy campaigns ENS]', error));
+  }
+  const step = (state, icon, label, mark, body = '', tip = '') => `<li class="fp-step" data-state="${state}"${state === 'current' ? ' aria-current="step"' : ''}>
+    ${icon.startsWith('<') ? icon : `<span class="fp-step-icon" aria-hidden="true">${icon}</span>`}<span class="fp-step-label">${label}</span>
+    <span class="fp-state">${mark}</span>${tip}${body ? `<div class="fp-step-body">${body}</div>` : ''}</li>`;
+  const stateOf = (done, current) => done ? 'done' : current ? 'current' : 'todo';
+  const marks = { done: '✓', current: '➜', waiting: '⏳', todo: '' };
+  const header = (c, phase, tipLines) => `<header class="cc-card-head">
+    ${c.template === 'pinner' ? '<img class="cc-kind" src="assets/ipfs-logo.png" alt="" width="28" height="28">' : '<span class="cc-kind" aria-hidden="true">🤝</span>'}
+    <strong>${esc(c.title)}</strong><span class="cc-phase" data-phase="${phase}">${PHASES[phase]}</span>
+    ${tipSlot(c.terms ? [...[].concat(tipLines), `📜 ${c.terms}`] : tipLines, `How ${c.title} works and its terms`)}</header>`;
+
+  function pinnerCard(c, me, now) {
+    const phase = campaignPhase(c, now), p = pinnerProgress(state, c, me, now);
+    const left = Number.isInteger(c.remainingAwards) ? c.remainingAwards : c.maxAwards;
+    const published = !!creatorFor(me);
+    let body = '';
+    if (me) {
+      const days = Array.from({ length: p.need }, (_, i) => `<i data-on="${i < p.done}"></i>`).join('');
+      const progress = p.stats?.error ? `⚠️ ${esc(p.stats.error)}` : p.signed
+        ? `<span class="cc-days" role="img" aria-label="${p.done} of ${p.need} verified days">${days}</span>${p.rank ? ` 🏅 #${p.rank}` : ''}`
+        : '<button type="button" class="toolbar-btn" data-cc-view>🔎 ✍️ Check my days</button>';
+      const claimed = p.claim ? `${claimBadge(p.claim)}${TX.test(p.claim.txHash || '') ? ` <a href="https://basescan.org/tx/${esc(p.claim.txHash)}" target="_blank" rel="noopener noreferrer">↗</a>` : ''}`
+        : p.canClaim ? `<button type="button" class="toolbar-btn" data-cc-claim-pinner="${esc(c.id)}">🎁 ✍️ Claim</button>` : '';
+      body = `<ol class="fp-steps cc-steps">
+        ${step(stateOf(published, !published), '🌱', 'Published creator', marks[stateOf(published, !published)], '<button type="button" class="toolbar-btn" data-creator-open>🌱 My creator</button>')}
+        ${step(stateOf(p.enrolled, published && !p.enrolled), '📡', 'Approved IPFS node', p.enrolled ? '✓ enrolled' : published ? '➜' : '', '<button type="button" class="toolbar-btn" data-canopy-pinners-open>📡 Pinner Canopy</button>')}
+        ${step(stateOf(p.need > 0 && p.done >= p.need, p.enrolled && p.done < p.need), '📅', 'Verified days', `${p.signed ? `${p.done}/${p.need}` : `?/${p.need}`}`, progress)}
+        ${step(stateOf(!!p.claim, p.canClaim), '🎁', 'Reward', p.claim ? '' : p.eligible ? '➜' : '', claimed || '<span class="fp-muted">⏳ after your days</span>')}
+      </ol>${p.claim ? `<p class="cc-claim-line">${claimBadge(p.claim)} ${esc(campaignMoney(p.claim.amountUnits, c.asset))}</p>` : ''}`;
+    } else body = '<p class="fp-muted">👛 Connect on Base to see your node and days</p>';
+    return `<article class="cc-card" data-cc-campaign="${esc(c.id)}" data-template="pinner">${header(c, phase, PINNER_STEPS(c.qualifyingDays))}
+      ${chipList(c)}<p class="cc-meta">📅 ${esc(c.qualifyingDays)} days · 🎯 ${esc(left)}/${esc(c.maxAwards)} left · ⏳ ${esc(day(c.endsAt))}</p>${body}</article>`;
+  }
+
+  function referralCard(c, me, now) {
+    const phase = campaignPhase(c, now), r = referralProgress(state, c.id, me);
+    const invite = storedInvite(win.sessionStorage);
+    const inv = invite?.campaignId === c.id ? referralInvite(state, invite, me, now) : null;
+    const left = Number.isInteger(c.remainingAwards) ? c.remainingAwards : c.maxAwards;
+    const terms = `<label class="fp-check"><input type="checkbox" data-cc-terms> I accept the terms (ⓘ)</label>`;
+    let body = '';
+    if (!me) body = `<p class="fp-muted">👛 Connect on Base to join${inv ? ` · invited by ${person(inv.referrer)}` : ''}</p>`;
+    else if (r.role === 'none') {
+      const invited = inv && !inv.problem;
+      body = `${inv ? `<p class="cc-invite">${invited ? `🌱 Invited by ${person(inv.referrer)}` : esc(inv.problem)}</p>` : ''}
+        ${phase === 'open' ? `<div class="cc-row">${terms}<button type="button" class="toolbar-btn" data-cc-join="${esc(c.id)}"${invited ? ` data-cc-ref="${esc(inv.referrer)}"` : ''}>
+          ${invited ? '✍️ Join via invite' : '✍️ Join · get my link'}</button></div>` : ''}`;
+    } else {
+      let link = '';
+      try { link = referralLink(c.id, me, win.location.href); } catch {}
+      const record = creatorFor(me)?.record;
+      const published = !!record?.projects?.length;
+      const mint = pendingMint?.campaignId === c.id ? pendingMint.mintTxHash : '';
+      const projects = (record?.projects || []).map(p => {
+        let href = '';
+        try { href = studioProjectLink(me, p.key, c.id); } catch { return ''; }
+        const art = p.image ? picture(p.image) : '';
+        return `<a class="fp-project" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${art ? `<img src="${esc(art)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<span aria-hidden="true">🌱</span>'}<span>${esc(p.name)}<small>✦ Studio ↗</small></span></a>`;
+      }).join('');
+      const referee = r.role === 'referee' ? `<ol class="fp-steps cc-steps">
+        ${step(stateOf(published, !published), '<img class="fp-step-icon" src="assets/ipfs-logo.png" alt="" width="24" height="24">', 'Publish creator &amp; project', published ? '✓' : '➜', '<button type="button" class="toolbar-btn" data-creator-open>🌱 My creator</button>')}
+        ${step(r.ownClaim ? 'done' : published ? 'waiting' : 'todo', '⚸', 'Steward approval', r.ownClaim ? '✓' : published ? '⏳' : '', '', tipSlot(['👀 A steward checks your signed project', '⚸ They approve it on the creator minter', '✦ Studio unlocks minting for that project'], 'About approval'))}
+        ${step(r.ownClaim ? 'done' : published ? 'current' : 'todo', '✦', 'Mint &amp; submit', r.ownClaim ? '' : published ? '➜' : '',
+          r.ownClaim ? '' : `<div class="fp-projects">${projects}</div><div class="cc-row"><label class="fp-compact">🧾<span class="sr-only">Supporter mint transaction</span><input data-cc-mint maxlength="66" placeholder="mint tx 0x…" value="${esc(mint)}"></label>
+          <button type="button" class="toolbar-btn" data-cc-claim-referral="${esc(c.id)}">✍️ Submit</button></div>`)}
+      </ol>${r.ownClaim ? `<p class="cc-claim-line">🌱 Your mint ${claimBadge(r.ownClaim)}</p>` : ''}` : '';
+      const referred = r.referred.map(item => `<li class="cc-referred">${person(item.wallet)}<small>🗓️ ${esc(day(item.joinedAt))}</small>
+        ${item.claim ? claimBadge(item.claim) : claimsOpen(c, now) ? `<label class="fp-compact">🧾<span class="sr-only">Their Supporter mint transaction</span><input data-cc-mint maxlength="66" placeholder="their mint tx 0x…"></label>
+          <button type="button" class="fp-icon-btn" data-cc-claim-referral="${esc(c.id)}" data-cc-subject="${esc(item.wallet)}" aria-label="Submit their mint">🧾</button>` : '<span class="fp-muted">⏳</span>'}</li>`).join('');
+      body = `${referee}${link ? `<div class="cc-row cc-link"><label class="fp-compact">🔗<span class="sr-only">My referral link</span><input readonly value="${esc(link)}" data-cc-link></label>
+        <button type="button" class="fp-icon-btn" data-cc-copy aria-label="Copy my referral link">📋</button></div>` : ''}
+        <p class="cc-meta">🤝 ${r.referred.length} referred · 🎁 ${r.earned} earned</p>${referred ? `<ul class="cc-referred-list">${referred}</ul>` : ''}`;
+    }
+    return `<article class="cc-card" data-cc-campaign="${esc(c.id)}" data-template="supporter-referral">${header(c, phase, REFERRAL_STEPS)}
+      ${chipList(c)}<p class="cc-meta">🎯 ${esc(left)}/${esc(c.maxAwards)} left · ⏳ ${esc(day(c.endsAt))}</p>${body}</article>`;
+  }
+
+  function renderDialog() {
+    const w = win.decentCanopyWallet, me = viewer(), record = me ? creatorFor(me)?.record : null;
+    const avatarUrl = record?.avatar ? picture(record.avatar) : '';
+    const avatar = dialog.querySelector('[data-cc-avatar]');
+    if (!avatar.querySelector('img') || !avatarUrl || !avatar.querySelector(`img[src="${CSS.escape(avatarUrl)}"]`)) {
+      avatar.innerHTML = avatarUrl ? `<img src="${esc(avatarUrl)}" alt="" referrerpolicy="no-referrer">` : '🌱';
+    }
+    dialog.querySelector('[data-cc-who]').textContent = me ? `${record ? record.name : '🌱 New creator'} · ${short(me)}`
+      : w?.address ? '⛓️ Switch your wallet to Base' : '👛 Connect a Base wallet to begin';
+    setBanner(record, me);
+    dialog.querySelector('[data-cc-funds]').innerHTML = fundChips(['dcanopy-pinners', 'dcanopy-referral']);
+    const now = Date.now();
+    const list = canopyCampaigns(state).filter(c => {
+      const phase = campaignPhase(c, now);
+      return ['upcoming', 'open', 'paused', 'claims'].includes(phase) ||
+        phase === 'ended' && me && (state.members || []).some(m => m.campaignId === c.id && m.wallet === me);
+    }).sort((a, b) => Date.parse(a.endsAt) - Date.parse(b.endsAt));
+    dialog.querySelector('[data-cc-cards]').innerHTML = list.map(c => c.template === 'pinner' ? pinnerCard(c, me, now) : referralCard(c, me, now)).join('') ||
+      `<p class="cc-empty">${state ? '🌱 No live campaigns yet · ⚸ fund the next one' : '⏳ Loading campaigns…'}</p>`;
+    hydrateTips(dialog);
+    if (focusId) {
+      const card = dialog.querySelector(`[data-cc-campaign="${CSS.escape(focusId)}"]`);
+      if (card) { card.classList.add('is-focus'); card.scrollIntoView({ block: 'nearest' }); }
+    }
+  }
+
+  function rewardRows(claim, isOwner) {
+    let items;
+    try { items = campaignRewards(state, claim.id); }
+    catch (error) { return `<p class="cc-warn">⚠️ ${esc(error.message)}</p>`; }
+    return items.map((item, index) => {
+      const label = item.kind === 'bonus' ? `${REWARD_ASSETS[item.asset].icon} ${campaignMoney(item.amountUnits, item.asset)}` : `✦ Supporter #${item.token.tokenId}`;
+      let saved, journalError = '';
+      try { saved = rewardJournal(win.localStorage, item); } catch (error) { journalError = error.message; }
+      const ready = ['approved', 'owed'].includes(item.status), complete = ['paid', 'delivered'].includes(item.status);
+      const pending = ['payment-pending', 'transfer-pending'].includes(item.status);
+      const hash = saved?.hash || item.txHash, supported = rewardSupported(state?.features, item);
+      const panelId = `cc-reward-${encodeURIComponent(claim.id)}-${index}`, open = pending || !!saved || !!journalError;
+      return `<section class="fp-settlement-row cc-reward-row" data-reward-index="${index}" aria-label="${esc(label)}">
+        <div class="fp-settlement-heading"><strong>${esc(label)}</strong><span>${esc(item.status)}</span>
+          ${TX.test(hash || '') ? `<a href="https://basescan.org/tx/${esc(hash)}" target="_blank" rel="noopener noreferrer">↗</a>` : ''}
+          ${!complete && item.status !== 'not-earned' ? `<button type="button" data-reward-action="send" ${!isOwner || !ready || saved || journalError || !supported ? 'disabled' : ''}>
+            ${item.kind === 'bonus' ? '💸 Pay bonus' : '✦ Send gift'}</button>
+            <button type="button" class="fp-icon-btn" data-cc-info aria-controls="${panelId}" aria-expanded="${open}" aria-label="Receipt and recovery for ${esc(label)}">ⓘ</button>` : ''}</div>
+        ${journalError ? `<p role="status">${esc(journalError)}</p>` : ''}${!supported ? '<p class="cc-warn">🔒 Worker does not support this reward yet</p>' : ''}
+        ${!complete && item.status !== 'not-earned' ? `<div id="${panelId}" class="fp-info cc-recovery" ${open ? '' : 'hidden'}>
+          <label class="fp-compact">🧾<span class="sr-only">Base transaction hash</span><input data-reward-hash value="${esc(hash || '')}" maxlength="66" placeholder="tx 0x…"></label>
+          <button type="button" data-reward-action="reconcile" ${!isOwner ? 'disabled' : ''}>🔎 Check receipt</button>
+          ${pending && !hash && !journalError ? `<label class="fp-check"><input type="checkbox" data-reward-no-broadcast> Wallet history shows no broadcast</label>
+            <label class="fp-compact">📝<span class="sr-only">Wallet-history review</span><input data-reward-reason maxlength="2000" placeholder="what you checked"></label>
+            <button type="button" data-reward-action="release" ${!isOwner ? 'disabled' : ''}>↺ Release unsent</button>` : ''}</div>` : ''}
+      </section>`;
+    }).join('');
+  }
+  const payKey = claim => `decentcanopy:campaign-payment:${claim.id}`;
+  function renderAdmin() {
+    const isOwner = isAdmin(), now = Date.now();
+    admin.querySelectorAll('[data-cc-admin-only]').forEach(el => { el.disabled = !isOwner; });
+    admin.querySelector('[data-cc-funds]').innerHTML = fundChips(['dcanopy-pinners', 'dcanopy-referral']);
+    const order = ['draft', 'published', 'paused', 'closed', 'archived'];
+    const offers = canopyCampaigns(state).sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status) || Date.parse(b.startsAt) - Date.parse(a.startsAt));
+    const next = { draft: [['archived', '🗄 Archive']], published: [['paused', '⏸ Pause'], ['closed', '⏹ Close']],
+      paused: [['published', '▶ Resume'], ['closed', '⏹ Close']], closed: [['archived', '🗄 Archive']], archived: [] };
+    admin.querySelector('[data-cc-offers]').innerHTML = offers.map(c => {
+      const phase = campaignPhase(c, now), kind = CANOPY_CAMPAIGN_KINDS[c.template];
+      const used = Number.isInteger(c.remainingAwards) ? c.maxAwards - c.remainingAwards : 0;
+      return `<article class="cc-card" data-cc-campaign="${esc(c.id)}" data-template="${esc(c.template)}">
+        <header class="cc-card-head"><span class="cc-kind" aria-hidden="true">${kind.icon}</span><strong>${esc(c.title)}</strong>
+          <span class="cc-phase" data-phase="${phase}">${PHASES[phase]}</span></header>
+        ${chipList(c)}<p class="cc-meta">🗓️ ${esc(day(c.startsAt))} → ${esc(day(c.endsAt))} · 🧾 ${esc(day(c.claimDeadline))} · 🎯 ${used}/${esc(c.maxAwards)} · 🏦 ${esc(c.fund)}${c.awaitingReview ? ` · 👀 ${esc(c.awaitingReview)}` : ''}</p>
+        <div class="cc-row">${c.status === 'draft' ? `<button type="button" class="toolbar-btn" data-cc-edit="${esc(c.id)}" ${isOwner ? '' : 'disabled'}>✏️ Edit · ▶ Activate</button>` : ''}
+          ${(next[c.status] || []).map(([to, label]) => `<button type="button" class="toolbar-btn" data-cc-state="${to}" data-cc-id="${esc(c.id)}" ${isOwner ? '' : 'disabled'}>${label}</button>`).join('')}</div>
+      </article>`;
+    }).join('') || `<p class="fp-muted">${state ? '🌱 No pinner or referral campaigns yet' : '⏳ Loading…'}</p>`;
+    const ids = new Set(offers.map(c => c.id));
+    const claims = (state?.claims || []).filter(c => c.application === 'decentcanopy' && ids.has(c.campaignId))
+      .sort((a, b) => String(b.updatedAt || b.createdAt || '').localeCompare(String(a.updatedAt || a.createdAt || '')));
+    admin.querySelector('[data-cc-claims]').innerHTML = claims.map(claim => {
+      const campaign = offers.find(c => c.id === claim.campaignId), kind = CANOPY_CAMPAIGN_KINDS[campaign.template];
+      const reviewable = ['submitted', 'needs-evidence'].includes(claim.status), journaled = !!win.localStorage.getItem(payKey(claim));
+      const panelId = `cc-pay-${encodeURIComponent(claim.id)}`, open = claim.status === 'payment-pending' || journaled;
+      return `<article class="cc-claim" data-claim="${esc(claim.id)}">
+        <header class="cc-card-head"><span class="cc-kind" aria-hidden="true">${kind.icon}</span>${person(claim.wallet)}${claimBadge(claim)}
+          <span class="cc-amount">${esc(campaignMoney(claim.amountUnits, campaign.asset))}</span></header>
+        <ul class="cc-evidence">${claimEvidence(claim).map(line => `<li><span aria-hidden="true">${line.icon}</span> ${line.href
+          ? `<a href="${esc(line.href)}" target="_blank" rel="noopener noreferrer">${esc(line.text)} ↗</a>` : esc(line.text)}</li>`).join('')}</ul>
+        ${reviewable ? `<div class="cc-row"><label class="fp-compact">📝<span class="sr-only">Review reason</span><input data-review-reason maxlength="2000" placeholder="review note"></label>
+          <label class="fp-check"><input type="checkbox" data-human-review> 👀 I checked this ${campaign.template === 'pinner' ? 'pinner and their verified days' : 'referred creator and their mint'}</label>
+          <button type="button" data-claim-action="approved" ${isOwner ? '' : 'disabled'}>✓ Approve</button>
+          <button type="button" data-claim-action="needs-evidence" ${isOwner ? '' : 'disabled'}>↩ More evidence</button>
+          <button type="button" data-claim-action="rejected" ${isOwner ? '' : 'disabled'}>✕ Reject</button></div>` : ''}
+        ${claim.status === 'approved' || claim.status === 'payment-pending' ? `<div class="cc-row">
+          ${claim.status === 'approved' ? `<button type="button" class="toolbar-btn" data-claim-action="pay" ${isOwner && !journaled ? '' : 'disabled'}>💸 Pay ${esc(campaignMoney(claim.amountUnits, campaign.asset))}</button>` : ''}
+          <button type="button" class="fp-icon-btn" data-cc-info aria-controls="${panelId}" aria-expanded="${open}" aria-label="Payment receipt and recovery">ⓘ</button></div>
+          <div id="${panelId}" class="fp-info cc-recovery" ${open ? '' : 'hidden'}>
+            <label class="fp-compact">🧾<span class="sr-only">Wallet transaction hash</span><input data-payment-hash value="${esc(claim.txHash || '')}" maxlength="66" placeholder="tx 0x…"></label>
+            <button type="button" data-claim-action="reconcile" ${isOwner ? '' : 'disabled'}>🔎 Check receipt</button>
+            ${claim.status === 'payment-pending' && !claim.txHash ? `<label class="fp-check"><input type="checkbox" data-no-broadcast> Wallet history shows no broadcast</label>
+              <label class="fp-compact">📝<span class="sr-only">Wallet-history review</span><input data-release-reason maxlength="2000" placeholder="what you checked"></label>
+              <button type="button" data-claim-action="release" ${isOwner ? '' : 'disabled'}>↺ Release unsent</button>` : ''}</div>` : ''}
+        ${TX.test(claim.txHash || '') && claim.status === 'paid' ? `<p class="cc-meta"><a href="https://basescan.org/tx/${esc(claim.txHash)}" target="_blank" rel="noopener noreferrer">💸 Paid ↗</a></p>` : ''}
+        ${rewardRows(claim, isOwner)}
+      </article>`;
+    }).join('');
+  }
+  function render() {
+    renderDialog();
+    renderAdmin();
+    hydrateTips(admin);
+    win.dispatchEvent(new win.CustomEvent('decentcanopy:canopy-campaigns', { detail: canopyCampaigns(state) }));
+  }
+
+  async function pay(claim) {
+    const campaign = canopyCampaigns(state).find(c => c.id === claim.campaignId);
+    if (!campaign) throw new Error('Campaign not found; refresh first');
+    const w = await wallet();
+    if (lower(w.address) !== lower(owner)) throw new Error('Connect the registered admin wallet on Base');
+    const amount = campaignMoney(claim.amountUnits, campaign.asset);
+    if (!win.confirm(`Pay ${amount} from ${campaign.fund} to ${claim.wallet}?\nRecipient enablement (if needed) and the payout are separate wallet confirmations.`)) return;
+    if (!await enableFirstProjectRecipient({ w, settings, routerAbi: ROUTER_ABI, recipient: claim.wallet, status: adminStatus, confirmAction: win.confirm.bind(win) })) return;
+    let reconciled;
+    await routerPayout({ w, routerAddress: settings.routerAddress, routerAbi: ROUTER_ABI, fund: campaign.fund,
+      asset: CAMPAIGN_ASSETS[campaign.asset], recipientWallet: claim.wallet, amountUnits: claim.amountUnits,
+      reference: claimPaymentReference(claim), repository: 'TheJollyLaMa/DecentCanopy',
+      key: payKey(claim), storage: win.localStorage, status: adminStatus,
+      prepare: () => command({ action: 'prepare-payment', claimId: claim.id }),
+      confirmationTimeout: 120000,
+      reconcile: async txHash => {
+        if (reconciled?.claims.find(c => c.id === claim.id)?.status === 'paid') return reconciled;
+        reconciled = await command({ action: 'reconcile', claimId: claim.id, txHash });
+        return reconciled;
+      },
+      isPaid: result => result.claims.find(c => c.id === claim.id)?.status === 'paid' });
+  }
+
+  admin.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button || button.disabled) return;
+    if (button.dataset.ccNew) {
+      try { requireAdmin(); openCanopyCampaignEditor({ template: button.dataset.ccNew, api, doc }); } catch (error) { notice(error.message); }
+    }
+    if (button.dataset.ccEdit) {
+      try {
+        requireAdmin();
+        const campaign = canopyCampaigns(state).find(c => c.id === button.dataset.ccEdit);
+        if (!campaign) throw new Error('Draft not found; ✍️ load drafts again');
+        openCanopyCampaignEditor({ campaign, api, doc });
+      } catch (error) { notice(error.message); }
+    }
+    if (button.matches('[data-cc-load]')) void guard(async () => {
+      requireAdmin();
+      await command({ action: 'view' });
+      notice('✍️ Drafts, claims and fund rows loaded.');
+    });
+    if (button.dataset.ccState) void guard(async () => {
+      requireAdmin();
+      const labels = { paused: 'Pause', closed: 'Close', published: 'Resume', archived: 'Archive' };
+      if (!win.confirm(`${labels[button.dataset.ccState]} this campaign? Published terms stay frozen; nothing is paid automatically.`)) return;
+      await fresh({ action: 'status', campaignId: button.dataset.ccId, status: button.dataset.ccState });
+    });
+    if (button.dataset.rewardAction) void guard(async () => {
+      const row = button.closest('[data-reward-index]'), claimId = row.closest('[data-claim]').dataset.claim;
+      const item = campaignRewards(state, claimId)[Number(row.dataset.rewardIndex)];
+      if (!item) throw new Error('Reward not found; refresh the campaign');
+      const w = await wallet();
+      const options = { state, item, w, owner, settings, routerAbi: ROUTER_ABI, command, storage: win.localStorage,
+        status: adminStatus, confirmAction: win.confirm.bind(win), txHash: row.querySelector('[data-reward-hash]')?.value || '',
+        reason: row.querySelector('[data-reward-reason]')?.value || '',
+        confirmNoBroadcast: row.querySelector('[data-reward-no-broadcast]')?.checked === true };
+      try {
+        if (button.dataset.rewardAction === 'send') await sendFirstProjectReward(options);
+        else if (button.dataset.rewardAction === 'reconcile') await reconcileFirstProjectReward(options);
+        else if (button.dataset.rewardAction === 'release') await releaseFirstProjectReward(options);
+      } finally { render(); }
+    });
+    if (button.dataset.claimAction) void guard(async () => {
+      requireAdmin();
+      const row = button.closest('[data-claim]'), claim = state.claims.find(c => c.id === row.dataset.claim);
+      if (!claim) throw new Error('Claim not found; refresh first');
+      const action = button.dataset.claimAction;
+      if (action === 'pay') return pay(claim);
+      if (action === 'reconcile') {
+        const result = await command({ action: 'reconcile', claimId: claim.id, txHash: row.querySelector('[data-payment-hash]').value.trim() });
+        if (result.claims.find(c => c.id === claim.id)?.status === 'paid') win.localStorage.removeItem(payKey(claim));
+      } else if (action === 'release') {
+        await command({ action: 'release-payment-preparation', claimId: claim.id, reason: row.querySelector('[data-release-reason]').value,
+          confirmNoBroadcast: row.querySelector('[data-no-broadcast]').checked });
+        win.localStorage.removeItem(payKey(claim));
+      } else {
+        await fresh({ action: 'review', claimId: claim.id, decision: action, reason: row.querySelector('[data-review-reason]').value,
+          confirmParticipantReview: row.querySelector('[data-human-review]').checked });
+      }
+    });
+  });
+
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog) { dialog.close(); return; }
+    if (event.target.closest('[data-creator-open]')) { dialog.close(); return; }
+    const button = event.target.closest('button');
+    if (!button || button.disabled) return;
+    if (button.matches('[data-cc-close]')) dialog.close();
+    if (button.matches('[data-cc-refresh]')) { void loadFunds(); void guard(refresh); }
+    if (button.matches('[data-cc-view]')) void guard(async () => {
+      await command({ action: 'view' });
+      notice('🔎 Your verified days are up to date.');
+    });
+    if (button.matches('[data-cc-copy]')) {
+      const input = button.closest('.cc-link').querySelector('[data-cc-link]');
+      win.navigator.clipboard.writeText(input.value).then(() => notice('🔗 Link copied · share it with a new creator.'),
+        () => { input.select(); notice('Select and copy the link.'); });
+    }
+    if (button.dataset.ccJoin) void guard(async () => {
+      const card = button.closest('[data-cc-campaign]');
+      if (!card.querySelector('[data-cc-terms]')?.checked) throw new Error('Tick “I accept the terms” first (ⓘ shows them)');
+      const campaign = canopyCampaigns(state).find(c => c.id === button.dataset.ccJoin);
+      if (!campaign) throw new Error('Campaign not found; ↻ refresh');
+      await fresh({ action: 'join', campaignId: campaign.id, acceptTerms: true, termsVersion: campaign.version,
+        ...(button.dataset.ccRef ? { referrer: button.dataset.ccRef } : {}) });
+      if (button.dataset.ccRef) try { win.sessionStorage.removeItem(INVITE_KEY); } catch {}
+      notice(campaign.template === 'pinner' ? '✓ Joined.' : '✓ Joined · 🔗 copy your link below.');
+    });
+    if (button.dataset.ccClaimPinner) void guard(async () => {
+      await fresh({ action: 'claim', campaignId: button.dataset.ccClaimPinner });
+      notice('🎁 Claim filed · a steward reviews it before payment.');
+    });
+    if (button.dataset.ccClaimReferral) void guard(async () => {
+      const scope = button.closest('li, .cc-row');
+      const mintTxHash = scope.querySelector('[data-cc-mint]')?.value.trim() || '';
+      if (!TX.test(mintTxHash)) throw new Error('Paste the Supporter mint transaction hash (0x + 64 hex)');
+      await fresh({ action: 'claim', campaignId: button.dataset.ccClaimReferral, mintTxHash,
+        ...(button.dataset.ccSubject ? { subjectWallet: button.dataset.ccSubject } : {}) });
+      if (pendingMint?.mintTxHash === mintTxHash) pendingMint = null;
+      notice('🧾 Mint submitted · a steward reviews it before payment.');
+    });
+  });
+  for (const root of [admin, dialog]) root.addEventListener('click', event => {
+    const info = event.target.closest('[data-cc-info]');
+    const panel = info && doc.getElementById(info.getAttribute('aria-controls'));
+    if (!panel) return;
+    panel.hidden = !panel.hidden;
+    info.setAttribute('aria-expanded', String(!panel.hidden));
+  });
+
+  function openDialog(campaignId = '') {
+    focusId = campaignId;
+    doc.dispatchEvent(new win.CustomEvent('decentcanopy:close-ankh-menus'));
+    if (!dialog.open) dialog.showModal();
+    render();
+    void loadFunds();
+    if (!creatorIndex) void loadCreators();
+    void guard(refresh);
+  }
+  doc.addEventListener('click', event => {
+    const opener = event.target.closest('[data-canopy-campaigns-open]');
+    if (!opener) return;
+    event.preventDefault();
+    opener.closest('dialog:not(#canopy-campaign-dialog)')?.close();
+    openDialog(opener.dataset.campaignId || '');
+  });
+  win.addEventListener('decentcanopy:canopy-campaign-open', event => openDialog(event.detail?.campaignId || ''));
+  // DCal drops and draft entries hand off to the signed editor; it funds and activates in one flow.
+  win.addEventListener('decentcanopy:canopy-campaign-edit', event => {
+    const { template, startsAt, campaignId } = event.detail || {};
+    try {
+      requireAdmin();
+      const campaign = campaignId ? canopyCampaigns(state).find(c => c.id === campaignId) : null;
+      if (campaignId && !campaign) throw new Error('Draft not found; ✍️ load drafts in the steward panel');
+      openCanopyCampaignEditor({ template, campaign, startsAt, api, doc });
+    } catch (error) {
+      notice(error.message);
+      win.dispatchEvent(new win.CustomEvent('decentcanopy:dcal-notice', { detail: error.message }));
+    }
+  });
+  win.addEventListener('decentcanopy:wallet-change', () => {
+    if (state?.viewerWallet && state.viewerWallet !== viewer()) {
+      state = { ...state, viewerWallet: null, participantStats: [], funds: undefined,
+        campaigns: state.campaigns.filter(c => !['draft', 'archived'].includes(c.status)) };
+    }
+    bannerFor = '';
+    render();
+  });
+  win.addEventListener('decentcanopy:funds-changed', () => { void loadFunds(); });
+
+  const [policy, accounts, assets] = await Promise.all([json('community-rewards.json'), json('contributor-accounts.json'), json('payroll-assets.json')]);
+  config = policy.firstProject; settings = assets;
+  owner = accounts.contributors?.find(c => c.role === 'owner')?.walletAddress;
+  if (!win.ethers?.isAddress(owner) || settings.chainId !== 8453 || !win.ethers.isAddress(settings.routerAddress)) throw new Error('Campaign owner/router configuration is invalid');
+  const invite = rememberInvite(win.sessionStorage, win.location.search);
+  const params = new URLSearchParams(win.location.search);
+  try {
+    await refresh();
+    if (adminStatus.textContent.startsWith('⏳')) adminStatus.textContent = '';
+  } catch (error) { notice(error.message); console.warn('[Canopy campaigns]', error); }
+  const linked = params.get('canopyCampaign');
+  if (invite) openDialog(invite.campaignId);
+  else if (linked && canopyCampaigns(state).some(c => c.id === linked)) {
+    const mint = params.get('mintTxHash') || '';
+    if (TX.test(mint)) pendingMint = { campaignId: linked, mintTxHash: mint };
+    openDialog(linked);
+  }
+  return { api, render, state: () => state };
+}
+
+if (typeof document !== 'undefined') {
+  const admin = document.getElementById('canopy-campaign-admin'), dialog = document.getElementById('canopy-campaign-dialog');
+  if (admin && dialog) mountCanopyCampaigns({ admin, dialog }).catch(error => {
+    console.error('[Canopy campaigns setup]', error);
+    for (const root of [admin, dialog]) root.querySelector('[data-cc-status]').textContent = error.message;
+  });
+}
