@@ -6,9 +6,13 @@ export const COMMUNITY_CAR_GATEWAY = 'https://gateway.pinata.cloud';
 export const MAX_MANIFEST_ENTRIES = 1000;
 const CID = value => /^b[a-z2-7]{20,}$/i.test(value) || /^Qm[1-9A-HJ-NP-Za-km-z]{44}$/.test(value);
 
+// Canopy adaptation: `carGatewayUrl` may list gateways tried in order, `carConnectMs` drops a gateway that does not
+// answer, and `gatewayAfterMs` races the gateway copy against a still-searching pin/add, so CIDs nobody advertises on
+// the DHT no longer hold a lane for the whole pin timeout. The default keeps Busking's order: gateways only after pin/add fails.
 export async function pinCommunityManifest({ manifest, provider, pinataJwt = '', ipfsApiUrl = 'http://127.0.0.1:5001',
-  carGatewayUrl = COMMUNITY_CAR_GATEWAY, carTimeoutMs = 30 * 60000, fetchImpl = fetch, onProgress = () => {},
-  pinName = 'DecentCanopy community pin' }) {
+  carGatewayUrl = COMMUNITY_CAR_GATEWAY, carTimeoutMs = 30 * 60000, carConnectMs = 20000, pinTimeoutMs = 30000,
+  gatewayAfterMs = Infinity, fetchImpl = fetch, onProgress = () => {}, pinName = 'DecentCanopy community pin' }) {
+  const gateways = (Array.isArray(carGatewayUrl) ? carGatewayUrl : [carGatewayUrl]).filter(Boolean);
   if (!manifest || manifest.schemaVersion !== 1 || !Array.isArray(manifest.entries) || manifest.entries.length > MAX_MANIFEST_ENTRIES) {
     throw new Error('Invalid community pin manifest');
   }
@@ -26,25 +30,15 @@ export async function pinCommunityManifest({ manifest, provider, pinataJwt = '',
     try {
       if (provider === 'local') {
         const base = localIpfsBase(ipfsApiUrl);
-        const query = new URLSearchParams({ arg: cid, recursive: 'true' });
-        try {
-          const response = await fetchImpl(`${base}/api/v0/pin/add?${query}`, {
+        await pinLocally({ cid, base, gateways, pinTimeoutMs, gatewayAfterMs, carTimeoutMs, carConnectMs, fetchImpl });
+        // A busy node can miss a pin while the losing race path is cancelled; the blocks are local, so a re-pin is instant.
+        if (!await confirmRecursivePin({ cid, base, fetchImpl })) {
+          const again = await fetchImpl(`${base}/api/v0/pin/add?${new URLSearchParams({ arg: cid, recursive: 'true' })}`, {
             method: 'POST', signal: AbortSignal.timeout(30000),
           });
-          if (!response.ok) throw new Error(`IPFS Desktop returned ${response.status}`);
-        } catch (pinError) {
-          if (!carGatewayUrl) throw pinError;
-          // New uploads are often not advertised to the DHT yet; a CAR import still hash-verifies every block.
-          try { await importVerifiedCar({ cid, base, carGatewayUrl, carTimeoutMs, fetchImpl }); }
-          catch (carError) { throw new Error(`${pinError.message}; verified gateway copy failed: ${carError.message}`); }
-        }
-        const verify = await fetchImpl(`${base}/api/v0/pin/ls?${new URLSearchParams({ arg: cid, type: 'recursive' })}`, {
-          method: 'POST', signal: AbortSignal.timeout(15000),
-        });
-        if (!verify.ok) throw new Error(`IPFS Desktop pin verification returned ${verify.status}`);
-        const pins = (await verify.json()).Keys || {};
-        if (!Object.keys(pins).some(value => value.toLowerCase() === cid.toLowerCase() && pins[value].Type === 'recursive')) {
-          throw new Error('IPFS Desktop did not confirm a recursive pin');
+          if (!again.ok || !await confirmRecursivePin({ cid, base, fetchImpl })) {
+            throw new Error('IPFS Desktop did not confirm a recursive pin');
+          }
         }
       } else {
         const response = await fetchImpl('https://api.pinata.cloud/pinning/pinByHash', {
@@ -61,13 +55,52 @@ export async function pinCommunityManifest({ manifest, provider, pinataJwt = '',
   return { provider, successes, failures };
 }
 
-async function importVerifiedCar({ cid, base, carGatewayUrl, carTimeoutMs, fetchImpl }) {
+// pin/add searches the DHT and bitswap; the first of it and the verified gateway copy to finish wins and stops the other.
+async function pinLocally({ cid, base, gateways, pinTimeoutMs, gatewayAfterMs, carTimeoutMs, carConnectMs, fetchImpl }) {
+  const stop = new AbortController();
+  let timer, wake;
+  const network = fetchImpl(`${base}/api/v0/pin/add?${new URLSearchParams({ arg: cid, recursive: 'true' })}`, {
+    method: 'POST', signal: AbortSignal.any([AbortSignal.timeout(pinTimeoutMs), stop.signal]),
+  }).then(response => { if (!response.ok) throw new Error(`IPFS Desktop returned ${response.status}`); });
+  if (!gateways.length) return network;
+  const headStart = new Promise(resolve => {
+    wake = resolve;
+    if (Number.isFinite(gatewayAfterMs)) timer = setTimeout(resolve, Math.max(0, gatewayAfterMs));
+  });
+  network.catch(() => wake());
+  // New uploads are often not advertised to the DHT yet; a CAR import still hash-verifies every block.
+  const copy = headStart.then(async () => {
+    const errors = [];
+    for (const gateway of gateways) {
+      if (stop.signal.aborted) break;
+      try { return await importVerifiedCar({ cid, base, carGatewayUrl: gateway, carTimeoutMs, carConnectMs, fetchImpl, stopSignal: stop.signal }); }
+      catch (error) { errors.push(`${new URL(gateway).hostname} ${error.message}`); }
+    }
+    throw new Error(`verified gateway copy failed: ${errors.join(', ') || 'stopped'}`);
+  });
+  try { await Promise.any([network, copy]); }
+  catch (error) { throw new Error(error.errors.map(reason => reason.message).join('; ')); }
+  finally { clearTimeout(timer); stop.abort(); }
+}
+
+async function confirmRecursivePin({ cid, base, fetchImpl }) {
+  const verify = await fetchImpl(`${base}/api/v0/pin/ls?${new URLSearchParams({ arg: cid, type: 'recursive' })}`, {
+    method: 'POST', signal: AbortSignal.timeout(15000),
+  });
+  if (!verify.ok) return false;
+  const pins = (await verify.json()).Keys || {};
+  return Object.keys(pins).some(value => value.toLowerCase() === cid.toLowerCase() && pins[value].Type === 'recursive');
+}
+
+async function importVerifiedCar({ cid, base, carGatewayUrl, carTimeoutMs, carConnectMs = carTimeoutMs, fetchImpl, stopSignal }) {
   const gateway = new URL(carGatewayUrl);
   if (gateway.protocol !== 'https:' || gateway.username || gateway.password) throw new Error('CAR gateway must use HTTPS');
-  const signal = AbortSignal.timeout(carTimeoutMs);
+  const signal = stopSignal ? AbortSignal.any([AbortSignal.timeout(carTimeoutMs), stopSignal]) : AbortSignal.timeout(carTimeoutMs);
+  const connect = new AbortController();
+  const timer = setTimeout(() => connect.abort(new Error('gateway did not answer')), carConnectMs);
   const car = await fetchImpl(`${gateway.origin}/ipfs/${cid}?format=car&dag-scope=all`, {
-    headers: { accept: 'application/vnd.ipld.car' }, redirect: 'error', signal,
-  });
+    headers: { accept: 'application/vnd.ipld.car' }, redirect: 'error', signal: AbortSignal.any([signal, connect.signal]),
+  }).finally(() => clearTimeout(timer));
   if (!car.ok || !car.body) throw new Error(`gateway returned ${car.status}`);
   if (!(car.headers.get('content-type') || '').startsWith('application/vnd.ipld.car')) throw new Error('gateway did not return a CAR');
   // Browsers cannot stream request bodies to loopback HTTP/1.1; large Blobs are disk-backed.

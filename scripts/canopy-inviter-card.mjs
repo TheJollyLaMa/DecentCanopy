@@ -10,23 +10,25 @@ const lower = value => String(value || '').toLowerCase();
 const short = wallet => `${wallet.slice(0, 6)}…${wallet.slice(-4)}`;
 const day = iso => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 
-/** Referrers registered in the linked open Canopy referral offer, never the viewer; the link's own referrer comes first. */
-export function inviteChoices(state, invite, viewer = '', now = Date.now()) {
+/** Referrers registered in the linked open Canopy referral offer; the link's own referrer comes first.
+ * The viewer is left out unless `includeSelf` (a referrer previewing the card newcomers see). */
+export function inviteChoices(state, invite, viewer = '', now = Date.now(), { includeSelf = false } = {}) {
   const campaign = invite?.campaignId ? canopyCampaigns(state).find(c => c.id === invite.campaignId && c.template === 'supporter-referral') : null;
   if (!campaign || campaignPhase(campaign, now) !== 'open') return [];
   const me = lower(viewer), ref = lower(invite.referrer);
   // A referee can share their own link too, so the link's referrer counts when they are any member of this offer.
-  const members = (state.members || []).filter(m => m.campaignId === campaign.id && lower(m.wallet) !== me &&
+  const members = (state.members || []).filter(m => m.campaignId === campaign.id && (includeSelf || lower(m.wallet) !== me) &&
     (!m.referrer || lower(m.wallet) === ref))
     .sort((a, b) => (lower(b.wallet) === ref) - (lower(a.wallet) === ref) || String(a.joinedAt || '').localeCompare(String(b.joinedAt || '')));
   return [...new Set(members.map(m => lower(m.wallet)))];
 }
 
-/** 'path' once the viewer joined this offer through someone, 'none' for its referrers, otherwise 'ask'. */
+/** 'path' once the viewer joined this offer through someone, 'preview' for its referrers and the link's owner, otherwise 'ask'. */
 export function inviterCardMode(state, invite, viewer = '') {
   if (!invite?.campaignId) return 'none';
   const { role } = referralProgress(state, invite.campaignId, viewer);
-  return role === 'referee' ? 'path' : role === 'referrer' ? 'none' : 'ask';
+  if (role === 'referee') return 'path';
+  return role === 'referrer' || (!!viewer && lower(viewer) === lower(invite.referrer)) ? 'preview' : 'ask';
 }
 
 /** The referee's path after joining: ① publish → ② steward approval → ③ mint → 🎁 the inviter earns. */
@@ -132,7 +134,7 @@ export function mountInviterCard({ doc = document, invite, campaigns }) {
   const termsBox = $('[data-inviter-terms]'), path = $('.inviter-path'), status = $('.inviter-status');
   const confirm = $('[data-view="ask"] .inviter-confirm'), askActions = $('[data-view="ask"]'), pathActions = $('[data-view="path"]');
   const listeners = new AbortController();
-  let view = '', chosen = '', touched = false, busy = false, lastError = '', chipKey = null, pathKey = '', aboutKey = '';
+  let view = '', preview = false, chosen = '', touched = false, busy = false, lastError = '', chipKey = null, pathKey = '', aboutKey = '';
   let creatorIndex = null, loading = false;
   const creators = () => campaigns.creators();
   const label = wallet => referrerLabel(win, wallet, creators);
@@ -158,22 +160,26 @@ export function mountInviterCard({ doc = document, invite, campaigns }) {
     render();
     if (focus) chipBox.querySelector('[aria-checked="true"]')?.focus();
   }
-  function renderChips(choices) {
+  function renderChips(choices, me = '') {
     if (!touched || !choices.includes(chosen)) chosen = choices.includes(lower(invite.referrer)) ? lower(invite.referrer) : '';
-    const key = choices.join();
+    const key = `${me}:${choices.join()}`;
     if (key !== chipKey) {
       chipKey = key;
       chipBox.replaceChildren(...choices.map(wallet => {
         const chip = doc.createElement('button');
+        const self = wallet === me;
         chip.type = 'button';
-        chip.className = 'inviter-chip';
+        chip.className = `inviter-chip${self ? ' is-self' : ''}`;
         chip.dataset.wallet = wallet;
         chip.setAttribute('role', 'radio');
         const lookup = label(wallet);
         const name = doc.createElement('span');
         name.className = 'inviter-chip-name';
         name.textContent = short(wallet);
-        void lookup.then(found => { name.textContent = found.label; chip.title = found.label; });
+        void lookup.then(found => {
+          name.textContent = self ? `${found.label} · you` : found.label;
+          chip.title = self ? `${found.label} (you · newcomers tap this)` : found.label;
+        });
         chip.append(avatarNode(doc, lookup), name);
         chip.addEventListener('click', () => select(wallet));
         return chip;
@@ -189,7 +195,18 @@ export function mountInviterCard({ doc = document, invite, campaigns }) {
 
   function renderAsk() {
     const state = campaigns.state(), me = campaigns.viewer(), wallet = win.decentCanopyWallet, now = Date.now();
-    renderChips(inviteChoices(state, invite, me, now));
+    renderChips(inviteChoices(state, invite, me, now, { includeSelf: preview }), preview ? me : '');
+    termsBox.disabled = preview;
+    askActions.querySelector('.inviter-skip').textContent = preview ? '✓ Close' : 'Not yet';
+    // The link's owner sees exactly what newcomers see, without a join button that would only refuse them.
+    if (preview) {
+      const listed = [...chipBox.children].some(chip => chip.dataset.wallet === me);
+      confirm.textContent = '👀 Preview';
+      confirm.disabled = true;
+      status.textContent = !state ? '⏳' : chosen === me ? '🙂 That’s you · newcomers tap this to choose you'
+        : listed ? '👀 Your link · newcomers see this' : '🤝 Join 🎁 Campaign first · then newcomers can pick you';
+      return;
+    }
     const target = chosen || lower(invite.referrer);
     const inv = referralInvite(state, { campaignId: invite.campaignId, referrer: target }, me, now);
     const closed = !inv.campaign || campaignPhase(inv.campaign, now) !== 'open';
@@ -249,6 +266,7 @@ export function mountInviterCard({ doc = document, invite, campaigns }) {
     const mode = inviterCardMode(campaigns.state(), invite, campaigns.viewer());
     // A wallet that already refers in this offer has nothing to answer here; step aside instead of nagging.
     if (mode === 'none' && !busy && view !== 'path') { finish(true); return; }
+    preview = mode === 'preview';
     const next = mode === 'path' ? 'path' : 'ask';
     const switched = next !== view;
     view = next;
@@ -299,7 +317,7 @@ export function mountInviterCard({ doc = document, invite, campaigns }) {
   dialog.addEventListener('cancel', event => { event.preventDefault(); finish(); });
   $('form').addEventListener('submit', async event => {
     event.preventDefault();
-    if (busy) return;
+    if (busy || preview) return;
     if (!campaigns.viewer()) { await connect(); return; }
     if (!chosen) return;
     if (!termsBox.checked) { lastError = '📜 Tick the terms first'; render(); termsBox.focus(); return; }

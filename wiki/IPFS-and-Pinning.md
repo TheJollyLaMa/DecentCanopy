@@ -45,7 +45,7 @@ The storage session and host capability interface are pinned, unmodified DecentH
 
 ## Canopy pinner network
 
-The header **IPFS orb** opens the 📡 **Pinner Canopy** directly (also in the right ankh menu and About; `?pinning=decentbusking` deep-links a branch). Every branch hangs from the trunk. Solid webs are what Canopy pinners hold: 🛍️ DecentMarket (Supporter DNFT metadata, art and media), Canopy's own creator records, ENS art and Agency sites. Dashed webs lead to branches with their own pinner programs, like 🎸 DecentBusking; dotted pink strands show CIDs a branch shares with a Canopy app (DBusk DNFT media listed on DecentMarket). Stars on the outer ring are community nodes, drawn from the Canopy and every live branch.
+The header **IPFS orb** opens the 📡 **Pinner Canopy** directly (also in the right ankh menu and About; `?pinning=decentbusking` deep-links a branch). Every branch hangs from the trunk. The 🌳 hub is Canopy itself and shows how many CIDs it holds in total. Its card shows Canopy's own records (🌳) beside each app's share. Solid webs are what Canopy pinners hold: 🛍️ DecentMarket (Supporter DNFT metadata, art and media), Canopy's own creator records, ENS art and Agency sites. Dashed webs lead to branches with their own pinner programs, like 🎸 DecentBusking; dotted pink strands show CIDs a branch shares with a Canopy app (DBusk DNFT media listed on DecentMarket). Stars on the outer ring are community nodes, drawn from the Canopy and every live branch.
 
 ### Pinning branches
 
@@ -57,7 +57,7 @@ Each data-producing dapp runs its own community pinning program and fund. [pinni
 | 🎸 DecentBusking | live, joined in DecentBusking | `dbusk-pinners` | music, albums and DBusk DNFTs |
 | 🥜 BigNuten | planned | — | — |
 
-The **📌 Pin & earn with** radios under the map choose a branch. 🌳 shows the Canopy steps below. A live branch shows its CIDs, nodes and pot and hands off to that dapp, because each keeps its own profile rules. Planned branches show 🌱 soon. Allies outside the Agency can be listed with `affiliation: "ally"`. One IPFS Desktop node can serve every branch; IPFS stores each CID once however many programs list it.
+The **📌 Pin & earn with** radios under the map choose a branch. 🌳 shows the Canopy steps below. A live branch shows its CIDs, nodes and pot and hands off to that dapp, because each keeps its own profile rules. Planned branches show 🌱 soon. A branch's `image` (an `assets/` image, such as BigNuten's avatar) replaces its emoji on the map and radio. Allies outside the Agency can be listed with `affiliation: "ally"`. One IPFS Desktop node can serve every branch; IPFS stores each CID once however many programs list it.
 
 ### Join the Canopy program
 
@@ -75,7 +75,7 @@ The **📌 Pin & earn with** radios under the map choose a branch. 🌳 shows th
    ```
 
    Restart IPFS, and allow local-network access if the browser asks. Never add `"*"` or expose port 5001. The checker must reach your node from the internet; see DecentBusking's [reachability guide](https://github.com/TheJollyLaMa/DecentBusking/blob/main/wiki/Earn-by-Pinning.md#3-check-that-the-internet-can-reach-you).
-4. 📌 **Pin the Canopy** pins every CID in the [Canopy pin manifest](#three-kinds-of-records) to your IPFS Desktop, six at a time, so one slow lookup does not hold up the rest. CIDs your node already has finish almost instantly. New uploads that are not yet findable on the IPFS network fall back to a hash-verified copy from the gateway, which can take a while.
+4. 📌 **Pin the Canopy** pins every CID in the [Canopy pin manifest](#three-kinds-of-records) to your IPFS Desktop, six at a time. Small records go first; site builds, code archives and media go last. CIDs your node already has finish almost instantly. Some CIDs have no IPFS node advertising them yet, for example new uploads or data held only by a pinning service. When a CID is not found within 6 seconds, a copy is fetched from the Pinata gateway, then Filebase. Kubo checks the hash of every block in that copy, and whichever source finishes first wins. Large site builds can still take minutes. Failed CIDs are listed (🕳️); run again later. Once your node holds a CID, it advertises it, so the next pinner gets it from you.
 5. ✍️ **Join** signs an enrollment and pins your private ownership marker. **Check my setup** asks the verifier to probe your node.
 6. ⚸ A steward approves the node. Approvals and suspensions are owner-signed in the same dialog.
 
@@ -104,7 +104,7 @@ Anyone can contribute ETH, USDC or Ommm on Base. The panel checks the network, f
 | 📌 Pinner | Hold the Canopy on an approved node for the required full New York days | Paid from `dcanopy-pinners`; enrollment and claims are automatic, and you can claim manually if eligible |
 | 🤝 Supporter referral | ✍️ Join, 🔗 share your invite link; your invitee joins through it, publishes, and ✦ mints their own Supporter series | Paid from `dcanopy-referral` once a steward reviews the mint |
 
-An invite link (`?canopyReferral=<campaign>&ref=<name>.eth`, or `ref=<wallet>` when the referrer has no primary ENS name) is remembered for the browser session and shows who invited you. The name is resolved on Ethereum mainnet when the link opens, and the invite counts only if that wallet has joined the offer; whoever controls the name controls where it points. A referred creator counts once across all promotions and must be new to Canopy campaigns.
+An invite link (`?canopyReferral=<campaign>&ref=<name>.eth`, or `ref=<wallet>` when the referrer has no primary ENS name) is remembered for the browser session and shows who invited you. The name is resolved on Ethereum mainnet when the link opens, and the invite counts only if that wallet has joined the offer; whoever controls the name controls where it points. A referred creator counts once across all promotions and must be new to Canopy campaigns. A referrer who opens their own link sees the 🛸 card as a newcomer would, with their own chip marked "· you". This 👀 preview cannot be submitted.
 
 **Stewards** open 🗓️ **Admin DCal**, drop 📌 *Canopy pinners* or 🤝 *Supporter referrals* on a day, and the signed editor opens over the calendar. **▶ Fund & Activate** saves a draft, tops the fund up from the admin wallet when its free balance (after other live offers' reservations) falls short, then publishes. Claims, reviews and payments are handled in the admin workspace's **📌 🤝 Pinner & referral campaigns** section. Each payment uses the shared settlement router with a per-claim reference, which the router refuses to pay twice.
 
