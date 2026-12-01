@@ -4,8 +4,9 @@ import fs from 'node:fs';
 import { calendarRange } from '../scripts/vendor/busking/dcal-core.mjs';
 import {
   DCAL_STORAGE_KEY, normalizeEntry, parseCalendarDocument, readLocalEdits, mergeEntries, publicEntries, exportCalendar,
-  workerCampaignEntries, entryDetails, entryPortal, presetEntry, isAdminWallet,
+  workerCampaignEntries, entryDetails, entryPortal, presetEntry, isAdminWallet, SIGNED_PRESETS, signedPresetStart,
 } from '../scripts/canopy-dcal.mjs';
+import { canopyCampaignEntries } from '../scripts/canopy-campaign-rules.mjs';
 
 const seed = JSON.parse(fs.readFileSync(new URL('../data/community-calendar.json', import.meta.url)));
 const OWNER = '0x807061DF657A7697c04045dA7d16D941861cAABc';
@@ -73,6 +74,20 @@ test('signed worker offers project read-only with honest progress', () => {
   assert.deepEqual(published.progress, { value: 3, max: 12, label: '3 of 12 rewards claimed · 9 left' });
   assert.deepEqual(publicEntries([published, draft]).map(e => e.id), ['worker:fp1']);
   assert.deepEqual(exportCalendar([published]).entries, [], 'worker records are never exported into the calendar file');
+});
+
+test('pinner and referral presets start signed campaigns and their entries open the campaign', () => {
+  assert.deepEqual(SIGNED_PRESETS, { 'canopy-pinners': 'pinner', 'supporter-referral': 'supporter-referral' });
+  assert.equal(signedPresetStart('canopy-pinners', '2026-11-02'), '2026-11-02T05:00:00.000Z', 'pinner days begin at New York midnight');
+  assert.equal(signedPresetStart('canopy-pinners', '2026-07-01'), '2026-07-01T04:00:00.000Z');
+  assert.equal(signedPresetStart('supporter-referral', '2026-11-02'), '2026-11-02T15:00:00.000Z');
+  const [entry] = canopyCampaignEntries([{ id: 'ref-1', application: 'decentcanopy', template: 'supporter-referral',
+    qualificationVersion: 'canopy-supporter-referral-v1', fund: 'dcanopy-referral', status: 'published', title: 'Refer',
+    asset: 'eth', rewardUnits: '30000000000000', maxAwards: 1, remainingAwards: 1,
+    startsAt: '2027-01-01T15:00:00Z', endsAt: '2027-01-08T15:00:00Z', claimDeadline: '2027-01-15T15:00:00Z' }]);
+  assert.deepEqual(entryPortal(entry), { kind: 'canopy-campaign', campaignId: 'ref-1' });
+  assert.equal(entryDetails(entry), entry.details);
+  assert.equal(entryPortal({ ...entry, source: 'calendar' }), null, 'only signed worker records open campaigns');
 });
 
 test('admin requires the owner wallet on Base', () => {

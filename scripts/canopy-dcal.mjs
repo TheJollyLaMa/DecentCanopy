@@ -3,6 +3,8 @@
 // portals follow DecentBusking js/dbusk-calendar.mjs and
 // js/radio-programming-calendar.mjs (c91c0fc, Apache-2.0; see scripts/vendor/busking/NOTICE).
 import { utcDate, addDays, calendarRange, intervalSegments, dayEvents, validInterval } from './vendor/busking/dcal-core.mjs';
+import { newYorkDayPeriod } from './vendor/busking/campaign-rules.mjs';
+import { canopyCampaignEntries } from './canopy-campaign-rules.mjs';
 
 export const DCAL_SOURCE = 'data/community-calendar.json';
 export const DCAL_STORAGE_KEY = 'decentcanopy:dcal-admin-v1';
@@ -13,9 +15,17 @@ export const KINDS = { campaign: ['✦', 'Promotional campaign'], event: ['☿',
 export const STATUSES = { draft: 'Draft · admin only', tentative: 'Tentative · dates may move', published: 'Scheduled', cancelled: 'Cancelled' };
 export const PRESETS = [
   ['first-project', '✦ First Project campaign', 'campaign'],
+  ['canopy-pinners', '📌 Canopy pinners', 'campaign'],
+  ['supporter-referral', '🤝 Supporter referrals', 'campaign'],
   ['custom-campaign', '✦ Custom campaign', 'campaign'],
   ['community-event', '☿ Community event', 'event'],
 ];
+// These presets open the signed, fundable worker editor instead of a calendar-file entry.
+export const SIGNED_PRESETS = Object.freeze({ 'canopy-pinners': 'pinner', 'supporter-referral': 'supporter-referral' });
+// Pinner days are counted in New York time, so pinner offers start at a New York midnight.
+export function signedPresetStart(preset, date) {
+  return SIGNED_PRESETS[preset] === 'pinner' ? newYorkDayPeriod(date).startAt : `${date}T15:00:00.000Z`;
+}
 const PUBLIC = new Set(['tentative', 'published', 'cancelled']);
 const ID = /^[a-z0-9][a-z0-9:-]{0,99}$/;
 const UTC_ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?Z$/;
@@ -55,6 +65,7 @@ export function firstProjectReward() {
 
 // Busking-style detail lines: what you do, what it pays, the steps and the honest caveat.
 export function entryDetails(entry) {
+  if (Array.isArray(entry.details)) return entry.details;
   if (entry.template !== 'first-project') return [];
   const r = firstProjectReward();
   return [
@@ -68,6 +79,7 @@ export function entryDetails(entry) {
 // Portals say where an entry leads, like Busking's calendarPortal.
 export function entryPortal(entry) {
   if (entry.template === 'first-project') return { kind: 'first-project' };
+  if (entry.source === 'worker' && entry.campaignId && Object.values(SIGNED_PRESETS).includes(entry.template)) return { kind: 'canopy-campaign', campaignId: entry.campaignId };
   if (entry.link) return { kind: 'link', href: entry.link };
   return null;
 }
@@ -241,7 +253,7 @@ export function mountCanopyCalendar(root, { mode = 'creator', getEntries, onSele
     button('Today', () => { anchor = selectedDay = utcDate(now()); render(); }),
     button('›', () => navigate(1), 'Next calendar period'), weekButton, monthButton, jump);
   const legend = node('p', undefined, 'dbcal-options');
-  legend.append(node('span', '✦ Promotional campaigns · ☿ Community events'), node('span', 'All times UTC'));
+  legend.append(node('span', '✦ 📌 🤝 Campaigns · ☿ Community events'), node('span', 'All times UTC'));
   const picker = node('select');
   picker.setAttribute('aria-label', 'Day in this week');
   picker.addEventListener('change', () => { selectedDay = picker.value; render(); });
@@ -261,7 +273,7 @@ export function mountCanopyCalendar(root, { mode = 'creator', getEntries, onSele
   function entryButton(event, extra = '') {
     const el = node('button', undefined, `dbcal-event is-${event.kind} is-${event.status}${event.interval ? ' is-interval' : ''}${event.source ? ' is-projection' : ''}${extra}`);
     el.type = 'button';
-    el.append(node('span', KINDS[event.kind][0], 'dbcal-symbol'), node('strong', event.title));
+    el.append(node('span', event.icon || KINDS[event.kind][0], 'dbcal-symbol'), node('strong', event.title));
     if (event.status !== 'published') el.append(node('small', STATUSES[event.status].split(' ·')[0], 'dbcal-status-badge'));
     if (event.localEdit) el.append(node('small', 'Local edit', 'dbcal-status-badge is-local'));
     if (event.status === 'cancelled') el.append(node('span', 'Cancelled', 'dbcal-cancel-stamp'));
@@ -274,7 +286,7 @@ export function mountCanopyCalendar(root, { mode = 'creator', getEntries, onSele
     const facts = node('div', undefined, 'dbcal-detail-facts');
     facts.append(node('p', `Starts ${longDate.format(new Date(event.startUtc))}`), node('p', `Ends ${longDate.format(new Date(event.endUtc))}`));
     if (event.claimDeadlineUtc) facts.append(node('p', `Reward claims by ${longDate.format(new Date(event.claimDeadlineUtc))}`));
-    detailBody.replaceChildren(node('div', KINDS[event.kind][0], 'dbcal-detail-symbol'), node('h4', event.title),
+    detailBody.replaceChildren(node('div', event.icon || KINDS[event.kind][0], 'dbcal-detail-symbol'), node('h4', event.title),
       node('p', `${KINDS[event.kind][1]} · ${STATUSES[event.status]}${event.localEdit ? ' · local admin edit, not yet published' : ''}${event.source === 'worker' ? ' · signed worker record' : ''}`, 'dbcal-detail-state'));
     if (event.status === 'tentative') detailBody.append(node('p', 'Tentative: dates are placeholders until a steward confirms them. Nothing is funded or open yet.', 'dbcal-callout'));
     detailBody.append(facts);
@@ -402,12 +414,12 @@ export function mountCanopyDcal(doc = document, { storage = globalThis.localStor
   const editorStatus = editorDialog.querySelector('[data-dcal-editor-status]');
   const clearLocalButton = adminDialog.querySelector('[data-dcal-clear-local]');
   const stored = readLocalEdits(storage);
-  let published = [], local = stored.entries, localError = stored.error, worker = [], owner = null, loadError = '', skipped = [];
+  let published = [], local = stored.entries, localError = stored.error, worker = [], canopyWorker = [], owner = null, loadError = '', skipped = [];
   let preset = 'first-project';
   const wallet = () => view.decentCanopyWallet;
   const isAdmin = () => isAdminWallet(wallet(), owner);
-  const adminEntries = () => [...mergeEntries(published, local), ...worker];
-  const creatorEntries = () => [...publicEntries(published), ...publicEntries(worker)];
+  const adminEntries = () => [...mergeEntries(published, local), ...worker, ...canopyWorker];
+  const creatorEntries = () => [...publicEntries(published), ...publicEntries(worker), ...publicEntries(canopyWorker)];
   const say = (message, el = adminStatus, tone = '') => { el.textContent = message; el.dataset.tone = tone; };
   const requireAdmin = () => { if (!isAdmin()) throw new Error('Connect the Canopy admin wallet on Base to schedule entries'); };
 
@@ -435,15 +447,31 @@ export function mountCanopyDcal(doc = document, { storage = globalThis.localStor
     form.elements.title.focus();
   }
   const propose = (date, chosen = preset) => {
-    try { requireAdmin(); edit(presetEntry(PRESETS.some(([id]) => id === chosen) ? chosen : preset, date)); }
-    catch (error) { say(error.message, adminStatus, 'error'); }
+    try {
+      requireAdmin();
+      const id = PRESETS.some(([key]) => key === chosen) ? chosen : preset;
+      // The signed editor stacks above this DCal and funds + activates the offer in one flow.
+      if (SIGNED_PRESETS[id]) {
+        view.dispatchEvent(new CustomEvent('decentcanopy:canopy-campaign-edit', { detail: { template: SIGNED_PRESETS[id], startsAt: signedPresetStart(id, date) } }));
+        return;
+      }
+      edit(presetEntry(id, date));
+    } catch (error) { say(error.message, adminStatus, 'error'); }
   };
   function syncKind() { form.querySelector('[data-dcal-claim]').hidden = form.elements.kind.value !== 'campaign'; }
 
   const admin = mountCanopyCalendar(adminDialog.querySelector('[data-dcal-widget]'), {
     mode: 'admin', getEntries: adminEntries, now,
     onSelectDay: date => propose(date), onDropPreset: (date, chosen) => propose(date, chosen),
-    actions: (entry, portal) => entry.source === 'worker' ? [['✦ Review signed offers', () => {
+    actions: (entry, portal) => portal?.kind === 'canopy-campaign' ? [entry.workerStatus === 'draft'
+      ? ['✏️ Edit · ▶ Activate', () => {
+        view.dispatchEvent(new CustomEvent('decentcanopy:canopy-campaign-edit', { detail: { template: entry.template, campaignId: entry.campaignId } }));
+      }]
+      : ['🎁 Review campaign', () => {
+        adminDialog.close(); view.document.getElementById('admin-tree-button')?.click();
+        view.document.getElementById('canopy-campaign-admin')?.scrollIntoView({ block: 'start' });
+      }]]
+      : entry.source === 'worker' ? [['✦ Review signed offers', () => {
       adminDialog.close(); view.document.getElementById('admin-tree-button')?.click();
     }]] : [
       ['✎ Edit', item => { try { requireAdmin(); edit(item); } catch (error) { say(error.message, adminStatus, 'error'); } }],
@@ -469,6 +497,9 @@ export function mountCanopyDcal(doc = document, { storage = globalThis.localStor
     mode: 'creator', getEntries: creatorEntries, now,
     actions: (entry, portal) => portal?.kind === 'first-project' ? [[entry.status === 'published' ? '✦ Open campaign · join' : '✦ See the First Project campaign', () => {
       creatorDialog.close(); doc.querySelector('[data-first-project-open]')?.click();
+    }]] : portal?.kind === 'canopy-campaign' ? [[`${entry.icon} ${entry.workerStatus === 'published' ? 'Open · join' : 'See the campaign'}`, () => {
+      creatorDialog.close();
+      view.dispatchEvent(new CustomEvent('decentcanopy:canopy-campaign-open', { detail: { campaignId: entry.campaignId } }));
     }]] : [],
   });
 
@@ -578,6 +609,11 @@ export function mountCanopyDcal(doc = document, { storage = globalThis.localStor
     worker = workerCampaignEntries(Array.isArray(event.detail) ? event.detail : []);
     admin.render(); creator.render();
   });
+  view.addEventListener('decentcanopy:canopy-campaigns', event => {
+    canopyWorker = canopyCampaignEntries(Array.isArray(event.detail) ? event.detail : []);
+    admin.render(); creator.render();
+  });
+  view.addEventListener('decentcanopy:dcal-notice', event => say(String(event.detail || ''), adminStatus, 'error'));
 
   async function load() {
     say('Loading the community calendar…', creatorStatus);
