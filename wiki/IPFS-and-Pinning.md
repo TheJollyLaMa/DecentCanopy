@@ -95,13 +95,28 @@ Rewards come from Canopy campaigns paid from the `dcanopy-pinners` router fund. 
 
 Anyone can contribute ETH, USDC or Ommm on Base. The panel checks the network, fund, asset approval and balance, simulates the call, then journals the transaction hash until the router's `FundFunded` event proves it. An unresolved contribution blocks another send until **Check** resolves it. A contribution is a public, final transfer to the router fund, not a purchase or an investment.
 
+### 🎁 Campaigns
+
+**🎁 Campaigns · 📌 🤝** (creator ankh menu) lists live offers. Each card shows its gifts (Ξ ETH first, with optional 💵 USDC, 🕉️ Ommm and ✦ Supporter NFT), how many awards are left and when claims close. One ⓘ explains the steps and shows the frozen 📜 terms.
+
+| Campaign | You do | Reward |
+| --- | --- | --- |
+| 📌 Pinner | Hold the Canopy on an approved node for the required full New York days | Paid from `dcanopy-pinners`; enrollment and claims are automatic, and you can claim manually if eligible |
+| 🤝 Supporter referral | ✍️ Join, 🔗 share your invite link; your invitee joins through it, publishes, and ✦ mints their own Supporter series | Paid from `dcanopy-referral` once a steward reviews the mint |
+
+An invite link (`?canopyReferral=<campaign>&ref=<wallet>`) is remembered for the browser session and shows who invited you. A referred creator counts once across all promotions and must be new to Canopy campaigns.
+
+**Stewards** open 🗓️ **Admin DCal**, drop 📌 *Canopy pinners* or 🤝 *Supporter referrals* on a day, and the signed editor opens over the calendar. **▶ Fund & Activate** saves a draft, tops the fund up from the admin wallet when its free balance (after other live offers' reservations) falls short, then publishes. Claims, reviews and payments are handled in the admin workspace's **📌 🤝 Pinner & referral campaigns** section. Each payment uses the shared settlement router with a per-claim reference, which the router refuses to pay twice.
+
+The flows are ported from DecentBusking's promotions (see [NOTICE](../scripts/vendor/busking/NOTICE)) and run on the same promotions worker under the `decentcanopy` application.
+
 ### Where Supporter data lives
 
 A Supporter DNFT's on-chain `uri()` points to IPFS metadata that names its artwork and media. DecentMarket mints and lists tokens; it does not store their data. Canopy refreshes [supporter-dnfts.json](../data/supporter-dnfts.json) every six hours and scans the DNFT registry. Every metadata, image and media CID enters the Canopy pin manifest under DecentMarket. Pinners holding the Canopy hold those copies too.
 
 ### Legacy $0.10 USDC program (retired)
 
-The weekly gateway checks and $0.10 USDC queue are retired. [Community Pinning Rewards](../.github/workflows/pinning-rewards.yml) no longer runs on a schedule. Existing queue entries remain settleable, and the legacy request backend will be removed separately.
+The weekly gateway checks, the $0.10 USDC queue and the pinner request issues and in-app requests are retired and removed. No entries were outstanding. Pinning rewards now come only from 📌 pinner campaigns.
 
 ## Limits
 
