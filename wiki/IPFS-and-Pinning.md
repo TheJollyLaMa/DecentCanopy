@@ -104,7 +104,7 @@ Anyone can contribute ETH, USDC or Ommm on Base. The panel checks the network, f
 | 📌 Pinner | Hold the Canopy on an approved node for the required full New York days | Paid from `dcanopy-pinners`; enrollment and claims are automatic, and you can claim manually if eligible |
 | 🤝 Supporter referral | ✍️ Join, 🔗 share your invite link; your invitee joins through it, publishes, and ✦ mints their own Supporter series | Paid from `dcanopy-referral` once a steward reviews the mint |
 
-An invite link (`?canopyReferral=<campaign>&ref=<wallet>`) is remembered for the browser session and shows who invited you. A referred creator counts once across all promotions and must be new to Canopy campaigns.
+An invite link (`?canopyReferral=<campaign>&ref=<name>.eth`, or `ref=<wallet>` when the referrer has no primary ENS name) is remembered for the browser session and shows who invited you. The name is resolved on Ethereum mainnet when the link opens, and the invite counts only if that wallet has joined the offer; whoever controls the name controls where it points. A referred creator counts once across all promotions and must be new to Canopy campaigns.
 
 **Stewards** open 🗓️ **Admin DCal**, drop 📌 *Canopy pinners* or 🤝 *Supporter referrals* on a day, and the signed editor opens over the calendar. **▶ Fund & Activate** saves a draft, tops the fund up from the admin wallet when its free balance (after other live offers' reservations) falls short, then publishes. Claims, reviews and payments are handled in the admin workspace's **📌 🤝 Pinner & referral campaigns** section. Each payment uses the shared settlement router with a per-claim reference, which the router refuses to pay twice.
 

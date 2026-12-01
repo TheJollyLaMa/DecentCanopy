@@ -151,20 +151,27 @@ export function campaignNextStep({ valid = true, ready = true, fund = null, shor
 
 const WALLET = /^0x[0-9a-f]{40}$/i;
 const CAMPAIGN_ID = /^[a-zA-Z0-9-]{1,80}$/;
-export function referralLink(campaignId, wallet, base) {
+// Lowercase .eth names (emoji labels allowed); the browser normalizes and resolves them on Ethereum mainnet.
+const ENS_NAME = /^(?:[^\s./?#&=%-][^\s./?#&=%]*\.)+eth$/u;
+export const isEnsName = name => typeof name === 'string' && name.length <= 255 && ENS_NAME.test(name);
+/** Shares `ref=<name>.eth` when the referrer has a primary ENS name, otherwise their wallet. */
+export function referralLink(campaignId, wallet, base, ensName = '') {
   if (!CAMPAIGN_ID.test(campaignId || '') || !WALLET.test(wallet || '')) throw new Error('Join the referral campaign first');
   const url = new URL(base);
   url.search = '';
   url.hash = '';
   url.searchParams.set('canopyReferral', campaignId);
-  url.searchParams.set('ref', wallet.toLowerCase());
+  const name = String(ensName || '').toLowerCase();
+  url.searchParams.set('ref', isEnsName(name) ? name : wallet.toLowerCase());
   return url.href;
 }
+/** `referrer` is a wallet; an ENS `ref` arrives as `referrerName` and still needs resolving. */
 export function parseReferralParams(search) {
   const params = new URLSearchParams(search);
-  const campaignId = params.get('canopyReferral') || '', referrer = params.get('ref') || '';
+  const campaignId = params.get('canopyReferral') || '', ref = (params.get('ref') || '').trim().toLowerCase();
   if (!CAMPAIGN_ID.test(campaignId)) return null;
-  return { campaignId, referrer: WALLET.test(referrer) ? referrer.toLowerCase() : '' };
+  if (WALLET.test(ref)) return { campaignId, referrer: ref };
+  return isEnsName(ref) ? { campaignId, referrer: '', referrerName: ref } : { campaignId, referrer: '' };
 }
 
 // Worker payment references: once per campaign, referrer and referred creator.
