@@ -68,3 +68,15 @@ layers removed. Canopy's calendar UI (scripts/canopy-dcal.mjs and
 styles/canopy-dcal.css) follows the Busking widget's structure, classes,
 preset chips, detail lines and portals at DecentBusking commit c91c0fc.
 Licensed under Apache-2.0; see LICENSE.
+
+pinner-client.mjs adapts TheJollyLaMa/DecentBusking js/pinner-rewards.mjs and
+pinner-tip.mjs reuses js/pinner-tip.mjs unchanged, both at commit b8d7304
+(Canopy pinner network, PR #565).
+Copyright 2026 The Jolly LaMa (TheJollyLaMa) and A Decent Agency contributors.
+Modified for DecentCanopy: browser-only manifest pinning (no CAR packing),
+1,000-CID batches and the decentcanopy signing application. The Pinner Canopy
+(scripts/canopy-pinners.mjs), Fund Us (scripts/canopy-fund-us.mjs,
+scripts/canopy-funds.mjs) and styles/canopy-pinners.css follow the same
+commit's js/pinner-rewards-ui.mjs, js/pinner-network-view.mjs,
+js/fund-contribution.mjs and css/styles.css pinner and Fund Us layers.
+Licensed under Apache-2.0; see LICENSE.

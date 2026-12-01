@@ -18,7 +18,7 @@ The community `PINATA_JWT` belongs in GitHub Actions secrets. It is never commit
 
 ## Pin your own copy
 
-1. Open **IPFS -> Storage providers · verify / recover** (or **Pin it yourself**). The existing forest header and reward-signup flow are preserved.
+1. Open **IPFS -> Storage providers · verify / recover**. To pin every Canopy record and earn from pinner campaigns, use the [Pinner Canopy](#canopy-pinner-network) instead.
 2. Choose **Pinata** or **IPFS Desktop / local Kubo**, then **Use provider**. Choosing a provider uploads nothing. Pinata retrieval needs no wallet or credentials; pinning needs your own JWT with `pinByHash` permission. No shared repository secret is exposed.
 3. Choose **Verify published backup** to retrieve the latest published manifest and compare the returned byte length and SHA-256, then check the backup format/version and complete public file list. The limit is 20 MiB. Failures, wrong bytes and unavailable providers are errors, not successful pins.
 4. To retain a public copy, check the explicit consent box and choose **Verify & pin public backup**. Verification happens before the pin request and again afterwards. Pin acceptance plus matching retrieval is not proof of durable retention, independent storage, reward qualification or payment.
@@ -27,7 +27,7 @@ The community `PINATA_JWT` belongs in GitHub Actions secrets. It is never commit
 
 ### Local Kubo setup
 
-The browser talks only to `http://127.0.0.1:5001`; it never sends Pinata credentials there. Start Kubo/IPFS Desktop with its API bound to loopback. Allow the exact Canopy origin in `API.HTTPHeaders.Access-Control-Allow-Origin` and POST in `API.HTTPHeaders.Access-Control-Allow-Methods`, then restart the daemon. For example, an origin is `https://thejollylama.github.io` (no repository path). Preserve other deliberate origin entries; do not use `*` or expose the API publicly. Browser local-network permissions or HTTPS mixed-content rules may prevent direct access: the manual pin command remains available and errors are displayed.
+The browser talks only to `http://127.0.0.1:5001`; it never sends Pinata credentials there. Start Kubo/IPFS Desktop with its API bound to loopback. Allow the exact Canopy origin in `API.HTTPHeaders.Access-Control-Allow-Origin` and POST in `API.HTTPHeaders.Access-Control-Allow-Methods`, then restart the daemon. For example, an origin is `https://thejollylama.github.io` (no repository path). The [pinner network setup](#canopy-pinner-network) shows the full block; DecentBusking uses the same origin, so one setup serves both. Preserve other deliberate origin entries; do not use `*` or expose the API publicly. Browser local-network permissions or HTTPS mixed-content rules may prevent direct access: the manual pin command remains available and errors are displayed.
 
 ### Public backup recovery
 
@@ -43,13 +43,51 @@ capability claim. See [build activity and freshness](Creators-and-Archive.md#pub
 
 The storage session and host capability interface are pinned, unmodified DecentHead v2.0.0 modules (`072a5206489d0e4a3f2576c56f8debb729d933c9`). Canopy supplies its own public-backup validation and UI; this does not replace its Header renderer or claim the full Header consumer migration milestone.
 
-## Request pinner rewards
+## Canopy pinner network
 
-Enter a public gateway URL, accept the commitment and **Sign & request to pin** with the wallet that should receive payment. Admin approval is required. The [GitHub pinner form](../.github/ISSUE_TEMPLATE/pinner-request.yml) is a fallback, not a Discord workflow.
+📡 **IPFS → Pinner Canopy** (also in the right ankh menu and About) shows who holds the Canopy. Every app's data hangs from the trunk: the thickest webs run to 🎸 DecentBusking (audio, albums, playlists) and 🛍️ DecentMarket (Supporter DNFT metadata, art and media), then Canopy's own creator records, ENS art and sites. Stars on the outer ring are pinners.
 
-[Weekly checks](../.github/workflows/pinning-rewards.yml) qualify matching bytes for the current CID or a recent CID from the previous eight days. The manifest's payload hash must match. The current policy queues **$0.10 USDC per qualifying pinner per ISO week**, at most 20 (earliest approvals first), maximum $2/week.
+1. 🔗 Connect the wallet that should receive rewards.
+2. 🌱 Publish a signed [Canopy creator record](Creators-and-Archive.md). Only published creators can enroll.
+3. 🖥️ Run [IPFS Desktop](https://docs.ipfs.tech/install/ipfs-desktop/) and let this site reach it. In **Settings → IPFS Config**, keep your other entries and set:
 
-Qualification does not pay automatically. The approved wallet, available USDC and authorized router payout/ledger settlement are still needed. Policy lives in [community rewards](../community-rewards.json). There is no joining airdrop or reward for merely linking an Artizen account.
+   ```json
+   "API": {
+     "HTTPHeaders": {
+       "Access-Control-Allow-Origin": ["https://thejollylama.github.io", "http://127.0.0.1:5001", "https://webui.ipfs.io"],
+       "Access-Control-Allow-Methods": ["PUT", "POST", "GET"]
+     }
+   },
+   ```
+
+   Restart IPFS, and allow local-network access if the browser asks. Never add `"*"` or expose port 5001. The checker must reach your node from the internet; see DecentBusking's [reachability guide](https://github.com/TheJollyLaMa/DecentBusking/blob/main/wiki/Earn-by-Pinning.md#3-check-that-the-internet-can-reach-you).
+4. 📌 **Pin the Canopy** pins every CID in the [Canopy pin manifest](#three-kinds-of-records), in batches of up to 1,000, to your node. Your own Pinata account can hold a copy too, but only a checked IPFS Desktop node earns.
+5. ✍️ **Join** signs an enrollment and pins your private ownership marker. **Check my setup** asks the verifier to probe your node.
+6. ⚸ A steward approves the node. Approvals and suspensions are owner-signed in the same dialog.
+
+The shared verifier on the DecentBusking worker (`/api/canopy/pinners`) checks about hourly: the ownership marker plus random manifest CIDs, fetched directly from your peer. A **campaign day** is a full New York day with at least 20 checks and 90% passing. Active pinners join open pinner campaigns automatically.
+
+Rewards come from Canopy campaigns paid from the `dcanopy-pinners` router fund. Rewards are in ETH for now, with USDC, Ommm and Supporter NFTs as options. Enrollment, a passing check or a qualifying day is not a payment. Paid rewards depend on a published campaign, a funded pot and settlement on Base. Probes show availability, not exclusive storage; sybil resistance is limited to the creator gate and steward approval.
+
+### Fund Us
+
+**⚸ ✨ Fund Us ✨ ⚸** (ankh menu, About, or the pot chip in the Pinner Canopy) shows each Canopy fund's live balances on the [settlement router](https://basescan.org/address/0x8ecca903e2a6Daa8CCbB933700e4F2C58C44A4B5):
+
+| Fund | Pays for |
+| --- | --- |
+| 📌 `dcanopy-pinners` | Pinner campaign rewards |
+| 🤝 `dcanopy-referral` | Referral rewards when a referred creator mints their own Supporter series |
+| 🎉 `decentcanopy-promotionals` | Onboarding and other promotional campaigns |
+
+Anyone can contribute ETH, USDC or Ommm on Base. The panel checks the network, fund, asset approval and balance, simulates the call, then journals the transaction hash until the router's `FundFunded` event proves it. An unresolved contribution blocks another send until **Check** resolves it. A contribution is a public, final transfer to the router fund, not a purchase or an investment.
+
+### Where Supporter data lives
+
+A Supporter DNFT's on-chain `uri()` points to IPFS metadata that names its artwork and media. DecentMarket mints and lists tokens; it does not store their data. Canopy refreshes [supporter-dnfts.json](../data/supporter-dnfts.json) every six hours and scans the DNFT registry. Every metadata, image and media CID enters the Canopy pin manifest under DecentMarket. Pinners holding the Canopy hold those copies too.
+
+### Legacy $0.10 USDC program (retired)
+
+The weekly gateway checks and $0.10 USDC queue are retired. [Community Pinning Rewards](../.github/workflows/pinning-rewards.yml) no longer runs on a schedule. Existing queue entries remain settleable, and the legacy request backend will be removed separately.
 
 ## Limits
 

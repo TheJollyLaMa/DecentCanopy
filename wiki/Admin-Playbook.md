@@ -58,11 +58,11 @@ The First Project steward form and creator approval indicator check the configur
 
 Reuse: [settlement code](../scripts/first-project-settlement.mjs) adapts DecentBusking `js/promotions-ui.mjs` gift settlement and `js/supporter-payroll.mjs` direct delivery at commit `3252ee4`, using the existing vendored router payout helper. Canopy retains its own signing application, owner, fund, storage journal and repository metadata. Bonus work references retain the worker's shared gift namespace for receipt compatibility; the base reward retains its once-per-creator Canopy reference. No Busking radio/referral lifecycle or escrow management is imported. Creator-mint configuration follows the v0.2 sidecar integration in [DecentMarket draft PR #93](https://github.com/TheJollyLaMa/DecentMarket/pull/93); `community-rewards.json#firstProject` now carries the verified addresses. Campaign controls still depend on the matching worker setup.
 
-**Routing is separate from creation.** Current dev and pinner queues both use `decentcanopy-repo-dev`. You may later create purpose-specific allocations for pinning, onboarding or tasks, but they do not automatically receive queued payouts. Changing routing requires coordinated queue generation, validation, browser payout and settlement configuration/code. Do not change only a fund slug and assume old entries moved. Onboarding airdrops are retired; future incentives need an explicit new policy and implementation.
+**Routing is separate from creation.** Dev payroll uses `decentcanopy-repo-dev`. Pinner, referral and promotional campaigns pay from `dcanopy-pinners`, `dcanopy-referral` and `decentcanopy-promotionals`; anyone can top these up from **⚸ ✨ Fund Us ✨ ⚸**. Creating an allocation does not route queued payouts to it. Changing routing requires coordinated queue generation, validation, browser payout and settlement configuration/code. Do not change only a fund slug and assume old entries moved. Onboarding airdrops are retired; future incentives need an explicit new policy and implementation.
 
 ## Pay, then settle
 
-1. Expand **Payroll & pinner approvals**, refresh, and inspect the pending entry and configured allocation balance.
+1. Expand **Payroll**, refresh, and inspect the pending entry and configured allocation balance.
 2. **Pay from fund** checks the owner, Base, router role, fund, asset, recipient and global work-reference replay guard.
 3. Approve a recipient only when appropriate, then confirm the payout. The panel will not overwrite a different existing identity.
 4. After Base confirmation, run [Settle Payroll](https://github.com/TheJollyLaMa/DecentCanopy/actions/workflows/settle-payroll.yml) with the exact contributor, issue reference, role, currency and **payout** transaction hash.
@@ -72,8 +72,8 @@ Never supply an approval or deposit hash to settlement. If payment confirmed but
 
 ## Keep things running
 
-- Approve/reject in-app pinner requests by signing owner decisions in the workspace; they are public. Fallback: `/pinner-approved` or `/pinner-recheck` on the relevant GitHub request.
-- Run weekly pinner checks and inspect the public result issue. Current maximum is 20 qualifying pinners at $0.10 USDC each per week.
+- Approve or suspend pinner nodes in **📡 Pinner Canopy · approvals** with the owner wallet. Check each node's last probe and verified time first. The legacy $0.10 USDC weekly check is retired and no longer scheduled.
+- Keep [Refresh Canopy pin manifest](https://github.com/TheJollyLaMa/DecentCanopy/actions/workflows/canopy-pin-manifest.yml) green; pinners and the verifier read its output. Watch the `dcanopy-pinners` and `dcanopy-referral` balances in **Fund Us**.
 - Run IPFS backups, check the manifest's current CID, and maintain your independent copy.
 - Review creator publication failures and Pages deployment status via **Operations & playbooks**.
 - Keep the Artizen archive frozen. Do not infer or rewrite creators' payout experiences.

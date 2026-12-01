@@ -13,10 +13,14 @@ let controller;
 let generation = 0;
 
 function open(capability = 'backup') {
+  if (capability === 'rewards') {
+    dialog.close();
+    window.dispatchEvent(new CustomEvent('decentcanopy:pinners-open'));
+    return;
+  }
   if (!dialog.open) dialog.showModal();
-  const target = byId(capability === 'rewards' ? 'pinner-signup-title' : 'canopy-ipfs-title');
-  target.scrollIntoView({ block: 'nearest' });
-  (capability === 'rewards' ? byId('pinner-gateway') : provider).focus();
+  byId('canopy-ipfs-title').scrollIntoView({ block: 'nearest' });
+  provider.focus();
 }
 globalThis.CanopyIPFSHost = service.host(open);
 byId('ipfs-data-controls').addEventListener('click', () => open());

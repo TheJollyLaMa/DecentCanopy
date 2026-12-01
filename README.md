@@ -175,7 +175,7 @@ DecentCanopy provides:
 - **Public Wallet Links** — Ethereum, Optimism, and Base explorer links, matching-address associations, and requested read-only native balances
 - **Distributed Globe** — Consent-based country/city/precise locations and symbolic off-Earth markers, with accessible card navigation
 - **Decent Creators** — Wallet-authorized profiles, editable projects, journey updates, optional exit experiences, and prospective or reported funding sources
-- **Community Pinning** — $0.10 USDC per qualifying pinner per week, capped at 20; availability checks and explicit settlement, not a promise of already-paid funds
+- **Pinner Canopy** — community IPFS nodes hold every Canopy, DecentMarket and DecentBusking CID; verified nodes earn from campaigns funded by `dcanopy-pinners` (ETH now; USDC, Ommm and Supporter NFTs optional). **⚸ ✨ Fund Us ✨ ⚸** shows and tops up the pinner, referral and promotional funds
 
 ## How to use everything (quick guide)
 
@@ -295,11 +295,12 @@ No expanded allowance is enabled yet; current size and repository-count limits r
 - **Local-only edits:** on any card, **Edit website / wallet / location** saves drafts in your browser only. **Participate / import** previews a participation JSON (website cards, season funding, boosts, purchases) and powers **Replay imported activity**. Nothing local is uploaded. See [Opt-in participation prototype](#opt-in-participation-prototype).
 - **Public wallet utility:** a linked wallet shows explorer links on Ethereum, Optimism, or Base and can read its public native balance on request. A wallet link is not proof of identity or wealth.
 
-### Pinning the canopy data (USDC program)
+### Pinning the canopy data (Pinner Canopy)
 
-1. Open the **IPFS** popover in the header and click **📌 Pin it yourself**. Copy the CID, then either run the shown `ipfs pin add` command on your own node, or paste your own Pinata JWT to pin by CID. The JWT is used once in that tab and never saved or sent anywhere except Pinata.
-2. In the same dialog (or About → Become a pinner), enter your public gateway URL, tick the commitment, and **Sign & request to pin**. Your connected wallet receives the rewards. The GitHub pinner form remains as a fallback.
-3. After approval, weekly matching-byte checks qualify for **$0.10 USDC**, capped at 20 pinners (earliest approvals first). A gateway check shows availability, not proof of exclusive storage. Queued is not paid; settlement depends on USDC funding. See [Community Rewards](#community-rewards).
+1. Open the **IPFS** popover and click **📡 Pinner Canopy · hold the data** (also in the right ankh menu and About). The map shows every app's data hanging from the Canopy and the pinners holding it.
+2. Under **My node**, follow the checklist: wallet, published creator record, IPFS Desktop, **📌 Pin the Canopy**, then **Join**. A steward approves the node.
+3. The verifier probes your node about hourly. A full New York day with 20+ checks at 90%+ passing counts toward pinner campaigns paid from `dcanopy-pinners`. Checks are not payments. See [Canopy pinner network](wiki/IPFS-and-Pinning.md#canopy-pinner-network).
+4. **⚸ ✨ Fund Us ✨ ⚸** shows each fund's balance and lets anyone add ETH, USDC or Ommm on Base.
 
 ### Contributing code and ideas
 
@@ -310,11 +311,10 @@ No expanded allowance is enabled yet; current size and repository-count limits r
 ### Admin (repository owner) playbook
 
 - **Admin opener:** connect the registered owner wallet (`role: "owner"` in `contributor-accounts.json`, currently TheJollyLaMa). The **three trees** spin and sparkle, enlarge on hover/focus, and open the admin workspace independently of About. For everyone else they remain a quiet, inactive part of the title. Reduced-motion preferences suppress animations. The owner-only **💸 Payroll** toolbar button remains a shortcut.
-- **Allocations & deposits:** expand **Fund allocations & USDC deposits**, inspect an exact slug, then create it with a public HTTPS/IPFS metadata URI (requires `DEFAULT_ADMIN_ROLE`) or deposit Base USDC into an existing active allocation. The panel confirms approvals and deposits, links transactions, checks account/network again before each send, and never requests unlimited approval. Inspect again after a write to refresh its balance. Creation does **not** change payroll routing or activate incentives. Current dev and pinner queues both target `decentcanopy-repo-dev`; separate buckets for pinning, onboarding or tasks are future configuration work. See the [admin playbook](wiki/Admin-Playbook.md).
-- **Payroll & settlement:** expand **Payroll & pinner approvals**, review entries, and pay on Base. Then run **Settle Payroll** with the confirmed payout hash (roles: contributor, implementer, idea-originator, tester, legacy airdrop, pinner). The router's `PAYROLL_ROLE` and owner-wallet checks authorize payment; hiding controls is not security. Deposits and approvals are **not** settlement transactions.
-- **Reviewing in-app pinners:** the owner-only Payroll panel lists new pinner requests. Add a note and sign **Approve** or **Reject**. Creator profile publication does not need owner approval; valid signatures, bounded payloads and version checks authorize it.
-- **GitHub-form fallback:** comment `/pinner-approved` on a pinner request issue to add the pinner; `/pinner-recheck` retries the availability check. Joining airdrops are retired and cannot be approved through the former commands.
-- **Weekly pinning check:** **Community Pinning Rewards** runs every Monday (or on demand) and opens a `pinning-check` issue with the results.
+- **Allocations & deposits:** expand **Fund allocations & USDC deposits**, inspect an exact slug, then create it with a public HTTPS/IPFS metadata URI (requires `DEFAULT_ADMIN_ROLE`) or deposit Base USDC into an existing active allocation. The panel confirms approvals and deposits, links transactions, checks account/network again before each send, and never requests unlimited approval. Inspect again after a write to refresh its balance. Creation does **not** change payroll routing or activate incentives. Dev payroll targets `decentcanopy-repo-dev`; pinner, referral and promotional campaigns pay from `dcanopy-pinners`, `dcanopy-referral` and `decentcanopy-promotionals`. See the [admin playbook](wiki/Admin-Playbook.md).
+- **Payroll & settlement:** expand **Payroll**, review entries, and pay on Base. Then run **Settle Payroll** with the confirmed payout hash (roles: contributor, implementer, idea-originator, tester, legacy airdrop, pinner). The router's `PAYROLL_ROLE` and owner-wallet checks authorize payment; hiding controls is not security. Deposits and approvals are **not** settlement transactions.
+- **Approving pinners:** open **📡 Pinner Canopy · approvals** in Operations (or the Pinner Canopy itself with the owner wallet) and sign **Approve** or **Suspend** per node. The worker re-verifies the owner signature. Creator profile publication does not need owner approval; valid signatures, bounded payloads and version checks authorize it.
+- **Legacy pinner program (retired):** the $0.10 USDC weekly check no longer runs on a schedule. The GitHub form and `/pinner-*` commands remain only until the legacy backend is removed; existing queue entries remain settleable.
 - **Reward relay:** the in-app buttons post to the relay on Render (see [In-app requests and the relay](#in-app-requests-and-the-relay)). If it is down, the dialogs say so and link to the GitHub forms.
 - **IPFS site:** **Pin Canopy Site to IPFS** pins the whole website after each Pages publish; the CID is in `ipfs-site.json`. See [The whole canopy on IPFS](#the-whole-canopy-on-ipfs).
 - **IPFS backup:** **Pin Canopy Data to IPFS** runs on data pushes and daily. It needs the `PINATA_JWT` Actions secret, which is never committed or exposed to the browser.
@@ -678,7 +678,7 @@ The backup also includes the public community registries (`data/community-creato
 
 ## Community Rewards
 
-The community pinning program queues **USDC** through the existing payroll. Settings are in [`community-rewards.json`](community-rewards.json). New creator profiles have no joining reward and require no historical token verification. Legacy records are retained, not deleted.
+Community pinners earn through the [Pinner Canopy](#pinner-canopy-community-pinners) and campaigns funded from `dcanopy-pinners`; the former USDC pinning queue in [`community-rewards.json`](community-rewards.json) is retired. New creator profiles have no joining reward and require no historical token verification. Legacy records are retained, not deleted.
 
 ### First Project creator campaign (implemented; not activated)
 
@@ -752,24 +752,16 @@ gift, listing, purchase and the Busking First Project verifier against the deplo
 contracts on a fork of the latest Base block. Canopy keeps creator approval and minting
 gated whenever any of these values is null or the on-chain wiring does not match.
 
-### Weekly USDC for community pinners
+### Pinner Canopy: community pinners
 
 Anyone can help keep the dataset decentralized:
 
-- **Pin it yourself:** open the header **IPFS** badge → **📌 Pin it yourself**. Copy the `ipfs pin add <cid>` command for your own Kubo node, or pin by CID with your Pinata account. The Pinata JWT is used once in that tab, sent only to `api.pinata.cloud`, and never stored. A scoped, revocable key is best.
-- **IPFS Desktop:** import from IPFS using the backup CID and retain the pin. Rewards additionally need a public HTTPS gateway that serves pinned data; a local desktop pin alone cannot be remotely verified by the current checker.
-- **Qualify for USDC:** serve your pin from **your own** gateway, then sign up in the **📌 Pin it yourself** dialog. The signing wallet is your Base reward wallet. Never paste API keys into the gateway or signup fields.
-  - The **In-App Rewards** workflow checks your gateway right away and records the request for review.
-  - The owner approves you from the Payroll panel, which adds you to [`data/community-pinners.json`](data/community-pinners.json).
-  - Fallback: the [`pinner-request.yml`](.github/ISSUE_TEMPLATE/pinner-request.yml) issue form, with `/pinner-recheck` and `/pinner-approved` comments.
-- **Weekly check:** **Community Pinning Rewards** runs every Monday, and you can also dispatch it manually.
-  - It fetches `<gateway>/ipfs/<cid>` for the current backup CID, or any `recentCids` entry from the last 8 days.
-  - A pass requires the bytes to hash to the manifest's `payloadSha256`.
-  - Passing pinners get **$0.10 USDC** queued (role `pinner`, up to 20 per week, earliest approvals first; maximum $2/week at the current cap).
-  - The results go in a public `pinning-check` issue, and the check runs at most once per ISO week.
-  - The IPFS popover shows how many community nodes passed this week.
+- **Pin a backup:** **IPFS → Storage providers · verify / recover** copies the backup CID for your own node or pins it with your own Pinata JWT (used once in that tab, sent only to `api.pinata.cloud`, never stored).
+- **Hold the whole Canopy:** **📡 Pinner Canopy** pins every CID in the [Canopy pin manifest](wiki/IPFS-and-Pinning.md#three-kinds-of-records) to IPFS Desktop. That covers Canopy creators and sites, ENS art, DecentMarket Supporter DNFT metadata/art/media and DecentBusking audio.
+- **Earn:** published Canopy creators enroll their node with a signed **Join**, and a steward approves it. The shared verifier on the DecentBusking worker (`/api/canopy/pinners`) probes the ownership marker and random manifest CIDs about hourly. A full New York day with 20+ checks at 90%+ passing counts toward pinner campaigns paid from `dcanopy-pinners`.
+- **Fund it:** **⚸ ✨ Fund Us ✨ ⚸** shows `dcanopy-pinners`, `dcanopy-referral` and `decentcanopy-promotionals` balances on the Base router and accepts ETH, USDC or Ommm from anyone.
 
-A gateway check shows that the data is **available** through that gateway. It is not proof of independent storage. Please serve only content you have pinned, for example with a Pinata dedicated gateway or Kubo with `Gateway.NoFetch = true`. Sybil resistance and storage proofs remain limitations. Queued rewards are public obligations, not confirmed payments; funding and authorized Base settlement are required.
+Probes show availability from your peer, not exclusive storage. Sybil resistance is limited to the creator gate and steward approval. Qualifying days are not payments; a published campaign, a funded pot and Base settlement are required. Setup and limits: [Canopy pinner network](wiki/IPFS-and-Pinning.md#canopy-pinner-network). The former $0.10 USDC weekly program is retired.
 
 ### Wallet-authorized creator publications
 
@@ -822,7 +814,7 @@ keys are case-sensitive. Test the preparer with
 
 ### In-app requests and the relay
 
-The browser never holds a GitHub token or the community Pinata token. Creator publishing, pinner signup and owner reviews use the Render relay:
+The browser never holds a GitHub token or the community Pinata token. Creator publishing uses the Render relay (the retired pinner signup and review endpoints remain until the legacy backend is removed):
 
 1. **Browser** builds a readable message with [`creator-records.js`](scripts/creator-records.js) or [`reward-messages.js`](scripts/reward-messages.js) and asks the connected wallet to sign it (`personal_sign`, no transaction).
 2. **Relay** ([`relay/server.js`](relay/server.js), hosted on Render) does the following:
@@ -845,7 +837,7 @@ Run the relay locally with `npm ci --prefix relay`, then set secrets in your env
 
 ### Setup checklist (maintainer)
 
-- Add the `PINATA_JWT` Actions secret with public upload permission. **Publish Decent Creator** uses it for onboarding; **Pin Canopy Data to IPFS** publishes the whole dataset. Include creator index, archive manifest and reward settings in backups. Pinner qualification requires an actual published backup CID.
+- Add the `PINATA_JWT` Actions secret with public upload permission. **Publish Decent Creator** uses it for onboarding; **Pin Canopy Data to IPFS** publishes the whole dataset. Include creator index, archive manifest and reward settings in backups. The Pinner Canopy reads the manifest from **Refresh Canopy pin manifest**.
 - Deploy the relay ([In-app requests and the relay](#in-app-requests-and-the-relay)).
 - Set **Settings → Pages → Source → GitHub Actions**. [`publish-site.yml`](.github/workflows/publish-site.yml) deploys `main` on pushes and after creator/reward/backup workflows; bot commits otherwise do not trigger regular push deployments.
 - Create `pinner-request` and `pinning-check` labels for the GitHub fallback and weekly receipts.
@@ -892,7 +884,7 @@ Merged pull requests can queue new rewards from linked issues labeled `bounty: <
 
 Only registered wallets can receive entries: bounty, idea, and testing roles use `contributor-accounts.json`; `airdrop` entries must pay the verified Artizen wallet recorded for that claim in `data/community-creators.json`; and `pinner` entries must pay an approved wallet in `data/community-pinners.json`. GitHub Actions add entries to `payroll-queue.json` and accrue per-token account totals. Token addresses, decimals, the shared Base router, and the configured `decentcanopy-repo-dev` fund slug are in `payroll-assets.json`.
 
-Connect the registered repository-owner wallet in the header; click the **three trees** (or the owner-only **💸 Payroll** shortcut) and expand **Payroll & pinner approvals**. The icon's activation is only a UI gate; the router role and owner checks below are the real authorization. The panel checks Base, the router's `PAYROLL_ROLE`, fund status/balance, token approval, contributor identity, and on-chain work-reference replay protection before offering a payout. If a recipient has not yet been approved on the shared router, the panel can add them only when the connected wallet also has `CONTRIBUTOR_ADMIN_ROLE`; it never revokes or changes other repositories' contributor approvals.
+Connect the registered repository-owner wallet in the header; click the **three trees** (or the owner-only **💸 Payroll** shortcut) and expand **Payroll**. The icon's activation is only a UI gate; the router role and owner checks below are the real authorization. The panel checks Base, the router's `PAYROLL_ROLE`, fund status/balance, token approval, contributor identity, and on-chain work-reference replay protection before offering a payout. If a recipient has not yet been approved on the shared router, the panel can add them only when the connected wallet also has `CONTRIBUTOR_ADMIN_ROLE`; it never revokes or changes other repositories' contributor approvals.
 
 The `decentcanopy-repo-dev` fund must be created, active, and funded on the existing shared router before payouts can succeed; supported assets must also be router-approved. The repository configuration does not deploy a router or create/fund this allocation. After the panel confirms a `payout()` transaction on Base, run the owner-only **Settle Payroll** GitHub Actions workflow with the exact contributor, issue, role, currency, and confirmed transaction hash. That workflow moves only the matching entry to settled and commits the ledger update to `main`; it does not send the payment itself. Do not run it before the on-chain transaction is confirmed.
 

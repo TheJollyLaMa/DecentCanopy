@@ -128,7 +128,7 @@ export class CanopyIPFS {
       getStatus: async () => ({
         backup: { ...this.backupStatus },
         replication: { state: this.pinState, detail: this.pinStatus },
-        rewards: { state: 'idle', detail: 'Existing Canopy approval, matching-byte checks, funding and authorized settlement remain required; pinning does not pay.' },
+        rewards: { state: 'idle', detail: 'Canopy pinner network: a published creator, a joined IPFS Desktop node, steward approval and campaign days are required; pinning alone does not pay.' },
       }),
     });
   }

@@ -79,7 +79,7 @@ or revoke a production authorization as part of routine connector testing.
 | Creator stays pending | Relay health, Render logs, publication Actions run, Pinata secret and explicit publication receipt |
 | Creator conflict | Reload latest revision/CID and sign again; do not overwrite someone else's index entry |
 | Data index unavailable | Check published JSON and signature verification; archive stays available independently |
-| Weekly reward missing | Approved pinner, current/recent pinned CID, matching bytes, weekly cap/check report |
+| Pinner day not counted | Pinner Canopy: node approved, ownership marker pinned, peer reachable, 20+ checks at 90%+ for the full New York day |
 | Paid but still pending | Run owner-only Settle Payroll with the confirmed payout hash; never pay the work reference again |
 | Site looks stale | Pages source and Publish Site workflow; a bot commit alone may not trigger push deployment |
 

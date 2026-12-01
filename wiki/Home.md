@@ -7,7 +7,7 @@ A home for independent creators to stay connected, document their projects and f
 | [Creators & archive](Creators-and-Archive.md) | Put yourself on the map, edit your journey, understand sources, open your [Rabbit Hole](Creators-and-Archive.md#rabbit-hole-meeting-rooms) |
 | [Development payroll](Development-Payroll.md) | Join the whitelist, earn a bounty, contribute an idea or test |
 | [Admin playbook](Admin-Playbook.md) | Create/fund allocations, pay queued entries, settle the ledger |
-| [IPFS & pinning](IPFS-and-Pinning.md) | Keep public data available and request pinner rewards |
+| [IPFS & pinning](IPFS-and-Pinning.md) | Keep public data available, join the Pinner Canopy and Fund Us |
 | [Expanded profile design](Expanded-Profiles.md) | Understand the proposed pinner-qualified capacity model; design only, no new allowance enabled |
 | [Public project sources](Public-Sources.md) | Read qualified Busking fund/payroll evidence, source blockers and the reusable schema |
 | [Deployment](Deployment.md) | Configure publishing, secrets and Pages; troubleshoot |
@@ -32,4 +32,4 @@ See the [map guide and maintenance instructions](../README.md#decentagency-mappi
 - **Signed creator record:** proves the signing wallet controls an update, not that every claim is true.
 - **Payroll ledger:** pending is queued; paid means a confirmed on-chain payout; settled means that payment has also been recorded in the repository.
 
-These guides are version-controlled in this repo. They are not yet published to the separate GitHub Wiki. No Discord bot or Artizen login is needed for creator publication or in-app pinner requests.
+These guides are version-controlled in this repo. They are not yet published to the separate GitHub Wiki. No Discord bot or Artizen login is needed for creator publication or Pinner Canopy enrollment.
