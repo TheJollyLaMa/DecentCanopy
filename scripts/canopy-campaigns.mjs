@@ -181,6 +181,15 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
     return state;
   }
   const fresh = async input => { await refresh(); return command(input); };
+  // The signed join shared by the campaign cards and the inviter card; the caller has shown and ticked the terms.
+  async function join(campaignId, referrer = '') {
+    const campaign = canopyCampaigns(state).find(c => c.id === campaignId);
+    if (!campaign) throw new Error('Campaign not found; ↻ refresh');
+    await fresh({ action: 'join', campaignId: campaign.id, acceptTerms: true, termsVersion: campaign.version,
+      ...(referrer ? { referrer } : {}) });
+    if (referrer) try { win.sessionStorage.removeItem(INVITE_KEY); } catch {}
+    return campaign;
+  }
   const announce = detail => {
     announcing = true;
     try { win.dispatchEvent(new win.CustomEvent('decentcanopy:campaign-busy', { detail })); } finally { announcing = false; }
@@ -213,9 +222,11 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
     const record = creatorFor(address)?.record, art = record?.avatar ? picture(record.avatar) : '';
     return `<span class="cc-person">${art ? `<img src="${esc(art)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<span aria-hidden="true">🌱</span>'}${esc(record?.name || short(address))}</span>`;
   };
-  async function loadCreators() {
-    try { creatorIndex = await json('data/decent-creators.json'); render(); }
-    catch (error) { console.warn('[Canopy campaigns creators]', error); }
+  let creatorsRequest = null;
+  function loadCreators() {
+    creatorsRequest ||= json('data/decent-creators.json').then(index => { creatorIndex = index; render(); return index; })
+      .catch(error => { console.warn('[Canopy campaigns creators]', error); creatorsRequest = null; return null; });
+    return creatorsRequest;
   }
   async function loadFunds() {
     if (!win.ethers) return;
@@ -548,11 +559,7 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
     if (button.dataset.ccJoin) void guard(async () => {
       const card = button.closest('[data-cc-campaign]');
       if (!card.querySelector('[data-cc-terms]')?.checked) throw new Error('Tick “I accept the terms” first (ⓘ shows them)');
-      const campaign = canopyCampaigns(state).find(c => c.id === button.dataset.ccJoin);
-      if (!campaign) throw new Error('Campaign not found; ↻ refresh');
-      await fresh({ action: 'join', campaignId: campaign.id, acceptTerms: true, termsVersion: campaign.version,
-        ...(button.dataset.ccRef ? { referrer: button.dataset.ccRef } : {}) });
-      if (button.dataset.ccRef) try { win.sessionStorage.removeItem(INVITE_KEY); } catch {}
+      const campaign = await join(button.dataset.ccJoin, button.dataset.ccRef || '');
       notice(campaign.template === 'pinner' ? '✓ Joined.' : '✓ Joined · 🔗 copy your link below.');
     });
     if (button.dataset.ccClaimPinner) void guard(async () => {
@@ -616,6 +623,16 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
     render();
   });
   win.addEventListener('decentcanopy:funds-changed', () => { void loadFunds(); });
+  // Invite links open the "Who brought you here?" card instead of this dialog; it falls back here if the card cannot load.
+  async function showInviterCard(invite) {
+    try {
+      const { mountInviterCard } = await import('./canopy-inviter-card.mjs');
+      mountInviterCard({ doc, invite, campaigns: { state: () => state, viewer, refresh, withBusy, join, openDialog, creators: loadCreators } });
+    } catch (error) {
+      console.warn('[Canopy inviter card]', error);
+      openDialog(invite.campaignId);
+    }
+  }
 
   const [policy, accounts, assets] = await Promise.all([json('community-rewards.json'), json('contributor-accounts.json'), json('payroll-assets.json')]);
   config = policy.firstProject; settings = assets;
@@ -628,7 +645,7 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
     if (adminStatus.textContent.startsWith('⏳')) adminStatus.textContent = '';
   } catch (error) { notice(error.message); console.warn('[Canopy campaigns]', error); }
   const linked = params.get('canopyCampaign');
-  if (invite) openDialog(invite.campaignId);
+  if (invite) void showInviterCard(invite);
   else if (linked && canopyCampaigns(state).some(c => c.id === linked)) {
     const mint = params.get('mintTxHash') || '';
     if (TX.test(mint)) pendingMint = { campaignId: linked, mintTxHash: mint };

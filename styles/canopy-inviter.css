@@ -1,0 +1,189 @@
+/* "🛸 Who brought you here?" card for Canopy referral links (scripts/canopy-inviter-card.mjs).
+   Adapted from TheJollyLaMa/DecentBusking css/inviter-prompt.css at commit f77bf81 (Apache-2.0; see
+   scripts/vendor/busking/NOTICE): same card, UFO, chips and buttons, recoloured to the Canopy palette,
+   plus the terms line and the post-join path. */
+dialog.inviter-prompt {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: min(360px, calc(100vw - 32px));
+  height: fit-content;
+  margin: auto;
+  border: 0;
+  padding: 30px 0 0;
+  background: transparent;
+  color: #eff6ec;
+  overflow: visible;
+  font-family: system-ui, sans-serif;
+}
+.inviter-prompt::backdrop { background: rgba(0, 24, 11, .6); backdrop-filter: blur(3px); }
+.inviter-prompt [hidden] { display: none !important; }
+.inviter-prompt :focus-visible { outline: 2px solid #f2d17b; outline-offset: 2px; }
+.inviter-card {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 34px 22px 20px;
+  border-radius: 28px;
+  border: 1px solid rgba(242, 209, 123, .3);
+  background: radial-gradient(circle at 50% 0%, rgba(127, 243, 230, .18), transparent 60%),
+    linear-gradient(160deg, #173a2b 0%, #10291f 55%, #0b1c15 100%);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .5);
+  animation: inviter-rise .35s ease-out;
+}
+.inviter-card h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 6px;
+  max-width: calc(100% - 28px);
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: .02em;
+  text-align: center;
+}
+.inviter-ufo {
+  position: absolute;
+  top: -26px;
+  font-size: 2.6rem;
+  filter: drop-shadow(0 6px 10px rgba(127, 243, 230, .45));
+  animation: inviter-hover 3.2s ease-in-out infinite;
+}
+.inviter-prompt button { border-radius: 999px; font: inherit; color: inherit; cursor: pointer; }
+.inviter-prompt .inviter-info {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 24px;
+  height: 24px;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid rgba(242, 209, 123, .45);
+  background: transparent;
+  color: #f2d17b;
+  font-size: .8rem;
+  line-height: 1;
+}
+.inviter-prompt .inviter-info[aria-expanded="true"] { background: rgba(242, 209, 123, .16); }
+.inviter-info-text {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  margin: -6px 0 0;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .05);
+  list-style: none;
+  font-size: .78rem;
+  line-height: 1.4;
+  color: #cfe3cf;
+  overflow-wrap: anywhere;
+}
+.inviter-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 10px; max-width: 100%; max-height: 210px; overflow-y: auto; padding: 4px; }
+.inviter-prompt .inviter-chip {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 84px;
+  padding: 6px 2px;
+  min-height: 0;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  transition: transform .15s ease, background .15s ease;
+}
+.inviter-prompt .inviter-chip:hover { transform: translateY(-2px); }
+.inviter-prompt .inviter-chip[aria-checked="true"] { background: rgba(127, 243, 230, .16); }
+.inviter-prompt .inviter-chip[aria-checked="true"] .inviter-avatar { box-shadow: 0 0 0 2px #7ff3e6, 0 0 14px rgba(127, 243, 230, .6); }
+.inviter-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #0b1c15;
+  box-shadow: 0 0 0 1px rgba(242, 209, 123, .35);
+  font-size: 1.45rem;
+  transition: box-shadow .2s ease;
+}
+.inviter-avatar.is-small { width: 24px; height: 24px; font-size: .8rem; }
+.inviter-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.inviter-chip-name { max-width: 80px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .72rem; opacity: .85; }
+.inviter-terms { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; font-size: .8rem; color: #cfe3cf; }
+.inviter-terms label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.inviter-terms input { width: 16px; height: 16px; margin: 0; accent-color: #7ff3e6; }
+.inviter-status { min-height: 1em; max-width: 100%; margin: 0; font-size: .78rem; color: #f2d17b; text-align: center; overflow-wrap: anywhere; }
+.inviter-status:empty { min-height: 0; margin-top: -14px; }
+.inviter-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.inviter-prompt .inviter-skip { padding: 7px 16px; min-height: 0; border: 1px solid rgba(242, 209, 123, .3); background: transparent; opacity: .8; }
+.inviter-prompt .inviter-confirm { padding: 7px 18px; min-height: 0; border: 0; background: linear-gradient(135deg, #7ff3e6, #f2d17b); color: #0e241b; font-weight: 600; }
+.inviter-prompt .inviter-confirm:disabled { opacity: .4; cursor: default; }
+
+/* After joining: ✓ 🤝 joined via … → ① 🌱 → ② ⚸ → ③ ✦ → 🎁 */
+.inviter-via { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.inviter-via-name { overflow-wrap: anywhere; }
+.inviter-path { display: grid; gap: 8px; width: 100%; margin: 0; padding: 0; list-style: none; }
+.inviter-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 24px 24px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .04);
+  font-size: .84rem;
+}
+.inviter-step + .inviter-step::before {
+  content: '';
+  position: absolute;
+  top: -9px;
+  left: 19px;
+  height: 10px;
+  border-left: 1px dashed rgba(242, 209, 123, .55);
+}
+.inviter-step[data-state="current"] { background: rgba(127, 243, 230, .12); box-shadow: inset 0 0 0 1px rgba(127, 243, 230, .4); }
+.inviter-step[data-state="todo"] { opacity: .7; }
+.inviter-mark {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  color: #f2d17b;
+  font-size: 1.15rem;
+  line-height: 1;
+}
+.inviter-step[data-state="done"] .inviter-mark { background: #7ff3e6; color: #0e241b; font-size: .8rem; font-weight: 700; }
+.inviter-step-icon { text-align: center; font-size: 1.05rem; }
+.inviter-step .inviter-avatar.is-small { justify-self: center; }
+.inviter-step-label { min-width: 0; overflow-wrap: anywhere; }
+.inviter-wait { position: absolute; top: -6px; right: -4px; font-size: .78rem; }
+.inviter-prompt .inviter-step-btn {
+  max-width: 100%;
+  padding: 4px 12px;
+  min-height: 0;
+  border: 1px solid rgba(127, 243, 230, .5);
+  background: rgba(127, 243, 230, .1);
+  text-align: left;
+}
+.inviter-step .pin-tip { flex: none; }
+.inviter-prompt.is-welcomed .inviter-ufo { animation: inviter-welcome .9s ease-out; }
+.inviter-prompt.is-leaving .inviter-card { animation: inviter-fade .18s ease-in forwards; }
+
+@keyframes inviter-rise { from { opacity: 0; transform: translateY(14px) scale(.97); } }
+@keyframes inviter-hover { 50% { transform: translateY(-6px) rotate(-4deg); } }
+@keyframes inviter-welcome { 40% { transform: translateY(-14px) scale(1.15); filter: drop-shadow(0 0 18px rgba(127, 243, 230, .9)); } }
+@keyframes inviter-fade { to { opacity: 0; transform: scale(.96); } }
+@media (prefers-reduced-motion: reduce) {
+  .inviter-card, .inviter-ufo, .inviter-prompt.is-welcomed .inviter-ufo, .inviter-prompt.is-leaving .inviter-card { animation: none; }
+}
+@media (max-width: 375px) {
+  .inviter-card { padding: 32px 14px 18px; }
+  .inviter-step { gap: 6px; padding: 6px; }
+}

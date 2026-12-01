@@ -93,3 +93,14 @@ Supporter referral template. The campaign popout editor
 commit's js/pinner-campaign-editor.mjs, js/promotions.mjs and
 css/radio-programming.css, recoloured to the Canopy palette.
 Licensed under Apache-2.0; see LICENSE.
+
+The Canopy inviter card (scripts/canopy-inviter-card.mjs) adapts
+TheJollyLaMa/DecentBusking js/inviter-prompt.mjs (openInviterPrompt,
+inviterChoices, avatarNode, referrerLabel), and styles/canopy-inviter.css
+adapts css/inviter-prompt.css, both at commit f77bf81.
+Copyright 2026 The Jolly LaMa (TheJollyLaMa) and A Decent Agency contributors.
+Modified for DecentCanopy: chips list the referrers of the linked Supporter
+referral campaign, confirming signs that campaign's join with its terms, the
+card then shows the referee's publish, approval and mint path, and the styles
+are recoloured to the Canopy palette.
+Licensed under Apache-2.0; see LICENSE.
