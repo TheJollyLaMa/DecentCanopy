@@ -40,6 +40,7 @@ on:
       - styles/canopy-pinners.css
       - styles/canopy-campaigns.css
       - scripts/canopy-pin-manifest.mjs
+      - data/pinning-branches.json
       - styles/first-project.css
       - test/decent-funds.test.js
       - data/decent-creators.json
@@ -99,6 +100,7 @@ on:
       - styles/canopy-pinners.css
       - styles/canopy-campaigns.css
       - scripts/canopy-pin-manifest.mjs
+      - data/pinning-branches.json
       - styles/first-project.css
       - test/decent-funds.test.js
       - data/decent-creators.json

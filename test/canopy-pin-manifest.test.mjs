@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildManifest, cidOf, scanRegistry, supporterSeeds, validateManifest } from '../scripts/canopy-pin-manifest.mjs';
+import { readFileSync } from 'node:fs';
+import { buildManifest, cidOf, lastKnownProgram, scanRegistry, supporterSeeds, validateBranches, validateManifest } from '../scripts/canopy-pin-manifest.mjs';
+
+const branches = JSON.parse(readFileSync(new URL('../data/pinning-branches.json', import.meta.url), 'utf8'));
 
 const cid = letter => `bafkrei${letter.repeat(52)}`;
 const qm = `Qm${'a'.repeat(44)}`;
@@ -26,12 +29,12 @@ test('only real IPFS references count as pinnable data', () => {
   assert.equal(cidOf('bafkreishort'), '');
 });
 
-test('the Canopy manifest envelops Canopy, creator, ENS, Supporter DNFT, Market and Busking data on Base only', () => {
+test('the Canopy manifest envelops Canopy, creator, ENS, Supporter DNFT and Market data on Base only', () => {
   const registry = { tokens: [{ tokenId: '1', kind: 0, metadataCid: qm, name: 'DMTv Supporter', project: 'a-decent-agency/dmtv',
     cids: [{ cid: cid('m'), key: 'animation_url' }], status: 'resolved' }, { tokenId: '0', kind: 1, metadataCid: cid('n'),
     cids: [{ cid: cid('o'), key: 'image' }], status: 'resolved' }] };
-  const busking = { entries: [{ cid: cid('p'), kinds: ['audio'], titles: ['Song'] }, { cid: cid('j'), kinds: ['album'], titles: ['Art'] }] };
-  const manifest = buildManifest({ files, registry, busking, sources: {}, generatedAt: '2026-12-01T00:00:00.000Z' });
+  const programs = { decentbusking: { entries: [{ cid: cid('p'), kinds: ['audio'] }, { cid: cid('j'), kinds: ['album'] }] } };
+  const manifest = buildManifest({ files, registry, branches, programs, sources: {}, generatedAt: '2026-12-01T00:00:00.000Z' });
   const byCid = Object.fromEntries(manifest.entries.map(entry => [entry.cid, entry]));
   assert.equal(manifest.schema, 'decentcanopy/pin-manifest/v1');
   assert.equal(manifest.schemaVersion, 1);
@@ -46,8 +49,14 @@ test('the Canopy manifest envelops Canopy, creator, ENS, Supporter DNFT, Market 
   assert.deepEqual(byCid[cid('k')].kinds, ['code-archive']);
   assert.deepEqual(byCid[cid('l')].kinds, ['project-site']);
   assert.deepEqual(byCid[cid('o')].kinds, ['achievement']);
-  assert.deepEqual(byCid[cid('j')].apps, ['decentbusking', 'decentmarket']);
-  assert.equal(manifest.apps.decentbusking, 2);
+  assert.ok(!byCid[cid('j')] && !byCid[cid('p')], 'CIDs another live program rewards are not paid twice');
+  assert.equal(manifest.apps.decentbusking, undefined);
+  const busking = manifest.branches.find(branch => branch.id === 'decentbusking');
+  assert.deepEqual([busking.entryCount, busking.kinds, busking.sharedApps, busking.sharedCids],
+    [2, { album: 1, audio: 1 }, { decentmarket: 1 }, [cid('j')]], 'the map still sees Busking and what it shares with Market');
+  assert.equal(busking.manifestUrl, undefined);
+  assert.equal(manifest.branches.find(branch => branch.id === 'decentcanopy').entryCount, manifest.entryCount);
+  assert.deepEqual(manifest.branches.find(branch => branch.id === 'bignuten'), { ...branches.branches[2], entryCount: 0 });
   assert.equal(manifest.entryCount, manifest.entries.length);
   assert.throws(() => validateManifest({ ...manifest, entries: [...manifest.entries, manifest.entries[0]], entryCount: manifest.entryCount + 1 }), /Invalid/);
 });
@@ -67,4 +76,25 @@ test('registry scans reuse Supporter snapshots and immutable metadata and keep u
   assert.equal(registry.tokens[1].metadataCid, cid('q'));
   assert.equal(registry.tokens[2].status, 'not-ipfs');
   assert.equal(fetches, 3, 'only the uncached token tries each gateway');
+});
+
+test('the branch registry names one Canopy branch and only HTTPS program links', () => {
+  assert.equal(validateBranches(branches).length, 3);
+  const swap = (index, patch) => ({ ...branches, branches: branches.branches.map((branch, i) => i === index ? { ...branch, ...patch } : branch) });
+  for (const bad of [swap(0, { id: 'canopy' }), swap(1, { joinUrl: 'http://example.com' }), swap(2, { program: 'soon' }),
+    swap(2, { affiliation: 'friend' }), swap(1, { id: 'bignuten' }), { ...branches, schema: 'x' }]) {
+    assert.throws(() => validateBranches(bad), /invalid|Invalid/);
+  }
+});
+
+test('a Busking outage keeps the last split instead of moving its CIDs into Canopy rewards', () => {
+  const programs = { decentbusking: { entries: [{ cid: cid('j'), kinds: ['album'] }, { cid: cid('p'), kinds: ['audio'] }] } };
+  const before = buildManifest({ files, registry: { tokens: [] }, branches, programs, sources: {} });
+  const stale = lastKnownProgram(before, 'decentbusking');
+  assert.deepEqual([stale.entryCount, stale.kinds], [2, { album: 1, audio: 1 }]);
+  const after = buildManifest({ files, registry: { tokens: [] }, branches, programs: { decentbusking: stale }, sources: {} });
+  assert.deepEqual(after.entries.map(entry => entry.cid), before.entries.map(entry => entry.cid));
+  assert.equal(after.branches.find(branch => branch.id === 'decentbusking').entryCount, 2);
+  const legacy = { entries: [{ cid: cid('j'), sources: ['decentbusking', 'decentcanopy'], kinds: ['album'] }, { cid: cid('a'), sources: ['decentcanopy'] }] };
+  assert.deepEqual(lastKnownProgram(legacy, 'decentbusking').entries.map(entry => entry.cid), [cid('j')]);
 });

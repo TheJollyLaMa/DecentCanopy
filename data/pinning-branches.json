@@ -1,0 +1,40 @@
+{
+  "schema": "decentcanopy/pinning-branches/v1",
+  "branches": [
+    {
+      "id": "decentcanopy",
+      "label": "DecentCanopy",
+      "icon": "🌳",
+      "ens": "decentcanopy.eth",
+      "url": "https://thejollylama.github.io/DecentCanopy/",
+      "affiliation": "agency",
+      "program": "live",
+      "fund": "dcanopy-pinners",
+      "holds": "Canopy records, creators, Supporter DNFTs, DecentMarket and project sites"
+    },
+    {
+      "id": "decentbusking",
+      "label": "DecentBusking",
+      "icon": "🎸",
+      "ens": "decentbusking.decentagency.eth",
+      "url": "https://thejollylama.github.io/DecentBusking/",
+      "affiliation": "agency",
+      "program": "live",
+      "fund": "dbusk-pinners",
+      "holds": "music, albums and DBusk DNFTs",
+      "manifestUrl": "https://decentbusking.onrender.com/api/pinners/manifest",
+      "stateUrl": "https://decentbusking.onrender.com/api/pinners",
+      "joinUrl": "https://thejollylama.github.io/DecentBusking/?pinning=mine"
+    },
+    {
+      "id": "bignuten",
+      "label": "BigNuten",
+      "icon": "🥜",
+      "ens": "bignuten.decentagency.eth",
+      "url": "https://thejollylama.github.io/BigNuten_Vanilla/",
+      "affiliation": "agency",
+      "program": "planned",
+      "holds": "body-care and wellness records"
+    }
+  ]
+}

@@ -42,71 +42,44 @@
     return /\.ipfs\./.test(host) || window.location.pathname.startsWith('/ipfs/') || window.location.protocol === 'ipfs:';
   }
 
+  // The IPFS orb opens the Pinner Canopy directly; these publish the latest site and backup CIDs for its hub card.
   async function loadIpfsSiteStatus() {
-    const line = document.getElementById('ipfs-site-status');
-    if (!line) return;
     try {
       const response = await fetch(`${SITE_MANIFEST_URL}?t=${Date.now()}`, { cache: 'no-store' });
       if (!response.ok) return;
       const manifest = await response.json();
       if (!SITE_CID.test(manifest.cid || '')) return;
-      const link = document.createElement('a');
-      link.href = `https://${manifest.cid}.ipfs.inbrowser.link/`;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      link.textContent = 'Open the whole canopy from IPFS ↗';
-      const onLatest = window.location.href.includes(manifest.cid);
-      line.replaceChildren(document.createTextNode(viewingFromIpfs()
-        ? (onLatest ? '🌐 You are viewing the canopy from IPFS (latest version). ' : '🌐 You are viewing a pinned IPFS copy of the canopy. Newest version: ')
-        : '🌐 This whole site is also pinned to IPFS: '), link);
-      line.title = `ipfs://${manifest.cid}`;
-      line.hidden = false;
+      window.decentCanopyIpfsSite = { cid: manifest.cid, latest: window.location.href.includes(manifest.cid), fromIpfs: viewingFromIpfs() };
+      window.dispatchEvent(new CustomEvent('decentcanopy:ipfs-site', { detail: window.decentCanopyIpfsSite }));
     } catch {
-      // Site pin status is optional; the data backup status above still shows.
+      // The site pin link is optional; the backup link still shows.
     }
   }
 
   async function loadIpfsBackupStatus() {
-    const status = document.getElementById('ipfs-backup-status');
     const stateLabel = document.getElementById('ipfs-state-label');
-    if (!status) return;
+    const label = text => { if (stateLabel) stateLabel.textContent = text; };
     try {
       const manifestUrl = ['localhost', '127.0.0.1'].includes(window.location.hostname)
         ? 'data/ipfs-backup.json'
         : BACKUP_MANIFEST_URL;
       const response = await fetch(`${manifestUrl}?t=${Date.now()}`, { cache: 'no-store' });
-      if (response.status === 404) {
-        status.textContent = 'No IPFS backup has been published yet. Add the PINATA_JWT repository secret to enable automatic backups.';
-        if (stateLabel) stateLabel.textContent = 'not pinned';
-        return;
-      }
+      if (response.status === 404) return label('not pinned');
       if (!response.ok) throw new Error(`Backup manifest request failed with HTTP ${response.status}.`);
       const manifest = await response.json();
-      if (manifest.status === 'not-yet-pinned') {
-        status.textContent = 'No IPFS backup has been published yet. Add the PINATA_JWT repository secret to enable automatic backups.';
-        if (stateLabel) stateLabel.textContent = 'not pinned';
-        return;
-      }
+      if (manifest.status === 'not-yet-pinned') return label('not pinned');
       if (typeof manifest.cid !== 'string' || !/^[A-Za-z0-9]{20,120}$/.test(manifest.cid)) {
         throw new Error('The backup manifest does not contain a valid content identifier.');
       }
       const date = new Date(manifest.pinnedAt);
       if (Number.isNaN(date.getTime())) throw new Error('The backup manifest has an invalid pin date.');
-      status.replaceChildren(
-        document.createTextNode(`Canopy data backed up ${date.toLocaleString()}. `)
-      );
-      const link = document.createElement('a');
-      link.href = `https://gateway.pinata.cloud/ipfs/${manifest.cid}`;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      link.textContent = 'Open IPFS backup ↗';
-      status.appendChild(link);
-      if (stateLabel) stateLabel.textContent = 'pinned';
+      label('pinned');
+      const button = document.getElementById('ipfs-status-button');
+      if (button) button.title = `Pinner Canopy · data backed up ${date.toLocaleString()}`;
       window.decentCanopyIpfsManifest = manifest;
       window.dispatchEvent(new CustomEvent('decentcanopy:ipfs-manifest', { detail: manifest }));
-    } catch (error) {
-      status.textContent = `Could not check IPFS backup status: ${error.message}`;
-      if (stateLabel) stateLabel.textContent = 'unavailable';
+    } catch {
+      label('unavailable');
     }
   }
 
@@ -246,7 +219,6 @@
   function init() {
     const walletButton = document.getElementById('wallet-connect-button');
     const ipfsButton = document.getElementById('ipfs-status-button');
-    const ipfsPopover = document.getElementById('ipfs-status-popover');
     const aboutButton = document.getElementById('decent-head-about-button');
     const aboutDialog = document.getElementById('canopy-about-dialog');
 
@@ -277,22 +249,7 @@
     aboutDialog?.addEventListener('click', event => {
       if (event.target === aboutDialog) aboutDialog.close();
     });
-    ipfsButton?.addEventListener('click', () => {
-      if (!ipfsButton || !ipfsPopover) return;
-      const expanded = ipfsButton.getAttribute('aria-expanded') === 'true';
-      ipfsButton.setAttribute('aria-expanded', String(!expanded));
-      ipfsPopover.hidden = expanded;
-    });
-    document.addEventListener('click', event => {
-      if (!ipfsButton || !ipfsPopover || event.composedPath().includes(ipfsButton) || event.composedPath().includes(ipfsPopover)) return;
-      ipfsPopover.hidden = true;
-      ipfsButton.setAttribute('aria-expanded', 'false');
-    });
-    document.addEventListener('keydown', event => {
-      if (event.key !== 'Escape' || !ipfsButton || !ipfsPopover) return;
-      ipfsPopover.hidden = true;
-      ipfsButton.setAttribute('aria-expanded', 'false');
-    });
+    ipfsButton?.addEventListener('click', () => window.dispatchEvent(new CustomEvent('decentcanopy:pinners-open')));
 
     if (window.ethereum?.on) {
       window.ethereum.on('accountsChanged', accounts => {

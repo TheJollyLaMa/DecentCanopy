@@ -4,8 +4,6 @@ const byId = id => document.getElementById(id);
 const service = new CanopyIPFS();
 const dialog = byId('pin-yourself-dialog');
 const status = byId('canopy-ipfs-status');
-const provider = byId('canopy-ipfs-provider');
-const jwt = byId('canopy-ipfs-jwt');
 const consent = byId('canopy-ipfs-consent');
 const buttons = ['canopy-ipfs-verify', 'canopy-ipfs-download', 'canopy-ipfs-pin'].map(byId);
 let busy = false;
@@ -19,38 +17,14 @@ function open(capability = 'backup') {
     return;
   }
   if (!dialog.open) dialog.showModal();
-  byId('canopy-ipfs-title').scrollIntoView({ block: 'nearest' });
-  provider.focus();
+  buttons[0].focus();
 }
 globalThis.CanopyIPFSHost = service.host(open);
-byId('ipfs-data-controls').addEventListener('click', () => open());
-provider.addEventListener('change', () => {
-  byId('canopy-ipfs-key-field').hidden = provider.value === 'local';
-  byId('canopy-ipfs-local-note').hidden = provider.value !== 'local';
-  jwt.value = '';
-  consent.checked = false;
-});
-byId('canopy-ipfs-provider-form').addEventListener('submit', event => {
-  event.preventDefault();
-  if (busy) return;
-  try {
-    service.configure(provider.value, jwt.value.trim());
-    jwt.value = '';
-    consent.checked = false;
-    byId('canopy-ipfs-provider-status').textContent = `${service.session.provider} selected; not yet verified. Credentials stay in this tab. No data uploaded.`;
-    status.textContent = 'Provider changed. Verify the published backup before relying on it.';
-  } catch (error) {
-    status.textContent = `Provider setup failed: ${error.message}`;
-  }
-});
 dialog.addEventListener('close', () => {
   generation++;
   controller?.abort();
-  jwt.value = '';
   consent.checked = false;
-  service.configure(service.session.provider);
-  byId('canopy-ipfs-provider-status').textContent = `${service.session.provider} selected; personal credentials cleared.`;
-  status.textContent = 'Controls closed; credentials cleared. Submitted pin requests may still finish; check your provider before retrying.';
+  status.textContent = 'Controls closed. A pin already submitted to IPFS Desktop may still finish.';
 });
 
 async function manifest(signal) {
@@ -69,15 +43,13 @@ async function manifest(signal) {
 }
 async function action(kind) {
   if (busy) return;
-  if (provider.value !== service.session.provider || jwt.value.trim()) {
-    status.textContent = 'Choose Use provider to apply your current provider settings first.';
-    return;
-  }
   busy = true;
+  // Reads use the public gateway; the opt-in pin goes to the visitor's own IPFS Desktop.
+  service.configure(kind === 'pin' ? 'local' : 'pinata');
   const current = ++generation;
   controller = new AbortController();
   const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(120000)]);
-  const controls = [...buttons, provider, jwt, consent, byId('canopy-ipfs-provider-form').querySelector('button')];
+  const controls = [...buttons, consent];
   const optedIn = consent.checked;
   controls.forEach(control => { control.disabled = true; });
   status.textContent = 'Retrieving the published manifest and checking exact backup bytes…';
