@@ -106,6 +106,7 @@
 .cp-branch { position: relative; display: inline-flex; align-items: center; gap: 0.35rem; min-height: 2.4rem; padding: 0.3rem 0.8rem 0.3rem 0.45rem; border-radius: 999px; border: 1px solid #ffffff26; background: #ffffff0a; color: #e0fdf4; font-size: 0.82rem; cursor: pointer; transition: border-color 0.2s, background 0.2s; }
 .cp-branch input { width: 1rem; height: 1rem; margin: 0; accent-color: #50edca; }
 .cp-branch-icon { font-size: 1.1rem; }
+.cp-branch-icon img { width: 1.35rem; height: 1.35rem; border-radius: 50%; object-fit: cover; vertical-align: middle; background: #ffffff14; }
 .cp-branch-name { font-weight: 700; }
 .cp-branch-mark { color: #94a3b8; font-size: 0.68rem; }
 .cp-branch.is-active { border-color: #50edca; background: #50edca1f; box-shadow: 0 0 12px #50edca40; }

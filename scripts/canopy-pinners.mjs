@@ -13,6 +13,9 @@ export const PINNER_GUIDE = 'https://github.com/TheJollyLaMa/DecentCanopy/blob/m
 export const BRANCHES_URL = 'data/pinning-branches.json';
 export const BREATHE_IMAGE = 'assets/Ens_Eth_Breathe.gif';
 export const PIN_LANES = 6;
+// Pinata serves Canopy's own fresh uploads; Filebase still holds older DecentMarket media nobody advertises on the DHT.
+export const CANOPY_CAR_GATEWAYS = Object.freeze(['https://gateway.pinata.cloud', 'https://ipfs.filebase.io']);
+const HEAVY_KINDS = new Set(['site', 'project-site', 'agency-site', 'code-archive', 'dnft-media', 'audio', 'album']);
 export const APP_ATLAS = Object.freeze({
   decentbusking: { label: 'DecentBusking', icon: '🎸', ens: 'decentbusking.decentagency.eth', url: 'https://thejollylama.github.io/DecentBusking/' },
   decentmarket: { label: 'DecentMarket', icon: '🛍️', ens: 'decentmarket.decentagency.eth', url: 'https://thejollylama.github.io/DecentMarket/' },
@@ -53,20 +56,28 @@ export function validateCanopyManifest(manifest) {
   return manifest;
 }
 
+// Records and art before site builds and code archives, so progress moves while the big downloads run.
+export function pinOrder(entries) {
+  const heavy = entry => (entry.kinds || []).some(kind => HEAVY_KINDS.has(kind));
+  return [...entries].sort((a, b) => heavy(a) - heavy(b));
+}
+
 // IPFS Desktop fetches several CIDs at once, so one slow DHT lookup or gateway fallback no longer stalls the rest.
 export async function pinInLanes(entries, pinOne, { lanes = PIN_LANES, onProgress = () => {} } = {}) {
   if (!Array.isArray(entries) || !Number.isSafeInteger(lanes) || lanes < 1 || lanes > 16) throw new Error('Invalid pin lanes');
   const successes = [], failures = [];
-  let next = 0, done = 0;
+  let next = 0, done = 0, active = 0;
   const lane = async () => {
     while (next < entries.length) {
       const entry = entries[next++];
+      active++;
       try {
         const result = await pinOne(entry);
         successes.push(...result.successes);
         failures.push(...result.failures);
       } catch (error) { failures.push({ cid: String(entry?.cid), error: error.message }); }
-      onProgress({ completed: ++done, total: entries.length, cid: entry?.cid });
+      active--;
+      onProgress({ completed: ++done, total: entries.length, cid: entry?.cid, active });
     }
   };
   await Promise.all(Array.from({ length: Math.min(lanes, entries.length) }, lane));
@@ -74,6 +85,7 @@ export async function pinInLanes(entries, pinOne, { lanes = PIN_LANES, onProgres
 }
 
 const httpsOnly = value => typeof value === 'string' && /^https:\/\/[^\s]+$/.test(value) ? value : '';
+const branchImage = value => typeof value === 'string' && /^assets\/[\w.-]+\.(?:png|jpe?g|gif|webp|svg)$/i.test(value) ? value : httpsOnly(value);
 // Each branch runs its own reward program over its own CIDs; the registry names them and the manifest counts them.
 export function pinningBranches(registry, manifest) {
   const counts = new Map((Array.isArray(manifest?.branches) ? manifest.branches : []).map(branch => [branch?.id, branch]));
@@ -82,7 +94,7 @@ export function pinningBranches(registry, manifest) {
     typeof branch.icon === 'string' && ['live', 'planned', 'none'].includes(branch.program))
     .map(branch => {
       const count = counts.get(branch.id) || {};
-      return { id: branch.id, label: branch.label, icon: branch.icon, ens: typeof branch.ens === 'string' ? branch.ens : '',
+      return { id: branch.id, label: branch.label, icon: branch.icon, image: branchImage(branch.image), ens: typeof branch.ens === 'string' ? branch.ens : '',
         url: httpsOnly(branch.url), joinUrl: httpsOnly(branch.joinUrl), stateUrl: httpsOnly(branch.stateUrl),
         affiliation: branch.affiliation === 'ally' ? 'ally' : 'agency', program: branch.program, fund: branch.fund || '',
         holds: typeof branch.holds === 'string' ? branch.holds : '',
@@ -120,6 +132,7 @@ export function networkSummary(participants, now = Date.now()) {
 
 // App clusters weighted by how many CIDs each holds. Canopy-held apps come from its manifest; other branches
 // (DecentBusking's own program, planned branches) join the web with their own counts and shared CIDs.
+// Canopy's own records stay in the hub, which already stands for the whole Canopy manifest.
 export function canopyWeb(manifest, branches = []) {
   validateCanopyManifest(manifest);
   const kinds = new Map();
@@ -130,7 +143,7 @@ export function canopyWeb(manifest, branches = []) {
       kinds.set(app, counts);
     }
   }
-  const nodes = Object.entries(manifest.apps || {}).filter(([, count]) => Number.isSafeInteger(count) && count > 0)
+  const nodes = Object.entries(manifest.apps || {}).filter(([app, count]) => app !== 'decentcanopy' && Number.isSafeInteger(count) && count > 0)
     .map(([app, count]) => ({ app, count, kinds: kinds.get(app) || {}, branch: false }));
   for (const branch of branches) {
     if (branch.id === 'decentcanopy' || (branch.program === 'none' && !branch.entryCount)) continue;
@@ -138,7 +151,7 @@ export function canopyWeb(manifest, branches = []) {
     const fields = { branch: true, program: branch.program, sharedApps: branch.sharedApps, affiliation: branch.affiliation };
     if (held) Object.assign(held, fields);
     else nodes.push({ app: branch.id, count: branch.entryCount, kinds: branch.kinds, ...fields,
-      atlas: { label: branch.label, icon: branch.icon, ens: branch.ens, url: branch.url } });
+      atlas: { label: branch.label, icon: branch.icon, image: branch.image, ens: branch.ens, url: branch.url } });
   }
   nodes.sort((a, b) => b.count - a.count || a.app.localeCompare(b.app));
   const max = nodes[0]?.count || 1;
@@ -382,7 +395,8 @@ export function mountCanopyPinners({ dialog, doc = document, fetchImpl = fetch }
       focusable(group, app.app, planned ? `${app.label}: pinning program coming soon. Inspect`
         : app.branch ? `${app.label}: ${app.count} CIDs in its own pinner program. Inspect` : `${app.label}: ${app.count} CIDs held in the Canopy. Inspect`);
       dots.append(group);
-      if (app.ens && win.DecentENS?.artworkProfile) {
+      if (app.image) portrait(group, x, y, app.radius, [app.image]);
+      else if (app.ens && win.DecentENS?.artworkProfile) {
         win.DecentENS.artworkProfile(app.ens).then(profile => {
           if (group.isConnected && profile?.avatar) portrait(group, x, y, app.radius, [profile.avatar]);
         }).catch(() => {});
@@ -430,8 +444,9 @@ export function mountCanopyPinners({ dialog, doc = document, fetchImpl = fetch }
     hub.append(svg('circle', { cx: CX, cy: CY, r: 50, class: 'cp-pulse' }), svg('circle', { cx: CX, cy: CY, r: 38, class: 'cp-hub-core' }),
       svg('image', { href: 'assets/decentcanopy-ens-avatar.jpg', x: CX - 34, y: CY - 34, width: 68, height: 68,
         'clip-path': clipFor(CX, CY, 34), preserveAspectRatio: 'xMidYMid slice' }),
-      svg('text', { x: CX, y: CY + 56, 'text-anchor': 'middle', class: 'cp-title' }, 'DecentCanopy'));
-    focusable(hub, 'canopy', 'DecentCanopy hub. Inspect what Canopy pinners hold');
+      svg('text', { x: CX, y: CY + 56, 'text-anchor': 'middle', class: 'cp-title' }, 'DecentCanopy'),
+      svg('text', { x: CX, y: CY + 70, 'text-anchor': 'middle', class: 'cp-app-count' }, `${manifest.entryCount} CIDs`));
+    focusable(hub, 'canopy', `DecentCanopy hub: ${manifest.entryCount} CIDs. Inspect what Canopy pinners hold`);
     map.append(webs, motes, dots, hub);
     const figure = el('figure', undefined, 'cp-map');
     const caption = el('figcaption', undefined, 'cp-legend');
@@ -472,6 +487,7 @@ export function mountCanopyPinners({ dialog, doc = document, fetchImpl = fetch }
     if (selected === 'canopy') {
       card.append(el('strong', `🌳 ${manifest.entryCount} CIDs · Canopy program`));
       const chips = el('p', undefined, 'cp-chips');
+      if (manifest.apps?.decentcanopy > 0) chips.append(el('span', `🌳 Canopy ${manifest.apps.decentcanopy}`, 'cp-chip'));
       for (const app of web.filter(item => !item.branch)) chips.append(el('span', `${app.icon} ${app.label.replace(/^Decent/, '')} ${app.count}`, 'cp-chip'));
       card.append(chips, dataLinks(), el('small', `Updated ${new Date(manifest.generatedAt).toLocaleString()} · every 6 hours`));
       card.append(infoTip(doc, ['Canopy pinners hold Canopy records, creators, every Supporter DNFT, DecentMarket data, Agency and project sites.',
@@ -523,12 +539,13 @@ export function mountCanopyPinners({ dialog, doc = document, fetchImpl = fetch }
     const strip = el('ol', undefined, 'cp-flow');
     strip.setAttribute('aria-label', `Your computer plus IPFS Desktop plus your wallet plus ${target.label} checks earns rewards`);
     const steps = [['💻', 'your computer'], ['assets/ipfs-logo.png', 'IPFS Desktop'], ['assets/metamask-logo.png', 'your wallet'],
-      [canopy ? 'assets/decentcanopy-ens-avatar.jpg' : target.icon, `${target.label.replace(/^Decent/, '')} checks`], [BREATHE_IMAGE, 'rewards']];
+      [canopy ? 'assets/decentcanopy-ens-avatar.jpg' : target.image || target.icon, `${target.label.replace(/^Decent/, '')} checks`], [BREATHE_IMAGE, 'rewards']];
     steps.forEach(([icon, label], index) => {
       const item = el('li', undefined, `cp-flow-step${index === steps.length - 1 ? ' is-payout' : ''}`);
       item.style.setProperty('--i', String(index));
-      const badge = el('span', icon.startsWith('assets/') ? undefined : icon, 'cp-flow-icon');
-      if (icon.startsWith('assets/')) badge.append(img(icon));
+      const picture = /^(?:assets\/|https:\/\/)/.test(icon);
+      const badge = el('span', picture ? undefined : icon, 'cp-flow-icon');
+      if (picture) badge.append(img(icon));
       item.append(badge, el('small', label));
       strip.append(item);
       if (index < steps.length - 1) strip.append(el('li', index === steps.length - 2 ? '=' : '+', 'cp-flow-op'));
@@ -553,7 +570,9 @@ export function mountCanopyPinners({ dialog, doc = document, fetchImpl = fetch }
         render();
         root.querySelector(`input[name="cp-branch"][value="${CSS.escape(item.id)}"]`)?.focus();
       });
-      option.append(input, el('span', item.icon, 'cp-branch-icon'), el('span', item.label.replace(/^Decent/, 'D·'), 'cp-branch-name'),
+      const icon = el('span', item.image ? undefined : item.icon, 'cp-branch-icon');
+      if (item.image) icon.append(img(item.image));
+      option.append(input, icon, el('span', item.label.replace(/^Decent/, 'D·'), 'cp-branch-name'),
         el('small', !live ? '🌱 soon' : joined ? '✓ joined' : item.affiliation === 'ally' ? '🤝 ally' : '● live', 'cp-branch-mark'));
       option.title = item.holds ? `${item.label}: ${item.holds}` : item.label;
       set.append(option);
@@ -702,20 +721,22 @@ export function mountCanopyPinners({ dialog, doc = document, fetchImpl = fetch }
     render();
     let result;
     try {
-      result = await pinInLanes(manifest.entries, entry => pinCommunityManifest({ manifest: { schemaVersion: 1, chainId: 8453, entries: [entry] },
-        provider: 'local', ipfsApiUrl: ipfsApiUrl(), fetchImpl }), { onProgress: ({ completed }) => {
+      // Held CIDs return at once; after 6s a still-searching pin also tries a hash-verified gateway copy.
+      result = await pinInLanes(pinOrder(manifest.entries), entry => pinCommunityManifest({ manifest: { schemaVersion: 1, chainId: 8453, entries: [entry] },
+        provider: 'local', ipfsApiUrl: ipfsApiUrl(), fetchImpl, carGatewayUrl: CANOPY_CAR_GATEWAYS, gatewayAfterMs: 6000,
+        pinTimeoutMs: 2 * 60000, carTimeoutMs: 10 * 60000 }), { onProgress: ({ completed, active }) => {
         pinRun.done = completed;
         const meter = dialog.querySelector('.cp-mine meter[aria-label="Canopy CIDs pinned"]');
         if (meter) meter.value = completed;
         const pinButton = dialog.querySelector('[data-pin-run]');
         if (pinButton) pinButton.textContent = `📌 Pinning ${completed}/${pinRun.total}…`;
-        status(`📌 ${completed}/${pinRun.total} Canopy CIDs…`);
+        status(`📌 ${completed}/${pinRun.total} Canopy CIDs${active ? ` · ⏳ ${active} fetching` : ''}…`);
       } });
     } finally { pinRun = null; }
     const ok = result.successes.length, failures = result.failures;
     try { win.localStorage.setItem(pinnedKey(connected()), JSON.stringify({ ok, failed: failures.length, generatedAt: manifest.generatedAt, at: new Date().toISOString() })); }
     catch {}
-    return failures.length ? `Pinned ${ok}/${manifest.entryCount}. ${failures.length} CIDs failed (first: ${failures[0].error}). Run again to retry.`
+    return failures.length ? `Pinned ${ok}/${manifest.entryCount} · 🕳️ ${failures.length} not found on IPFS or gateways yet (first: ${failures[0].error}). Run again later.`
       : `📌 All ${ok} Canopy CIDs pinned ✓ Your node now holds the Canopy.`;
   }
 

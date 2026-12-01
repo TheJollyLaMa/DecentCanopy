@@ -151,6 +151,7 @@ test('inviter card chips list the offer’s referrers with the link’s referrer
   ] };
   assert.deepEqual(inviteChoices(state, { campaignId: c.id, referrer: B.toUpperCase().replace('0X', '0x') }, '', NOW), [B, A]);
   assert.deepEqual(inviteChoices(state, { campaignId: c.id, referrer: A }, A, NOW), [B], 'never the viewer');
+  assert.deepEqual(inviteChoices(state, { campaignId: c.id, referrer: A }, A, NOW, { includeSelf: true }), [A, B], 'a referrer previews their own chip');
   assert.deepEqual(inviteChoices(state, { campaignId: c.id, referrer: C }, '', NOW), [C, A, B], 'a referee may share their own link');
   assert.deepEqual(inviteChoices(state, { campaignId: c.id, referrer: D }, '', NOW), [A, B], 'other offers’ members are not chips');
   assert.deepEqual(inviteChoices(state, { campaignId: c.id, referrer: A }, '', Date.parse('2026-11-21T00:00:00Z')), [], 'closed');
@@ -158,12 +159,13 @@ test('inviter card chips list the offer’s referrers with the link’s referrer
   assert.deepEqual(inviteChoices(null, { campaignId: c.id, referrer: A }, '', NOW), []);
 });
 
-test('inviter card asks newcomers, shows referees their path and leaves referrers alone', () => {
+test('inviter card asks newcomers, shows referees their path and lets referrers preview it', () => {
   const c = offer('supporter-referral');
   const state = { campaigns: [c], members: [{ campaignId: c.id, wallet: A, referrer: '' }, { campaignId: c.id, wallet: B, referrer: A }],
     claims: [] };
   const invite = { campaignId: c.id, referrer: A };
-  assert.deepEqual([D, '', B, A].map(viewer => inviterCardMode(state, invite, viewer)), ['ask', 'ask', 'path', 'none']);
+  assert.deepEqual([D, '', B, A].map(viewer => inviterCardMode(state, invite, viewer)), ['ask', 'ask', 'path', 'preview']);
+  assert.equal(inviterCardMode(state, { campaignId: c.id, referrer: D }, D), 'preview', 'opening your own link before joining');
   assert.equal(inviterCardMode(state, null, D), 'none');
   const states = (published, claim) => {
     const journey = inviteePath({ ...state, claims: claim ? [{ campaignId: c.id, wallet: A, subjectWallet: B, status: claim }] : [] },

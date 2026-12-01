@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
-import { branchPinners, canopyWeb, dayStanding, imageSources, networkSummary, pinInLanes, pinnerHealth, pinningBranches, serviceBase,
+import { branchPinners, canopyWeb, dayStanding, imageSources, networkSummary, pinInLanes, pinnerHealth, pinningBranches, pinOrder, serviceBase,
   validateCanopyManifest, validatePinnerState } from '../scripts/canopy-pinners.mjs';
-import { PINNER_POLICY } from '../scripts/vendor/busking/pinner-client.mjs';
+import { pinCommunityManifest, PINNER_POLICY } from '../scripts/vendor/busking/pinner-client.mjs';
 
 const NOW = Date.parse('2026-06-10T12:00:00Z');
 const cid = index => `bafkrei${[...index.toString(32)].map(digit => 'abcdefghijklmnopqrstuvwxyz234567'[parseInt(digit, 32)]).join('').padStart(52, 'a')}`;
@@ -50,6 +50,59 @@ test('pinning runs in parallel lanes and keeps every failure', async () => {
   assert.throws(() => validateCanopyManifest({ ...manifest({ decentmarket: 2 }), entryCount: 1 }), /Invalid Canopy pin manifest/);
 });
 
+test('records pin before site builds and code archives', () => {
+  const entries = [{ cid: 'a', kinds: ['project-site'] }, { cid: 'b', kinds: ['dnft-metadata'] }, { cid: 'c', kinds: ['code-archive', 'dnft-image'] },
+    { cid: 'd', kinds: ['ens-avatar'] }];
+  assert.deepEqual(pinOrder(entries).map(entry => entry.cid), ['b', 'd', 'a', 'c']);
+});
+
+// A fake IPFS Desktop + gateways: pin/add hangs like a CID nobody advertises on the DHT unless `found` holds it.
+function fakeIpfs({ found = [], gateways = {}, lose = [] } = {}) {
+  const calls = [], pinned = new Set(), local = new Set();
+  const fetchImpl = async (url, options = {}) => {
+    const { pathname, searchParams, origin } = new URL(url);
+    calls.push(`${origin === 'http://127.0.0.1:5001' ? '' : origin}${pathname}`);
+    const cidArg = searchParams.get('arg');
+    if (pathname === '/api/v0/pin/add') {
+      if (found.includes(cidArg) || local.has(cidArg)) { pinned.add(cidArg); return new Response('{}'); }
+      return new Promise((resolve, reject) => options.signal.addEventListener('abort', () => reject(options.signal.reason)));
+    }
+    if (pathname.startsWith('/ipfs/')) {
+      const status = gateways[origin] || 404;
+      return new Response(status === 200 ? 'car' : 'no', { status, headers: { 'content-type': status === 200 ? 'application/vnd.ipld.car; version=1' : 'text/html' } });
+    }
+    if (pathname === '/api/v0/dag/import') {
+      const root = calls.at(-2).split('/ipfs/')[1];
+      local.add(root);
+      if (!lose.includes(root)) pinned.add(root);
+      return new Response(JSON.stringify({ Root: { Cid: { '/': root }, PinErrorMsg: '' } }));
+    }
+    if (pathname === '/api/v0/pin/ls') return new Response(JSON.stringify({ Keys: pinned.has(cidArg) ? { [cidArg]: { Type: 'recursive' } } : {} }));
+    throw new Error(`unexpected ${url}`);
+  };
+  return { calls, fetchImpl };
+}
+
+test('a CID nobody advertises is copied from the next gateway instead of holding its lane', async () => {
+  const [held, orphan] = [cid(1), cid(2)];
+  const ipfs = fakeIpfs({ found: [held], gateways: { 'https://gateway.pinata.cloud': 403, 'https://ipfs.filebase.io': 200 } });
+  const options = { provider: 'local', fetchImpl: ipfs.fetchImpl, gatewayAfterMs: 5, pinTimeoutMs: 60000,
+    carGatewayUrl: ['https://gateway.pinata.cloud', 'https://ipfs.filebase.io'] };
+  const started = Date.now();
+  const result = await pinCommunityManifest({ ...options, manifest: { schemaVersion: 1, entries: [{ cid: held }, { cid: orphan }] } });
+  assert.deepEqual(result.successes, [held, orphan]);
+  assert.ok(Date.now() - started < 5000, 'the hanging pin/add was raced, not waited out');
+  assert.ok(!ipfs.calls.includes(`https://gateway.pinata.cloud/ipfs/${held}`), 'held CIDs never touch a gateway');
+  assert.deepEqual(ipfs.calls.filter(call => call.includes('/ipfs/')), [`https://gateway.pinata.cloud/ipfs/${orphan}`, `https://ipfs.filebase.io/ipfs/${orphan}`]);
+  const missing = fakeIpfs({ gateways: { 'https://gateway.pinata.cloud': 429, 'https://ipfs.filebase.io': 404 } });
+  const failed = await pinCommunityManifest({ ...options, pinTimeoutMs: 20, fetchImpl: missing.fetchImpl, manifest: { schemaVersion: 1, entries: [{ cid: orphan }] } });
+  assert.match(failed.failures[0].error, /gateway\.pinata\.cloud gateway returned 429, ipfs\.filebase\.io gateway returned 404/);
+  const lost = fakeIpfs({ gateways: { 'https://gateway.pinata.cloud': 200 }, lose: [orphan] });
+  const repinned = await pinCommunityManifest({ ...options, fetchImpl: lost.fetchImpl, manifest: { schemaVersion: 1, entries: [{ cid: orphan }] } });
+  assert.deepEqual(repinned.successes, [orphan], 'a pin missed under load is re-added from the local blocks');
+  assert.equal(lost.calls.filter(call => call === '/api/v0/pin/add').length, 2);
+});
+
 const registry = JSON.parse(readFileSync(new URL('../data/pinning-branches.json', import.meta.url), 'utf8'));
 const counts = { decentcanopy: { entryCount: 159 }, bignuten: { entryCount: 0 },
   decentbusking: { entryCount: 339, kinds: { audio: 321, album: 17 }, sharedApps: { decentmarket: 62 }, sharedCids: [cid(900)] } };
@@ -75,9 +128,10 @@ test('each pinning branch keeps its own program, counts and safe links', () => {
 test('the Canopy web is thickest around DecentBusking and DecentMarket', () => {
   const value = canopyManifest();
   const web = canopyWeb(value, pinningBranches(registry, value));
-  assert.deepEqual(web.map(app => app.app), ['decentbusking', 'decentmarket', 'decentcanopy', 'bignuten']);
-  const [busking, market, canopy, nuten] = web;
-  assert.ok(busking.width > market.width && market.width > canopy.width);
+  // The hub is the Canopy, so its own records are not drawn a second time as a smaller ring node.
+  assert.deepEqual(web.map(app => app.app), ['decentbusking', 'decentmarket', 'bignuten']);
+  const [busking, market, nuten] = web;
+  assert.ok(busking.width > market.width);
   assert.equal(busking.strands, 7);
   assert.equal(busking.branch, true);
   assert.equal(busking.share, 1);
@@ -85,7 +139,8 @@ test('the Canopy web is thickest around DecentBusking and DecentMarket', () => {
   assert.deepEqual(market.kinds, { 'dnft-metadata': 146 });
   assert.equal(market.branch, false);
   assert.equal(market.ens, 'decentmarket.decentagency.eth');
-  assert.deepEqual([nuten.program, nuten.count, nuten.icon], ['planned', 0, '🥜']);
+  assert.deepEqual([nuten.program, nuten.count, nuten.icon, nuten.image], ['planned', 0, '🥜', 'assets/bignuten-avatar.png']);
+  assert.equal(pinningBranches({ branches: [{ ...registry.branches[2], image: 'javascript:alert(1)' }] }, value)[1].image, '');
   // A manifest from before the split already listed DecentBusking as a held app; it becomes the branch, not a duplicate.
   const legacy = manifest({ decentbusking: 339, decentmarket: 208 });
   const legacyWeb = canopyWeb(legacy, pinningBranches(registry, legacy));
