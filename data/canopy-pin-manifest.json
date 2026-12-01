@@ -2,23 +2,23 @@
   "schema": "decentcanopy/pin-manifest/v1",
   "schemaVersion": 1,
   "chainId": 8453,
-  "generatedAt": "2026-12-01T17:36:20.055Z",
+  "generatedAt": "2026-12-01T18:51:42.249Z",
   "entryCount": 508,
   "sources": {
     "decentbusking": {
       "status": "ok",
-      "attemptedAt": "2026-12-01T17:36:08.294Z",
+      "attemptedAt": "2026-12-01T18:51:34.622Z",
       "entries": 339
     },
     "dnft-registry": {
       "status": "ok",
-      "attemptedAt": "2026-12-01T17:36:08.294Z",
+      "attemptedAt": "2026-12-01T18:51:34.622Z",
       "tokens": 83,
       "unresolved": 0
     },
     "decentcanopy": {
       "status": "ok",
-      "attemptedAt": "2026-12-01T17:36:08.294Z"
+      "attemptedAt": "2026-12-01T18:51:34.622Z"
     }
   },
   "apps": {
@@ -4110,6 +4110,22 @@
       ]
     },
     {
+      "cid": "bafybeiax6zuuykyobsmhhrauggltdirafazyudwakoyicsm3obc3cedffy",
+      "kinds": [
+        "playlist-checkpoint"
+      ],
+      "titles": [],
+      "apps": [
+        "decentbusking"
+      ],
+      "projects": [
+        "thejollylama/decentbusking"
+      ],
+      "sources": [
+        "decentbusking"
+      ]
+    },
+    {
       "cid": "bafybeiaxwdgomqvqgqqosgd7nglguyr7rayl4hbbsxygbiz2wxy6tmkyrm",
       "kinds": [
         "audio"
@@ -5597,6 +5613,24 @@
       ]
     },
     {
+      "cid": "bafybeicmgfomhy3ovkrecaxwpmj4vdiflnkozkre37x6qzkcp3hjhferei",
+      "kinds": [
+        "site"
+      ],
+      "titles": [
+        "DecentCanopy site"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [
+        "thejollylama/decentcanopy"
+      ],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
       "cid": "bafybeicmkobr5jmmkyrd4w2b4dkwtnflkisgvo65oiibes5t3xfkpvqyoe",
       "kinds": [
         "audio",
@@ -6359,22 +6393,6 @@
       "titles": [
         "603 caress me down"
       ],
-      "apps": [
-        "decentbusking"
-      ],
-      "projects": [
-        "thejollylama/decentbusking"
-      ],
-      "sources": [
-        "decentbusking"
-      ]
-    },
-    {
-      "cid": "bafybeidoci3he3yxa72rceit5dzao7pvtpbakm6ibga6fzm7bfmupnva6m",
-      "kinds": [
-        "playlist-checkpoint"
-      ],
-      "titles": [],
       "apps": [
         "decentbusking"
       ],
@@ -8729,24 +8747,6 @@
       ],
       "sources": [
         "decentbusking"
-      ]
-    },
-    {
-      "cid": "bafybeighprmyip6x6jrup3y5ho6mbz5w36ydgynugftlqnbyversn5fvlu",
-      "kinds": [
-        "site"
-      ],
-      "titles": [
-        "DecentCanopy site"
-      ],
-      "apps": [
-        "decentcanopy"
-      ],
-      "projects": [
-        "thejollylama/decentcanopy"
-      ],
-      "sources": [
-        "decentcanopy"
       ]
     },
     {
