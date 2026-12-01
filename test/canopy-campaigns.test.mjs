@@ -9,6 +9,7 @@ import {
   campaignPhase, claimsOpen, canopyCampaigns, referralProgress, referralInvite, pinnerProgress, claimEvidence,
   storedInvite, rememberInvite, INVITE_KEY,
 } from '../scripts/canopy-campaigns.mjs';
+import { inviteChoices, inviterCardMode, inviteePath } from '../scripts/canopy-inviter-card.mjs';
 
 const A = '0x' + 'a1'.repeat(20), B = '0x' + 'b2'.repeat(20), C = '0x' + 'c3'.repeat(20), D = '0x' + 'd4'.repeat(20);
 const TX = '0x' + 'ef'.repeat(32);
@@ -138,6 +139,43 @@ test('referral invites explain worker join rules before anyone signs', () => {
   assert.match(referralInvite(state, invite, B, Date.parse('2026-11-21T00:00:00Z')).problem, /joining is closed/);
   assert.match(referralInvite(state, { campaignId: 'missing', referrer: A }, B, NOW).problem, /not live/);
   assert.equal(referralInvite(state, null, B, NOW), null);
+});
+
+test('inviter card chips list the offer’s referrers with the link’s referrer first', () => {
+  const c = offer('supporter-referral');
+  const state = { campaigns: [c, offer('pinner')], members: [
+    { campaignId: c.id, wallet: A, referrer: '', joinedAt: '2026-11-03T00:00:00Z' },
+    { campaignId: c.id, wallet: B, referrer: '', joinedAt: '2026-11-04T00:00:00Z' },
+    { campaignId: c.id, wallet: C, referrer: A, joinedAt: '2026-11-05T00:00:00Z' },
+    { campaignId: 'pinner-1', wallet: D, referrer: '', joinedAt: '2026-11-01T00:00:00Z' },
+  ] };
+  assert.deepEqual(inviteChoices(state, { campaignId: c.id, referrer: B.toUpperCase().replace('0X', '0x') }, '', NOW), [B, A]);
+  assert.deepEqual(inviteChoices(state, { campaignId: c.id, referrer: A }, A, NOW), [B], 'never the viewer');
+  assert.deepEqual(inviteChoices(state, { campaignId: c.id, referrer: C }, '', NOW), [C, A, B], 'a referee may share their own link');
+  assert.deepEqual(inviteChoices(state, { campaignId: c.id, referrer: D }, '', NOW), [A, B], 'other offers’ members are not chips');
+  assert.deepEqual(inviteChoices(state, { campaignId: c.id, referrer: A }, '', Date.parse('2026-11-21T00:00:00Z')), [], 'closed');
+  assert.deepEqual(inviteChoices(state, { campaignId: 'pinner-1', referrer: D }, '', NOW), [], 'referral offers only');
+  assert.deepEqual(inviteChoices(null, { campaignId: c.id, referrer: A }, '', NOW), []);
+});
+
+test('inviter card asks newcomers, shows referees their path and leaves referrers alone', () => {
+  const c = offer('supporter-referral');
+  const state = { campaigns: [c], members: [{ campaignId: c.id, wallet: A, referrer: '' }, { campaignId: c.id, wallet: B, referrer: A }],
+    claims: [] };
+  const invite = { campaignId: c.id, referrer: A };
+  assert.deepEqual([D, '', B, A].map(viewer => inviterCardMode(state, invite, viewer)), ['ask', 'ask', 'path', 'none']);
+  assert.equal(inviterCardMode(state, null, D), 'none');
+  const states = (published, claim) => {
+    const journey = inviteePath({ ...state, claims: claim ? [{ campaignId: c.id, wallet: A, subjectWallet: B, status: claim }] : [] },
+      c.id, B, published);
+    assert.equal(journey.referrer, A);
+    return journey.steps.map(step => `${step.key}:${step.state}`).join(' ');
+  };
+  assert.equal(states(false), 'publish:current approve:todo mint:todo earn:todo');
+  assert.equal(states(true), 'publish:done approve:waiting mint:current earn:todo');
+  assert.equal(states(true, 'submitted'), 'publish:done approve:done mint:done earn:waiting');
+  assert.equal(states(true, 'paid'), 'publish:done approve:done mint:done earn:done');
+  assert.equal(states(true, 'rejected'), 'publish:done approve:waiting mint:current earn:todo', 'a rejected mint can be resubmitted');
 });
 
 test('invite links survive the session and round-trip through the URL', () => {
