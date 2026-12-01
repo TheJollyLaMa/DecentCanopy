@@ -116,7 +116,7 @@ A Supporter DNFT's on-chain `uri()` points to IPFS metadata that names its artwo
 
 ### Legacy $0.10 USDC program (retired)
 
-The weekly gateway checks, the $0.10 USDC queue and the pinner request issues and in-app requests are retired and removed. No entries were outstanding. Pinning rewards now come only from 📌 pinner campaigns.
+The weekly gateway checks and $0.10 USDC queue are retired. [Community Pinning Rewards](../.github/workflows/pinning-rewards.yml) no longer runs on a schedule. Existing queue entries remain settleable, and the legacy request backend will be removed separately. Pinning rewards now come from 📌 pinner campaigns.
 
 ## Limits
 
