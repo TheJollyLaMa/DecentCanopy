@@ -1,8 +1,8 @@
-name: Community Pinning Rewards
+name: Community Pinning Rewards (retired)
 
+# Retired: the $0.10 USDC weekly program was replaced by the Canopy pinner network
+# (shared DecentBusking verifier, /api/canopy/pinners). Manual runs only until the backend is removed.
 on:
-  schedule:
-    - cron: '17 15 * * 1'
   workflow_dispatch:
 
 permissions:

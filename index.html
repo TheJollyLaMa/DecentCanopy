@@ -37,6 +37,7 @@
     <link rel="stylesheet" href="styles/first-project.css" />
   <link rel="stylesheet" href="styles/supporter-dnfts.css" />
     <link rel="stylesheet" href="styles/canopy-dcal.css" />
+    <link rel="stylesheet" href="styles/canopy-pinners.css" />
   </head>
   <body>
     <header class="decent-head" aria-label="DecentCanopy header">
@@ -115,6 +116,8 @@
             <li role="none"><button type="button" role="menuitem" data-open-creator-dcal>☿🗓️ DCal ⨘ 🜐</button></li>
             <li role="none"><button type="button" role="menuitem" data-first-project-open>✦ First Project</button></li>
             <li role="none"><button type="button" role="menuitem" data-creator-open>🌱 My creator</button></li>
+            <li role="none"><button type="button" role="menuitem" data-canopy-pinners-open>📡 Pinner Canopy</button></li>
+            <li role="none"><button type="button" role="menuitem" data-fund-us-open>⚸ ✨ Fund Us ✨ ⚸</button></li>
           </ul>
         </div>
         <div class="header-control-dock wallet-dock">
@@ -137,7 +140,7 @@
         <p id="ipfs-community-pinners" class="ipfs-community-pinners" hidden></p>
         <p id="ipfs-site-status" class="ipfs-community-pinners" hidden></p>
         <button id="ipfs-data-controls" class="ipfs-pin-yourself" type="button">Storage providers · verify / recover</button>
-        <button id="ipfs-pin-yourself" class="ipfs-pin-yourself" type="button">📌 Pin it yourself · USDC program</button>
+        <button id="ipfs-pin-yourself" class="ipfs-pin-yourself" type="button" data-canopy-pinners-open>📡 Pinner Canopy · hold the data</button>
       </div>
       <p id="wallet-status-message" class="wallet-status-message" role="status" aria-live="polite"></p>
     </header>
@@ -223,14 +226,20 @@
           <li><strong>Pitch ideas or pick up issues.</strong> Funded <code>bounty</code> labels specify USDC; the idea's author shares 20% via <code>idea-credit</code>.</li>
           <li><strong>Ship it.</strong> Merged work is queued on the payroll automatically and paid out on Base.</li>
         </ol>
-        <h3 class="about-rewards-title">📌 Keep the canopy available</h3>
-        <ul class="about-rewards">
-          <li><strong>No token needed to join.</strong> Use your wallet and the community pinning account to publish, or export your signed record to keep independently.</li>
-          <li><strong>$0.10 USDC per qualifying week.</strong> Keep the canopy backup pinned using Pinata or IPFS Desktop/Kubo and serve it through your own public gateway. Approval and matching-byte checks are required; at most 20 pinners are rewarded each week. A queued reward is not a payment; settlement depends on available USDC funding.</li>
-        </ul>
-        <p class="about-rewards-note">Claims are signed with your wallet right here. Signing is free, sends no transaction, and needs no GitHub account.</p>
+        <h3 class="about-rewards-title">📡 Hold the canopy together</h3>
+        <ol class="cp-about-flow" aria-label="Your computer plus IPFS Desktop plus your wallet plus Canopy checks earns campaign rewards">
+          <li><span aria-hidden="true">💻</span><small>your node</small></li>
+          <li aria-hidden="true" class="cp-about-op">+</li>
+          <li><img src="assets/ipfs-logo.png" alt="" /><small>IPFS Desktop</small></li>
+          <li aria-hidden="true" class="cp-about-op">+</li>
+          <li><img src="assets/metamask-logo.png" alt="" /><small>your wallet</small></li>
+          <li aria-hidden="true" class="cp-about-op">=</li>
+          <li><span aria-hidden="true">Ξ 💵 🕉 ✦</span><small>campaign rewards</small></li>
+        </ol>
+        <p class="about-rewards-note">Pin every Canopy project, creator and Supporter record. Free to join with a published creator; signing sends no transaction.</p>
         <div class="about-build-actions">
-          <a class="about-repo-link" data-reward-pinner href="https://github.com/TheJollyLaMa/DecentCanopy/issues/new?template=pinner-request.yml&amp;title=Pinner%20request%3A%20" target="_blank" rel="noopener noreferrer">Become a pinner</a>
+          <button class="about-repo-link" type="button" data-canopy-pinners-open>📡 Pinner Canopy</button>
+          <button class="about-issue-button" type="button" data-fund-us-open>⚸ ✨ Fund Us ✨ ⚸</button>
         </div>
         <div class="about-build-actions">
           <a class="about-repo-link" href="https://github.com/TheJollyLaMa/DecentCanopy" target="_blank" rel="noopener noreferrer">View repository ↗</a>
@@ -250,7 +259,7 @@
       <h3>With your own IPFS node (Kubo)</h3>
       <p><code id="pin-kubo-command">ipfs pin add &lt;cid&gt;</code> <button id="pin-copy-kubo" class="toolbar-btn" type="button">Copy</button></p>
       <h3>With IPFS Desktop</h3>
-      <p>Open Files → Import → From IPFS, paste the backup CID, and retain the pin. For reward checks, expose a public HTTPS gateway serving your pinned data; a desktop pin without a reachable gateway cannot qualify yet.</p>
+      <p>Open Files → Import → From IPFS, paste the backup CID, and retain the pin. To pin every Canopy record and join pinner campaigns, open the 📡 Pinner Canopy.</p>
       <section id="canopy-ipfs-controls" aria-labelledby="canopy-ipfs-title">
         <h3 id="canopy-ipfs-title">Storage provider · verify and recover</h3>
         <p>These controls use only the published public Canopy backup. Browser-local creator drafts, wallet secrets and unpublished edits are excluded. Opening controls or selecting a provider uploads nothing.</p>
@@ -279,26 +288,20 @@
         <p><a href="https://github.com/TheJollyLaMa/DecentCanopy/blob/main/wiki/IPFS-and-Pinning.md" target="_blank" rel="noopener noreferrer">Storage and recovery guide ↗</a></p>
       </section>
       <p id="pin-yourself-status" class="pin-yourself-status" role="status" aria-live="polite"></p>
-      <h3 id="pinner-signup-title">$0.10 USDC per qualifying week</h3>
-      <p>Serve your pin from your own public gateway and sign up below. After approval, a weekly matching-byte check queues USDC to your connected wallet on Base, subject to the 20-pinner weekly cap. This shows availability, not proof of independent storage. Queued is not paid; settlement depends on USDC funding and an authorized transaction.</p>
-      <form id="pinner-signup-form" class="reward-form" autocomplete="off">
-        <label>Public gateway URL
-          <input id="pinner-gateway" type="url" required placeholder="https://your-gateway.example" />
-        </label>
-        <label>Setup
-          <select id="pinner-setup">
-            <option value="Pinata">Pinata</option>
-            <option value="Kubo node">Own IPFS node (Kubo)</option>
-            <option value="IPFS Desktop">IPFS Desktop</option>
-            <option value="Filebase">Filebase</option>
-            <option value="other">Other</option>
-          </select>
-        </label>
-        <label class="reward-check"><input id="pinner-commitment" type="checkbox" required /> I will keep the latest canopy backup pinned and served from this gateway.</label>
-        <button class="toolbar-btn" type="submit">Sign &amp; request to pin</button>
-      </form>
-      <p id="pinner-signup-status" class="pin-yourself-status" role="status" aria-live="polite"></p>
-      <p class="participation-card-note">No wallet or relay? <a href="https://github.com/TheJollyLaMa/DecentCanopy/issues/new?template=pinner-request.yml&amp;title=Pinner%20request%3A%20" target="_blank" rel="noopener noreferrer">Use the GitHub form instead ↗</a></p>
+      <p class="pin-yourself-status"><button class="toolbar-btn" type="button" data-canopy-pinners-open>📡 Pinner Canopy · join the pinner network</button></p>
+    </dialog>
+
+    <dialog id="canopy-pinners-dialog" class="cp-dialog" aria-labelledby="canopy-pinners-title">
+      <form method="dialog"><button class="canopy-about-close" type="submit" aria-label="Close Pinner Canopy">×</button></form>
+      <h2 id="canopy-pinners-title"><img src="assets/ipfs-logo.png" alt="" /> Pinner Canopy</h2>
+      <div data-pinners-body></div>
+    </dialog>
+
+    <dialog id="canopy-fund-us-dialog" class="cp-dialog cp-fund-dialog" aria-labelledby="canopy-fund-us-title">
+      <form method="dialog"><button class="canopy-about-close" type="submit" aria-label="Close Fund Us">×</button></form>
+      <div class="cp-fund-sky" aria-hidden="true">⚸ 🌳 📌 🤝 🎉 ✨</div>
+      <h2 id="canopy-fund-us-title">⚸ ✨ Fund Us ✨ ⚸</h2>
+      <div data-fund-us-body></div>
     </dialog>
 
     <dialog id="creator-dialog" class="participation-dialog creator-dialog" aria-labelledby="creator-title">
@@ -864,16 +867,17 @@
         <summary>Operations &amp; playbooks</summary>
         <nav class="admin-links" aria-label="Admin operations">
           <a href="https://github.com/TheJollyLaMa/DecentCanopy/tree/main/wiki" target="_blank" rel="noopener noreferrer">Canopy wiki &amp; admin playbook</a>
-          <a href="https://github.com/TheJollyLaMa/DecentCanopy/actions/workflows/pinning-rewards.yml" target="_blank" rel="noopener noreferrer">Weekly pinner checks</a>
+          <button class="admin-link-button" type="button" data-canopy-pinners-open>📡 Pinner Canopy · approvals</button>
+          <a href="https://github.com/TheJollyLaMa/DecentCanopy/actions/workflows/canopy-pin-manifest.yml" target="_blank" rel="noopener noreferrer">Canopy pin manifest</a>
           <a href="https://github.com/TheJollyLaMa/DecentCanopy/actions/workflows/pin-ipfs-backup.yml" target="_blank" rel="noopener noreferrer">IPFS backups</a>
           <a href="https://github.com/TheJollyLaMa/DecentCanopy/actions/workflows/creator-publish.yml" target="_blank" rel="noopener noreferrer">Creator publication runs</a>
           <a href="https://github.com/TheJollyLaMa/DecentCanopy/actions/workflows/publish-site.yml" target="_blank" rel="noopener noreferrer">Site deployments</a>
           <a href="https://github.com/TheJollyLaMa/DecentCanopy/blob/main/community-rewards.json" target="_blank" rel="noopener noreferrer">Reward policy configuration</a>
         </nav>
-        <p class="payroll-description">Pinning currently earns $0.10 USDC per qualifying week, capped at 20 pinners. First Project uses its own allocation and campaign journal above; it remains inactive until separately configured, funded and published.</p>
+        <p class="payroll-description">Pinners earn through campaigns funded from dcanopy-pinners; approve nodes in the Pinner Canopy. First Project uses its own allocation and campaign journal above; it remains inactive until separately configured, funded and published.</p>
       </details>
       <details class="admin-section" open>
-        <summary>Payroll &amp; pinner approvals</summary>
+        <summary>Payroll</summary>
       <p class="payroll-description">
         Review queued USDC rewards and any preserved legacy ledger entries. An authorized Base wallet pays through the shared ArtFi Settlement Router;
         the GitHub workflow records only confirmed transactions in this repository ledger.
@@ -885,11 +889,6 @@
         <button id="payroll-refresh-button" class="toolbar-btn" type="button">Refresh queue</button>
         <a href="https://github.com/TheJollyLaMa/DecentCanopy/actions/workflows/settle-payroll.yml" target="_blank" rel="noopener noreferrer">Open Settle Payroll workflow</a>
       </div>
-      <section id="reward-review" class="reward-review" aria-labelledby="reward-review-title" hidden>
-        <h3 id="reward-review-title">Reward requests awaiting review</h3>
-        <div id="reward-review-list" class="reward-review-list"></div>
-        <p id="reward-review-status" class="payroll-panel-status" role="status" aria-live="polite"></p>
-      </section>
       <div id="payroll-fund-summary" class="payroll-fund-summary" aria-live="polite"></div>
       <div id="payroll-entries" class="payroll-entries">
         <p class="payroll-empty">Loading payroll queue…</p>
@@ -1097,11 +1096,12 @@
     <script src="scripts/onboarding.js"></script>
     <script src="scripts/share-view.js"></script>
     <script src="scripts/spiral.js"></script>
-    <script src="scripts/reward-messages.js"></script>
     <script src="scripts/community-rewards-ui.js"></script>
     <script type="module" src="scripts/canopy-ipfs-ui.mjs"></script>
     <script type="module" src="scripts/first-project-campaigns.mjs"></script>
     <script type="module" src="scripts/canopy-dcal.mjs"></script>
     <script type="module" src="scripts/project-supporter-sales.mjs"></script>
+    <script type="module" src="scripts/canopy-pinners.mjs"></script>
+    <script type="module" src="scripts/canopy-fund-us.mjs"></script>
   </body>
 </html>
