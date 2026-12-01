@@ -4,12 +4,11 @@
 // campaign join in canopy-campaigns.mjs, which loads this module only when a visitor arrives with an invite link.
 import { infoTip } from './vendor/busking/pinner-tip.mjs';
 import { rewardChips } from './first-project-campaigns.mjs';
-import { canopyCampaigns, campaignPhase, referralInvite, referralProgress } from './canopy-campaigns.mjs';
+import { canopyCampaigns, campaignPhase, referralInvite, referralProgress, ensNameOf } from './canopy-campaigns.mjs';
 
 const lower = value => String(value || '').toLowerCase();
 const short = wallet => `${wallet.slice(0, 6)}…${wallet.slice(-4)}`;
 const day = iso => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-const ENS_RPC = 'https://ethereum-rpc.publicnode.com';
 
 /** Referrers registered in the linked open Canopy referral offer, never the viewer; the link's own referrer comes first. */
 export function inviteChoices(state, invite, viewer = '', now = Date.now()) {
@@ -44,21 +43,7 @@ export function inviteePath(state, campaignId, viewer, published = false) {
 }
 
 const people = new Map();
-const ensNames = new Map();
 const picture = (win, value) => { try { return win.DecentCreatorImages?.imageUrl(value) || value || ''; } catch { return ''; } };
-
-function reverseEns(win, wallet) {
-  if (!ensNames.has(wallet)) {
-    ensNames.set(wallet, (async () => {
-      if (!win.ethers) return '';
-      const request = new win.ethers.FetchRequest(ENS_RPC);
-      request.timeout = 15000;
-      const provider = new win.ethers.JsonRpcProvider(request, 1, { staticNetwork: true });
-      try { return await provider.lookupAddress(wallet) || ''; } finally { provider.destroy(); }
-    })().catch(error => { console.warn('[Canopy inviter ENS]', error); return ''; }));
-  }
-  return ensNames.get(wallet);
-}
 
 /** Canopy creator name and avatar first, then ENS (project name or reverse record), then the short wallet. */
 function referrerLabel(win, wallet, creators) {
@@ -71,7 +56,7 @@ function referrerLabel(win, wallet, creators) {
       if (!label || !avatar) {
         let ens = '';
         try { ens = (record?.projects || []).map(project => win.DecentENS?.nameFor(target, project)).find(Boolean) || ''; } catch {}
-        if (!ens && !label) ens = await reverseEns(win, target);
+        if (!ens && !label) ens = await ensNameOf(win, target);
         if (ens && !avatar && win.DecentENS?.artworkProfile) {
           avatar = await win.DecentENS.artworkProfile(ens).then(profile => profile.avatar || '', () => '');
         }

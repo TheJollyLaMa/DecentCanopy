@@ -7,7 +7,7 @@ import { firstProjectAuthorization, studioProjectLink, rewardChips, ROUTER_ABI }
 import { REWARD_ASSETS, campaignRewards, rewardJournal, rewardSupported, sendFirstProjectReward,
   reconcileFirstProjectReward, releaseFirstProjectReward, enableFirstProjectRecipient } from './first-project-settlement.mjs';
 import { CANOPY_CAMPAIGN_KINDS, CAMPAIGN_ASSETS, isCanopyCampaign, referralLink, parseReferralParams,
-  claimPaymentReference, campaignMoney } from './canopy-campaign-rules.mjs';
+  claimPaymentReference, campaignMoney, isEnsName } from './canopy-campaign-rules.mjs';
 import { openCanopyCampaignEditor } from './canopy-campaign-editor.mjs';
 import { BASE_RPC, FUND_ASSET_ORDER, readCanopyFunds, formatFundUnits } from './canopy-funds.mjs';
 
@@ -55,7 +55,7 @@ export function referralInvite(state, invite, wallet, now = Date.now()) {
   const phase = campaign && campaignPhase(campaign, now);
   const problem = !campaign ? '🔎 This referral offer is not live'
     : phase !== 'open' ? `${PHASES[phase]} · joining is closed`
-    : !referrer ? '🔗 This link has no inviter'
+    : !referrer ? (invite.referrerName ? `🔎 ${invite.referrerName} · no wallet found` : '🔗 This link has no inviter')
     : !me ? ''
     : referrer === me ? '🙃 This is your own link'
     : members.some(m => m.campaignId === campaign.id && m.wallet === me) ? '✓ Already joined'
@@ -96,9 +96,35 @@ export function storedInvite(storage) {
 }
 export function rememberInvite(storage, search) {
   const invite = parseReferralParams(search);
-  if (invite) try { storage.setItem(INVITE_KEY, JSON.stringify({ canopyReferral: invite.campaignId, ref: invite.referrer })); } catch {}
+  if (invite) try { storage.setItem(INVITE_KEY, JSON.stringify({ canopyReferral: invite.campaignId, ref: invite.referrer || invite.referrerName || '' })); } catch {}
   return invite;
 }
+// An ENS invite (`ref=name.eth`) is swapped for the wallet it resolves to; joins and the worker only see wallets.
+export async function resolveInvite(storage, invite, resolveName) {
+  if (!invite?.referrerName || invite.referrer) return invite;
+  const wallet = lower(await Promise.resolve().then(() => resolveName(invite.referrerName)).catch(() => ''));
+  if (!/^0x[0-9a-f]{40}$/.test(wallet)) return invite;
+  try { storage.setItem(INVITE_KEY, JSON.stringify({ canopyReferral: invite.campaignId, ref: wallet })); } catch {}
+  return { campaignId: invite.campaignId, referrer: wallet };
+}
+
+// ENS lives on Ethereum mainnet. ethers' lookupAddress only returns a primary name that resolves back to the wallet.
+const ENS_RPC = 'https://ethereum-rpc.publicnode.com';
+const ensLookups = new Map();
+function ensLookup(win, key, read) {
+  if (!ensLookups.has(key)) {
+    ensLookups.set(key, (async () => {
+      if (!win.ethers) return '';
+      const request = new win.ethers.FetchRequest(ENS_RPC);
+      request.timeout = 15000;
+      const provider = new win.ethers.JsonRpcProvider(request, 1, { staticNetwork: true });
+      try { return await read(provider) || ''; } finally { provider.destroy(); }
+    })().catch(error => { console.warn('[Canopy ENS]', error); return ''; }));
+  }
+  return ensLookups.get(key);
+}
+export const ensNameOf = (win, wallet) => ensLookup(win, `name:${lower(wallet)}`, provider => provider.lookupAddress(lower(wallet)));
+export const ensWalletOf = (win, name) => ensLookup(win, `wallet:${name}`, provider => provider.resolveName(win.ethers.ensNormalize(name)));
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const day = iso => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
@@ -222,6 +248,23 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
     const record = creatorFor(address)?.record, art = record?.avatar ? picture(record.avatar) : '';
     return `<span class="cc-person">${art ? `<img src="${esc(art)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<span aria-hidden="true">🌱</span>'}${esc(record?.name || short(address))}</span>`;
   };
+  // Referral links read `ref=name.eth` once the viewer's primary name is known; the wallet form works meanwhile.
+  const linkNames = new Map();
+  function linkName(wallet) {
+    if (!linkNames.has(wallet)) {
+      linkNames.set(wallet, '');
+      void ensNameOf(win, wallet).then(found => {
+        const name = lower(found);
+        if (!isEnsName(name)) return;
+        linkNames.set(wallet, name);
+        for (const card of dialog.querySelectorAll('[data-template="supporter-referral"][data-cc-campaign]')) {
+          const input = card.querySelector('[data-cc-link]');
+          if (input && viewer() === wallet) try { input.value = referralLink(card.dataset.ccCampaign, wallet, win.location.href, name); } catch {}
+        }
+      });
+    }
+    return linkNames.get(wallet);
+  }
   let creatorsRequest = null;
   function loadCreators() {
     creatorsRequest ||= json('data/decent-creators.json').then(index => { creatorIndex = index; render(); return index; })
@@ -317,7 +360,7 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
           ${invited ? '✍️ Join via invite' : '✍️ Join · get my link'}</button></div>` : ''}`;
     } else {
       let link = '';
-      try { link = referralLink(c.id, me, win.location.href); } catch {}
+      try { link = referralLink(c.id, me, win.location.href, linkName(me)); } catch {}
       const record = creatorFor(me)?.record;
       const published = !!record?.projects?.length;
       const mint = pendingMint?.campaignId === c.id ? pendingMint.mintTxHash : '';
@@ -638,12 +681,15 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
   config = policy.firstProject; settings = assets;
   owner = accounts.contributors?.find(c => c.role === 'owner')?.walletAddress;
   if (!win.ethers?.isAddress(owner) || settings.chainId !== 8453 || !win.ethers.isAddress(settings.routerAddress)) throw new Error('Campaign owner/router configuration is invalid');
-  const invite = rememberInvite(win.sessionStorage, win.location.search);
+  const linkedInvite = rememberInvite(win.sessionStorage, win.location.search);
+  const resolving = resolveInvite(win.sessionStorage, linkedInvite || storedInvite(win.sessionStorage), name => ensWalletOf(win, name));
   const params = new URLSearchParams(win.location.search);
   try {
     await refresh();
     if (adminStatus.textContent.startsWith('⏳')) adminStatus.textContent = '';
   } catch (error) { notice(error.message); console.warn('[Canopy campaigns]', error); }
+  const resolved = await resolving, invite = linkedInvite ? resolved : null;
+  if (!linkedInvite && resolved?.referrer) render();
   const linked = params.get('canopyCampaign');
   if (invite) void showInviterCard(invite);
   else if (linked && canopyCampaigns(state).some(c => c.id === linked)) {

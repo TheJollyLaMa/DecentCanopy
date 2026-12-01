@@ -7,7 +7,7 @@ import {
 import { heldSupporters, savedDraftId } from '../scripts/canopy-campaign-editor.mjs';
 import {
   campaignPhase, claimsOpen, canopyCampaigns, referralProgress, referralInvite, pinnerProgress, claimEvidence,
-  storedInvite, rememberInvite, INVITE_KEY,
+  storedInvite, rememberInvite, resolveInvite, INVITE_KEY,
 } from '../scripts/canopy-campaigns.mjs';
 import { inviteChoices, inviterCardMode, inviteePath } from '../scripts/canopy-inviter-card.mjs';
 
@@ -188,6 +188,26 @@ test('invite links survive the session and round-trip through the URL', () => {
   assert.equal(parseReferralParams('?canopyReferral=bad id'), null);
   storage.setItem(INVITE_KEY, '{broken');
   assert.equal(storedInvite(storage), null);
+});
+
+test('ENS invite links resolve to the inviter wallet before anyone joins', async () => {
+  const base = 'https://thejollylama.github.io/DecentCanopy/';
+  assert.equal(referralLink('supporter-referral-1', A, base, 'TheJollyLaMa.eth'), `${base}?canopyReferral=supporter-referral-1&ref=thejollylama.eth`);
+  assert.equal(referralLink('supporter-referral-1', A, base, 'not a name'), `${base}?canopyReferral=supporter-referral-1&ref=${A}`);
+  assert.deepEqual(parseReferralParams('?canopyReferral=c1&ref=x.eth?y'), { campaignId: 'c1', referrer: '' });
+  const storage = memory();
+  const invite = rememberInvite(storage, '?canopyReferral=supporter-referral-1&ref=TheJollyLaMa.eth');
+  assert.deepEqual(invite, { campaignId: 'supporter-referral-1', referrer: '', referrerName: 'thejollylama.eth' });
+  assert.deepEqual(storedInvite(storage), invite, 'an unresolved name survives the session');
+  const asked = [];
+  const resolved = await resolveInvite(storage, invite, async name => { asked.push(name); return B.toUpperCase().replace('0X', '0x'); });
+  assert.deepEqual(asked, ['thejollylama.eth']);
+  assert.deepEqual(resolved, { campaignId: 'supporter-referral-1', referrer: B });
+  assert.deepEqual(storedInvite(storage), resolved);
+  const missing = await resolveInvite(memory(), invite, async () => { throw new Error('rpc down'); });
+  assert.equal(missing, invite);
+  const c = offer('supporter-referral');
+  assert.match(referralInvite({ campaigns: [c], members: [] }, { ...missing, campaignId: c.id }, D, NOW).problem, /thejollylama\.eth · no wallet found/);
 });
 
 test('pinner progress shows signed day stats only to the signed viewer', () => {
