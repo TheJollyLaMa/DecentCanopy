@@ -713,6 +713,16 @@ Licenses and source notices accompany vendored helpers.
 
 Activation order:
 
+Live Base contracts (deployed, configured, verified and granted December 1, 2026):
+
+| Role | Address |
+| --- | --- |
+| Collection: DecentNFT v0.2 | `0xe63EC9f8228720bAAC2fD528C0A6d06B3Dc5439B` |
+| Creator minter: CreatorSupporterMinter v0.1 | [`0x3E62Ef3E204799fFD658B37b32Ff8A359c0AF4aD`](https://basescan.org/address/0x3E62Ef3E204799fFD658B37b32Ff8A359c0AF4aD#code) |
+| Seller listings: DecentSupporterListings v0.1 | [`0x77a4D39E1926dB9870De6172aB8079c2CfA68946`](https://basescan.org/address/0x77a4D39E1926dB9870De6172aB8079c2CfA68946#code) |
+
+Steps 1 and 3 are done. Step 2 waits for the Busking campaign worker release.
+
 1. Use Market's CreatorSupporterMinter v0.1 sidecar with the existing Base v0.2
    collection; do not activate the incompatible v0.4 path for this integration.
    The collection admin must grant the sidecar `DEFAULT_ADMIN_ROLE`, which carries
@@ -736,10 +746,11 @@ Receiving verification: creator/router/community tests cover publication changes
 calendar edge cases; Market's local cross-app `FirstProjectCampaign.cjs` rehearses a
 real mint/list and five synthetic USDC payout. Its `community-supporter.browser.mjs`
 checks Canopy's controls and unavailable deployment state at desktop/375/320.
-These local tests are not live funding or a deployment approval. The sidecar and
-listings contract remain prototypes until their deployment addresses and verified
-configuration are supplied; Canopy keeps creator approval and minting gated while
-those values are null.
+These local tests are not live funding or a deployment approval. Market's
+`npm run accept:creator-supporter:live-fork` replays steward authorization, mint,
+gift, listing, purchase and the Busking First Project verifier against the deployed
+contracts on a fork of the latest Base block. Canopy keeps creator approval and minting
+gated whenever any of these values is null or the on-chain wiring does not match.
 
 ### Weekly USDC for community pinners
 

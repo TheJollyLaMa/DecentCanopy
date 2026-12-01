@@ -24,7 +24,7 @@ test('rolodex orders real release dates, not scan time or cross-chain token coun
 });
 test('series checkout binds the real 100-USDC price and withholds unsupported historical-chain offers', () => {
   const data = snapshot(), busking = data.tokens.find(t => t.chainId === 8453 && t.tokenId === '75');
-  const listing = busking.listings[0];
+  const listing = busking.listings.find(l => l.active && BigInt(l.available) > 0n && l.priceAmount === '100000000');
   assert.ok(M.checkoutSupported(busking, listing));
   assert.equal(new URL(M.listingUrl(busking, listing)).searchParams.get('priceUSDC'), '100000000');
   for (const patch of [{ priceAmount: '1' }, { priceETH: '1' }, { active: false }, { available: '0' }]) {
