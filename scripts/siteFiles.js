@@ -17,6 +17,8 @@ const SITE_ENTRIES = [
   'community-rewards.json',
 ];
 const IGNORED = new Set(['.DS_Store', 'Thumbs.db']);
+// The pin manifest records the site CID; publishing it inside the site would re-pin the site on every refresh.
+const REPO_ONLY = new Set(['data/canopy-pin-manifest.json']);
 
 function listSiteFiles(root = ROOT) {
   const files = [];
@@ -25,7 +27,7 @@ function listSiteFiles(root = ROOT) {
     const stat = fs.statSync(abs);
     if (stat.isDirectory()) {
       fs.readdirSync(abs).sort().forEach(name => { if (!IGNORED.has(name) && !name.startsWith('.')) walk(path.posix.join(rel, name)); });
-    } else if (stat.isFile()) {
+    } else if (stat.isFile() && !REPO_ONLY.has(rel)) {
       files.push(rel);
     }
   };

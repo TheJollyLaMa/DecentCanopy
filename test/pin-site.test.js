@@ -12,7 +12,8 @@ test('site file list includes both entry pages and no repo-only files', () => {
   assert.ok(files.includes('index.html'));
   assert.ok(files.includes('rabbit-hole/index.html'));
   assert.ok(files.includes('data/decent-creators.json'));
-  assert.ok(!files.some(file => file.startsWith('relay/') || file.startsWith('test/') || file === 'ipfs-site.json'));
+  assert.ok(!files.some(file => file.startsWith('relay/') || file.startsWith('test/') || file === 'ipfs-site.json' ||
+    file === 'data/canopy-pin-manifest.json'));
   assert.ok(!files.some(file => path.basename(file).startsWith('.')));
 });
 
