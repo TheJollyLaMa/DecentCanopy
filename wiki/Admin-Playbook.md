@@ -78,7 +78,7 @@ Never supply an approval or deposit hash to settlement. If payment confirmed but
 
 ## Keep things running
 
-- Approve or suspend pinner nodes in **📡 Pinner Canopy · approvals** with the owner wallet. Check each node's last probe and verified time first. The legacy $0.10 USDC weekly check is retired and no longer scheduled.
+- Approve or suspend pinner nodes in **📡 Pinner Canopy · approvals** with the owner wallet. Check each node's last probe and verified time first. The legacy $0.10 USDC weekly program was removed.
 - Keep [Refresh Canopy pin manifest](https://github.com/TheJollyLaMa/DecentCanopy/actions/workflows/canopy-pin-manifest.yml) green; pinners and the verifier read its output. Watch the `dcanopy-pinners` and `dcanopy-referral` balances in **Fund Us**.
 - Run IPFS backups, check the manifest's current CID, and maintain your independent copy.
 - Review creator publication failures and Pages deployment status via **Operations & playbooks**.

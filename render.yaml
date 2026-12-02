@@ -1,4 +1,4 @@
-# Render blueprint for the DecentCanopy creator publishing and pinner relay.
+# Render blueprint for the DecentCanopy creator publishing and GitHub OAuth relay.
 # Set GITHUB_TOKEN in the Render dashboard: a fine-grained token for TheJollyLaMa/DecentCanopy only,
 # with Contents: read and write (required for repository_dispatch) and Metadata: read.
 services:

@@ -8,11 +8,8 @@ const ROOT = path.resolve(__dirname, '..');
 const PATHS = {
   config: path.join(ROOT, 'community-rewards.json'),
   creators: path.join(ROOT, 'data', 'community-creators.json'),
-  pinners: path.join(ROOT, 'data', 'community-pinners.json'),
   queue: path.join(ROOT, 'payroll-queue.json'),
   accounts: path.join(ROOT, 'contributor-accounts.json'),
-  backup: path.join(ROOT, 'data', 'ipfs-backup.json'),
-  requests: path.join(ROOT, 'data', 'community-requests.json'),
 };
 const ADDRESS_RE = /^0x[a-fA-F0-9]{40}$/;
 const GITHUB_RE = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
@@ -116,59 +113,14 @@ function parseAirdropClaim(body) {
   };
 }
 
-function parsePinnerRequest(body) {
-  const fields = parseIssueForm(body);
-  if (!isChecked(fields['Pinning commitment'])) throw new Error('Please tick the pinning commitment box.');
-  const gateway = httpsUrl(fields['Gateway URL']);
-  if (!gateway) throw new Error('A public HTTPS gateway URL is required.');
-  return {
-    wallet: address(fields['Base wallet for USDC rewards'] || fields['Base wallet for ART rewards'], 'Base reward wallet'),
-    gateway: gateway.replace(/\/+$/, '').replace(/\/ipfs$/, ''),
-    provider: cleanText(fields['Pinning setup'], 60) || 'other',
-  };
-}
-
 function projectLinksFrom(value) {
   const list = Array.isArray(value) ? value : String(value || '').split(/\s+/);
   return list.map(link => String(link || '').trim()).filter(Boolean).slice(0, 12)
     .map(link => httpsUrl(link, { hosts: ['artizen.fund'] }));
 }
 
-// In-app claims arrive as signed JSON; the signing wallet is the claimant (no GitHub account needed).
-function normalizeAirdropRequest(data, signer) {
-  if (!data || data.consent !== true) {
-    throw new Error('Please confirm the publishing consent; the claim publishes your creator blip in the public dataset.');
-  }
-  const location = data.location && typeof data.location === 'object' ? data.location : {};
-  return {
-    artizenWallet: address(data.artizenWallet, 'Artizen wallet address'),
-    displayName: cleanText(data.name, 80) || null,
-    projectLinks: projectLinksFrom(data.projects),
-    website: httpsUrl(data.website),
-    connectedWallet: address(signer, 'Signing wallet'),
-    sharedLocation: buildLocation(String(location.precision || ''), location.label, location.coordinates),
-  };
-}
-
-function normalizePinnerRequest(data, signer) {
-  if (!data || data.commitment !== true) throw new Error('Please confirm the pinning commitment.');
-  const gateway = httpsUrl(data.gateway);
-  if (!gateway) throw new Error('A public HTTPS gateway URL is required.');
-  return {
-    wallet: address(signer, 'Signing wallet'),
-    gateway: gateway.replace(/\/+$/, '').replace(/\/ipfs$/, ''),
-    provider: cleanText(data.setup, 60) || 'other',
-  };
-}
-
 function claimantOf(row) {
   return String(row?.github || row?.claimant || '').toLowerCase();
-}
-
-function claimantLabel(row) {
-  if (row?.github) return `@${row.github}`;
-  const wallet = String(row?.claimant || '');
-  return wallet ? `${wallet.slice(0, 6)}…${wallet.slice(-4)}` : 'unknown';
 }
 
 function validClaimant(value) {
@@ -189,23 +141,14 @@ function communityCreatorId(github) {
   return `community-creator:${String(github).toLowerCase()}`;
 }
 
-function isoWeek(date = new Date()) {
-  const day = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
-  const weekday = day.getUTCDay() || 7;
-  day.setUTCDate(day.getUTCDate() + 4 - weekday);
-  const yearStart = new Date(Date.UTC(day.getUTCFullYear(), 0, 1));
-  const week = Math.ceil(((day - yearStart) / 86400000 + 1) / 7);
-  return `${day.getUTCFullYear()}-W${String(week).padStart(2, '0')}`;
-}
-
 function validGithub(login) {
   return GITHUB_RE.test(String(login || ''));
 }
 
 /*
  * Airdrop and pinner payouts are not paid to the contributor whitelist: airdrops go to the
- * on-chain-verified Artizen wallet in data/community-creators.json and pinner rewards go to
- * owner-approved wallets in data/community-pinners.json.
+ * on-chain-verified Artizen wallet in data/community-creators.json, and historical entries from the
+ * retired legacy pinning program go to owner-approved wallets in data/community-pinners.json.
  */
 function registeredRecipient(entry, { accounts, creators, pinners }) {
   const role = String(entry.role || 'contributor').toLowerCase();
@@ -226,15 +169,10 @@ module.exports = {
   ADDRESS_RE,
   PATHS,
   artizenSlug,
-  claimantLabel,
   claimantOf,
   communityCreatorId,
-  isoWeek,
-  normalizeAirdropRequest,
-  normalizePinnerRequest,
   parseAirdropClaim,
   parseIssueForm,
-  parsePinnerRequest,
   readJson,
   registeredRecipient,
   requestIdFor,

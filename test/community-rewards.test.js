@@ -1,23 +1,18 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const test = require('node:test');
 
 const {
-  isoWeek,
   parseAirdropClaim,
   parseIssueForm,
-  parsePinnerRequest,
   registeredRecipient,
 } = require('../scripts/communityRewards');
 const { formatUnits, parseUnits, verifyArtizenWallet } = require('../scripts/artizenOnchain');
 const { evaluateAirdropClaim } = require('../scripts/processAirdropClaim');
-const { acceptedCids, activeCommunityPinners, checkGateway, rewardablePinners } = require('../scripts/communityPinning');
-const { evaluatePinnerApproval } = require('../scripts/processPinnerRequest');
 const { airdropClaimUrl } = require('../scripts/artizen-account');
 
 const config = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'community-rewards.json'), 'utf8'));
@@ -62,25 +57,6 @@ test('parseAirdropClaim requires consent, valid wallets, and Artizen project lin
   assert.throws(() => parseAirdropClaim(airdropBody({ 'Your Artizen projects': 'https://evil.example/p/x' })));
   const hidden = parseAirdropClaim(airdropBody({ 'Show me on the globe': "Don't show my location" }));
   assert.equal(hidden.sharedLocation, null);
-});
-
-test('parsePinnerRequest trims gateway paths and requires commitment', () => {
-  const body = [
-    '### Base wallet for ART rewards', '', OTHER_WALLET, '',
-    '### Gateway URL', '', 'https://moss.mypinata.cloud/ipfs/', '',
-    '### Pinning setup', '', 'Pinata', '',
-    '### Pinning commitment', '', '- [X] I will keep it pinned',
-  ].join('\n');
-  const request = parsePinnerRequest(body);
-  assert.equal(request.gateway, 'https://moss.mypinata.cloud');
-  assert.equal(request.provider, 'Pinata');
-  assert.throws(() => parsePinnerRequest(body.replace('[X]', '[ ]')), /commitment/);
-});
-
-test('isoWeek follows ISO-8601 week numbering', () => {
-  assert.equal(isoWeek(new Date('2026-01-01T00:00:00Z')), '2026-W01');
-  assert.equal(isoWeek(new Date('2027-01-01T00:00:00Z')), '2026-W53');
-  assert.equal(isoWeek(NOW), '2026-W38');
 });
 
 function mockChain({ mints = [], code = '0x', balance = '0x0' } = {}) {
@@ -180,63 +156,6 @@ test('registeredRecipient resolves each payout role from its own registry', () =
   assert.equal(registeredRecipient({ role: 'contributor', contributorGithub: 'dev' }, registries), OTHER_WALLET);
 });
 
-test('acceptedCids keeps the current CID plus recent ones inside the grace window', () => {
-  const manifest = {
-    cid: 'bafycurrentcurrentcurrent',
-    pinnedAt: '2026-09-14T00:00:00Z',
-    payloadSha256: 'aa',
-    recentCids: [
-      { cid: 'bafycurrentcurrentcurrent', pinnedAt: '2026-09-14T00:00:00Z' },
-      { cid: 'bafyrecentrecentrecent', pinnedAt: '2026-09-10T00:00:00Z' },
-      { cid: 'bafystalestalestale', pinnedAt: '2026-08-01T00:00:00Z' },
-    ],
-  };
-  assert.deepEqual(acceptedCids(manifest, { now: NOW, maxAgeDays: 8 }).map(row => row.cid), ['bafycurrentcurrentcurrent', 'bafyrecentrecentrecent']);
-  assert.deepEqual(acceptedCids({ status: 'not-yet-pinned' }), []);
-});
-
-test('checkGateway passes only for byte-identical canopy payloads', async () => {
-  const payload = Buffer.from(JSON.stringify({ format: 'decentcanopy-data-backup', files: {} }));
-  const sha = crypto.createHash('sha256').update(payload).digest('hex');
-  const serve = bytes => async url => {
-    assert.equal(url, 'https://moss.example/ipfs/bafyx');
-    return { ok: true, headers: new Map(), arrayBuffer: async () => bytes };
-  };
-  const pass = await checkGateway('https://moss.example/', { cid: 'bafyx', payloadSha256: sha }, { fetchImpl: serve(payload) });
-  assert.equal(pass.ok, true);
-  const tampered = await checkGateway('https://moss.example', { cid: 'bafyx', payloadSha256: sha }, { fetchImpl: serve(Buffer.from('{}')) });
-  assert.equal(tampered.ok, false);
-  assert.match(tampered.reason, /mismatch/);
-  const missing = await checkGateway('https://moss.example', { cid: 'bafyx' }, { fetchImpl: async () => ({ ok: false, status: 504 }) });
-  assert.equal(missing.reason, 'HTTP 504');
-  const legacy = await checkGateway('https://moss.example', { cid: 'bafyx' }, { fetchImpl: serve(payload) });
-  assert.equal(legacy.ok, true);
-});
-
-test('rewardablePinners caps rewards and favours the earliest approvals', () => {
-  const pinners = [
-    { github: 'b', status: 'approved', approvedAt: '2026-09-02' },
-    { github: 'a', status: 'approved', approvedAt: '2026-09-01' },
-    { github: 'c', status: 'approved', approvedAt: '2026-09-03' },
-  ];
-  const results = new Map([['a', { ok: true }], ['b', { ok: false }], ['c', { ok: true }]]);
-  assert.deepEqual(rewardablePinners(pinners, results, 1).map(pinner => pinner.github), ['a']);
-  assert.deepEqual(rewardablePinners(pinners, results, 5).map(pinner => pinner.github), ['a', 'c']);
-  const registry = { pinners: [{ status: 'approved', lastCheck: { ok: true, checkedAt: '2026-09-13T00:00:00Z' } }, { status: 'approved', lastCheck: { ok: true, checkedAt: '2026-08-01T00:00:00Z' } }] };
-  assert.equal(activeCommunityPinners(registry, { now: NOW }).length, 1);
-});
-
-test('evaluatePinnerApproval rejects duplicate pinners, gateways, and wallets', () => {
-  const request = { wallet: OTHER_WALLET, gateway: 'https://moss.mypinata.cloud', provider: 'Pinata' };
-  const first = evaluatePinnerApproval({ request, applicant: 'PinPal', issueRef: 'o/r#5', pinners: { pinners: [] }, now: NOW, approvedBy: 'TheJollyLaMa' });
-  assert.equal(first.status, 'approved');
-  const pinners = { pinners: [first.pinner] };
-  assert.equal(evaluatePinnerApproval({ request, applicant: 'PinPal', issueRef: 'o/r#5', pinners, now: NOW }).status, 'already-approved');
-  assert.match(evaluatePinnerApproval({ request, applicant: 'Other', issueRef: 'o/r#6', pinners, now: NOW }).reason, /gateway/);
-  const sameWallet = { ...request, gateway: 'https://other.example' };
-  assert.match(evaluatePinnerApproval({ request: sameWallet, applicant: 'Other', issueRef: 'o/r#6', pinners, now: NOW }).reason, /wallet/);
-});
-
 test('airdropClaimUrl prefills the issue form by field id', () => {
   const url = new URL(airdropClaimUrl({ connectedWallet: OTHER_WALLET, name: 'Moss' }));
   assert.equal(url.searchParams.get('template'), 'airdrop-claim.yml');
@@ -246,15 +165,11 @@ test('airdropClaimUrl prefills the issue form by field id', () => {
 });
 
 test('issue form labels match what the parsers read', () => {
-  const template = name => fs.readFileSync(path.join(__dirname, '..', '.github', 'ISSUE_TEMPLATE', name), 'utf8');
   const labels = text => [...text.matchAll(/^\s+label: (.+)$/gm)].map(match => match[1].trim());
   const airdrop = labels(fs.readFileSync(path.join(__dirname, '..', '.github', 'legacy-issue-templates', 'airdrop-claim.yml'), 'utf8'));
   ['Artizen wallet address', 'Creator name', 'Your Artizen projects', 'Website (optional)', 'Connected wallet (optional)',
     'Show me on the globe', 'Location label', 'Approximate coordinates', 'Publishing consent']
     .forEach(label => assert.ok(airdrop.includes(label), `airdrop template is missing "${label}"`));
-  const pinner = labels(template('pinner-request.yml'));
-  ['Base wallet for USDC rewards', 'Gateway URL', 'Pinning setup', 'Pinning commitment']
-    .forEach(label => assert.ok(pinner.includes(label), `pinner template is missing "${label}"`));
 });
 
 test('the adapter adds community creators and merges the curated creator', () => {

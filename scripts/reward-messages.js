@@ -1,7 +1,8 @@
 /*
- * Signed in-app reward requests. The browser builds a human-readable message, the user signs it
- * with personal_sign (free, no transaction), and the relay and the GitHub workflow both parse and
- * re-verify the same text. Shared by the browser (window.DecentCanopyRewardMessages) and Node.
+ * Signed in-app reward request messages. The relay parses them only to answer retired requests:
+ * in-app Artizen airdrop claims return a retired-program error. The legacy pinner signup and
+ * owner review actions were removed; community pinning runs through the Canopy pinner network.
+ * Shared by the browser (window.DecentCanopyRewardMessages) and Node.
  */
 (function (root, factory) {
   const api = factory();
@@ -14,8 +15,6 @@
   const FOOTER = 'Signing is free. It does not send a transaction or give DecentCanopy access to your funds.';
   const ACTIONS = {
     'airdrop-claim': 'Join the canopy map and claim the ART airdrop',
-    'pinner-request': 'Register as a community IPFS pinner',
-    'reward-review': 'Maintainer decision on a reward request',
   };
   const ADDRESS_RE = /^0x[a-fA-F0-9]{40}$/;
   const MAX_MESSAGE_LENGTH = 6000;

@@ -6,16 +6,11 @@ const crypto = require('node:crypto');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { Wallet, verifyMessage, parseUnits } = require('../relay/node_modules/ethers');
+const { Wallet, verifyMessage } = require('../relay/node_modules/ethers');
 const Records = require('../scripts/creator-records');
 const { publishCreator, pinRecord } = require('../scripts/publishCreator');
 const { createRelay } = require('../relay/server');
-const { buildRewardMessage } = require('../scripts/reward-messages');
-const { processInAppRequest } = require('../scripts/processInAppRequest');
-const { normalizeAmount } = require('../scripts/payroll');
 const { DATA_FILES } = require('../scripts/pinDataBackup');
-const { buildRewardEntries } = require('../scripts/checkCommunityPinners');
-const { rewardablePinners } = require('../scripts/communityPinning');
 const NOW = new Date('2026-10-08T12:00:00Z');
 const owner = new Wallet('0x' + '44'.repeat(32)), stranger = new Wallet('0x' + '55'.repeat(32));
 const CID = 'bafy' + 'a'.repeat(55), CID2 = 'bafy' + 'b'.repeat(55);
@@ -208,11 +203,8 @@ test('relay verifies publications and exposes honest processing, error and publi
   assert.equal((await relay.submit(envelope, 'test-ip')).body.status, 'published');
   assert.equal((await relay.submit(await signed(record({ name: 'Forged' }), stranger), 'test-ip')).status, 400);
 });
-test('new pinning uses exactly 0.10 USDC and backups include signed profiles and freeze policy', () => {
+test('backups include signed profiles and freeze policy', () => {
   const config = require('../community-rewards.json');
-  assert.equal(config.pinning.currency, 'USDC');
-  assert.equal(normalizeAmount(config.pinning.amountPerWeek, 'USDC'), '0.1');
-  assert.equal(config.pinning.maxRewardedPinnersPerWeek, 20);
   assert.equal(config.airdrop.enabled, false);
   for (const name of ['data/decent-creators.json', 'data/artizen-archive.json', 'community-rewards.json']) assert.ok(DATA_FILES.includes(name));
   assert.equal(require('../data/artizen-archive.json').frozen, true);
@@ -222,28 +214,6 @@ test('new pinning uses exactly 0.10 USDC and backups include signed profiles and
   assert.equal(digest('data/artizen-curation.json'), archive.curationSha256);
   assert.ok(!fs.readFileSync('index.html', 'utf8').includes('claim 100 ART'));
   assert.ok(!fs.readFileSync('index.html', 'utf8').includes('scripts/artizen-account.js'));
-});
-test('weekly qualifying pinners produce capped, exact USDC ledger entries and reject retired assets', () => {
-  const config = require('../community-rewards.json').pinning, results = new Map();
-  const pinners = Array.from({ length: 22 }, (_, i) => {
-    const claimant = '0x' + (i + 1).toString(16).padStart(40, '0');
-    results.set(claimant, { ok: true });
-    return { claimant, wallet: claimant, status: 'approved', approvedAt: new Date(NOW.getTime() + i).toISOString() };
-  });
-  const rewarded = rewardablePinners(pinners, results, config.maxRewardedPinnersPerWeek);
-  const args = { rewarded, config, issueRef: 'TheJollyLaMa/DecentCanopy#100', week: '2026-W41', now: NOW, queue: { pending: [], settled: [] } };
-  const entries = buildRewardEntries(args);
-  assert.equal(entries.length, 20);
-  assert.ok(entries.every(entry => entry.currency === 'USDC' && entry.amount === '0.1' && entry.role === 'pinner'));
-  assert.equal(entries.reduce((sum, entry) => sum + parseUnits(entry.amount, 6), 0n), 2000000n);
-  assert.deepEqual(buildRewardEntries({ ...args, queue: { pending: entries, settled: [] } }), []);
-  assert.throws(() => buildRewardEntries({ ...args, config: { ...config, currency: 'ART' } }), /must use USDC/);
-});
-test('retired airdrop requests cannot accrue new rewards', async () => {
-  const message = buildRewardMessage({ action: 'airdrop-claim', wallet: owner.address, issuedAt: NOW.toISOString(), data: {} });
-  const state = { config: require('../community-rewards.json'), accounts: { contributors: [] }, creators: { creators: [] }, pinners: { pinners: [] }, queue: { pending: [] }, requests: { requests: [] } };
-  const result = await processInAppRequest({ eventType: 'airdrop-claim', payload: { message, signature: await owner.signMessage(message) }, state, deps: { verifyMessage }, now: NOW });
-  assert.equal(result.outcome, 'rejected'); assert.equal(state.queue.pending.length, 0);
 });
 test('workflow entrypoint persists an explicit missing-pinning-secret error without changing profiles', async () => {
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'decent-creator-main-'));
