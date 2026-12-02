@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-02T00:54:50.105Z",
+  "generatedAt": "2026-12-02T06:42:42.252Z",
   "chains": {
     "10": {
       "status": "partial",
@@ -29,13 +29,16 @@
         "Token 0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:8: metadata or contract reads unavailable",
         "Token 0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:9: metadata or contract reads unavailable"
       ],
-      "attemptedAt": "2026-12-02T00:54:01.112Z"
+      "attemptedAt": "2026-12-02T06:42:02.516Z"
     },
     "8453": {
       "status": "partial",
       "registered": 83,
       "listings": 25,
       "issues": [
+        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:25: metadata or contract reads unavailable",
+        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:26: metadata or contract reads unavailable",
+        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:27: metadata or contract reads unavailable",
         "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:28: metadata or contract reads unavailable",
         "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:29: metadata or contract reads unavailable",
         "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:30: metadata or contract reads unavailable",
@@ -92,7 +95,7 @@
         "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:81: metadata unavailable; previous metadata used",
         "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:82: metadata unavailable; previous metadata used"
       ],
-      "attemptedAt": "2026-12-02T00:54:50.105Z"
+      "attemptedAt": "2026-12-02T06:42:42.252Z"
     }
   },
   "tokens": [
@@ -130,7 +133,7 @@
         }
       ],
       "properties": {},
-      "observedAt": "2026-12-02T00:52:46.682Z",
+      "observedAt": "2026-12-02T06:40:48.328Z",
       "id": "10:0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:0",
       "creatorGithub": []
     },
@@ -171,7 +174,7 @@
         }
       ],
       "properties": {},
-      "observedAt": "2026-12-02T00:52:46.678Z",
+      "observedAt": "2026-12-02T06:40:48.335Z",
       "id": "10:0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:1",
       "creatorGithub": []
     },
@@ -209,7 +212,7 @@
         }
       ],
       "properties": {},
-      "observedAt": "2026-12-02T00:53:48.859Z",
+      "observedAt": "2026-12-02T06:41:50.275Z",
       "id": "10:0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:18",
       "creatorGithub": []
     },
@@ -247,7 +250,7 @@
         }
       ],
       "properties": {},
-      "observedAt": "2026-12-02T00:52:59.000Z",
+      "observedAt": "2026-12-02T06:41:00.577Z",
       "id": "10:0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:3",
       "creatorGithub": []
     },
@@ -288,7 +291,7 @@
         }
       ],
       "properties": {},
-      "observedAt": "2026-12-02T00:52:59.356Z",
+      "observedAt": "2026-12-02T06:41:00.934Z",
       "id": "10:0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:4",
       "creatorGithub": []
     },
@@ -329,7 +332,7 @@
         }
       ],
       "properties": {},
-      "observedAt": "2026-12-02T00:52:59.357Z",
+      "observedAt": "2026-12-02T06:41:00.951Z",
       "id": "10:0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:5",
       "creatorGithub": []
     },
@@ -400,7 +403,7 @@
           "artifact_cid": "ipfs://QmZwzHyuSABPNnkdhWBSVqMaGDvbJwLB1aCaZkVQjguzE6"
         }
       },
-      "observedAt": "2026-12-02T00:54:46.813Z",
+      "observedAt": "2026-12-02T06:42:40.084Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:70",
       "creatorGithub": []
     },
@@ -470,7 +473,7 @@
           "artifact_cid": "ipfs://QmWJxsqnidQZ4hR2NtsvgnLe7jgE7wC9EmXNw7R6a7HqoG"
         }
       },
-      "observedAt": "2026-12-02T00:54:48.187Z",
+      "observedAt": "2026-12-02T06:42:42.143Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:71",
       "creatorGithub": []
     },
@@ -533,7 +536,7 @@
         "site_cid": "bafybeigsij2lmbgkuctllu6xdrb6w4hk5cmrbih2pxl4fzrj45s45eandm",
         "ens_name": "djuke.decentagency.eth"
       },
-      "observedAt": "2026-12-02T00:54:46.836Z",
+      "observedAt": "2026-12-02T06:42:40.184Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:72",
       "creatorGithub": []
     },
@@ -596,7 +599,7 @@
         "site_cid": "bafybeig3ttjl47f2fk4pbpg5aoooyqzpxaxzteq6fp3awofk4nzahhvvzy",
         "ens_name": "dvert.decentagency.eth"
       },
-      "observedAt": "2026-12-02T00:54:46.965Z",
+      "observedAt": "2026-12-02T06:42:40.279Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:73",
       "creatorGithub": []
     },
@@ -659,7 +662,7 @@
         "site_cid": "bafybeiapgtx7mm3d2rmlnxk23irwa6wlmgm7rka7vmtuppenxabc4lscge",
         "ens_name": "dbusk.decentagency.eth"
       },
-      "observedAt": "2026-12-02T00:54:46.968Z",
+      "observedAt": "2026-12-02T06:42:40.378Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:74",
       "creatorGithub": []
     },
@@ -746,7 +749,7 @@
         "site_cid": "bafybeichwabguwq5amum7lxokuqvuro6kiulhz5lotpgplnetdffidzxvy",
         "ens_name": "decentbusking.decentagency.eth"
       },
-      "observedAt": "2026-12-02T00:54:47.964Z",
+      "observedAt": "2026-12-02T06:42:40.473Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:75",
       "creatorGithub": []
     },
@@ -821,7 +824,7 @@
         "site_cid": "bafybeieokd6tbhjaehhtpbiz5mzn7yq7ifq2vmgho6cfqw2j57rmnr33ou",
         "ens_name": "bignuten.decentagency.eth"
       },
-      "observedAt": "2026-12-02T00:54:47.957Z",
+      "observedAt": "2026-12-02T06:42:40.887Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:76",
       "creatorGithub": []
     },
@@ -918,7 +921,7 @@
         },
         "site_cid": "bafybeigu4i6ovdf5drmb7eyqhopnaureofxinokwn45pp7qiuwus4loucq"
       },
-      "observedAt": "2026-12-02T00:54:48.094Z",
+      "observedAt": "2026-12-02T06:42:40.890Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:77",
       "creatorGithub": []
     },
@@ -991,7 +994,7 @@
         },
         "site_cid": "bafybeidwl2lauhzriokkdpyp24kmo4ro6p5u75s63f7vcttch7ns5gotzq"
       },
-      "observedAt": "2026-12-02T00:54:48.120Z",
+      "observedAt": "2026-12-02T06:42:40.988Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:78",
       "creatorGithub": []
     },
@@ -1064,7 +1067,7 @@
         },
         "site_cid": "bafybeifj3o26zsw6lidchygkr4ygybobfcpe5ydl5om23wx3o5ymnhm6wy"
       },
-      "observedAt": "2026-12-02T00:54:50.105Z",
+      "observedAt": "2026-12-02T06:42:41.013Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:79",
       "creatorGithub": []
     },
@@ -1146,7 +1149,7 @@
           "artifact_cid": "ipfs://QmY2BdbKmqLYnvRHupFRRR4fZFeY6WAtQFfnmBS1PyEqaq"
         }
       },
-      "observedAt": "2026-12-02T00:54:48.841Z",
+      "observedAt": "2026-12-02T06:42:41.081Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:80",
       "creatorGithub": []
     },
@@ -1209,7 +1212,7 @@
         "site_cid": "bafybeibg25gr546vjschobyka5lvvf5mrdins4o3x7lgsdejzngbowgjci",
         "ens_name": "dhearse.decentagency.eth"
       },
-      "observedAt": "2026-12-02T00:54:49.151Z",
+      "observedAt": "2026-12-02T06:42:41.915Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:81",
       "creatorGithub": []
     },
@@ -1272,7 +1275,7 @@
         "site_cid": "bafybeifhrue7jp3ewcqfvvjr5w6aap7l7ycoudbeee2tmgqpph2v43zmki",
         "ens_name": "dmtv.decentagency.eth"
       },
-      "observedAt": "2026-12-02T00:54:48.990Z",
+      "observedAt": "2026-12-02T06:42:42.252Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:82",
       "creatorGithub": []
     }
