@@ -2,23 +2,23 @@
   "schema": "decentcanopy/pin-manifest/v1",
   "schemaVersion": 1,
   "chainId": 8453,
-  "generatedAt": "2026-12-01T22:34:07.663Z",
+  "generatedAt": "2026-12-02T01:07:04.028Z",
   "entryCount": 169,
   "sources": {
     "decentbusking": {
       "status": "ok",
-      "attemptedAt": "2026-12-01T22:33:55.472Z",
-      "entries": 339
+      "attemptedAt": "2026-12-02T01:06:57.199Z",
+      "entries": 340
     },
     "dnft-registry": {
       "status": "ok",
-      "attemptedAt": "2026-12-01T22:33:55.472Z",
+      "attemptedAt": "2026-12-02T01:06:57.199Z",
       "tokens": 83,
       "unresolved": 0
     },
     "decentcanopy": {
       "status": "ok",
-      "attemptedAt": "2026-12-01T22:33:55.472Z"
+      "attemptedAt": "2026-12-02T01:06:57.199Z"
     }
   },
   "apps": {
@@ -62,9 +62,9 @@
       "holds": "music, albums and DBusk DNFTs",
       "stateUrl": "https://decentbusking.onrender.com/api/pinners",
       "joinUrl": "https://thejollylama.github.io/DecentBusking/?pinning=mine",
-      "entryCount": 339,
+      "entryCount": 340,
       "kinds": {
-        "audio": 321,
+        "audio": 322,
         "album": 17,
         "playlist-checkpoint": 1
       },
@@ -143,6 +143,7 @@
       "ens": "bignuten.decentagency.eth",
       "url": "https://thejollylama.github.io/BigNuten_Vanilla/",
       "affiliation": "agency",
+      "image": "assets/bignuten-avatar.png",
       "program": "planned",
       "holds": "body-care and wellness records",
       "entryCount": 0
@@ -3539,24 +3540,6 @@
       ]
     },
     {
-      "cid": "bafybeicl6ixqzohv5za3j6ikknvpiqsoxafrdabq7ldlmsfy7wzfawqhv4",
-      "kinds": [
-        "canopy-database"
-      ],
-      "titles": [
-        "DecentCanopy data backup"
-      ],
-      "apps": [
-        "decentcanopy"
-      ],
-      "projects": [
-        "thejollylama/decentcanopy"
-      ],
-      "sources": [
-        "decentcanopy"
-      ]
-    },
-    {
       "cid": "bafybeicoij4h2pav65pjtr4hy35weehgq3etz63u4un2mzqp4aldqgagla",
       "kinds": [
         "dnft-image"
@@ -3570,24 +3553,6 @@
       "projects": [],
       "sources": [
         "dnft-registry"
-      ]
-    },
-    {
-      "cid": "bafybeidboinbyuapmhykvad7tae7e4qyvushn37hndkhzq56rfksh3uzaq",
-      "kinds": [
-        "site"
-      ],
-      "titles": [
-        "DecentCanopy site"
-      ],
-      "apps": [
-        "decentcanopy"
-      ],
-      "projects": [
-        "thejollylama/decentcanopy"
-      ],
-      "sources": [
-        "decentcanopy"
       ]
     },
     {
@@ -3697,6 +3662,24 @@
       ]
     },
     {
+      "cid": "bafybeif7fhoz7d76yq2c3w5voqao3fpozeopkklwami3ppxdg3oo5egf7a",
+      "kinds": [
+        "canopy-database"
+      ],
+      "titles": [
+        "DecentCanopy data backup"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [
+        "thejollylama/decentcanopy"
+      ],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
       "cid": "bafybeifgv6wcmdj24wroa3cxsdvwnatkmlfjut2m52hyihdq7gexbeqr7i",
       "kinds": [
         "dnft-image"
@@ -3763,6 +3746,24 @@
       ],
       "projects": [
         "thejollylama/decentpilgrimages"
+      ],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
+      "cid": "bafybeifobu3k5o4ffvhhiw27fqb7iqs3jjvguxennfu3s4tyl6wttk2kuy",
+      "kinds": [
+        "site"
+      ],
+      "titles": [
+        "DecentCanopy site"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [
+        "thejollylama/decentcanopy"
       ],
       "sources": [
         "decentcanopy"
