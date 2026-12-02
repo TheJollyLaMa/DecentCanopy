@@ -26,13 +26,5 @@
       "blockscoutApi": "https://base.blockscout.com/api",
       "rpcUrl": "https://base-rpc.publicnode.com"
     }
-  },
-  "pinning": {
-    "amountPerWeek": "0.10",
-    "currency": "USDC",
-    "label": "pinner-request",
-    "maxRewardedPinnersPerWeek": 20,
-    "acceptedCidAgeDays": 8,
-    "maxPayloadBytes": 20000000
   }
 }

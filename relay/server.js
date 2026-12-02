@@ -1,15 +1,15 @@
 'use strict';
 
 /*
- * DecentCanopy reward relay. Accepts wallet-signed reward requests from the browser, checks them,
- * and forwards them to GitHub as repository_dispatch events. It holds the only GitHub token; the
+ * DecentCanopy publishing relay. Accepts wallet-signed creator publications from the browser, checks
+ * them, and forwards them to GitHub as repository_dispatch events. It holds the only GitHub token; the
  * browser never sees it. The workflow re-verifies every signature, so this relay is a gatekeeper
- * against spam rather than the source of truth.
+ * against spam rather than the source of truth. Retired in-app reward requests get a 410.
  */
 
 const http = require('node:http');
 const { parseRewardMessage } = require('../scripts/reward-messages');
-const { normalizeAirdropRequest, normalizePinnerRequest, requestIdFor } = require('../scripts/communityRewards');
+const { requestIdFor } = require('../scripts/communityRewards');
 const CreatorRecords = require('../scripts/creator-records');
 const { createGitHubOAuth } = require('./github-oauth');
 
@@ -18,8 +18,6 @@ const MAX_CLOCK_SKEW_MS = 10 * 60 * 1000;
 const RATE_WINDOW_MS = 60 * 60 * 1000;
 const RATE_LIMIT_PER_IP = 20;
 const RATE_LIMIT_PER_WALLET = 6;
-const STATUS_CACHE_MS = 15 * 1000;
-const OWNER_CACHE_MS = 10 * 60 * 1000;
 
 // IPFS subdomain gateways give each CID its own origin, so any pinned copy of the site can publish.
 const IPFS_GATEWAY_ORIGINS = ['https://*.ipfs.inbrowser.link', 'https://*.ipfs.dweb.link', 'https://*.ipfs.w3s.link'];
@@ -44,9 +42,7 @@ function createRelay({
   now = () => Date.now(),
   githubOAuth = {},
 }) {
-  const seenNonces = new Map();
   const hits = new Map();
-  const cache = { status: null, statusAt: 0, owner: null, ownerAt: 0 };
   const oauth = createGitHubOAuth({ ...githubOAuth, fetchImpl, now,
     allowed: origin => originMatches(origin, allowedOrigins), limited });
 
@@ -69,22 +65,6 @@ function createRelay({
     return response.json();
   }
 
-  async function ownerWallet() {
-    if (cache.owner && now() - cache.ownerAt < OWNER_CACHE_MS) return cache.owner;
-    const accounts = await repoJson('contributor-accounts.json');
-    const owner = (accounts.contributors || []).find(row => row.role === 'owner');
-    cache.owner = owner?.walletAddress ? owner.walletAddress.toLowerCase() : null;
-    cache.ownerAt = now();
-    return cache.owner;
-  }
-
-  async function requestsFile() {
-    if (cache.status && now() - cache.statusAt < STATUS_CACHE_MS) return cache.status;
-    cache.status = await repoJson('data/community-requests.json');
-    cache.statusAt = now();
-    return cache.status;
-  }
-
   function limited(key, limit) {
     const time = now();
     const recent = (hits.get(key) || []).filter(stamp => time - stamp < RATE_WINDOW_MS);
@@ -97,72 +77,17 @@ function createRelay({
     return false;
   }
 
-  function pruneNonces() {
-    const cutoff = now() - 2 * MAX_CLOCK_SKEW_MS;
-    for (const [nonce, stamp] of seenNonces) if (stamp < cutoff) seenNonces.delete(nonce);
-  }
-
   // Returns { status, body } so it can be tested without sockets.
   async function submit(body, ip) {
     if (typeof body?.message === 'string' && body.message.startsWith('DecentCanopy creator publication v1\n')) return submitCreator(body, ip);
     if (limited(`ip:${ip}`, RATE_LIMIT_PER_IP)) return { status: 429, body: { error: 'Too many requests. Please wait a while and try again.' } };
-    const { message, signature } = body || {};
-    let parsed;
     try {
-      parsed = parseRewardMessage(message);
+      parseRewardMessage(body?.message);
     } catch (error) {
       return { status: 400, body: { error: error.message } };
     }
-    if (!/^0x[a-fA-F0-9]{130}$/.test(String(signature || ''))) return { status: 400, body: { error: 'Signature is missing or malformed.' } };
-    if (Math.abs(now() - Date.parse(parsed.issuedAt)) > MAX_CLOCK_SKEW_MS) {
-      return { status: 400, body: { error: 'The signed request is too old or your clock is off. Please sign again.' } };
-    }
-    let recovered;
-    try {
-      recovered = String(verifyMessage(message, signature)).toLowerCase();
-    } catch {
-      return { status: 400, body: { error: 'The signature could not be verified.' } };
-    }
-    const wallet = parsed.wallet.toLowerCase();
-    if (parsed.action === 'airdrop-claim') return { status: 410, body: { error: 'Artizen airdrop claims are retired. Publish a Decent Creator profile instead.' } };
-    if (recovered !== wallet) return { status: 401, body: { error: 'The signature does not match the wallet in the message.' } };
-    pruneNonces();
-    if (seenNonces.has(parsed.nonce)) return { status: 409, body: { error: 'This signed request was already submitted.' } };
-    if (limited(`wallet:${wallet}`, RATE_LIMIT_PER_WALLET)) return { status: 429, body: { error: 'Too many requests from this wallet. Please wait a while.' } };
-
-    try {
-      if (parsed.action === 'airdrop-claim') normalizeAirdropRequest(parsed.data, wallet);
-      else if (parsed.action === 'pinner-request') normalizePinnerRequest(parsed.data, wallet);
-      else {
-        const owner = await ownerWallet();
-        if (!owner || owner !== wallet) return { status: 403, body: { error: 'Only the canopy owner wallet can review requests.' } };
-        if (!['approve', 'reject'].includes(parsed.data.decision) || !parsed.data.requestId) throw new Error('Review needs a requestId and an approve or reject decision.');
-      }
-    } catch (error) {
-      return { status: 400, body: { error: error.message } };
-    }
-
-    seenNonces.set(parsed.nonce, now());
-    const response = await github(`/repos/${repository}/dispatches`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ event_type: parsed.action, client_payload: { message, signature } }),
-    });
-    if (response.status !== 204) {
-      seenNonces.delete(parsed.nonce);
-      return { status: 502, body: { error: `GitHub did not accept the request (${response.status}).` } };
-    }
-    cache.statusAt = 0;
-    return { status: 202, body: { id: requestIdFor(signature), action: parsed.action } };
-  }
-
-  async function status(id) {
-    if (!/^[a-f0-9]{20}$/.test(id)) return { status: 400, body: { error: 'Unknown request id.' } };
-    const file = await requestsFile();
-    const row = (file.requests || []).find(request => request.id === id);
-    if (!row) return { status: 200, body: { id, status: 'processing' } };
-    const { message, signature, reviewSignature, ...visible } = row;
-    return { status: 200, body: visible };
+    // The only remaining reward action is the retired in-app Artizen airdrop; pinning runs through the Canopy pinner network.
+    return { status: 410, body: { error: 'Artizen airdrop claims are retired. Publish a Decent Creator profile instead.' } };
   }
 
   async function submitCreator(body, ip) {
@@ -221,11 +146,6 @@ function createRelay({
         const result = await publicationStatus(publication[1]);
         return send(result.status, result.body);
       }
-      const match = url.pathname.match(/^\/requests\/([^/]+)$/);
-      if (req.method === 'GET' && match) {
-        const result = await status(match[1]);
-        return send(result.status, result.body);
-      }
       if (req.method === 'POST' && url.pathname === '/requests') {
         if (!origin) return send(403, { error: 'Origin header required.' });
         if (!String(req.headers['content-type'] || '').startsWith('application/json')) return send(415, { error: 'Send JSON.' });
@@ -247,7 +167,7 @@ function createRelay({
     }
   }
 
-  return { handle, submit, status, submitCreator, publicationStatus };
+  return { handle, submit, submitCreator, publicationStatus };
 }
 
 function readBody(req) {

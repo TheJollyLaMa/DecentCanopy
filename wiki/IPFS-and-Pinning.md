@@ -114,9 +114,9 @@ The flows are ported from DecentBusking's promotions (see [NOTICE](../scripts/ve
 
 A Supporter DNFT's on-chain `uri()` points to IPFS metadata that names its artwork and media. DecentMarket mints and lists tokens; it does not store their data. Canopy refreshes [supporter-dnfts.json](../data/supporter-dnfts.json) every six hours and scans the DNFT registry. Every metadata, image and media CID enters the Canopy pin manifest under DecentMarket. Pinners holding the Canopy hold those copies too.
 
-### Legacy $0.10 USDC program (retired)
+### Legacy $0.10 USDC program (removed)
 
-The weekly gateway checks and $0.10 USDC queue are retired. [Community Pinning Rewards](../.github/workflows/pinning-rewards.yml) no longer runs on a schedule. Existing queue entries remain settleable, and the legacy request backend will be removed separately. Pinning rewards now come from 📌 pinner campaigns.
+The weekly gateway checks, the $0.10 USDC queue, the pinner GitHub form and the in-app pinner signup and review were removed. [community-pinners.json](../data/community-pinners.json) stays as the historical registry for settled pinner entries. Pinning rewards now come from 📌 pinner campaigns.
 
 ## Limits
 

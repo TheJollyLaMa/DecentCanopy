@@ -314,8 +314,8 @@ No expanded allowance is enabled yet; current size and repository-count limits r
 - **Allocations & deposits:** expand **Fund allocations & USDC deposits**, inspect an exact slug, then create it with a public HTTPS/IPFS metadata URI (requires `DEFAULT_ADMIN_ROLE`) or deposit Base USDC into an existing active allocation. The panel confirms approvals and deposits, links transactions, checks account/network again before each send, and never requests unlimited approval. Inspect again after a write to refresh its balance. Creation does **not** change payroll routing or activate incentives. Dev payroll targets `decentcanopy-repo-dev`; pinner, referral and promotional campaigns pay from `dcanopy-pinners`, `dcanopy-referral` and `decentcanopy-promotionals`. See the [admin playbook](wiki/Admin-Playbook.md).
 - **Payroll & settlement:** expand **Payroll**, review entries, and pay on Base. Then run **Settle Payroll** with the confirmed payout hash (roles: contributor, implementer, idea-originator, tester, legacy airdrop, pinner). The router's `PAYROLL_ROLE` and owner-wallet checks authorize payment; hiding controls is not security. Deposits and approvals are **not** settlement transactions.
 - **Approving pinners:** open **📡 Pinner Canopy · approvals** in Operations (or the Pinner Canopy itself with the owner wallet) and sign **Approve** or **Suspend** per node. The worker re-verifies the owner signature. Creator profile publication does not need owner approval; valid signatures, bounded payloads and version checks authorize it.
-- **Legacy pinner program (retired):** the $0.10 USDC weekly check no longer runs on a schedule. The GitHub form and `/pinner-*` commands remain only until the legacy backend is removed; existing queue entries remain settleable.
-- **Reward relay:** the in-app buttons post to the relay on Render (see [In-app requests and the relay](#in-app-requests-and-the-relay)). If it is down, the dialogs say so and link to the GitHub forms.
+- **Legacy pinner program (removed):** the $0.10 USDC weekly check, its GitHub form and the in-app pinner signup/review are gone; community pinning runs through the 📡 Pinner Canopy ([IPFS & pinning](wiki/IPFS-and-Pinning.md#canopy-pinner-network)). Historical `pinner` queue entries remain settleable.
+- **Publishing relay:** creator publishing posts to the relay on Render (see [In-app requests and the relay](#in-app-requests-and-the-relay)). If it is down, the editor says so and keeps your signed export.
 - **IPFS site:** **Pin Canopy Site to IPFS** pins the whole website after each Pages publish; the CID is in `ipfs-site.json`. See [The whole canopy on IPFS](#the-whole-canopy-on-ipfs).
 - **IPFS backup:** **Pin Canopy Data to IPFS** runs on data pushes and daily. It needs the `PINATA_JWT` Actions secret, which is never committed or exposed to the browser.
 - **Frozen archive:** do not refresh Artizen data. `scripts/sync-artizen-data.js` refuses to overwrite it while `data/artizen-archive.json` is frozen. Existing snapshot, curation and legacy ledger history are retained.
@@ -815,18 +815,15 @@ keys are case-sensitive. Test the preparer with
 
 ### In-app requests and the relay
 
-The browser never holds a GitHub token or the community Pinata token. Creator publishing uses the Render relay (the retired pinner signup and review endpoints remain until the legacy backend is removed):
+The browser never holds a GitHub token or the community Pinata token. Creator publishing uses the Render relay:
 
-1. **Browser** builds a readable message with [`creator-records.js`](scripts/creator-records.js) or [`reward-messages.js`](scripts/reward-messages.js) and asks the connected wallet to sign it (`personal_sign`, no transaction).
+1. **Browser** builds a readable message with [`creator-records.js`](scripts/creator-records.js) and asks the connected wallet to sign it (`personal_sign`, no transaction).
 2. **Relay** ([`relay/server.js`](relay/server.js), hosted on Render) does the following:
-   - checks the origin allowlist, the 16 KB body limit, the signature, a 10-minute freshness window, nonce replay, and rate limits per IP and per wallet
-   - validates the payload with the same normalizers as the workflow
-   - forwards the request as a `repository_dispatch` event
-   - serves `GET /requests/<id>` status from `data/community-requests.json`
-   - serves `GET /publications/<id>` status from the creator index; publication versions use previous-CID/revision checks rather than reward nonces
-3. **Workflows** re-verify signatures, persist creator publications or pinner registries, and publish explicit outcomes. Former airdrop endpoints return a retired-program error.
-
-Only the owner wallet (`role: "owner"` in `contributor-accounts.json`) can sign `reward-review` decisions. Every request, its signed message, and the decision are public in `data/community-requests.json`.
+   - checks the origin allowlist, the 16 KB body limit, the signature, a 10-minute freshness window, and rate limits per IP and per wallet
+   - validates the record with the same checks as the workflow
+   - forwards it as a `creator-publish` `repository_dispatch` event
+   - serves `GET /publications/<id>` status from the creator index; publication versions use previous-CID/revision checks
+3. **Workflow** re-verifies the signature, pins and indexes the record, and publishes an explicit outcome. Retired in-app reward requests ([`reward-messages.js`](scripts/reward-messages.js) airdrop claims) get a 410 from the relay.
 
 **Deploy the relay on Render:**
 1. New → Blueprint, pick this repository. [`render.yaml`](render.yaml) defines the `decentcanopy-relay` web service (`npm ci --prefix relay`, `node relay/server.js`, health check `/health`).
@@ -841,8 +838,7 @@ Run the relay locally with `npm ci --prefix relay`, then set secrets in your env
 - Add the `PINATA_JWT` Actions secret with public upload permission. **Publish Decent Creator** uses it for onboarding; **Pin Canopy Data to IPFS** publishes the whole dataset. Include creator index, archive manifest and reward settings in backups. The Pinner Canopy reads the manifest from **Refresh Canopy pin manifest**.
 - Deploy the relay ([In-app requests and the relay](#in-app-requests-and-the-relay)).
 - Set **Settings → Pages → Source → GitHub Actions**. [`publish-site.yml`](.github/workflows/publish-site.yml) deploys `main` on pushes and after creator/reward/backup workflows; bot commits otherwise do not trigger regular push deployments.
-- Create `pinner-request` and `pinning-check` labels for the GitHub fallback and weekly receipts.
-- Fund and activate the shared router's `decentcanopy-repo-dev` allocation with **Base USDC**, approve that asset and recipients, and grant the settlement wallet the necessary router role. Configuring rewards does not fund the router. Settle confirmed pinner transactions with role `pinner`, currency `USDC`.
+- Fund and activate the shared router's `decentcanopy-repo-dev` allocation with **Base USDC**, approve that asset and recipients, and grant the settlement wallet the necessary router role. Configuring rewards does not fund the router.
 
 ## Data Layer API
 
