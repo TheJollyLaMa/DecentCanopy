@@ -14,7 +14,7 @@ const reward = c => rewardChips(c).map(chip => `${chip.icon} ${chip.label}`).joi
 export function inviterInfoLines(c) {
   return [c ? `🤝 ${c.title}` : '🤝 Canopy referral', c ? `🎁 ${reward(c)} → 👽 your inviter` : '🎁 → 👽 your inviter',
     '① 👽 → ✍️ free signature on Base', '② 🌱 publish → ⚸ approval', '③ ✦ mint your Supporter series',
-    ...(c ? [`⏳ ${day(c.endsAt)} · 👀 steward review`, '✍️ Joining accepts this offer’s terms.',
+    ...(c ? [`⏳ ${day(c.endsAt)} · 👀 steward review`,
       ...(c.terms ? [`📜 ${c.terms}`] : [])] : [])];
 }
 

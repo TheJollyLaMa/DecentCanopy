@@ -217,6 +217,7 @@ test('inviter information reflects each offer’s reward and published terms', (
   assert.match(lines(second), /0\.004 ETH/);
   assert.match(lines(second), /Different offer terms/);
   assert.doesNotMatch(lines(second), /First offer terms|1\.25 USDC/);
+  assert.doesNotMatch(lines(second), /Joining accepts/);
 });
 
 test('invite links survive the session and round-trip through the URL', () => {
