@@ -30,7 +30,7 @@
     <link rel="apple-touch-icon" href="assets/decentcanopy-ens-favicon.png" />
     <link rel="stylesheet" href="styles/spiral.css" />
     <link rel="stylesheet" href="styles/decent-head.css" />
-    <link rel="stylesheet" href="styles/payroll.css" />
+    <link rel="stylesheet" href="styles/payroll.css?v=20261203-campaign-payroll" />
     <link rel="stylesheet" href="styles/participation.css" />
     <link rel="stylesheet" href="styles/onboarding.css" />
     <link rel="stylesheet" href="styles/creators.css" />
@@ -40,6 +40,12 @@
     <link rel="stylesheet" href="styles/canopy-pinners.css" />
     <link rel="stylesheet" href="styles/canopy-campaigns.css" />
     <link rel="stylesheet" href="styles/canopy-inviter.css" />
+    <script type="importmap">
+      {"imports":{
+        "./scripts/first-project-campaigns.mjs":"./scripts/first-project-campaigns.mjs?v=20261203-campaign-payroll",
+        "./scripts/canopy-campaigns.mjs":"./scripts/canopy-campaigns.mjs?v=20261203-campaign-payroll"
+      }}
+    </script>
   </head>
   <body>
     <header class="decent-head" aria-label="DecentCanopy header">
@@ -803,14 +809,6 @@
           <label><input type="checkbox" name="reviewed"> I reviewed this creator and their current signed public project.</label>
           <button type="submit" class="toolbar-btn" disabled>Verify current publication &amp; authorize minting</button>
         </form>
-        <h4>Steward reviews &amp; settlement <button type="button" class="fp-icon-btn" data-fp-info aria-controls="fp-info-settlement" aria-expanded="false" aria-label="How campaign settlement works">ⓘ</button></h4>
-        <ol id="fp-info-settlement" class="fp-info" hidden>
-          <li>👀 Review the participant and their mint/listing evidence first.</li>
-          <li>💵 Pay the base reward, then each Ξ ETH / 🕉 Ommm bonus separately from the Canopy campaign fund.</li>
-          <li>✦ Send the earned Supporter from admin inventory. This transfers an existing token; it does not mint one.</li>
-          <li>🔎 Pending? Check the exact Base receipt. Release only an unsent attempt after reviewing wallet history. Never resend an unresolved transfer.</li>
-        </ol>
-        <div data-campaign-claims></div>
       </section>
       <section id="canopy-campaign-admin" class="admin-section cc-admin" aria-labelledby="canopy-campaign-admin-title">
         <h3 id="canopy-campaign-admin-title">📌 🤝 Pinner &amp; referral campaigns <button type="button" class="fp-icon-btn" data-cc-info aria-controls="cc-admin-info" aria-expanded="false" aria-label="How pinner and referral campaigns work">ⓘ</button></h3>
@@ -830,8 +828,6 @@
         <div class="cc-funds" data-cc-funds></div>
         <p class="fp-status" data-cc-status role="status" aria-live="polite">⏳ Loading campaigns…</p>
         <div class="cc-cards" data-cc-offers></div>
-        <h4>🧾 Claims</h4>
-        <div class="cc-cards" data-cc-claims></div>
       </section>
       <details class="admin-section">
         <summary>Fund allocations &amp; reward deposits</summary>
@@ -873,8 +869,29 @@
         </nav>
         <p class="payroll-description">Pinners earn through campaigns funded from dcanopy-pinners; approve nodes in the Pinner Canopy. First Project uses its own allocation and campaign journal above; it remains inactive until separately configured, funded and published.</p>
       </details>
-      <details class="admin-section" open>
-        <summary>Payroll</summary>
+      <details id="canopy-campaign-payroll" class="admin-section" open>
+        <summary>💰 Payroll</summary>
+        <h3 id="canopy-campaign-payroll-title">Campaign payouts</h3>
+        <p class="payroll-description">Canopy campaigns only · 👀 Review → 💸 Pay on Base → ✦ gifts. Approval does not send a payment.</p>
+        <section id="canopy-pinner-payroll" class="cc-admin" aria-labelledby="canopy-pinner-payroll-title">
+          <h4 id="canopy-pinner-payroll-title">📌 🤝 Pinner &amp; referral rewards</h4>
+          <button type="button" class="toolbar-btn" data-cc-load data-cc-admin-only disabled>↻ Refresh claims</button>
+          <p data-cc-payroll-status class="fp-status" role="status" aria-live="polite"></p>
+          <div class="cc-cards" data-cc-claims></div>
+        </section>
+        <section id="first-project-payroll" aria-labelledby="first-project-payroll-title">
+          <h4 id="first-project-payroll-title">✦ First Project rewards <button type="button" class="fp-icon-btn" data-fp-info aria-controls="fp-info-settlement" aria-expanded="false" aria-label="How campaign settlement works">ⓘ</button></h4>
+          <ol id="fp-info-settlement" class="fp-info" hidden>
+            <li>👀 Review the participant and their mint/listing evidence first.</li>
+            <li>💵 Pay the base reward, then each Ξ ETH / 🕉 Ommm bonus separately from the Canopy campaign fund.</li>
+            <li>✦ Send the earned Supporter from admin inventory. This transfers an existing token; it does not mint one.</li>
+            <li>🔎 Pending? Check the exact Base receipt. Release only an unsent attempt after reviewing wallet history. Never resend an unresolved transfer.</li>
+          </ol>
+          <button type="button" class="toolbar-btn" data-campaign-refresh>↻ Refresh claims</button>
+          <p data-fp-payroll-status class="fp-status" role="status" aria-live="polite"></p>
+          <div data-campaign-claims></div>
+        </section>
+        <h3>Repository rewards</h3>
       <p class="payroll-description">
         Review queued USDC rewards and any preserved legacy ledger entries. An authorized Base wallet pays through the shared ArtFi Settlement Router;
         the GitHub workflow records only confirmed transactions in this repository ledger.
@@ -1122,11 +1139,11 @@
     <script src="scripts/spiral.js"></script>
     <script src="scripts/community-rewards-ui.js"></script>
     <script type="module" src="scripts/canopy-ipfs-ui.mjs"></script>
-    <script type="module" src="scripts/first-project-campaigns.mjs"></script>
+    <script type="module" src="scripts/first-project-campaigns.mjs?v=20261203-campaign-payroll"></script>
     <script type="module" src="scripts/canopy-dcal.mjs?v=20261203-combined-campaigns"></script>
     <script type="module" src="scripts/project-supporter-sales.mjs"></script>
     <script type="module" src="scripts/canopy-pinners.mjs?v=20261203-combined-campaigns"></script>
     <script type="module" src="scripts/canopy-fund-us.mjs"></script>
-    <script type="module" src="scripts/canopy-campaigns.mjs?v=20261203-combined-campaigns"></script>
+    <script type="module" src="scripts/canopy-campaigns.mjs?v=20261203-campaign-payroll"></script>
   </body>
 </html>

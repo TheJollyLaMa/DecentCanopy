@@ -288,3 +288,18 @@
     transition-duration: 0.01ms;
   }
 }
+.cc-payroll-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.1rem;
+  height: 1.1rem;
+  padding: 0 .2rem;
+  margin-left: .4rem;
+  border-radius: 999px;
+  background: #b07cff;
+  color: #12051f;
+  font: 700 .7rem/1 system-ui;
+}
+.cc-payroll-badge[hidden] { display: none; }
+#canopy-campaign-payroll > section { margin: 1.4rem 0 2rem; }
