@@ -9,6 +9,14 @@ import { canopyCampaigns, campaignPhase, referralInvite, referralProgress, ensNa
 const lower = value => String(value || '').toLowerCase();
 const short = wallet => `${wallet.slice(0, 6)}…${wallet.slice(-4)}`;
 const day = iso => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+const reward = c => rewardChips(c).map(chip => `${chip.icon} ${chip.label}`).join(' + ');
+
+export function inviterInfoLines(c) {
+  return [c ? `🤝 ${c.title}` : '🤝 Canopy referral', c ? `🎁 ${reward(c)} → 👽 your inviter` : '🎁 → 👽 your inviter',
+    '① 👽 → ✍️ free signature on Base', '② 🌱 publish → ⚸ approval', '③ ✦ mint your Supporter series',
+    ...(c ? [`⏳ ${day(c.endsAt)} · 👀 steward review`, '✍️ Joining accepts this offer’s terms.',
+      ...(c.terms ? [`📜 ${c.terms}`] : [])] : [])];
+}
 
 /** Referrers registered in the linked open Canopy referral offer; the link's own referrer comes first.
  * The viewer is left out unless `includeSelf` (a referrer previewing the card newcomers see). */
@@ -29,6 +37,10 @@ export function inviterCardMode(state, invite, viewer = '') {
   const { role } = referralProgress(state, invite.campaignId, viewer);
   if (role === 'referee') return 'path';
   return role === 'referrer' || (!!viewer && lower(viewer) === lower(invite.referrer)) ? 'preview' : 'ask';
+}
+
+export function canCloseInviter({ preview, loading, state, closed, choices, problem, walletAvailable }) {
+  return preview || (!loading && (!state || closed || !choices || !!problem || !walletAvailable));
 }
 
 /** The referee's path after joining: ① publish → ② steward approval → ③ mint → 🎁 the inviter earns. */
@@ -117,40 +129,37 @@ export function mountInviterCard({ doc = document, invite, campaigns }) {
       <button type="button" class="inviter-info" aria-label="How Canopy referrals work" aria-expanded="false" aria-controls="cc-inviter-about">ⓘ</button>
       <ol id="cc-inviter-about" class="inviter-info-text" hidden></ol>
       <div class="inviter-chips" role="radiogroup" aria-label="Who brought you here?"></div>
-      <div class="inviter-terms"><label><input type="checkbox" data-inviter-terms> 📜 I accept the terms</label></div>
+      <p class="inviter-consent">Joining accepts the offer terms · ⓘ</p>
+      <p class="inviter-intro" hidden>🌱 You’re in! Your next steps:</p>
       <ol class="inviter-path" aria-label="Your path" hidden></ol>
       <p class="inviter-status" role="status" aria-live="polite"></p>
       <div class="inviter-actions" data-view="ask">
-        <button type="button" class="inviter-skip">Not yet</button>
+        <button type="button" class="inviter-skip" hidden>Close</button>
         <button type="submit" class="inviter-confirm" disabled>👽 That’s them</button>
       </div>
       <div class="inviter-actions" data-view="path" hidden>
         <button type="button" class="inviter-skip" data-inviter-done>✓ Got it</button>
+        <button type="button" class="inviter-skip" data-inviter-tour>🐇 Explore Canopy</button>
         <button type="button" class="inviter-confirm" data-inviter-campaign>🎁 Campaign</button>
       </div>
     </form>`;
   const $ = selector => dialog.querySelector(selector);
-  const title = $('#cc-inviter-title'), about = $('#cc-inviter-about'), chipBox = $('.inviter-chips'), terms = $('.inviter-terms');
-  const termsBox = $('[data-inviter-terms]'), path = $('.inviter-path'), status = $('.inviter-status');
+  const title = $('#cc-inviter-title'), about = $('#cc-inviter-about'), chipBox = $('.inviter-chips');
+  const path = $('.inviter-path'), status = $('.inviter-status'), skip = $('[data-view="ask"] .inviter-skip');
   const confirm = $('[data-view="ask"] .inviter-confirm'), askActions = $('[data-view="ask"]'), pathActions = $('[data-view="path"]');
   const listeners = new AbortController();
   let view = '', preview = false, chosen = '', touched = false, busy = false, lastError = '', chipKey = null, pathKey = '', aboutKey = '';
-  let creatorIndex = null, loading = false;
+  let canCloseAsk = false;
+  let creatorIndex = null, creatorLoaded = false, loading = false;
   const creators = () => campaigns.creators();
   const label = wallet => referrerLabel(win, wallet, creators);
   const campaign = () => canopyCampaigns(campaigns.state()).find(c => c.id === invite.campaignId && c.template === 'supporter-referral') || null;
-  const reward = c => rewardChips(c).map(chip => `${chip.icon} ${chip.label}`).join(' + ');
 
   function renderAbout() {
-    const c = campaign();
-    const lines = [c ? `🤝 ${c.title}` : '🤝 Canopy referral', c ? `🎁 ${reward(c)} → 👽 your inviter` : '🎁 → 👽 your inviter',
-      '① 👽 → ✍️ free signature on Base', '② 🌱 publish → ⚸ approval', '③ ✦ mint your Supporter series',
-      ...(c ? [`⏳ ${day(c.endsAt)} · 👀 steward review`] : [])];
+    const lines = inviterInfoLines(campaign());
     if (aboutKey === lines.join('\n')) return;
     aboutKey = lines.join('\n');
     about.replaceChildren(...lines.map(line => Object.assign(doc.createElement('li'), { textContent: line })));
-    terms.querySelector('.pin-tip')?.remove();
-    if (c?.terms) terms.append(infoTip(doc, [`📜 ${c.terms}`], 'Campaign terms'));
   }
 
   function select(wallet, focus = false) {
@@ -196,10 +205,11 @@ export function mountInviterCard({ doc = document, invite, campaigns }) {
   function renderAsk() {
     const state = campaigns.state(), me = campaigns.viewer(), wallet = win.decentCanopyWallet, now = Date.now();
     renderChips(inviteChoices(state, invite, me, now, { includeSelf: preview }), preview ? me : '');
-    termsBox.disabled = preview;
-    askActions.querySelector('.inviter-skip').textContent = preview ? '✓ Close' : 'Not yet';
+    skip.textContent = preview ? '✓ Close' : 'Close referral';
     // The link's owner sees exactly what newcomers see, without a join button that would only refuse them.
     if (preview) {
+      canCloseAsk = true;
+      skip.hidden = false;
       const listed = [...chipBox.children].some(chip => chip.dataset.wallet === me);
       confirm.textContent = '👀 Preview';
       confirm.disabled = true;
@@ -212,6 +222,8 @@ export function mountInviterCard({ doc = document, invite, campaigns }) {
     const closed = !inv.campaign || campaignPhase(inv.campaign, now) !== 'open';
     const problem = !state ? (loading ? '⏳' : '⚠️ Campaign service unavailable · try again soon')
       : !target && chipBox.children.length && !closed ? '' : inv.problem;
+    canCloseAsk = canCloseInviter({ loading, state, closed, choices: chipBox.children.length, problem, walletAvailable: !!win.ethereum });
+    skip.hidden = !canCloseAsk;
     confirm.textContent = me ? '👽 That’s them' : wallet?.address ? '⛓️ Switch to Base' : '👛 Connect on Base';
     confirm.disabled = busy || !state || closed || (!!me && (!chosen || !!problem));
     status.textContent = busy ? '✍️ …' : lastError || problem;
@@ -240,7 +252,7 @@ export function mountInviterCard({ doc = document, invite, campaigns }) {
     const state = campaigns.state(), me = campaigns.viewer(), c = campaign();
     const published = !!creatorIndex?.creators?.some(entry => lower(entry.record?.wallet) === me && entry.record.projects?.length);
     const journey = inviteePath(state, invite.campaignId, me, published);
-    const key = JSON.stringify([me, journey.referrer, journey.steps, c?.id]);
+    const key = JSON.stringify([me, journey.referrer, journey.steps, journey.claim?.status, c?.id, creatorLoaded, !!creatorIndex]);
     if (key === pathKey) return;
     pathKey = key;
     const inviter = journey.referrer ? label(journey.referrer) : Promise.resolve(null);
@@ -259,7 +271,8 @@ export function mountInviterCard({ doc = document, invite, campaigns }) {
         [c ? `🎁 ${reward(c)} → 👽 your inviter` : '🎁 → 👽 your inviter', `👀 Steward review → 💸 from 🤝 ${c?.fund || 'dcanopy-referral'}`]),
     );
     if (focused >= 0) path.querySelectorAll('button')[focused]?.focus();
-    status.textContent = journey.claim?.status === 'rejected' ? '↩ Mint not accepted · ⓘ 🎁 Campaign' : '';
+    status.textContent = journey.claim?.status === 'rejected' ? '↩ Mint not accepted · ⓘ 🎁 Campaign'
+      : creatorLoaded && !creatorIndex ? '⚠️ Creator status unavailable · check 🌱 My creator' : '';
   }
 
   function render() {
@@ -270,7 +283,9 @@ export function mountInviterCard({ doc = document, invite, campaigns }) {
     const next = mode === 'path' ? 'path' : 'ask';
     const switched = next !== view;
     view = next;
-    terms.hidden = askActions.hidden = view !== 'ask';
+    askActions.hidden = view !== 'ask';
+    $('.inviter-consent').hidden = view !== 'ask';
+    $('.inviter-intro').hidden = view !== 'path';
     path.hidden = pathActions.hidden = view !== 'path';
     if (view !== 'ask') chipBox.hidden = true;
     renderAbout();
@@ -310,17 +325,23 @@ export function mountInviterCard({ doc = document, invite, campaigns }) {
     event.preventDefault();
     select(chips[(index + delta + chips.length) % chips.length].dataset.wallet, true);
   });
-  termsBox.addEventListener('change', () => { lastError = ''; render(); });
-  askActions.querySelector('.inviter-skip').addEventListener('click', () => finish());
+  skip.addEventListener('click', () => { if (!busy && canCloseAsk) finish(); });
   $('[data-inviter-done]').addEventListener('click', () => finish());
+  $('[data-inviter-tour]').addEventListener('click', () => {
+    if (!win.CanopyOnboarding?.openTour) { status.textContent = '🐇 Tour unavailable · try again later'; return; }
+    finish(true);
+    win.CanopyOnboarding.openTour();
+  });
   $('[data-inviter-campaign]').addEventListener('click', () => { finish(true); campaigns.openDialog(invite.campaignId); });
-  dialog.addEventListener('cancel', event => { event.preventDefault(); finish(); });
+  dialog.addEventListener('cancel', event => {
+    event.preventDefault();
+    if (!busy && (view === 'path' || canCloseAsk)) finish();
+  });
   $('form').addEventListener('submit', async event => {
     event.preventDefault();
     if (busy || preview) return;
     if (!campaigns.viewer()) { await connect(); return; }
     if (!chosen) return;
-    if (!termsBox.checked) { lastError = '📜 Tick the terms first'; render(); termsBox.focus(); return; }
     busy = true;
     lastError = '';
     render();
@@ -345,7 +366,7 @@ export function mountInviterCard({ doc = document, invite, campaigns }) {
   render();
   dialog.showModal();
   (view === 'path' ? path.querySelector('button') : chipBox.querySelector('[tabindex="0"]') || confirm)?.focus();
-  void creators().then(index => { creatorIndex = index; pathKey = ''; if (current === handle) render(); });
+  void creators().then(index => { creatorIndex = index; creatorLoaded = true; pathKey = ''; if (current === handle) render(); });
   if (loading) {
     void campaigns.refresh().catch(error => console.warn('[Canopy inviter]', error))
       .finally(() => { loading = false; if (current === handle) render(); });
