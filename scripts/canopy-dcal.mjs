@@ -4,7 +4,7 @@
 // js/radio-programming-calendar.mjs (c91c0fc, Apache-2.0; see scripts/vendor/busking/NOTICE).
 import { utcDate, addDays, calendarRange, intervalSegments, dayEvents, validInterval } from './vendor/busking/dcal-core.mjs';
 import { newYorkDayPeriod } from './vendor/busking/campaign-rules.mjs';
-import { canopyCampaignEntries } from './canopy-campaign-rules.mjs';
+import { canopyCampaignEntries, buskingCampaignEntries } from './canopy-campaign-rules.mjs?v=20261203-combined-campaigns';
 
 export const DCAL_SOURCE = 'data/community-calendar.json';
 export const DCAL_STORAGE_KEY = 'decentcanopy:dcal-admin-v1';
@@ -414,12 +414,12 @@ export function mountCanopyDcal(doc = document, { storage = globalThis.localStor
   const editorStatus = editorDialog.querySelector('[data-dcal-editor-status]');
   const clearLocalButton = adminDialog.querySelector('[data-dcal-clear-local]');
   const stored = readLocalEdits(storage);
-  let published = [], local = stored.entries, localError = stored.error, worker = [], canopyWorker = [], owner = null, loadError = '', skipped = [];
+  let published = [], local = stored.entries, localError = stored.error, worker = [], canopyWorker = [], buskingWorker = [], owner = null, loadError = '', skipped = [];
   let preset = 'first-project';
   const wallet = () => view.decentCanopyWallet;
   const isAdmin = () => isAdminWallet(wallet(), owner);
-  const adminEntries = () => [...mergeEntries(published, local), ...worker, ...canopyWorker];
-  const creatorEntries = () => [...publicEntries(published), ...publicEntries(worker), ...publicEntries(canopyWorker)];
+  const adminEntries = () => [...mergeEntries(published, local), ...worker, ...canopyWorker, ...buskingWorker];
+  const creatorEntries = () => [...publicEntries(published), ...publicEntries(worker), ...publicEntries(canopyWorker), ...publicEntries(buskingWorker)];
   const say = (message, el = adminStatus, tone = '') => { el.textContent = message; el.dataset.tone = tone; };
   const requireAdmin = () => { if (!isAdmin()) throw new Error('Connect the Canopy admin wallet on Base to schedule entries'); };
 
@@ -463,7 +463,7 @@ export function mountCanopyDcal(doc = document, { storage = globalThis.localStor
   const admin = mountCanopyCalendar(adminDialog.querySelector('[data-dcal-widget]'), {
     mode: 'admin', getEntries: adminEntries, now,
     onSelectDay: date => propose(date), onDropPreset: (date, chosen) => propose(date, chosen),
-    actions: (entry, portal) => portal?.kind === 'canopy-campaign' ? [entry.workerStatus === 'draft'
+    actions: (entry, portal) => entry.source === 'busking' ? [] : portal?.kind === 'canopy-campaign' ? [entry.workerStatus === 'draft'
       ? ['✏️ Edit · ▶ Activate', () => {
         view.dispatchEvent(new CustomEvent('decentcanopy:canopy-campaign-edit', { detail: { template: entry.template, campaignId: entry.campaignId } }));
       }]
@@ -611,6 +611,10 @@ export function mountCanopyDcal(doc = document, { storage = globalThis.localStor
   });
   view.addEventListener('decentcanopy:canopy-campaigns', event => {
     canopyWorker = canopyCampaignEntries(Array.isArray(event.detail) ? event.detail : []);
+    admin.render(); creator.render();
+  });
+  view.addEventListener('decentcanopy:busking-campaigns', event => {
+    buskingWorker = buskingCampaignEntries(Array.isArray(event.detail) ? event.detail : []);
     admin.render(); creator.render();
   });
   view.addEventListener('decentcanopy:dcal-notice', event => say(String(event.detail || ''), adminStatus, 'error'));

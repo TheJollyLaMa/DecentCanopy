@@ -5,6 +5,7 @@ import { buildPinnerCommandMessage, inspectLocalPinnerSetup, pinCommunityManifes
   PINNER_POLICY, pinPinnerOwnership, readLocalPinnerIdentity } from './vendor/busking/pinner-client.mjs';
 import { infoTip } from './vendor/busking/pinner-tip.mjs';
 import { formatFundUnits, readCanopyFunds, SETTLEMENT_ROUTER } from './canopy-funds.mjs';
+import { canopyCampaignEntries, buskingCampaignEntries } from './canopy-campaign-rules.mjs?v=20261203-combined-campaigns';
 
 export const CANOPY_MANIFEST_SCHEMA = 'decentcanopy/pin-manifest/v1';
 export const PINNER_PATH = '/api/canopy/pinners';
@@ -13,6 +14,9 @@ export const PINNER_GUIDE = 'https://github.com/TheJollyLaMa/DecentCanopy/blob/m
 export const BRANCHES_URL = 'data/pinning-branches.json';
 export const BREATHE_IMAGE = 'assets/Ens_Eth_Breathe.gif';
 export const PIN_LANES = 6;
+export const pinningCampaignEntries = (campaigns, now = Date.now()) =>
+  [...canopyCampaignEntries(campaigns), ...buskingCampaignEntries(campaigns)]
+    .filter(c => c.template === 'pinner' && c.workerStatus === 'published' && Date.parse(c.endUtc) > now);
 // Pinata serves Canopy's own fresh uploads; Filebase still holds older DecentMarket media nobody advertises on the DHT.
 export const CANOPY_CAR_GATEWAYS = Object.freeze(['https://gateway.pinata.cloud', 'https://ipfs.filebase.io']);
 const HEAVY_KINDS = new Set(['site', 'project-site', 'agency-site', 'code-archive', 'dnft-media', 'audio', 'album']);
@@ -193,7 +197,7 @@ export function mountCanopyPinners({ dialog, doc = document, fetchImpl = fetch }
   const root = dialog.querySelector('[data-pinners-body]');
   const win = doc.defaultView;
   let config, state, manifest, funds, creators, registry, branches = [], branchStates = {}, selected = 'canopy', branch = 'decentcanopy',
-    wanted = '', busy = false, line, diagnostics, pinRun = null, loading = null;
+    wanted = '', busy = false, line, diagnostics, pinRun = null, loading = null, campaigns = null, campaignsError = '';
   const el = (tag, text, className = '') => {
     const node = doc.createElement(tag);
     if (text !== undefined) node.textContent = text;
@@ -780,6 +784,18 @@ export function mountCanopyPinners({ dialog, doc = document, fetchImpl = fetch }
     if (!state.ready || state.rewardStatus !== 'active') root.append(el('p', state.lastError || 'Checks are restoring; joining reopens shortly.', 'cp-muted is-error'));
     const web = canopyWeb(manifest, branches);
     root.append(constellation(web), branchPicker());
+    const offers = el('section', undefined, 'cp-card');
+    offers.append(el('h3', '📌 Pinning campaigns'));
+    for (const campaign of pinningCampaignEntries(campaigns || [])) {
+      const link = el('a', campaign.source === 'busking' ? campaign.title : `${campaign.title} · DecentCanopy`);
+      link.href = campaign.source === 'busking' ? campaign.link : `?canopyCampaign=${encodeURIComponent(campaign.campaignId)}`;
+      const row = el('p');
+      row.append(link);
+      offers.append(row);
+    }
+    if (campaignsError) offers.append(el('p', `Campaigns unavailable: ${campaignsError}`, 'cp-muted is-error'));
+    else if (offers.childElementCount === 1) offers.append(el('p', campaigns ? 'No open pinning campaigns.' : 'Loading pinning campaigns…', 'cp-muted'));
+    root.append(offers);
     const card = detailCard(web);
     if (card) root.append(card);
     const target = branchById(branch);
@@ -809,6 +825,16 @@ export function mountCanopyPinners({ dialog, doc = document, fetchImpl = fetch }
         state = nextState; manifest = validateCanopyManifest(nextManifest); creators = index; registry = nextRegistry;
         branches = pinningBranches(registry, manifest);
         choose(wanted);
+        render();
+        try {
+          const promotions = await json(`${service()}/api/promotions`, { cache: 'no-store', signal: AbortSignal.timeout(20000) });
+          if (!Array.isArray(promotions.campaigns)) throw new Error('Invalid campaign response');
+          campaigns = promotions.campaigns;
+          campaignsError = '';
+        } catch (error) {
+          campaigns = [];
+          campaignsError = error.message;
+        }
         render();
         // Other branches' public pinner states are best-effort; the Canopy map renders without them.
         for (const item of branches.filter(entry => entry.program === 'live' && entry.stateUrl && entry.id !== 'decentcanopy')) {

@@ -498,6 +498,7 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
     renderAdmin();
     hydrateTips(admin);
     win.dispatchEvent(new win.CustomEvent('decentcanopy:canopy-campaigns', { detail: canopyCampaigns(state) }));
+    win.dispatchEvent(new win.CustomEvent('decentcanopy:busking-campaigns', { detail: state?.campaigns || [] }));
   }
 
   async function pay(claim) {
@@ -687,7 +688,11 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
   try {
     await refresh();
     if (adminStatus.textContent.startsWith('⏳')) adminStatus.textContent = '';
-  } catch (error) { notice(error.message); console.warn('[Canopy campaigns]', error); }
+  } catch (error) {
+    notice(error.message);
+    win.dispatchEvent(new win.CustomEvent('decentcanopy:dcal-notice', { detail: `Campaigns unavailable: ${error.message}` }));
+    console.warn('[Canopy campaigns]', error);
+  }
   const resolved = await resolving, invite = linkedInvite ? resolved : null;
   if (!linkedInvite && resolved?.referrer) render();
   const linked = params.get('canopyCampaign');

@@ -36,6 +36,12 @@ No direct token-transfer fallback or unlimited approval is used. An existing suf
 
 ## First Project campaign rewards
 
+Canopy's public and admin calendars also display DecentBusking campaigns as
+read-only entries, labeled **DecentBusking**. Their links open the originating
+app; participation, signatures and payouts stay there. The pinner map lists
+open pinning campaigns from both apps. DecentBusking's own calendars remain
+DecentBusking-only.
+
 The primary First Project offer remains fixed at twelve reviewed awards of 5 USDC each (60 USDC total). Optional ETH/Ommm bonuses are per participant and reserve the amount multiplied by all twelve possible awards; deposit each asset's full budget into `decentcanopy-promotionals` before publication. Ommm rewards require shared Ommm v1 to be approved on the router. Optional Supporter gifts require twelve available ERC-1155 copies in the admin wallet before publication; delivery remains manual after review. Drafting a campaign neither funds nor publishes it.
 
 ### Reviewed reward settlement
