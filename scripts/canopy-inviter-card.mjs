@@ -129,7 +129,6 @@ export function mountInviterCard({ doc = document, invite, campaigns }) {
       <button type="button" class="inviter-info" aria-label="How Canopy referrals work" aria-expanded="false" aria-controls="cc-inviter-about">ⓘ</button>
       <ol id="cc-inviter-about" class="inviter-info-text" hidden></ol>
       <div class="inviter-chips" role="radiogroup" aria-label="Who brought you here?"></div>
-      <p class="inviter-consent">Joining accepts the offer terms · ⓘ</p>
       <p class="inviter-intro" hidden>🌱 You’re in! Your next steps:</p>
       <ol class="inviter-path" aria-label="Your path" hidden></ol>
       <p class="inviter-status" role="status" aria-live="polite"></p>
@@ -284,7 +283,6 @@ export function mountInviterCard({ doc = document, invite, campaigns }) {
     const switched = next !== view;
     view = next;
     askActions.hidden = view !== 'ask';
-    $('.inviter-consent').hidden = view !== 'ask';
     $('.inviter-intro').hidden = view !== 'path';
     path.hidden = pathActions.hidden = view !== 'path';
     if (view !== 'ask') chipBox.hidden = true;

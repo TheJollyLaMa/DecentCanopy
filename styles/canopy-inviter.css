@@ -117,7 +117,7 @@ dialog.inviter-prompt {
 .inviter-avatar.is-small { width: 24px; height: 24px; font-size: .8rem; }
 .inviter-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .inviter-chip-name { max-width: 80px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .72rem; opacity: .85; }
-.inviter-consent, .inviter-intro { margin: 0; text-align: center; font-size: .78rem; color: #cfe3cf; }
+.inviter-intro { margin: 0; text-align: center; font-size: .78rem; color: #cfe3cf; }
 .inviter-status { min-height: 1em; max-width: 100%; margin: 0; font-size: .78rem; color: #f2d17b; text-align: center; overflow-wrap: anywhere; }
 .inviter-status:empty { min-height: 0; margin-top: -14px; }
 .inviter-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
