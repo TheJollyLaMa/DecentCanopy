@@ -2,10 +2,22 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { branchPinners, canopyWeb, dayStanding, imageSources, networkSummary, pinInLanes, pinnerHealth, pinningBranches, pinOrder, serviceBase,
-  validateCanopyManifest, validatePinnerState } from '../scripts/canopy-pinners.mjs';
+  validateCanopyManifest, validatePinnerState, pinningCampaignEntries } from '../scripts/canopy-pinners.mjs';
+import { CANOPY_CAMPAIGN_KINDS } from '../scripts/canopy-campaign-rules.mjs';
 import { pinCommunityManifest, PINNER_POLICY } from '../scripts/vendor/busking/pinner-client.mjs';
 
 const NOW = Date.parse('2026-06-10T12:00:00Z');
+
+test('the pinner map lists open pinning campaigns from both apps, not referrals or drafts', () => {
+  const busking = { id: 'busking', title: 'Pin music', template: 'pinner', status: 'published',
+    startsAt: '2026-06-09T05:00:00Z', endsAt: '2026-06-23T05:00:00Z' };
+  const kind = CANOPY_CAMPAIGN_KINDS.pinner;
+  const canopy = { ...busking, id: 'canopy', title: 'Pin Canopy', application: 'decentcanopy',
+    qualificationVersion: kind.version, fund: kind.fund, asset: 'eth', rewardUnits: '1000', maxAwards: 2, qualifyingDays: 10 };
+  const entries = pinningCampaignEntries([busking, canopy, { ...busking, id: 'draft', status: 'draft' },
+    { ...busking, id: 'referral', template: 'musician-referral' }, { ...busking, id: 'ended', endsAt: '2026-06-10T05:00:00Z' }], NOW);
+  assert.deepEqual(entries.map(c => c.campaignId), ['canopy', 'busking']);
+});
 const cid = index => `bafkrei${[...index.toString(32)].map(digit => 'abcdefghijklmnopqrstuvwxyz234567'[parseInt(digit, 32)]).join('').padStart(52, 'a')}`;
 const pinner = (overrides = {}) => ({ wallet: '0x2222222222222222222222222222222222222222', peerId: '12D3KooWexample', status: 'active',
   successfulChecks: 20, failedChecks: 0, lastVerifiedAt: new Date(NOW - 3600000).toISOString(), lastCheck: { ok: true }, ...overrides });

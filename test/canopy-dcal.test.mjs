@@ -6,11 +6,24 @@ import {
   DCAL_STORAGE_KEY, normalizeEntry, parseCalendarDocument, readLocalEdits, mergeEntries, publicEntries, exportCalendar,
   workerCampaignEntries, entryDetails, entryPortal, presetEntry, isAdminWallet, SIGNED_PRESETS, signedPresetStart,
 } from '../scripts/canopy-dcal.mjs';
-import { canopyCampaignEntries } from '../scripts/canopy-campaign-rules.mjs';
+import { canopyCampaignEntries, buskingCampaignEntries } from '../scripts/canopy-campaign-rules.mjs';
 
 const seed = JSON.parse(fs.readFileSync(new URL('../data/community-calendar.json', import.meta.url)));
 const OWNER = '0x807061DF657A7697c04045dA7d16D941861cAABc';
 const memory = (value = null) => ({ value, getItem() { return this.value; }, setItem(k, v) { this.value = v; }, removeItem() { this.value = null; } });
+
+test('Busking campaign projections coexist with Canopy without moving their actions into Canopy', () => {
+  const campaign = { id: 'referral', title: 'Bring musicians', template: 'musician-referral', status: 'published',
+    startsAt: '2026-12-01T05:00:00Z', endsAt: '2026-12-15T05:00:00Z' };
+  const entries = buskingCampaignEntries([campaign, { ...campaign, id: 'pins', template: 'pinner', application: 'decentbusking' },
+    { ...campaign, id: 'canopy', application: 'decentcanopy' }, { ...campaign, id: 'archived', status: 'archived' },
+    { ...campaign, id: 'draft', status: 'draft' }]);
+  assert.deepEqual(entries.map(c => c.id), ['busking:referral', 'busking:pins', 'busking:draft']);
+  assert.deepEqual(publicEntries(entries).map(c => c.id), ['busking:referral', 'busking:pins']);
+  assert.deepEqual(entryPortal(entries[0]), { kind: 'link', href: 'https://thejollylama.github.io/DecentBusking/?promotion=referral' });
+  assert.deepEqual(entryPortal(entries[1]), { kind: 'link', href: 'https://thejollylama.github.io/DecentBusking/?pinning=1' });
+  assert.match(entries[0].title, /DecentBusking/);
+});
 
 test('seeded First Project and DLang voice week are public tentative entries', () => {
   const { entries, skipped } = parseCalendarDocument(seed);

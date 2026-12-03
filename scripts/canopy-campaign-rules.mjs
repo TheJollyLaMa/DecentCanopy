@@ -189,6 +189,20 @@ export function campaignMoney(units, assetId) {
 }
 
 // Signed worker campaigns as read-only DCal entries with their icon, detail lines and award progress.
+export function buskingCampaignEntries(campaigns = []) {
+  const statuses = { draft: 'draft', published: 'published', paused: 'tentative', closed: 'published' };
+  return campaigns.filter(c => (!c.application || c.application === 'decentbusking') && statuses[c.status] &&
+    c.id && c.title && Date.parse(c.startsAt) < Date.parse(c.endsAt)).map(c => {
+    const url = new URL('https://thejollylama.github.io/DecentBusking/');
+    url.searchParams.set(c.template === 'pinner' ? 'pinning' : 'promotion', c.template === 'pinner' ? '1' : c.id);
+    return { id: `busking:${c.id}`, campaignId: c.id, kind: 'campaign', template: c.template,
+      icon: c.template === 'pinner' ? '📌' : '🎸', source: 'busking',
+      title: `${c.title} · DecentBusking`, status: statuses[c.status], workerStatus: c.status,
+      startUtc: c.startsAt, endUtc: c.endsAt, claimDeadlineUtc: c.claimDeadline, link: url.href,
+      details: ['DecentBusking campaign · participation, rewards and payments stay in DecentBusking.'] };
+  });
+}
+
 export function canopyCampaignEntries(campaigns = []) {
   const map = { draft: 'draft', published: 'published', paused: 'tentative', closed: 'published' };
   return campaigns.filter(c => isCanopyCampaign(c) && map[c.status] &&
