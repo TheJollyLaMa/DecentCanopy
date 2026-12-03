@@ -100,6 +100,9 @@ export function rememberInvite(storage, search) {
   if (invite) try { storage.setItem(INVITE_KEY, JSON.stringify({ canopyReferral: invite.campaignId, ref: invite.referrer || invite.referrerName || '' })); } catch {}
   return invite;
 }
+export function landingInvite(linkedInvite, resolvedInvite, params) {
+  return linkedInvite || (!params.get('canopyCampaign') && !params.get('mintTxHash')) ? resolvedInvite : null;
+}
 // An ENS invite (`ref=name.eth`) is swapped for the wallet it resolves to; joins and the worker only see wallets.
 export async function resolveInvite(storage, invite, resolveName) {
   if (!invite?.referrerName || invite.referrer) return invite;
@@ -210,7 +213,7 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
     return state;
   }
   const fresh = async input => { await refresh(); return command(input); };
-  // The signed join shared by the campaign cards and the inviter card; the caller has shown and ticked the terms.
+  // The signed join records the campaign terms version; callers show the terms before joining.
   async function join(campaignId, referrer = '') {
     const campaign = canopyCampaigns(state).find(c => c.id === campaignId);
     if (!campaign) throw new Error('Campaign not found; ↻ refresh');
@@ -703,7 +706,8 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
     win.dispatchEvent(new win.CustomEvent('decentcanopy:dcal-notice', { detail: `Campaigns unavailable: ${error.message}` }));
     console.warn('[Canopy campaigns]', error);
   }
-  const resolved = await resolving, invite = linkedInvite ? resolved : null;
+  const resolved = await resolving;
+  const invite = landingInvite(linkedInvite, resolved, params);
   if (!linkedInvite && resolved?.referrer) render();
   const linked = params.get('canopyCampaign');
   if (invite) void showInviterCard(invite);

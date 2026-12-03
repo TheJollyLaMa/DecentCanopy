@@ -7,9 +7,9 @@ import {
 import { heldSupporters, savedDraftId } from '../scripts/canopy-campaign-editor.mjs';
 import {
   campaignPhase, claimsOpen, canopyCampaigns, referralProgress, referralInvite, pinnerProgress, claimEvidence,
-  storedInvite, rememberInvite, resolveInvite, INVITE_KEY,
+  storedInvite, rememberInvite, resolveInvite, landingInvite, INVITE_KEY,
 } from '../scripts/canopy-campaigns.mjs';
-import { inviteChoices, inviterCardMode, inviteePath } from '../scripts/canopy-inviter-card.mjs';
+import { inviteChoices, inviterCardMode, inviteePath, canCloseInviter, inviterInfoLines } from '../scripts/canopy-inviter-card.mjs';
 import { canopyPayrollClaims, canopyPayrollActions } from '../scripts/campaign-payroll.mjs';
 
 const A = '0x' + 'a1'.repeat(20), B = '0x' + 'b2'.repeat(20), C = '0x' + 'c3'.repeat(20), D = '0x' + 'd4'.repeat(20);
@@ -198,6 +198,27 @@ test('inviter card asks newcomers, shows referees their path and lets referrers 
   assert.equal(states(true, 'rejected'), 'publish:done approve:waiting mint:current earn:todo', 'a rejected mint can be resubmitted');
 });
 
+test('inviter selection persists unless the offer cannot be used or it is a preview', () => {
+  const ready = { state: {}, loading: false, closed: false, choices: 1, problem: '', walletAvailable: true };
+  assert.equal(canCloseInviter(ready), false);
+  assert.equal(canCloseInviter({ ...ready, loading: true, state: null }), false);
+  for (const change of [{ preview: true }, { state: null }, { closed: true }, { choices: 0 },
+    { problem: 'Already joined' }, { walletAvailable: false }]) {
+    assert.equal(canCloseInviter({ ...ready, ...change }), true);
+  }
+});
+
+test('inviter information reflects each offer’s reward and published terms', () => {
+  const first = offer('supporter-referral', { asset: 'usdc', rewardUnits: '1250000', terms: 'First offer terms' });
+  const second = offer('supporter-referral', { asset: 'eth', rewardUnits: '4000000000000000', terms: 'Different offer terms' });
+  const lines = c => inviterInfoLines(c).join('\n');
+  assert.match(lines(first), /1\.25 USDC/);
+  assert.match(lines(first), /First offer terms/);
+  assert.match(lines(second), /0\.004 ETH/);
+  assert.match(lines(second), /Different offer terms/);
+  assert.doesNotMatch(lines(second), /First offer terms|1\.25 USDC/);
+});
+
 test('invite links survive the session and round-trip through the URL', () => {
   const link = referralLink('supporter-referral-1', A, 'https://thejollylama.github.io/DecentCanopy/?x=1#map');
   assert.equal(link, `https://thejollylama.github.io/DecentCanopy/?canopyReferral=supporter-referral-1&ref=${A}`);
@@ -208,6 +229,15 @@ test('invite links survive the session and round-trip through the URL', () => {
   assert.equal(parseReferralParams('?canopyReferral=bad id'), null);
   storage.setItem(INVITE_KEY, '{broken');
   assert.equal(storedInvite(storage), null);
+});
+
+test('a pending referral resumes without overriding explicit campaign or mint links', () => {
+  const invite = { campaignId: 'ref', referrer: A };
+  assert.equal(landingInvite(null, invite, new URLSearchParams()), invite);
+  assert.equal(landingInvite(null, invite, new URLSearchParams('canopyCampaign=other')), null);
+  assert.equal(landingInvite(null, invite, new URLSearchParams('mintTxHash=abc')), null);
+  assert.equal(landingInvite(invite, invite, new URLSearchParams('canopyCampaign=other')), invite);
+  assert.equal(landingInvite(null, null, new URLSearchParams()), null);
 });
 
 test('ENS invite links resolve to the inviter wallet before anyone joins', async () => {
