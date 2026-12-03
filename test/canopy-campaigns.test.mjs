@@ -10,6 +10,7 @@ import {
   storedInvite, rememberInvite, resolveInvite, INVITE_KEY,
 } from '../scripts/canopy-campaigns.mjs';
 import { inviteChoices, inviterCardMode, inviteePath } from '../scripts/canopy-inviter-card.mjs';
+import { canopyPayrollClaims, canopyPayrollActions } from '../scripts/campaign-payroll.mjs';
 
 const A = '0x' + 'a1'.repeat(20), B = '0x' + 'b2'.repeat(20), C = '0x' + 'c3'.repeat(20), D = '0x' + 'd4'.repeat(20);
 const TX = '0x' + 'ef'.repeat(32);
@@ -23,6 +24,23 @@ const offer = (template, over = {}) => ({ id: `${template}-1`, application: 'dec
   fund: template === 'pinner' ? 'dcanopy-pinners' : 'dcanopy-referral', title: template, asset: 'eth', rewardUnits: '30000000000000',
   maxAwards: 2, remainingAwards: 2, qualifyingDays: 3, version: 'terms-v1',
   startsAt: '2026-11-02T05:00:00.000Z', endsAt: '2026-11-20T05:00:00.000Z', claimDeadline: '2026-11-27T05:00:00.000Z', ...over });
+
+test('Canopy Payroll selects its own claims, preserves approvals and follows unresolved bonuses after base payment', () => {
+  const pinner = offer('pinner', { supporterRewards: [], extraRewards: [{ asset: 'usdc', rewardUnits: '50000' }],
+    bonusAwards: [{ id: 'usdc-p1', kind: 'pinner-bonus', claimId: 'p1', wallet: A, asset: 'usdc', amountUnits: '50000', status: 'approved' }] });
+  const first = { ...offer('pinner', { id: 'fp' }), template: 'first-project', qualificationVersion: 'canopy-first-project-v1', fund: 'decentcanopy-promotionals' };
+  const state = { campaigns: [pinner, first, { ...pinner, id: 'busk', application: undefined }, { ...pinner, id: 'wrong', fund: 'dbusk-pinners' }],
+    claims: [{ id: 'p1', campaignId: pinner.id, application: 'decentcanopy', wallet: A, status: 'approved' },
+      { id: 'f1', campaignId: first.id, application: 'decentcanopy', wallet: B, status: 'submitted' },
+      { id: 'b1', campaignId: 'busk', wallet: A, status: 'submitted' },
+      { id: 'w1', campaignId: 'wrong', application: 'decentcanopy', wallet: A, status: 'approved' }] };
+  assert.deepEqual(canopyPayrollClaims(state).map(({ claim }) => claim.id), ['p1', 'f1']);
+  assert.deepEqual(canopyPayrollActions(state).map(({ claim }) => claim.id), ['p1', 'f1']);
+  state.claims[0].status = 'paid';
+  assert.equal(canopyPayrollActions(state).length, 2, 'base payment does not hide an owed bonus');
+  pinner.bonusAwards[0].status = 'paid';
+  assert.deepEqual(canopyPayrollActions(state).map(({ claim }) => claim.id), ['f1']);
+});
 
 test('pinner and referral payloads carry the Canopy fund, worker version and generated terms', () => {
   const pinner = canopyCampaignPayload(pinnerValues({ extras: { ommm: '1000000000000000000', usdc: '50000' } }));

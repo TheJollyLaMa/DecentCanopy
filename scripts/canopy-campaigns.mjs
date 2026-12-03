@@ -10,6 +10,7 @@ import { CANOPY_CAMPAIGN_KINDS, CAMPAIGN_ASSETS, isCanopyCampaign, referralLink,
   claimPaymentReference, campaignMoney, isEnsName } from './canopy-campaign-rules.mjs';
 import { openCanopyCampaignEditor } from './canopy-campaign-editor.mjs';
 import { BASE_RPC, FUND_ASSET_ORDER, readCanopyFunds, formatFundUnits } from './canopy-funds.mjs';
+import { renderCampaignPayrollTrail } from './campaign-payroll.mjs';
 
 export const INVITE_KEY = 'decentcanopy:canopy-referral';
 export const PHASES = Object.freeze({ draft: '📝 Draft', upcoming: '🌅 Opens soon', open: '🟢 Open', paused: '⏸ Paused',
@@ -143,8 +144,10 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
   let state, config, settings, owner, busy = false, announcing = false;
   let creatorIndex = null, funds = null, fundsError = '', fundProvider = null, focusId = '', pendingMint = null, bannerFor = '';
   const externalBusy = new Set();
+  const payroll = doc.getElementById('canopy-pinner-payroll');
   const adminStatus = admin.querySelector('[data-cc-status]'), status = dialog.querySelector('[data-cc-status]');
-  const notice = message => { adminStatus.textContent = status.textContent = message; };
+  const payrollStatus = payroll.querySelector('[data-cc-payroll-status]');
+  const notice = message => { adminStatus.textContent = status.textContent = payrollStatus.textContent = message; };
   const json = async url => {
     const response = await win.fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(20000) });
     if (!response.ok) throw new Error(`Campaign source unavailable (HTTP ${response.status})`);
@@ -224,11 +227,11 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
     if (busy || externalBusy.size) throw new Error('Wait for the current campaign, funding or payroll step to finish');
     busy = true;
     announce(true);
-    for (const root of [admin, dialog]) { root.setAttribute('aria-busy', 'true'); root.inert = true; }
+    for (const root of [admin, dialog, payroll]) { root.setAttribute('aria-busy', 'true'); root.inert = true; }
     try { return await fn(); }
     finally {
       busy = false;
-      for (const root of [admin, dialog]) { root.removeAttribute('aria-busy'); root.inert = false; }
+      for (const root of [admin, dialog, payroll]) { root.removeAttribute('aria-busy'); root.inert = false; }
       announce(false);
     }
   }
@@ -445,7 +448,7 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
   const payKey = claim => `decentcanopy:campaign-payment:${claim.id}`;
   function renderAdmin() {
     const isOwner = isAdmin(), now = Date.now();
-    admin.querySelectorAll('[data-cc-admin-only]').forEach(el => { el.disabled = !isOwner; });
+    for (const root of [admin, payroll]) root.querySelectorAll('[data-cc-admin-only]').forEach(el => { el.disabled = !isOwner; });
     admin.querySelector('[data-cc-funds]').innerHTML = fundChips(['dcanopy-pinners', 'dcanopy-referral']);
     const order = ['draft', 'published', 'paused', 'closed', 'archived'];
     const offers = canopyCampaigns(state).sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status) || Date.parse(b.startsAt) - Date.parse(a.startsAt));
@@ -465,13 +468,14 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
     const ids = new Set(offers.map(c => c.id));
     const claims = (state?.claims || []).filter(c => c.application === 'decentcanopy' && ids.has(c.campaignId))
       .sort((a, b) => String(b.updatedAt || b.createdAt || '').localeCompare(String(a.updatedAt || a.createdAt || '')));
-    admin.querySelector('[data-cc-claims]').innerHTML = claims.map(claim => {
+    payroll.querySelector('[data-cc-claims]').innerHTML = claims.map(claim => {
       const campaign = offers.find(c => c.id === claim.campaignId), kind = CANOPY_CAMPAIGN_KINDS[campaign.template];
       const reviewable = ['submitted', 'needs-evidence'].includes(claim.status), journaled = !!win.localStorage.getItem(payKey(claim));
       const panelId = `cc-pay-${encodeURIComponent(claim.id)}`, open = claim.status === 'payment-pending' || journaled;
       return `<article class="cc-claim" data-claim="${esc(claim.id)}">
         <header class="cc-card-head"><span class="cc-kind" aria-hidden="true">${kind.icon}</span>${person(claim.wallet)}${claimBadge(claim)}
           <span class="cc-amount">${esc(campaignMoney(claim.amountUnits, campaign.asset))}</span></header>
+        <p class="cc-meta">${esc(campaign.title)} · 🏦 ${esc(campaign.fund)}</p>
         <ul class="cc-evidence">${claimEvidence(claim).map(line => `<li><span aria-hidden="true">${line.icon}</span> ${line.href
           ? `<a href="${esc(line.href)}" target="_blank" rel="noopener noreferrer">${esc(line.text)} ↗</a>` : esc(line.text)}</li>`).join('')}</ul>
         ${reviewable ? `<div class="cc-row"><label class="fp-compact">📝<span class="sr-only">Review reason</span><input data-review-reason maxlength="2000" placeholder="review note"></label>
@@ -491,12 +495,14 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
         ${TX.test(claim.txHash || '') && claim.status === 'paid' ? `<p class="cc-meta"><a href="https://basescan.org/tx/${esc(claim.txHash)}" target="_blank" rel="noopener noreferrer">💸 Paid ↗</a></p>` : ''}
         ${rewardRows(claim, isOwner)}
       </article>`;
-    }).join('');
+    }).join('') || '<p class="fp-muted">🌱 No Canopy pinner or referral claims yet.</p>';
   }
   function render() {
     renderDialog();
     renderAdmin();
     hydrateTips(admin);
+    hydrateTips(payroll);
+    renderCampaignPayrollTrail(doc, state, isAdmin());
     win.dispatchEvent(new win.CustomEvent('decentcanopy:canopy-campaigns', { detail: canopyCampaigns(state) }));
     win.dispatchEvent(new win.CustomEvent('decentcanopy:busking-campaigns', { detail: state?.campaigns || [] }));
   }
@@ -508,12 +514,12 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
     if (lower(w.address) !== lower(owner)) throw new Error('Connect the registered admin wallet on Base');
     const amount = campaignMoney(claim.amountUnits, campaign.asset);
     if (!win.confirm(`Pay ${amount} from ${campaign.fund} to ${claim.wallet}?\nRecipient enablement (if needed) and the payout are separate wallet confirmations.`)) return;
-    if (!await enableFirstProjectRecipient({ w, settings, routerAbi: ROUTER_ABI, recipient: claim.wallet, status: adminStatus, confirmAction: win.confirm.bind(win) })) return;
+    if (!await enableFirstProjectRecipient({ w, settings, routerAbi: ROUTER_ABI, recipient: claim.wallet, status: payrollStatus, confirmAction: win.confirm.bind(win) })) return;
     let reconciled;
     await routerPayout({ w, routerAddress: settings.routerAddress, routerAbi: ROUTER_ABI, fund: campaign.fund,
       asset: CAMPAIGN_ASSETS[campaign.asset], recipientWallet: claim.wallet, amountUnits: claim.amountUnits,
       reference: claimPaymentReference(claim), repository: 'TheJollyLaMa/DecentCanopy',
-      key: payKey(claim), storage: win.localStorage, status: adminStatus,
+      key: payKey(claim), storage: win.localStorage, status: payrollStatus,
       prepare: () => command({ action: 'prepare-payment', claimId: claim.id }),
       confirmationTimeout: 120000,
       reconcile: async txHash => {
@@ -524,7 +530,7 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
       isPaid: result => result.claims.find(c => c.id === claim.id)?.status === 'paid' });
   }
 
-  admin.addEventListener('click', event => {
+  for (const root of [admin, payroll]) root.addEventListener('click', event => {
     const button = event.target.closest('button');
     if (!button || button.disabled) return;
     if (button.dataset.ccNew) {
@@ -555,7 +561,7 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
       if (!item) throw new Error('Reward not found; refresh the campaign');
       const w = await wallet();
       const options = { state, item, w, owner, settings, routerAbi: ROUTER_ABI, command, storage: win.localStorage,
-        status: adminStatus, confirmAction: win.confirm.bind(win), txHash: row.querySelector('[data-reward-hash]')?.value || '',
+        status: payrollStatus, confirmAction: win.confirm.bind(win), txHash: row.querySelector('[data-reward-hash]')?.value || '',
         reason: row.querySelector('[data-reward-reason]')?.value || '',
         confirmNoBroadcast: row.querySelector('[data-reward-no-broadcast]')?.checked === true };
       try {
@@ -620,7 +626,7 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
       notice('🧾 Mint submitted · a steward reviews it before payment.');
     });
   });
-  for (const root of [admin, dialog]) root.addEventListener('click', event => {
+  for (const root of [admin, dialog, payroll]) root.addEventListener('click', event => {
     const info = event.target.closest('[data-cc-info]');
     const panel = info && doc.getElementById(info.getAttribute('aria-controls'));
     if (!panel) return;
@@ -667,6 +673,10 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
     render();
   });
   win.addEventListener('decentcanopy:funds-changed', () => { void loadFunds(); });
+  win.addEventListener('decentcanopy:admin-open', () => {
+    if (busy || externalBusy.size) return;
+    void refresh().catch(error => { notice(error.message); console.error('[Canopy campaign Payroll]', error); });
+  });
   // Invite links open the "Who brought you here?" card instead of this dialog; it falls back here if the card cannot load.
   async function showInviterCard(invite) {
     try {

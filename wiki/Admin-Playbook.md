@@ -36,6 +36,20 @@ No direct token-transfer fallback or unlimited approval is used. An existing suf
 
 ## First Project campaign rewards
 
+Open the **admin trees → Payroll → Campaign payouts** for Canopy pinner,
+Supporter-referral and First Project claims. Opening the workspace refreshes
+the public claim state without asking for a signature. Purple badges lead from
+the admin trees through Payroll to the claim needing attention. Campaign editors
+remain above Payroll; repository-development rewards remain a separate subsection.
+
+Review the evidence, enter a review note and confirm the participant check, then
+**Approve**. Approval only reserves the reward: use **Pay** next, confirm any
+recipient enablement and the Base payout, then settle each bonus or Supporter
+gift. Pending transfers offer receipt reconciliation and an audited unsent-attempt
+release; never send a second payment to clear a pending status. Existing approvals,
+work references and transaction journals are reused, not recreated. Busking's
+Payroll does not manage these campaigns, even though both apps share a worker.
+
 Canopy's public and admin calendars also display DecentBusking campaigns as
 read-only entries, labeled **DecentBusking**. Their links open the originating
 app; participation, signatures and payouts stay there. The pinner map lists

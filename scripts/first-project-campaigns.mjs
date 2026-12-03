@@ -1,6 +1,7 @@
 import { routerPayout } from './vendor/busking/promotion-payout.mjs';
 import { creatorProjectId } from './published-creator.mjs';
 import { approveReviewedProject, matchingApprovalDeployment, readyApprovalMinter } from './first-project-approval.mjs';
+import { renderCampaignPayrollTrail } from './campaign-payroll.mjs';
 import { FIRST_PROJECT_VERSION, FIRST_PROJECT_FUND, REWARD_ASSETS, firstProjectRewards,
   rewardJournal, rewardSupported, sendFirstProjectReward, reconcileFirstProjectReward, releaseFirstProjectReward,
   enableFirstProjectRecipient } from './first-project-settlement.mjs';
@@ -122,9 +123,11 @@ export function journeySteps({ connected, published, joined, approved, minted, c
 export async function mountFirstProject(admin, dialog) {
   let state, busy = false, owner, settings, config;
   const externalBusy = new Set();
+  const payroll = document.getElementById('first-project-payroll');
   const status = admin.querySelector('[data-campaign-status]');
   const participantStatus = dialog.querySelector('[data-campaign-status]');
-  const notice = message => { status.textContent = participantStatus.textContent = message; };
+  const payrollStatus = payroll.querySelector('[data-fp-payroll-status]');
+  const notice = message => { status.textContent = participantStatus.textContent = payrollStatus.textContent = message; };
   const json = async url => {
     const response = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(20000) });
     if (!response.ok) throw new Error(`Campaign source unavailable (HTTP ${response.status})`);
@@ -177,12 +180,12 @@ export async function mountFirstProject(admin, dialog) {
     if (busy || externalBusy.size) { notice('Wait for the current campaign, funding or payroll operation to finish.'); return; }
     busy = true;
     announce(true);
-    for (const root of [admin, dialog]) { root.setAttribute('aria-busy', 'true'); root.inert = true; }
+    for (const root of [admin, dialog, payroll]) { root.setAttribute('aria-busy', 'true'); root.inert = true; }
     try { await action(); }
     catch (error) { notice(error.message); console.error('[Canopy First Project]', error); }
     finally {
       busy = false;
-      for (const root of [admin, dialog]) { root.removeAttribute('aria-busy'); root.inert = false; }
+      for (const root of [admin, dialog, payroll]) { root.removeAttribute('aria-busy'); root.inert = false; }
       announce(false);
     }
   }
@@ -338,7 +341,7 @@ export async function mountFirstProject(admin, dialog) {
       ${({ draft: ['published', 'archived'], published: ['paused', 'closed'], paused: ['published', 'closed'], closed: ['archived'], archived: [] }[c.status] || [])
         .map(next => `<button type="button" data-campaign-state="${next}" data-campaign-id="${escape(c.id)}" ${!isOwner || next === 'published' && !available ? 'disabled' : ''}>${next === 'published' ? 'Publish funded offer' : escape(next)}</button>`).join('')}
       ${!available ? '<p>Publication unavailable until the worker and creator contracts are configured.</p>' : ''}</article>`).join('');
-    admin.querySelector('[data-campaign-claims]').innerHTML = (state?.claims || []).filter(fpClaim).map(c => `<article data-claim="${escape(c.id)}">
+    payroll.querySelector('[data-campaign-claims]').innerHTML = (state?.claims || []).filter(fpClaim).map(c => `<article data-claim="${escape(c.id)}">
       <p>${escape(c.wallet)} · ${escape(c.status)} · 5 USDC base reward</p><p>${escape(c.evidence)}</p>
       <a href="https://basescan.org/tx/${escape(c.qualification.mintTxHash)}" target="_blank" rel="noopener noreferrer">Mint receipt</a>
       <a href="${escape(studioProjectLink(c.wallet, c.qualification.projectKey, c.campaignId))}" target="_blank" rel="noopener noreferrer">Project's Supporter Studio</a>
@@ -352,7 +355,8 @@ export async function mountFirstProject(admin, dialog) {
       <label><input type="checkbox" data-no-broadcast> Wallet history confirms no payment was broadcast.</label>
       <button type="button" data-claim-action="release" ${!isOwner || c.status !== 'payment-pending' || c.txHash ? 'disabled' : ''}>Release unbroadcast preparation</button>
       ${renderClaimRewards(c, isOwner)}
-      ${c.history.map(h => `<p>${escape(h.at)} · ${escape(h.action)}: ${escape(h.reason)}</p>`).join('')}</article>`).join('');
+      ${c.history.map(h => `<p>${escape(h.at)} · ${escape(h.action)}: ${escape(h.reason)}</p>`).join('')}</article>`).join('') || '<p class="fp-muted">🌱 No First Project claims yet.</p>';
+    renderCampaignPayrollTrail(document, state, isOwner);
     const campaign = options.find(c => c.id === selector.value);
     const connected = window.decentCanopyWallet?.address && window.decentCanopyWallet.chainId === 8453;
     const members = (state?.members || []).filter(m => m.campaignId === campaign?.id);
@@ -406,12 +410,12 @@ export async function mountFirstProject(admin, dialog) {
     const w = await wallet();
     if (w.address.toLowerCase() !== owner.toLowerCase()) throw new Error('Connect the registered admin wallet on Base');
     if (!confirm(`Pay 5 Base USDC to ${claim.wallet} after the reviewed First Project checks? Recipient enablement and payout require separate wallet confirmations.`)) return;
-    if (!await enableFirstProjectRecipient({ w, settings, routerAbi: ROUTER_ABI, recipient: claim.wallet, status, confirmAction: confirm })) return;
+    if (!await enableFirstProjectRecipient({ w, settings, routerAbi: ROUTER_ABI, recipient: claim.wallet, status: payrollStatus, confirmAction: confirm })) return;
     let reconciled;
     await routerPayout({ w, routerAddress: settings.routerAddress, routerAbi: ROUTER_ABI, fund: FIRST_PROJECT_FUND,
       asset: USDC, recipientWallet: claim.wallet, amountUnits: '5000000',
       reference: `decentcanopy:first-project:v1:8453:${claim.wallet}`, repository: 'TheJollyLaMa/DecentCanopy',
-      key: `decentcanopy:first-project-payment:${claim.id}`, storage: localStorage, status,
+      key: `decentcanopy:first-project-payment:${claim.id}`, storage: localStorage, status: payrollStatus,
       prepare: () => command({ action: 'prepare-payment', claimId: claim.id }),
       confirmationTimeout: 120000,
       reconcile: async txHash => {
@@ -438,7 +442,7 @@ export async function mountFirstProject(admin, dialog) {
   admin.querySelector('[data-project-approval]').addEventListener('submit', event => {
     event.preventDefault(); void guard(approveProject);
   });
-  admin.addEventListener('click', event => {
+  for (const root of [admin, payroll]) root.addEventListener('click', event => {
     const button = event.target.closest('button');
     if (!button) return;
     if (button.matches('[data-first-project-draft]')) edit();
@@ -467,7 +471,7 @@ export async function mountFirstProject(admin, dialog) {
       const confirmNoBroadcast = row.querySelector('[data-reward-no-broadcast]')?.checked === true;
       const w = await wallet();
       const options = { state, item, w, owner, settings, routerAbi: ROUTER_ABI, command,
-        storage: localStorage, status, confirmAction: confirm, txHash, reason, confirmNoBroadcast };
+        storage: localStorage, status: payrollStatus, confirmAction: confirm, txHash, reason, confirmNoBroadcast };
       try {
         if (button.dataset.rewardAction === 'send') await sendFirstProjectReward(options);
         else if (button.dataset.rewardAction === 'reconcile') await reconcileFirstProjectReward(options);
@@ -529,7 +533,7 @@ export async function mountFirstProject(admin, dialog) {
     notice('Campaign records loaded. Review signed terms before joining; no reward is automatic.');
   });
   // ⓘ buttons reveal their short step-by-step help in place.
-  for (const root of [admin, dialog]) root.addEventListener('click', event => {
+  for (const root of [admin, dialog, payroll]) root.addEventListener('click', event => {
     const info = event.target.closest('[data-fp-info]');
     if (!info) return;
     const panel = document.getElementById(info.getAttribute('aria-controls'));
@@ -545,7 +549,19 @@ export async function mountFirstProject(admin, dialog) {
   });
   dialog.querySelector('[data-participant-form]').addEventListener('input', () => renderJourney());
   document.querySelectorAll('[data-first-project-open]').forEach(button => button.addEventListener('click', () => { dialog.showModal(); void refresh(); }));
-  for (const root of [admin, dialog]) root.querySelector('[data-campaign-refresh]').addEventListener('click', refresh);
+  for (const root of [admin, dialog, payroll]) root.querySelector('[data-campaign-refresh]').addEventListener('click', refresh);
+  window.addEventListener('decentcanopy:admin-open', () => {
+    if (busy || externalBusy.size) return;
+    void (async () => {
+      const previous = state, next = await request();
+      if (previous?.viewerWallet && previous.viewerWallet === window.decentCanopyWallet?.address?.toLowerCase()) {
+        const ids = new Set(next.campaigns.map(c => c.id));
+        next.campaigns.push(...previous.campaigns.filter(c => !ids.has(c.id) && ['draft', 'archived'].includes(c.status)));
+      }
+      state = next;
+      render();
+    })().catch(error => { notice(error.message); console.error('[Canopy First Project Payroll]', error); });
+  });
   dialog.querySelector('[data-campaign-close]').addEventListener('click', () => dialog.close());
   dialog.querySelector('[name="campaignId"]').addEventListener('change', () => void guard(async () => render()));
   // DCal hands a scheduled First Project entry to this signed editor; saving still requires the owner signature.
