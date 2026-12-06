@@ -27,7 +27,7 @@ function panel(tag, key) {
   return site.slice(start, end + tag.length + 3);
 }
 const html = `<!doctype html><html><head><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="/styles/canopy-campaigns.css">
-  <script src="/fixture-ethers.js"></script></head><body>${panel('section','canopy-campaign-admin')}
+  <script src="/fixture-ethers.js"></script><script src="/scripts/decent-head.js"></script></head><body>${panel('section','canopy-campaign-admin')}
   <details id="canopy-campaign-payroll" open><summary>Payroll</summary>${panel('section','canopy-pinner-payroll')}</details>
   ${panel('dialog','canopy-campaign-dialog')}${panel('dialog','canopy-fund-us-dialog')}
   <script type="module" src="/scripts/canopy-fund-us.mjs"></script><script type="module" src="/scripts/canopy-campaigns.mjs"></script></body></html>`;
@@ -65,7 +65,13 @@ try {
     throw new Error(`No wallet transactions or uncontrolled RPC: ${method}`);
   });
   await ctx.addInitScript(a => {
-    window.ethereum = { request: arg => window.walletFixture(arg), on() {}, removeListener() {} };
+    // MetaMask may re-announce the same account while waking for a signature.
+    const listeners = {};
+    window.ethereum = { request: async arg => { const r = await window.walletFixture(arg);
+      if (arg.method === 'personal_sign' && window.reannounce) for (const fn of listeners.accountsChanged || []) fn([a]);
+      return r; }, on: (e, fn) => (listeners[e] ||= []).push(fn), removeListener() {} };
+    window.walletEvents = [];
+    addEventListener('decentcanopy:wallet-change', e => window.walletEvents.push(e.detail?.address || null));
     window.decentCanopyWallet = { address: a, chainId: 8453 };
   }, a);
   await ctx.route('**/*', async route => {
@@ -98,11 +104,15 @@ try {
           Object.assign(next, { maxAwards: cap, remainingAwards: cap, endsAt: cmd.endsAt, claimDeadline: cmd.claimDeadline,
             budgetUnits: String(BigInt(next.rewardUnits) * BigInt(cap)), creatorBudgetUnits: String(BigInt(next.creatorRewardUnits) * BigInt(cap)) });
           next.terms = supporterReferralSplitTerms(next);
+        } else if (cmd.action === 'rename-campaign') {
+          assert.deepEqual([cmd.campaignId, cmd.title], ['successor', 'Seed Referral Campaign']);
+          offers[1].title = cmd.title;
         } else throw Error(`Unexpected signed action: ${cmd.action}`);
         revision++;
       }
       return json(snapshot(true));
     }
+    if (u.origin === 'https://raw.githubusercontent.com') return route.fulfill({ status: 404, body: '' }); // Header IPFS manifests.
     if (u.origin !== home) { errors.push(`Unexpected network: ${u.origin}`); return route.abort(); }
     if (!path) return route.fulfill({ contentType:'text/html', body:html });
     if (path === 'community-rewards.json') return json({ firstProject: { serviceUrl: service } });
@@ -121,7 +131,7 @@ try {
     await page.getByLabel('New creator · ETH per referral').fill('0.00031');
     await page.getByLabel('Referral slots').fill('2');
     await page.getByLabel('Allowed referrer wallets (optional)').fill(`${a}, ${b}`);
-    await manager.getByText(/= 0\.00086 ETH and 2 × #79/).waitFor();
+    await manager.getByText(/= 0\.00086 ETH and up to 2 × #79/).waitFor();
   };
   await button('⚙ Manage').click();
   await manager.getByText('no direct award', {exact:true}).waitFor();
@@ -181,9 +191,15 @@ try {
   assert.deepEqual([offers[1].rewardUnits, offers[1].creatorRewardUnits], ['120000000000000','310000000000000']);
   assert.deepEqual(offers[0], legacy);
   assert.ok(await manager.evaluate(d => d.scrollWidth <= d.clientWidth && d.getBoundingClientRect().width <= innerWidth));
+  await page.evaluate(() => { window.reannounce = true; window.walletEvents.length = 0; });
+  await page.getByLabel('Campaign name').fill('Seed Referral Campaign');
+  await button('Save name').click();
+  await manager.getByText('Name saved; accepted rewards are unchanged.').waitFor();
+  assert.equal(offers[1].title, 'Seed Referral Campaign');
+  assert.deepEqual(await page.evaluate(() => window.walletEvents), []); // The same account re-announced does not clear the wallet.
   await button('Payouts').click();
   await page.getByText('No claims recorded for this offer.').first().waitFor();
   assert.ok(!calls.some(m => m === 'eth_sendTransaction' || m === 'eth_signTransaction'));
   assert.deepEqual(errors, []);
-  console.log('Passed: legacy terms, gated split preview, signed successor, exact ETH and #79 coverage, real Fund Us panel, expansion, two referrers, DCal and Payroll at 360px. No network or real transactions.');
+  console.log('Passed: legacy terms, gated split preview, signed successor, exact ETH and #79 coverage, real Fund Us panel, expansion, rename through a re-announced wallet, two referrers, DCal and Payroll at 360px. No network or real transactions.');
 } finally { await browser.close(); }

@@ -1,5 +1,6 @@
 // "⚸ ✨ Fund Us ✨ ⚸": public contributions to Canopy's named router funds.
 // Dialog flow adapted from TheJollyLaMa/DecentBusking js/fund-contribution.mjs at commit b8d7304 (Apache-2.0; see scripts/vendor/busking/NOTICE).
+import { sameWallet } from './canopy-wallet.mjs';
 import { infoTip } from './vendor/busking/pinner-tip.mjs';
 import { CANOPY_FUNDS, canopyFund, contributeToFund, contributionUnits, FUND_ASSET_ORDER, formatFundUnits, journalKey,
   pendingContribution, readCanopyFunds, resolvePendingContribution, REWARD_ASSETS, SETTLEMENT_ROUTER } from './canopy-funds.mjs';
@@ -46,7 +47,7 @@ export function mountFundUs({ dialog, doc = document }) {
     const provider = new win.ethers.BrowserProvider(win.ethereum);
     const signer = await provider.getSigner();
     const accounts = await win.ethereum.request({ method: 'eth_accounts' });
-    if (win.decentCanopyWallet !== current || accounts[0]?.toLowerCase() !== current.address.toLowerCase() ||
+    if (!sameWallet(win.decentCanopyWallet, current) || accounts[0]?.toLowerCase() !== current.address.toLowerCase() ||
         (await signer.getAddress()).toLowerCase() !== current.address.toLowerCase()) throw new Error('Wallet changed; refresh before continuing');
     return signer;
   }

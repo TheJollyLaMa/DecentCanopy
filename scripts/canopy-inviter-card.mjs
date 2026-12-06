@@ -227,7 +227,7 @@ export function mountInviterCard({ doc = document, invite, campaigns }) {
     const prizes = $('[data-split-prizes]'), terms = split ? JSON.stringify([offer.terms, offer.endsAt, offer.claimDeadline]) : '';
     if (shownTerms !== terms) { $('[data-split-accept] input').checked = false; shownTerms = terms; }
     prizes.hidden = !split;
-    if (split) prizes.textContent = `${referralPrizes(offer).join(' · ')}. Joining does not reserve a slot.`;
+    if (split) prizes.textContent = referralPrizes(offer).join(' · ');
     $('[data-split-accept]').hidden = !split || preview || !me;
     renderChips(inviteChoices(state, invite, me, now, { includeSelf: preview }), preview ? me : '');
     skip.textContent = preview ? '✓ Close' : 'Close referral';

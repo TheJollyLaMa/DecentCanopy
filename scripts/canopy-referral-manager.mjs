@@ -59,7 +59,8 @@ export function openReferralManager({ api, doc = document, campaign = null, star
   head.append(el('span', 'rc-badge', '🤝'), title, close);
   dialog.append(head, body, status, footer);
   const cleanup = () => { win.removeEventListener('decentcanopy:wallet-change', walletChanged); dialog.remove(); if (current === dialog) current = null; };
-  const walletChanged = () => { if (dialog.open && !api.isAdmin()) dialog.close(); };
+  // While a signed action runs, its own wallet check reports a real change here instead of the panel vanishing.
+  const walletChanged = () => { if (dialog.open && !busy && !api.isAdmin()) dialog.close(); };
   win.addEventListener('decentcanopy:wallet-change', walletChanged);
   dialog.addEventListener('close', cleanup, { once: true });
   dialog.addEventListener('cancel', e => { if (busy) e.preventDefault(); });

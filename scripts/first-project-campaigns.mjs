@@ -1,3 +1,4 @@
+import { sameWallet } from './canopy-wallet.mjs';
 import { routerPayout } from './vendor/busking/promotion-payout.mjs';
 import { creatorProjectId } from './published-creator.mjs';
 import { approveReviewedProject, matchingApprovalDeployment, readyApprovalMinter } from './first-project-approval.mjs';
@@ -137,7 +138,7 @@ export async function mountFirstProject(admin, dialog) {
     const signer = await provider.getSigner();
     const check = async () => {
       const accounts = await window.ethereum.request({ method: 'eth_accounts' });
-      if (window.decentCanopyWallet !== current || accounts[0]?.toLowerCase() !== current.address.toLowerCase() ||
+      if (!sameWallet(window.decentCanopyWallet, current) || accounts[0]?.toLowerCase() !== current.address.toLowerCase() ||
           Number(await window.ethereum.request({ method: 'eth_chainId' })) !== 8453 ||
           (await signer.getAddress()).toLowerCase() !== current.address.toLowerCase()) throw new Error('Wallet or Base network changed; refresh before continuing');
     };
