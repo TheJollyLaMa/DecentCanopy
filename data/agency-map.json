@@ -168,7 +168,7 @@
         {"state": "merged", "label": "v0.1.0 Supporter token 79 / listing 9 verified", "detail": "1,000 editions minted and stocked at 10 USDC on Base. Shared Head verification at block 53547424 checked the exact frozen metadata, mint quantity, 12 confirmations, active listing and escrow stock; 1,000 were available then, not a live promise. Agency ENS alias serves dated public build 3527348; existing decentcanopy.eth is unchanged. Post-mint Pages support links do not automatically repoint either ENS snapshot.", "evidence": [{"label": "Published v0.1.0 preview", "url": "https://github.com/TheJollyLaMa/DecentCanopy/releases/tag/v0.1.0"}, {"label": "Verified Canopy mint and listing evidence", "url": "https://github.com/TheJollyLaMa/DecentCanopy/releases/download/v0.1.0/supporter-minted.json"}, {"label": "Support Canopy via listing 9", "url": "https://thejollylama.github.io/DecentHead/supporter/buy.html?chainId=8453&escrow=0x31b07b83e99A9bdF379bf40225b8A80d3804C89d&listingId=9&priceUSDC=10000000"}, {"label": "Verified ENS site, artwork and transaction evidence", "url": "https://github.com/TheJollyLaMa/DecentCanopy/blob/main/data/ens-project-deployments.json"}]}
       ],
       "name": "DecentCanopy",
-      "ens": "decentcanopy.eth",
+      "ens": "decentcanopy.decentagency.eth",
       "focus": "now",
       "repo": "TheJollyLaMa/DecentCanopy",
       "purpose": "Make projects, repositories, creators, funding relationships, and useful next steps understandable.",

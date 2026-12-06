@@ -24,7 +24,7 @@ const HEAVY_KINDS = new Set(['site', 'project-site', 'agency-site', 'code-archiv
 export const APP_ATLAS = Object.freeze({
   decentbusking: { label: 'DecentBusking', icon: '🎸', ens: 'decentbusking.decentagency.eth', url: 'https://thejollylama.github.io/DecentBusking/' },
   decentmarket: { label: 'DecentMarket', icon: '🛍️', ens: 'decentmarket.decentagency.eth', url: 'https://thejollylama.github.io/DecentMarket/' },
-  decentcanopy: { label: 'DecentCanopy', icon: '🌳', ens: 'decentcanopy.eth', url: 'https://thejollylama.github.io/DecentCanopy/' },
+  decentcanopy: { label: 'DecentCanopy', icon: '🌳', ens: 'decentcanopy.decentagency.eth', url: 'https://thejollylama.github.io/DecentCanopy/' },
   decentagency: { label: 'DecentAgency', icon: '⚸', ens: 'decentagency.eth', url: 'https://github.com/A-Decent-Agency' },
   decentcalendar: { label: 'DecentCalendar', icon: '🗓️', ens: 'decentcalendar.decentagency.eth', url: 'https://github.com/TheJollyLaMa/DecentCalendar' },
   decenthead: { label: 'DecentHead', icon: '🧠', ens: 'decenthead.decentagency.eth', url: 'https://github.com/TheJollyLaMa/DecentHead' },

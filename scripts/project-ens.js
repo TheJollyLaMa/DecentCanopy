@@ -2,7 +2,7 @@
   'use strict';
   const CANOPY = 'decent-project:0x807061df657a7697c04045da7d16d941861caabc:0e78af11-6bb7-4907-aeb4-23f6ce3ed0e6';
   const PUBLISHED_NAMES = {
-    [CANOPY]: 'decentcanopy.eth',
+    [CANOPY]: 'decentcanopy.decentagency.eth',
     'decent-project:0x807061df657a7697c04045da7d16d941861caabc:bb15e18e-41de-4f79-9479-9ebcc3e5e467': 'thegreenteaparty.thejollylama.eth',
     'decent-project:0x807061df657a7697c04045da7d16d941861caabc:cd695985-650e-472e-8f3b-64cbb9a7f682': 'decentbusking.decentagency.eth',
   };

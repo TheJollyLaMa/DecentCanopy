@@ -163,7 +163,7 @@ test('four approved ENS websites have bounded public deployment evidence and ret
   assert.equal(projects.find(project => project.id === 'calendar').ens, rows[0].name);
   assert.equal(projects.find(project => project.id === 'pilgrimages').ens, rows[1].name);
   assert.equal(projects.find(project => project.name === 'Agency Planning Office').ens, rows[3].name);
-  assert.equal(projects.find(project => project.id === 'decent-canopy').ens, 'decentcanopy.eth');
+  assert.equal(projects.find(project => project.id === 'decent-canopy').ens, 'decentcanopy.decentagency.eth');
   assert.match(deployments.caveats.join(' '), /not continuous synchronization/);
 });
 

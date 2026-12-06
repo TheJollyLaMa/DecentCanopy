@@ -8,7 +8,7 @@ const wallet = '0x807061df657a7697c04045da7d16d941861caabc';
 const canopy = { key: '0e78af11-6bb7-4907-aeb4-23f6ce3ed0e6', website: '' };
 const cid = 'bafybeia3rpssssaw66tjeyfjruskllsxtjwzmqxnosrpntk7n6dyxgcuae';
 test('ENS association is scoped to the exact project or declared name, not display name', () => {
-  assert.equal(ENS.nameFor(wallet, canopy), 'decentcanopy.eth');
+  assert.equal(ENS.nameFor(wallet, canopy), 'decentcanopy.decentagency.eth');
   assert.equal(ENS.nameFor('0x' + '11'.repeat(20), canopy), '');
   assert.equal(ENS.nameFor(wallet, { key: 'copy', name: 'DecentCanopy', website: '' }), '');
   assert.equal(ENS.nameFor(wallet, { ...canopy, ens: 'custom.eth' }), 'custom.eth');
