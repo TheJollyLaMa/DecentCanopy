@@ -1,0 +1,189 @@
+// Real Canopy panels and signed commands, intercepted worker and read-only Base fixture.
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { Interface, Wallet, getBytes, id, verifyMessage } from '../../relay/node_modules/ethers/lib.esm/index.js';
+import { firstProjectAuthorization } from '../../scripts/first-project-campaigns.mjs';
+import { CANOPY_GIFT, isSplitReferral, assertSplitTerms } from '../../scripts/canopy-referral-plan.mjs';
+import { supporterReferralSplitTerms } from '../../scripts/vendor/busking/canopy-referral-split.mjs';
+import { ROUTER_FUND_ABI, SETTLEMENT_ROUTER } from '../../scripts/canopy-funds.mjs';
+const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const root = new URL('../../', import.meta.url), home = 'http://127.0.0.1:41877', service = 'https://promos.fixture.test';
+const owner = Wallet.createRandom(), a = owner.address.toLowerCase(), b = `0x${'22'.repeat(20)}`;
+const now = Date.now(), date = offset => new Date(now + offset * 86400000).toISOString();
+const old = { id: 'initial', title: 'Original offer', template: 'supporter-referral', application: 'decentcanopy',
+  qualificationVersion: 'canopy-supporter-referral-v1', asset: 'eth', fund: 'dcanopy-referral', rewardUnits: '30000000000000',
+  budgetUnits: '30000000000000', paidUnits: '0', version: 1, status: 'published', maxAwards: 1, remainingAwards: 1,
+  terms: 'Original terms for the referrer.', startsAt: date(-1), endsAt: date(2), claimDeadline: date(9) };
+const legacy = structuredClone(old), features = { campaignManagement: 'campaign-management-v1', supporterReferral: old.qualificationVersion };
+const offers = [old], commands = [], calls = [], errors = [];
+let revision = 1, balance = 0n, actual = 0n, stock = 1n;
+const snapshot = signed => ({ routerAddress: SETTLEMENT_ROUTER, viewerWallet: signed ? a : null, features, revision,
+  campaigns: offers.filter(c => signed || c.status !== 'draft'), members: [], claims: [], inviters: [] });
+const router = new Interface(ROUTER_FUND_ABI), nft = new Interface(['function supportsInterface(bytes4) view returns(bool)', 'function balanceOf(address,uint256) view returns(uint256)']);
+const site = await readFile(new URL('index.html', root), 'utf8');
+function panel(tag, key) {
+  const start = site.indexOf(`<${tag} id="${key}"`), end = site.indexOf(`</${tag}>`, start);
+  assert.ok(start >= 0 && end > start);
+  return site.slice(start, end + tag.length + 3);
+}
+const html = `<!doctype html><html><head><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="/styles/canopy-campaigns.css">
+  <script src="/fixture-ethers.js"></script></head><body>${panel('section','canopy-campaign-admin')}
+  <details id="canopy-campaign-payroll" open><summary>Payroll</summary>${panel('section','canopy-pinner-payroll')}</details>
+  ${panel('dialog','canopy-campaign-dialog')}${panel('dialog','canopy-fund-us-dialog')}
+  <script type="module" src="/scripts/canopy-fund-us.mjs"></script><script type="module" src="/scripts/canopy-campaigns.mjs"></script></body></html>`;
+const browser = await chromium.launch();
+try {
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 800 } });
+  ctx.on('page', page => page.on('pageerror', err => errors.push(err.message)));
+  await ctx.exposeFunction('walletFixture', async ({method, params = []}) => {
+    calls.push(method);
+    if (method === 'eth_accounts' || method === 'eth_requestAccounts') return [a];
+    if (method === 'eth_chainId') return '0x2105';
+    if (method === 'eth_blockNumber') return '0x64';
+    if (method === 'eth_getBalance') {
+      assert.deepEqual(params, [SETTLEMENT_ROUTER.toLowerCase(), '0x64']);
+      return `0x${actual.toString(16)}`;
+    }
+    if (method === 'personal_sign') {
+      assert.equal(params[1].toLowerCase(), a);
+      assert.match(Buffer.from(getBytes(params[0])).toString(), /^DecentCanopy Promotions authorization v1\n/);
+      return owner.signMessage(getBytes(params[0]));
+    }
+    if (method === 'eth_call') {
+      const [call, block] = params;
+      assert.equal(block, '0x64');
+      const isRouter = call.to.toLowerCase() === SETTLEMENT_ROUTER.toLowerCase(), iface = isRouter ? router : nft;
+      if (!isRouter) assert.equal(call.to.toLowerCase(), CANOPY_GIFT.contract);
+      const { name, args } = iface.parseTransaction(call);
+      if (name === 'funds' || name === 'fundBalances') assert.equal(args[0], id('dcanopy-referral'));
+      if (name === 'balanceOf') assert.deepEqual([args[0].toLowerCase(), args[1]], [a, 79n]);
+      const result = { funds: ['',true,true], paused: [false], approvedAssets: [true], supportsInterface: [true],
+        fundBalances: [balance], balanceOf: [stock] }[name];
+      assert.ok(result, `Unexpected contract read: ${name}`);
+      return iface.encodeFunctionResult(name,result);
+    }
+    throw new Error(`No wallet transactions or uncontrolled RPC: ${method}`);
+  });
+  await ctx.addInitScript(a => {
+    window.ethereum = { request: arg => window.walletFixture(arg), on() {}, removeListener() {} };
+    window.decentCanopyWallet = { address: a, chainId: 8453 };
+  }, a);
+  await ctx.route('**/*', async route => {
+    const u = new URL(route.request().url()), path = u.pathname.slice(1);
+    const json = v => route.fulfill({ json: v });
+    if (u.origin === 'https://mainnet.base.org') { // The existing public Fund Us balance tiles; never forward RPC.
+      const { id, method, params } = route.request().postDataJSON();
+      assert.equal(method, 'eth_call');
+      const { name } = router.parseTransaction(params[0]);
+      return json({ id, jsonrpc: '2.0', result: router.encodeFunctionResult(name, name === 'funds' ? ['',true,true] : [0n]) });
+    }
+    if (u.origin === service && path === 'api/promotions') {
+      if (route.request().method() === 'GET') return json(snapshot(false));
+      const body = route.request().postDataJSON(), cmd = body.command;
+      assert.equal(body.application, 'decentcanopy'); assert.equal(body.origin, home);
+      assert.equal(verifyMessage(firstProjectAuthorization(body), body.signature).toLowerCase(), a);
+      commands.push(cmd.action);
+      if (cmd.action !== 'view') {
+        assert.equal(cmd.revision, revision);
+        if (cmd.action === 'save') {
+          assert.equal(cmd.campaignId, undefined); assertSplitTerms(cmd.campaign);
+          offers.push({ ...cmd.campaign, id: 'successor', status: 'draft', paidUnits:'0', version: 1 });
+        } else if (cmd.action === 'status') {
+          assert.equal(cmd.campaignId, 'successor'); assert.equal(cmd.status, 'published');
+          offers[1].status = 'published';
+        } else if (cmd.action === 'expand-canopy-referral') {
+          assert.deepEqual(Object.keys(cmd).sort(), ['action','addSlots','campaignId','claimDeadline','endsAt','revision']);
+          assert.equal(cmd.campaignId, 'successor'); assert.equal(cmd.addSlots, 1);
+          const next = offers[1], cap = next.maxAwards + cmd.addSlots;
+          Object.assign(next, { maxAwards: cap, remainingAwards: cap, endsAt: cmd.endsAt, claimDeadline: cmd.claimDeadline,
+            budgetUnits: String(BigInt(next.rewardUnits) * BigInt(cap)), creatorBudgetUnits: String(BigInt(next.creatorRewardUnits) * BigInt(cap)) });
+          next.terms = supporterReferralSplitTerms(next);
+        } else throw Error(`Unexpected signed action: ${cmd.action}`);
+        revision++;
+      }
+      return json(snapshot(true));
+    }
+    if (u.origin !== home) { errors.push(`Unexpected network: ${u.origin}`); return route.abort(); }
+    if (!path) return route.fulfill({ contentType:'text/html', body:html });
+    if (path === 'community-rewards.json') return json({ firstProject: { serviceUrl: service } });
+    if (path === 'payroll-assets.json') return json({ routerAddress: SETTLEMENT_ROUTER, chainId:8453 });
+    if (path === 'contributor-accounts.json') return json({ contributors:[{ role:'owner', walletAddress:a }] });
+    if (path === 'fixture-ethers.js') return route.fulfill({ contentType:'text/javascript', body: await readFile(new URL('relay/node_modules/ethers/dist/ethers.umd.min.js',root)) });
+    if (/^scripts\/(?:[a-z0-9-]+\/)*[a-z0-9-]+\.m?js$/.test(path) || path === 'styles/canopy-campaigns.css')
+      return route.fulfill({contentType:path.endsWith('.css') ? 'text/css' : 'text/javascript', body:await readFile(new URL(path,root))});
+    return route.fulfill({status:404,body:''});
+  });
+  const page = await ctx.newPage(); page.on('dialog', d => d.accept());
+  await page.goto(home);
+  const button = name => page.getByRole('button', { name, exact:true }), manager = page.getByRole('dialog', { name:'Manage Canopy creator referral' });
+  const fill = async () => {
+    await page.getByLabel('Referrer · ETH per referral').fill('0.00012');
+    await page.getByLabel('New creator · ETH per referral').fill('0.00031');
+    await page.getByLabel('Referral slots').fill('2');
+    await page.getByLabel('Allowed referrer wallets (optional)').fill(`${a}, ${b}`);
+    await manager.getByText(/= 0\.00086 ETH and 2 × #79/).waitFor();
+  };
+  await button('⚙ Manage').click();
+  await manager.getByText('no direct award', {exact:true}).waitFor();
+  await button('New offer · change prizes').click();
+  await fill();
+  assert.ok(await button('Sign · save draft').isDisabled());
+  assert.ok(await button('⚸ Top up fund').isDisabled());
+  assert.ok(!calls.includes('personal_sign'));
+  await button('Close referral manager').click();
+  features.supporterReferralSplit = 'canopy-supporter-referral-v2';
+  await page.reload();
+  await button('⚙ Manage').waitFor();
+  // The signed-calendar portal passes the selected campaign ID, not the newest offer.
+  await page.evaluate(() => dispatchEvent(new CustomEvent('decentcanopy:canopy-campaign-edit',
+    {detail:{campaignId:'initial',template:'supporter-referral'}})));
+  await button('New offer · change prizes').click();
+  await fill();
+  assert.ok(await button('Sign · publish').isDisabled());
+  await button('Sign · save draft').click();
+  await manager.getByText('Draft saved. Nothing is live or paid.').waitFor();
+  await button('Check coverage').click();
+  await manager.getByText(/Short 0\.00089 ETH and 1 × #79/).waitFor();
+  await button('Sign · publish').click();
+  await manager.getByText(/Still short 0\.00089 ETH/).waitFor();
+  assert.ok(!commands.includes('status'));
+  const funds = page.getByRole('dialog', { name: /Fund Us/ });
+  await page.evaluate(() => dispatchEvent(new CustomEvent('decentcanopy:fund-us-open', { detail:{slug:'dcanopy-pinners',assetId:'usdc'} })));
+  await funds.getByRole('button', { name: /USDC/, pressed:true }).waitFor();
+  await button('Close Fund Us').click();
+  await button('⚸ Top up fund').click();
+  await funds.getByRole('radio', {name:/Referrals fund/,checked:true}).waitFor();
+  await funds.getByRole('button', {name:/ETH/,pressed:true}).waitFor();
+  await button('Close Fund Us').click();
+  balance = 890000000000000n; stock = 2n; // Fixture allocation and wallet stock only.
+  await button('Sign · publish').click();
+  await manager.getByText(/Still short 0\.00089 ETH \/ 0 × #79/).waitFor(); // Named accounting alone cannot fund the offer.
+  assert.ok(!commands.includes('status'));
+  actual = balance;
+  await button('Sign · publish').click();
+  await manager.getByText(/Published\. Share this offer/).waitFor();
+  assert.deepEqual(offers[0], legacy);
+  assert.ok(isSplitReferral(offers[1])); assert.deepEqual(offers[1].curatedReferrers, [a,b]);
+  assert.equal(offers[1].status, 'published');
+  assert.equal(await button('Review expansion').count(), 0);
+  features.canopyReferralExpansion = 'canopy-referral-expansion-v1';
+  await button('Close referral manager').click();
+  await page.reload();
+  await button('⚙ Manage').first().waitFor();
+  await page.evaluate(() => dispatchEvent(new CustomEvent('decentcanopy:canopy-campaign-edit',
+    {detail:{campaignId:'successor',template:'supporter-referral'}})));
+  await page.getByLabel('Additional slots').fill('1');
+  balance = actual = 1320000000000000n; stock = 3n;
+  await button('Review expansion').click();
+  await manager.getByText(/Expansion saved/).waitFor();
+  await manager.getByText('3 of 3 remaining').waitFor();
+  assertSplitTerms(offers[1]);
+  assert.deepEqual([offers[1].rewardUnits, offers[1].creatorRewardUnits], ['120000000000000','310000000000000']);
+  assert.deepEqual(offers[0], legacy);
+  assert.ok(await manager.evaluate(d => d.scrollWidth <= d.clientWidth && d.getBoundingClientRect().width <= innerWidth));
+  await button('Payouts').click();
+  await page.getByText('No claims recorded for this offer.').first().waitFor();
+  assert.ok(!calls.some(m => m === 'eth_sendTransaction' || m === 'eth_signTransaction'));
+  assert.deepEqual(errors, []);
+  console.log('Passed: legacy terms, gated split preview, signed successor, exact ETH and #79 coverage, real Fund Us panel, expansion, two referrers, DCal and Payroll at 360px. No network or real transactions.');
+} finally { await browser.close(); }

@@ -8,7 +8,12 @@
     "budgetUSDC": "60",
     "collectionAddress": "0xe63EC9f8228720bAAC2fD528C0A6d06B3Dc5439B",
     "minterAddress": "0x3E62Ef3E204799fFD658B37b32Ff8A359c0AF4aD",
-    "listingsAddress": "0x77a4D39E1926dB9870De6172aB8079c2CfA68946"
+    "listingsAddress": "0x77a4D39E1926dB9870De6172aB8079c2CfA68946",
+    "runtimeHashes": {
+      "collection": "0x490bf256a203e69071c4c971c069c66108b5e07fccef3610a5aae57558a7d375",
+      "minter": "0xe9a8d88b6b658f9e4ae6500f4726ca5d60dac7de7d970a2fefe8edabe8f74917",
+      "listings": "0xf01838908bdb9b7e2504a2f7626c4e93777983fc9d1ecee51b283ed58d1c9b9a"
+    }
   },
   "relay": {
     "url": "https://decentcanopy-relay.onrender.com"

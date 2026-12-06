@@ -11,7 +11,7 @@ const cid = 'bafy' + 'a'.repeat(55);
 const source = fs.readFileSync(require.resolve('../scripts/decent-creators.js'), 'utf8');
 const flush = () => new Promise(resolve => setImmediate(resolve));
 
-function harness({ signatureError, postError, receipt = { status: 'published', cid }, pending = false, load = async () => {} } = {}) {
+function harness({ signatureError, postError, receipt = { status: 'published', cid }, pending = false, load = async () => {}, entries = [] } = {}) {
   const elements = new Map(), callbacks = {}, requests = [], timers = [];
   const localState = {}, downloads = [];
   let snapshot, signCalls = 0;
@@ -114,12 +114,18 @@ function harness({ signatureError, postError, receipt = { status: 'published', c
     static createObjectURL(blob) { downloads.push(blob); return 'blob:creator-export'; }
     static revokeObjectURL() {}
   }
+  window.DecentCreatorRecords = Records;
+  vm.runInNewContext(fs.readFileSync(require.resolve('../scripts/project-panel.js'), 'utf8'), { window, URL });
   vm.runInNewContext(source, {
     window, document: {
       getElementById: element, addEventListener: (name, fn) => { callbacks[name] = fn; },
       createElement: tag => tag === 'fieldset' ? fieldset() : ({ click() {} }),
     },
-    location: { hostname: 'localhost', href: 'http://localhost/index.html' }, console, TextEncoder, AbortSignal, Date,
+    location: new class {
+      hostname = 'localhost'; current = 'http://localhost/index.html';
+      get href() { return this.current; }
+      set href(value) { this.current = new URL(value, this.current).href; }
+    }(), console, TextEncoder, AbortSignal, Date,
     crypto: { randomUUID: () => 'forest' },
     Blob, localStorage: {
       getItem: key => localState[key] || null,
@@ -132,12 +138,12 @@ function harness({ signatureError, postError, receipt = { status: 'published', c
     DecentCreatorRecords: {
       ...Records,
       message(record) { snapshot = record; return Records.message(record); },
-      verify: () => snapshot,
+      verify: entry => entry.record || snapshot,
     },
     setTimeout: (fn, ms) => { timers.push({ fn, ms }); },
     fetch: async (url, options) => {
       requests.push({ url, options });
-      if (url.startsWith('data/')) return response({ version: 1, creators: [] });
+      if (url.startsWith('data/')) return response({ version: 1, creators: entries });
       if (url === 'community-rewards.json') return response({ relay: { url: 'https://relay.example' } });
       if (url.endsWith('/requests')) {
         if (postError) throw new Error(postError);
@@ -153,6 +159,7 @@ function harness({ signatureError, postError, receipt = { status: 'published', c
 async function start(h) {
   await h.window.DecentCreators.openEditor();
   h.element('creator-name').value = 'Forest Maker';
+  h.element('creator-bio').value = 'Planting a community forest.';
   h.element('creator-public-consent').checked = true;
   h.element('creator-form').fire('submit');
   await flush();
@@ -234,6 +241,7 @@ test('independent creator can preview, export, publish, unlink and remove a proj
   const h = harness();
   await h.window.DecentCreators.openEditor();
   h.element('creator-name').value = 'Forest Maker';
+  h.element('creator-bio').value = 'Planting a community forest.';
 
   const addButton = { dataset: { addEntry: 'projects' }, closest: selector => selector === '[data-add-entry]' ? addButton : null };
   h.element('creator-form').fire('click', addButton);
@@ -324,6 +332,50 @@ test('focused project editing offers only publishing and restores extra tools in
   assert.equal(h.element('creator-publish-heading').textContent, 'Save, sign, or publish');
 });
 
+test('guided append signs one new project onto the published profile, not unrelated saved draft edits', async () => {
+  const record = Records.validate({ format: 'decentcanopy-creator', version: 2, consent: true, wallet,
+    revision: 1, previousCid: null, updatedAt: '2026-10-08T12:00:00Z', name: 'Forest Maker', bio: '',
+    projects: [{ key: 'one', name: 'First forest', status: 'active' }], funds: [], funding: [], journey: [],
+    rabbitHole: true });
+  const h = harness({ entries: [{ record, cid, message: Records.message(record), signature: 'signature' }] });
+  const draftKey = 'decentcanopy-creator-drafts-v1';
+  h.localState[draftKey] = JSON.stringify({ previewWallet: wallet, [wallet]: { ...record, name: 'Unpublished name' } });
+  const seed = { wallet, key: 'two', name: 'Another forest', description: 'The new project', image: 'https://art.example/two.webp' };
+  await h.window.DecentCreators.openEditor(null, seed);
+  assert.equal(h.element('creator-name').value, 'Forest Maker');
+  assert.deepEqual(h.element('creator-projects').children.map(row => row.dataset.key), ['one','two']);
+  assert.equal(h.element('creator-projects').children[0].hidden, true);
+  assert.equal(h.signCalls(), 0);
+  assert.equal(h.element('creator-public-consent').checked, false);
+  h.element('creator-form').fire('submit');
+  await flush();
+  assert.equal(h.signCalls(), 0);
+  assertUnlocked(h, 'error');
+  h.element('creator-publishing-done').fire('click');
+  h.element('creator-public-consent').checked = true;
+  h.element('creator-form').fire('submit');
+  await flush();
+  const posted = Records.parse(JSON.parse(h.requests.find(r => r.url.endsWith('/requests')).options.body).message);
+  assert.deepEqual(posted.projects[0], record.projects[0]);
+  assert.equal(posted.projects[1].key, 'two'); assert.equal(posted.projects[1].image, seed.image);
+  assert.equal(posted.previousCid, cid); assert.equal(posted.name, record.name); assert.equal(posted.rabbitHole, true);
+  assert.equal(h.element('creator-published-panel').hidden, true);
+  h.timers.find(timer => timer.ms === 10000).fn(); await flush();
+  assertUnlocked(h, 'success');
+  assert.equal(new URL(h.element('creator-published-panel').href).searchParams.get('entity'), `decent-creator:${wallet}`);
+  const retained = JSON.parse(h.localState[draftKey])[wallet];
+  assert.equal(retained.name, 'Unpublished name');
+  assert.deepEqual(retained.projects.map(p => p.key), ['one','two']);
+});
+
+test('project handoff cannot populate an editor belonging to a different connected wallet', async () => {
+  const h = harness();
+  await h.window.DecentCreators.openEditor(null, { wallet: '0x' + '22'.repeat(20), name: 'Private' });
+  assert.equal(h.element('creator-form').hidden, true);
+  assert.match(h.element('creator-status').textContent, /Switch back/);
+  assert.equal(h.signCalls(), 0);
+});
+
 test('project editor disclosures preserve fieldsets and default saved projects to collapsed, new and focused edits to open', () => {
   assert.match(source, /<details class="creator-project-editor" \$\{!value\.key \|\| editingProjectKey === value\.key \? 'open' : ''\}/);
   assert.match(source, /<strong data-project-title>/);
@@ -333,8 +385,9 @@ test('project editor disclosures preserve fieldsets and default saved projects t
   assert.match(source, /aria-label="Project identity"/);
   assert.match(source, /aria-label="Website and identity artwork"/);
   assert.match(source, /aria-label="Progress and connections"/);
-  assert.match(source, /if \(artwork\) \{ projectArtwork/);
-  assert.doesNotMatch(source, /addRow[\s\S]*?refreshRefs\(\);\s*projectArtwork/);
+  assert.match(source, /field\('image', 'Project avatar URL \(HTTPS\)'/);
+  assert.match(source, /field\('banner', 'Project banner URL \(HTTPS\)'/);
+  assert.doesNotMatch(source, /Load ENS \/ repository artwork/);
 });
 
 test('publishing canopy decoration is hidden from assistive technology and respects motion preferences', () => {
@@ -358,16 +411,25 @@ test('creator project cards have collapsed artwork summaries, websites, and owne
     funds: [], funding: [], journey: [],
   };
   const escape = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const creator = { creatorRecord: record };
+  const creator = { creatorRecord: record, creatorCid: cid };
   const html = h.window.DecentCreators.renderDetails(creator, escape);
-  assert.equal((html.match(/<details class="creator-project-card">/g) || []).length, 2);
-  assert.match(html, /class="creator-project-thumb" src="https:\/\/forest.example\/art.png"/);
+  assert.equal((html.match(/<details class="creator-project-card" name="creator-public-project"/g) || []).length, 2);
+  assert.ok(html.includes(`data-project-avatar data-art-for="decent-project:${wallet}:forest"`));
   assert.match(html, /Forest &lt;script&gt;/);
   assert.doesNotMatch(html, /<script>|<details[^>]*\bopen\b/);
   assert.match(html, /data-creator-project-edit="forest"/);
+  assert.match(html, new RegExp(`data-creator-add-project="${wallet}"`));
+  for (const key of ['forest', 'music']) {
+    assert.ok(html.includes(`data-creator-studio data-creator-wallet="${wallet}" data-project-key="${key}"`));
+    assert.ok(html.includes(`data-creator-series data-creator-wallet="${wallet}" data-project-key="${key}"`));
+  }
+  const draftHtml = h.window.DecentCreators.renderDetails({ ...creator, creatorDraft: true }, escape);
+  assert.doesNotMatch(draftHtml, /studio\.html|data-project-sales|data-creator-series/);
+  assert.match(draftHtml, /Review, sign &amp; publish my draft/);
+  assert.doesNotMatch(h.window.DecentCreators.renderDetails({ creatorRecord: record }, escape), /studio\.html/);
   assert.match(html, /data-creator-view="decent-project:/);
   assert.match(html, /href="https:\/\/forest.example\/"/);
-  assert.match(html, /title="Your own small, peer-to-peer video room\. Open it, then share the invite link with the people you want to chat with\." aria-label="Open my Rabbit Hole">🕳️🐇<\/a>/);
+  assert.match(html, /aria-label="Open my Rabbit Hole"/);
   assert.doesNotMatch(html, /<p>Your own small, peer-to-peer video room/);
   assert.match(html, /data-copy-rabbit-hole=/);
   const projectHtml = h.window.DecentCreators.renderDetails({ ...creator, creatorProjectKey: 'forest' }, escape);
@@ -376,10 +438,11 @@ test('creator project cards have collapsed artwork summaries, websites, and owne
   assert.doesNotMatch(projectHtml, /Edit my creator|creator-project-card/);
   h.window.decentCanopyWallet.address = '0x' + '22'.repeat(20);
   const visitorHtml = h.window.DecentCreators.renderDetails(creator, escape);
-  assert.doesNotMatch(visitorHtml, /data-creator-project-edit|data-creator-open/);
+  assert.doesNotMatch(visitorHtml, /data-creator-project-edit|data-creator-open|data-creator-add-project|Mint a new/);
+  assert.doesNotMatch(visitorHtml, /data-copy-rabbit-hole|rabbit-hole\/\?host/);
   assert.match(visitorHtml, /Project website/);
 });
-test('Planning Office replaces only Jolly creator sidepanel, never another profile or signed/editor project data', () => {
+test('Planning Office links only from Jolly’s portfolio, alongside the same signed projects visitors can search', () => {
   const h = harness();
   vm.runInNewContext(fs.readFileSync(require.resolve('../scripts/planning-office.js'), 'utf8'), {
     window: h.window, URL,
@@ -391,13 +454,15 @@ test('Planning Office replaces only Jolly creator sidepanel, never another profi
   };
   const before = JSON.stringify(record), escape = value => String(value);
   const html = h.window.DecentCreators.renderDetails({ kind: 'creator', creatorRecord: record }, escape);
-  assert.match(html, /data-jolly-planning/);
-  assert.doesNotMatch(html, /creator-project-list/);
+  assert.match(html, /Open the full interactive Planning Office/);
+  assert.match(html, /data-filter-projects/);
+  assert.match(html, /Old project/);
+  assert.doesNotMatch(html, /data-jolly-planning|Manage my signed|data-creator-project-edit/);
   const other = h.window.DecentCreators.renderDetails({ kind: 'creator', creatorRecord: { ...record, wallet } }, escape);
-  assert.doesNotMatch(other, /data-jolly-planning/);
+  assert.doesNotMatch(other, /Open the full interactive Planning Office/);
   assert.match(other, /Old project/);
   const project = h.window.DecentCreators.renderDetails({ kind: 'project', creatorRecord: record, creatorProjectKey: 'old' }, escape);
-  assert.doesNotMatch(project, /data-jolly-planning/);
+  assert.doesNotMatch(project, /Open the full interactive Planning Office/);
   assert.match(project, /Progress: active/);
   assert.equal(JSON.stringify(record), before);
 });

@@ -133,6 +133,25 @@ test('focused project replacement preserves the complete profile, keys and conne
     projects: [record().projects[0], { ...record().projects[0], key: 'music', name: 'Music',
       related: [`decent-project:${owner.address.toLowerCase()}:forest`] }],
   });
+  test('signed banner links are scoped, replaceable and removable without changing unrelated progress or old bytes', async () => {
+    const base = record({ version:2, funds:[] }), before = Records.message(base);
+    const note = { ...base.journey[0], key:'ordinary-note', note:'Updated the project banner.', evidence:'https://forest.example/note' };
+    const original = { ...base, journey:[...base.journey,note] };
+    assert.equal(Records.projectBanner(original,'forest'),'');
+    const added = Records.setProjectBanner(original,'forest','https://forest.example/banner.png');
+    assert.equal(Records.projectBanner(added,'forest'),'https://forest.example/banner.png');
+    const changed = Records.setProjectBanner(added,'forest','https://forest.example/wide.webp');
+    const msg = Records.message(changed), signed = { message:msg, signature:await owner.signMessage(msg) };
+    const publicRecord = Records.verify(signed,verifyMessage);
+    assert.equal(Records.projectBanner(publicRecord,'forest'),'https://forest.example/wide.webp');
+    assert.equal(Records.projectBanner(publicRecord,'other'),'');
+    assert.equal(publicRecord.journey.length, original.journey.length+1);
+    assert.deepEqual(Records.setProjectBanner(publicRecord,'forest','').journey,original.journey);
+    assert.equal(Records.message(base),before);
+    assert.throws(()=>Records.setProjectBanner(base,'forest','https://user:pass@example.com/art'),/credentials/);
+    assert.throws(()=>Records.setProjectBanner(base,'forest','https://127.1/secret'),/local address/);
+    assert.throws(()=>Records.setProjectBanner(base,'missing','https://forest.example/banner.png'),/Unknown project/);
+  });
   const before = JSON.stringify(r), project = { ...r.projects[0], name: 'Forest updated', image: 'https://forest.example/art.png' };
   const updated = Records.replaceProject(r, project);
   assert.equal(JSON.stringify(r), before);

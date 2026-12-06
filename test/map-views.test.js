@@ -82,9 +82,9 @@ test('archive retains its original graph without creator or local overlays', asy
   assert.equal(archive.participationCalls, 0);
 });
 
-test('Green Tea keeps archive context available to its existing cluster filter', async () => {
+test('Green Tea uses current projects without loading the frozen archive', async () => {
   const greenTea = await load('?canopy=green-tea');
-  assert.ok(greenTea.data.getProjectById('artizen-project:archive'));
+  assert.ok(!greenTea.data.getProjectById('artizen-project:archive'));
   assert.ok(greenTea.data.getProjectById('decent-project:wallet:project'));
 });
 

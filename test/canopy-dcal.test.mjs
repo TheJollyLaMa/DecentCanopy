@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { calendarRange } from '../scripts/vendor/busking/dcal-core.mjs';
 import {
   DCAL_STORAGE_KEY, normalizeEntry, parseCalendarDocument, readLocalEdits, mergeEntries, publicEntries, exportCalendar,
-  workerCampaignEntries, entryDetails, entryPortal, presetEntry, isAdminWallet, SIGNED_PRESETS, signedPresetStart,
+  workerCampaignEntries, entryDetails, entryPortal, presetEntry, isAdminWallet, SIGNED_PRESETS, signedPresetStart, campaignMarks, weekOverlay,
 } from '../scripts/canopy-dcal.mjs';
 import { canopyCampaignEntries, buskingCampaignEntries } from '../scripts/canopy-campaign-rules.mjs';
 
@@ -114,4 +114,27 @@ test('month grid covers leap-year February in UTC', () => {
   const { dates } = calendarRange('2028-02-10', 'month');
   assert.ok(dates.includes('2028-02-29'));
   assert.equal(dates.length % 7, 0);
+});
+
+test('campaign marks show who runs a campaign and what kind it is', () => {
+  const canopyPin = campaignMarks({ kind: 'campaign', source: 'worker', template: 'pinner' });
+  assert.match(canopyPin.origin.src, /decentcanopy-ens-avatar/);
+  assert.match(canopyPin.type.src, /ipfs-logo/);
+  const buskReferral = campaignMarks({ kind: 'campaign', source: 'busking', template: 'referral' });
+  assert.match(buskReferral.origin.src, /dbusker-portrait/);
+  assert.equal(buskReferral.type.text, '🤝');
+  assert.equal(campaignMarks({ kind: 'campaign', source: 'worker', template: 'supporter-referral' }).type.text, '🤝');
+  assert.match(campaignMarks({ kind: 'campaign', template: 'first-project' }).origin.src, /decentcanopy/);
+  assert.equal(campaignMarks({ kind: 'event' }).origin, null);
+});
+
+test('week overlay caps lanes and lists the overflow under each covered day instead of growing cells', () => {
+  const dates = calendarRange('2026-11-30', 'week').dates;
+  const entry = (id, start, end, interval = true) => ({ id, startUtc: `${start}T00:00:00Z`, endUtc: `${end}T00:00:00Z`, interval });
+  const events = [entry('a', '2026-11-30', '2026-12-07'), entry('b', '2026-12-01', '2026-12-07'), entry('c', '2026-12-02', '2026-12-07'),
+    entry('d', '2026-12-03', '2026-12-05'), entry('single', '2026-11-30', '2026-12-01', false), entry('late', '2026-12-06', '2026-12-07', false)];
+  const { shown, hidden } = weekOverlay(events, dates, 3);
+  assert.deepEqual(shown.map(segment => [segment.event.id, segment.lane]), [['a', 0], ['b', 1], ['c', 2], ['single', 1]]);
+  assert.equal(shown.find(segment => segment.event.id === 'single').event.interval, false);
+  assert.deepEqual(hidden.map(day => day.map(event => event.id)), [[], [], [], ['d'], ['d'], [], ['late']]);
 });

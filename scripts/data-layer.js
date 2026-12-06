@@ -112,12 +112,15 @@ var GTPData = (function () {
       funding: raw.funding || null,
       projectDetails: raw.projectDetails || null,
       agencyDetails: raw.agencyDetails || null,
+      officeProject: raw.officeProject || null,
       participationEvents: Array.isArray(raw.participationEvents) ? raw.participationEvents.slice() : [],
       importCoverage: raw.importCoverage || null,
       publicWallet: raw.publicWallet || null,
       sharedLocation: raw.sharedLocation || null,
       communityVerification: raw.communityVerification || null,
       github: raw.github || null,
+      contract: raw.contract || null,
+      ledgerReview: raw.ledgerReview || null,
       generatedAt: raw.generatedAt || null,
       creatorRecord: raw.creatorRecord || null,
       creatorCid: raw.creatorCid || null,
@@ -179,11 +182,17 @@ var GTPData = (function () {
       _modeInfo = { mode: 'agency', source: 'curated-repository-map', label: 'DecentAgency map', isPrototype: false, isApp: false };
       return GTPDataAdapterInterface.assertAdapter(window.GTPAgencyDataAdapter.create({ basePath: basePath }), 'agency');
     }
-    if (canopy === 'artizen' || canopy === 'green-tea' || canopy === 'creators' || (!canopy && _modeInfo.mode === 'prototype')) {
+    if (canopy === 'creators' || canopy === 'green-tea' || (!canopy && _modeInfo.mode === 'prototype')) {
+      // Active views are built from creator publications and public planning data.
+      // Don't require the archived site (or its financial capture) just to show a project.
+      _modeInfo = { mode: 'creators', source: 'creator-publications', label: 'Decent Creators', isApp: false, isPrototype: false };
+      return { getProjects: () => [], getAssociations: () => [], getActivity: () => [], getMetrics: () => ({}) };
+    }
+    if (canopy === 'artizen') {
       _modeInfo = {
         mode: 'artizen',
         source: 'artizen-public-index',
-        label: canopy === 'green-tea' ? 'Green Tea Canopy' : 'Artizen Canopy',
+        label: 'Artizen Canopy',
         isPrototype: false,
         isApp: false
       };
@@ -222,7 +231,7 @@ var GTPData = (function () {
       if (!Array.isArray(rawAssociations)) throw new Error('[GTPData] adapter.getAssociations() must return an array');
       if (!Array.isArray(rawActivity)) rawActivity = [];
 
-      if (_modeInfo.mode === 'artizen' && window.CanopyParticipation && new URLSearchParams(window.location.search).get('canopy') !== 'artizen') {
+      if (_modeInfo.mode === 'creators' && window.CanopyParticipation) {
         var localData = window.CanopyParticipation.overlay({
           projects: rawProjects, associations: rawAssociations, activity: rawActivity
         });
@@ -230,17 +239,35 @@ var GTPData = (function () {
         rawAssociations = localData.associations;
         rawActivity = localData.activity;
       }
-      if (_modeInfo.mode === 'artizen' && window.DecentCreators && new URLSearchParams(window.location.search).get('canopy') !== 'artizen') {
+      if (_modeInfo.mode === 'creators' && window.DecentCreators) {
         var creatorData = await window.DecentCreators.overlay({ projects: rawProjects, associations: rawAssociations, activity: rawActivity });
         rawProjects = creatorData.projects;
         rawAssociations = creatorData.associations;
       }
+      if (_modeInfo.mode === 'artizen' && window.ArtizenFinancials) {
+        try {
+          var capture = await fetch(basePath + 'data/artizen-comprehensive-capture.json');
+          if (!capture.ok) throw new Error('Archive capture HTTP ' + capture.status);
+          var historical = window.ArtizenFinancials.applyComprehensive({ projects: rawProjects, associations: rawAssociations }, await capture.json());
+          rawProjects = historical.projects;
+          rawAssociations = historical.associations;
+        } catch (err) {
+          console.warn('[Artizen archive] Supplement unavailable; retaining frozen graph.', err);
+          _adapterMetrics.captureWarning = 'Supplementary financial capture unavailable.';
+        }
+      }
 
       var canopy = new URLSearchParams(window.location.search).get('canopy');
-      if (_modeInfo.mode === 'artizen' && (!canopy || canopy === 'creators')) {
-        rawProjects = rawProjects.filter(function (project) {
-          return Boolean(project.creatorRecord) || (typeof project.id === 'string' && project.id.startsWith('local-creator:'));
+      if (_modeInfo.mode === 'creators') {
+        var members = rawProjects.filter(function (project) {
+          return Boolean(project.creatorRecord) || (typeof project.id === 'string' && (project.id.startsWith('local-creator:') ||
+            project.kind === 'project' && project.officeProject && project.id === 'office-project:' + project.officeProject.id));
         });
+        var memberIds = new Set(members.map(p => p.id));
+        var resources = new Set(rawAssociations.filter(e => memberIds.has(e.source) && ['contract-link','repository-link'].includes(e.type)).map(e => e.target));
+        rawProjects = rawProjects.filter(p => memberIds.has(p.id) || resources.has(p.id) &&
+          (p.kind === 'repository' && p.id === 'github-repo:' + p.github?.fullName ||
+           p.kind === 'contract' && p.contract?.chainId === 8453 && p.id === 'evm-contract:8453:' + p.contract.address));
         var visibleIds = new Set(rawProjects.map(function (project) { return project.id; }));
         rawAssociations = rawAssociations.filter(function (edge) {
           return visibleIds.has(edge.source) && visibleIds.has(edge.target);

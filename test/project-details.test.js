@@ -76,12 +76,12 @@ test('signed projection and normalized data retain null funding without mutating
   const before = JSON.stringify({ base, entries });
   const projected = Records.apply(base, entries);
   const hut = projected.projects.find(p => p.creatorProjectKey && p.name === 'Green Tea Hut #1');
-  assert.ok(hut.projectDetails);
+  assert.equal(hut.projectDetails, undefined);
   assert.equal(hut.raised, null);
   assert.equal(hut.goal, null);
   assert.equal(JSON.stringify({ base, entries }), before);
   const sandbox = {
-    window: { location: { search: '?canopy=green-tea' } }, URLSearchParams, console,
+    window: { location: { search: '?canopy=green-tea' }, DecentCreators: { overlay: async () => projected } }, URLSearchParams, console,
     GTPModeRouter: { getModeInfo: () => ({ mode: 'prototype' }) },
     GTPDataAdapterInterface: { assertAdapter: adapter => adapter },
     GTPArtizenDataAdapter: { create: () => ({
@@ -94,11 +94,11 @@ test('signed projection and normalized data retain null funding without mutating
   const normalized = sandbox.GTPData.getProjectById(hut.id);
   assert.equal(normalized.raised, null);
   assert.equal(normalized.goal, null);
-  assert.equal(normalized.projectDetails.stage, hut.projectDetails.stage);
-  assert.ok(sandbox.GTPData.getProjectById(base.projects.find(p => p.slug === 'green-tea-hut-1').id));
+  assert.equal(normalized.projectDetails, null);
+  assert.ok(!sandbox.GTPData.getProjectById(base.projects.find(p => p.slug === 'green-tea-hut-1').id));
 });
 
-test('details appear on signed project blip and creator project summary without adding wallet authority', async () => {
+test('signed project panels do not expose archived financial and project reports or grant wallet authority', async () => {
   const index = json('data/decent-creators.json');
   const sandbox = {
     window: { CanopyProjectDetails: Details, DecentCreatorImages: { imageUrl: url => url } },
@@ -110,19 +110,18 @@ test('details appear on signed project blip and creator project summary without 
     DecentCreatorRecords: { ...Records, verify: entry => entry.record },
     fetch: async () => ({ ok: true, json: async () => index })
   };
+  sandbox.window.DecentCreatorRecords = Records;
+  vm.runInNewContext(read('scripts/project-panel.js'), sandbox);
   vm.runInNewContext(read('scripts/decent-creators.js'), sandbox);
   const projected = await sandbox.window.DecentCreators.overlay(graph());
   const hut = projected.projects.find(p => p.creatorProjectKey && p.name === 'Green Tea Hut #1');
   const creator = projected.projects.find(p => p.kind === 'creator' && p.creatorRecord === hut.creatorRecord);
   for (const node of [hut, creator]) {
     const html = sandbox.window.DecentCreators.renderDetails(node, escape);
-    assert.match(html, /Materials &amp; Equipment Gathering/);
-    assert.match(html, /Do not deposit funds to this address/);
-    assert.match(html, /Repository-curated project details; separate from/);
-    assert.match(html, /Current funding total: Unavailable/);
+    assert.doesNotMatch(html, /Materials &amp; Equipment Gathering|Do not deposit funds to this address|Current funding total: Unavailable/);
   }
   assert.equal(hut.publicWallet, undefined);
-  assert.match(sandbox.window.DecentCreators.renderDetails(hut, escape), /deposit on Base only/);
+  assert.doesNotMatch(sandbox.window.DecentCreators.renderDetails(hut, escape), /data-creator-studio|Artizen/i);
   assert.equal(hut.creatorRecord.projects.find(p => p.key === hut.creatorProjectKey).wallet, '');
   assert.match(read('scripts/spiral.js'), /CanopyProjectDetails\.render\(node, escHtml\)/);
   const page = read('index.html');

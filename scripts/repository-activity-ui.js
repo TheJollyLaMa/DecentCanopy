@@ -143,7 +143,6 @@
     const replay = document.getElementById('repository-reference-replay');
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     controls.hidden = false;
-    document.querySelector('.data-notes-tab-label').textContent = 'Data / build activity';
     motion.checked = !reduced.matches;
     reduced.addEventListener('change', () => {
       if (reduced.matches) motion.checked = false;

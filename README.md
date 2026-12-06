@@ -764,6 +764,8 @@ Anyone can help keep the dataset decentralized:
 
 Probes show availability from your peer, not exclusive storage. Sybil resistance is limited to the creator gate and steward approval. Qualifying days are not payments; a published campaign, a funded pot and Base settlement are required. Setup and limits: [Canopy pinner network](wiki/IPFS-and-Pinning.md#canopy-pinner-network). The former $0.10 USDC weekly program is retired.
 
+**Creator referrals:** In Admin DCal, select a referral → **Manage** or **Payouts**. A higher prize for the first approved Canopy project mint is a *new offer*, not a rewrite of existing terms. The split editor separates the referrer’s ETH from the new creator’s ETH and one DecentCanopy #79 gift. The upgrade is gated on the shared worker; topping up `dcanopy-referral` does not enable it. See the [steward walkthrough](wiki/Admin-Playbook.md#pinner-and-referral-campaigns).
+
 ### Wallet-authorized creator publications
 
 [`creator-records.js`](scripts/creator-records.js) defines bounded, canonical, readable signed messages. A profile contains a wallet, revision, previous CID, timestamp, name/bio/HTTPS links, optional location consent, projects, Decent funds, funding sources and journey records.
@@ -832,6 +834,25 @@ The browser never holds a GitHub token or the community Pinata token. Creator pu
 4. If the service URL differs from `https://decentcanopy-relay.onrender.com`, update `relay.url` in [`community-rewards.json`](community-rewards.json).
 
 Run the relay locally with `npm ci --prefix relay`, then set secrets in your environment and run `node relay/server.js` (port 8787). Render's free tier sleeps when idle; submissions wait up to 75 seconds. Public publication confirmation polls for up to five minutes and reports unconfirmed status rather than claiming success.
+
+### Base receipt reader for Whole Canopy
+
+Open **Whole Canopy → DecentBusking → Project ledgers & receipts → Settlements Router**. The linked projects are public configuration or creator declarations. A payment is a different line: it needs a checked receipt for a published creator's signing wallet. A creator need not have a GitHub account to appear as a payee. The [creator guide](wiki/Creators-and-Archive.md#project-ledgers-and-creator-payments) explains the marks, supported events and signer controls.
+
+**Base catalog.** [The signed inventory](data/base-ledger-inventory.json) backfills the map without rewriting anyone's creator record. A `contract-link` says how a project relates to an address; a `repo-contract` says which repository documents it. Open **sources & dates** to see the distinction between a deployment, configured use, Supporter edition, or historical contract. A source revision or release date is **not** a deployment or payment date. An entry without a reviewed Base source remains unresolved; catalog entries do not enable new receipt readers.
+
+With the relay dependencies installed, `node scripts/build-base-inventory.mjs --check` verifies the steward's signature and checks whether rebuilding from the public sources and current catalog inputs reproduces the signed rows. To review an update, run `node scripts/build-base-inventory.mjs --candidate /path/to/new-candidate.json`. The [builder](scripts/build-base-inventory.mjs) extracts reviewed fields from specific revisions and edition releases; it does not crawl wallets, sign, or broadcast. Only after review, sign the exact [inventory message](scripts/base-inventory.js) offline and verify the `{inventory, signature}` envelope. The browser rejects a missing or invalid attestation without hiding separately published creator links.
+
+To enable observation, deploy the updated **relay and site**, and set `ALCHEMY_API_KEY` in the **relay's private environment** for [Alchemy Base mainnet](https://dashboard.alchemy.com/). Do not put this key in Pages, IPFS, browser config or a served directory. No wallet or transaction is needed. For a local site, configure `relay.url` to a loopback relay and allow that site's exact origin; a static-only loopback preview checks its own `ledger/threads` route, never the production reader. Optionally set `CANOPY_LEDGER_CHECKPOINT` to a file **outside the web root on a persistent volume**. Without it, a restart begins with a fresh bounded sample. There is no public RPC fallback.
+
+On an existing Render service, `sync: false` in the [blueprint](render.yaml) does not insert a secret. Set or confirm the Alchemy app key in that service's private Environment settings; **never put a wallet signing key there**. Check `/ledger/threads` after deploying: `404` means the route is absent, `503` means receipts are unavailable, and `200` with `status:"observed"` **and fresh Base coverage** is the activation check. No payment or mint is needed to test it.
+
+- `GET /ledger/threads` on the configured relay takes **no parameters**. HTTP 200 returns `{format:"canopy-ledger-threads", version:1, chainId:8453, status:"observed", checkedAt, scope, epoch, coverage, events}`. `coverage` includes `from`, `through`, `blockHash`, `blockTime`, `confirmations`, dated `samples`, `retainedLimit`, `gap` and `truncated`. HTTP 503 means **unknown**; `/health` being up does not mean receipts were observed.
+- The reader checks the signed public index, then polls roughly every 30 seconds while the service is running. It scans up to 100 recent blocks per pass, in 10-block queries, with three confirmations (including the event block). It also checks the [documented pinner sample at block 55642373](https://github.com/TheJollyLaMa/DecentBusking/blob/6f32659beba992c492f6772fac475dd83fec11a3/docs/deployments/2026-11-10-within-pilot-funding.json). It retains at most 512 events. Sleep, outages and retention can leave gaps; this is not a lifetime payment history.
+- A stored locator or discovery log alone is not a receipt. The relay matches the emitter, topics, data, transaction, log index and canonical block against a successful receipt, and rechecks the head after reading. A restart rechecks retained locators. First observation, recovery, changed scope, missed windows and reorgs do not replay historical payments as new.
+- In Whole Canopy, `CanopyWeave.currentGraph()` returns a copy of the composed `{projects, associations}` before display filters. Shared resource IDs are `github-repo:owner/name` and `evm-contract:8453:address` (lowercase). `repository-link`, `repository-reference` and `contract-link` carry their sources; `ledger-payout` and `ledger-permission` carry individual receipts in `evidence[]`. A receipt's identity includes chain, emitter, transaction hash and log index. `projectId` appears on classified evidence only when attributable. `CanopyLedgerThreads.snapshot()` returns the current observed relay feed, or `null` when unobserved. The local map can include explicitly labeled drafts; it is **not** the public relay index.
+
+Network-free checks: `npm ci --prefix relay` then `node --test test/ledger-threads.test.js test/office-projects.test.mjs test/repository-activity.test.js`. With the loopback preview open, `PLAYWRIGHT_MODULE=/path/to/playwright/index.mjs node test/browser/ledger-threads.mjs` rehearses two purposes paid to one non-GitHub creator, live versus historical lights, and reader outages using fixture receipts only.
 
 ### Setup checklist (maintainer)
 
@@ -995,9 +1016,11 @@ Supporter DNFT belonging to its steward.
 
 ### Owned editions and Jolly's Planning Office
 
-A separate **held editions** section appears below the matching rolodex. On a
-creator panel it reads that creator's public wallet; on project/repository panels
-it reads the connected viewer's wallet, filtered to that project. **Check / refresh
+**Why are these trees connected?** In Whole Canopy, open either published creator's **Connections to other creators**. Each path names its evidence and opens the intermediate blips. Shared links, checked purchases, observed holdings and project-attributed payouts are separate reasons. The [map guide](wiki/Creators-and-Archive.md#why-two-creator-trees-connect) explains the scope, freshness and unknown states.
+
+On a public creator panel, current holdings are read automatically for the **profile
+signer**, not the connected viewer. Created, held and traded editions are distinct.
+On project/repository panels the separate held-editions view still reads the connected viewer's wallet, filtered to that project. **Check / refresh
 holdings** requests read-only ERC-1155 `balanceOfBatch` calls on the configured
 Base/Optimism RPCs (up to 64 IDs per batch), pins reads to a block and verifies the
 network. It never requests a signature, wallet switch, allowance or payment.
@@ -1012,27 +1035,29 @@ Supporter holdings, especially when registry/metadata discovery is incomplete.
 Public RPC operators can observe these explicit wallet queries; results are not
 stored in the creator record or published as a new snapshot.
 
-Only the exact Jolly creator wallet
-`0x807061df657a7697c04045da7d16d941861caabc` has its read-only **Projects going
-forward** sidepanel replaced by the Planning Office mirror. It combines the
-existing public Canopy agency registry with the Office's public
-`data/progress.json` and privacy-filtered `data/project.json`: public project
-statuses/horizons, curated current/next steps, issue milestones, board jobs and
-links to the corresponding Office sites. Source timestamps, incomplete source
-reads and closure-not-delivery caveats remain visible. This is a fetched
-representation, not an edit to Jolly's signed profile, a private-board export,
-or synchronization of everybody's projects. Other creators and project editors
-remain unchanged; unavailable feeds show an error, retry and direct Office link.
+All published creators have the same public searchable signed-project list. Only
+the signer can edit those projects or start their next series. Jolly's panel
+also links to the [Planning Office](https://a-decent-agency.github.io/); the tile previews
+the public construction flight (The Jolly LaMa / A Decent Agency, Apache-2.0).
+Jolly's searchable list also shows the A Decent Agency planning umbrella, its
+projects, and explicitly labeled external references. It reads the Office's
+public [board export](https://a-decent-agency.github.io/data/project.json),
+[repository recall](https://a-decent-agency.github.io/data/project-recall.json)
+and [progress](https://a-decent-agency.github.io/data/progress.json), not its
+private board or device-local plans. A dated bundled copy covers network failure.
+These annotations do not authorize a mint or modify any signature. The frozen
+Artizen archive remains separate. Zoom in for project names or hover a blip.
+The Secret Pyramid identifies A Decent Agency, not its member projects.
 
-Reuse decision: adapt the existing `scripts/supporter-dnfts.js` /
-`scripts/supporter-dnft-model.js` inventory, matching and safe text-node cards;
-consume the public Planning Office feed and canonical `?site=` address protocol
-at Office commit `940859b`, rather than copy its private source board or rebuild
-its city. Ethers v6 is already loaded by Canopy. No new package, indexer, escrow
-contract or automatic purchase-history claim is added. Receiving-app validation:
-`node --test test/*.test.js` and `scripts/verify-supporter-panels.mjs`
-(`CANOPY_URL`, `PLAYWRIGHT_MODULE`, optional `SCREENSHOT_DIR`), including narrow
-layouts, search, one-card output, reduced motion and wallet-change races.
+In the project panel, the creator can edit the project portrait and banner, or
+choose **Mint a new Supporter series**. First and later series use the same
+Canopy cards: design the collectible, divide it between wallet/listing/airdrop,
+then review and pin the metadata. Mint, Market approval, listing and any gifts
+are separate Base wallet confirmations. A verified mint unlocks the canopy
+entrance without waiting for distribution. **About → Map key & display settings**
+contains the heat/motion settings; there is no second activity drawer.
+See [Creators and the frozen archive](wiki/Creators-and-Archive.md) for the profile
+art, account controls and project workflow.
 
 `data/supporter-dnfts.json` is a version-1 snapshot with `tokens`, `byProject`
 (normalized `owner/repo`), `byCreator` (wallet, or self-declared `github:login` when

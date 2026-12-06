@@ -249,8 +249,12 @@ export function mountFundUs({ dialog, doc = document }) {
 
   win.addEventListener('decentcanopy:wallet-change', () => { if (dialog.open && !busy) render(); });
   return {
-    open(nextSlug) {
+    open(nextSlug, nextAsset) {
       if (nextSlug && CANOPY_FUNDS.some(fund => fund.slug === nextSlug) && !busy) slug = nextSlug;
+      if (!busy && nextAsset !== assetId && FUND_ASSET_ORDER.includes(nextAsset)) {
+        assetId = nextAsset;
+        amount = PRESETS[assetId][2];
+      }
       if (!busy) { message = ''; failed = false; receipt = null; }
       render();
       if (!dialog.open) dialog.showModal();
@@ -271,7 +275,7 @@ if (typeof document !== 'undefined') {
       opener.closest('dialog:not(#canopy-fund-us-dialog)')?.close();
       view.open(opener.dataset.fundSlug);
     });
-    window.addEventListener('decentcanopy:fund-us-open', event => view.open(event.detail?.slug));
+    window.addEventListener('decentcanopy:fund-us-open', event => view.open(event.detail?.slug, event.detail?.assetId));
     dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
   }
 }

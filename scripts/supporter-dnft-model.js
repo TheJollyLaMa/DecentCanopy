@@ -105,7 +105,7 @@
         ? (BigInt(a.tokenId) < BigInt(b.tokenId) ? 1 : BigInt(a.tokenId) > BigInt(b.tokenId) ? -1 : 0)
         : a.id.localeCompare(b.id)));
   }
-  async function readHoldings(data, wallet, ethers) {
+  async function readHoldings(data, wallet, ethers, { dated = false } = {}) {
     validateSnapshot(data);
     if (!address(wallet)) throw new Error('A valid public wallet is required to read Supporter holdings.');
     if (!ethers?.JsonRpcProvider || !ethers?.Contract) throw new Error('Wallet balance reader unavailable. Reload or retry.');
@@ -123,7 +123,11 @@
         const provider = new ethers.JsonRpcProvider(request, undefined, { batchMaxCount: 1 });
         try {
           if ((await provider.getNetwork()).chainId !== BigInt(chainId)) throw new Error('Wrong balance network');
-          const block = await provider.getBlockNumber();
+          // A dated head replaces (does not follow) the height lookup for creator shelves.
+          const dateHead = dated && chainId === 8453 && contract.toLowerCase() === config.nft.toLowerCase();
+          const head = dateHead ? await provider.getBlock('latest') : null;
+          if (dateHead && (!Number.isSafeInteger(head?.timestamp) || !Number.isSafeInteger(head.number) || head.number < 0)) throw new Error('Missing dated head');
+          const block = dateHead ? head.number : await provider.getBlockNumber();
           const nft = new ethers.Contract(contract, ['function balanceOfBatch(address[],uint256[]) view returns (uint256[])'], provider);
           const result = [];
           for (let offset = 0; offset < tokens.length; offset += 64) {
@@ -132,7 +136,7 @@
             if (balances.length !== batch.length || balances.some(n => typeof n !== 'bigint' || n < 0n)) throw new Error('Invalid balance response');
             batch.forEach((token, i) => { if (balances[i] > 0n) result.push({ token, quantity: String(balances[i]), block }); });
           }
-          holdings.push(...result); observations.push({ chainId, contract, block }); success = true; break;
+          holdings.push(...result); observations.push({ chainId, contract, block, ...(dateHead ? { blockTime: head.timestamp } : {}) }); success = true; break;
         } catch { /* Retry this contract on the next configured public RPC; failed groups remain explicitly unknown. */ }
         finally { provider.destroy(); }
       }

@@ -33,6 +33,106 @@
     if (parsed.protocol !== 'https:' || parsed.username || parsed.password) throw new Error('Links must use HTTPS, without credentials.');
     return parsed.href;
   }
+  // Display/input policy is stricter than the historical signed wire grammar.
+  // Do not change url(): old messages are verified byte for byte.
+  function publicArtwork(value) {
+    if (value == null || value === '') return '';
+    if (typeof value !== 'string' || !/^https:\/\//i.test(value) || /[\s\\\u0000-\u001f]/.test(value)) {
+      throw new Error('Artwork must be a public HTTPS URL without credentials.');
+    }
+    const u = new URL(url(value)), host = u.hostname.toLowerCase().replace(/\.$/, '');
+    if (!host.includes('.') || host.endsWith('.localhost') || host.endsWith('.local') || host.endsWith('.internal') ||
+        /^(?:127|10|0)\.|^192\.168\.|^169\.254\.|^172\.(?:1[6-9]|2\d|3[01])\.|^100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(host)) {
+      throw new Error('Use publicly hosted HTTPS artwork, not a local address.');
+    }
+    return u.href;
+  }
+  // Market Studio and the campaign service reconstruct the v1/v2 JSON before
+  // verifying. An added project.banner property would invalidate that signature
+  // for both. A project-scoped, signed progress link is already understood by
+  // all three. Only this reserved kind of update is an artwork attachment.
+  const bannerNote = 'Updated the project banner.';
+  function isBanner(entry) {
+    return entry?.type === 'progress' && entry.note === bannerNote && !!entry.projectKey &&
+      /^banner-v1-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(entry.key);
+  }
+  const bannerEntry = (record, key) => {
+    const entries = (record?.journey || []).filter(j => isBanner(j) && j.projectKey === key);
+    return entries.length === 1 ? entries[0] : null;
+  };
+  function projectBanner(record, key) {
+    const entry = bannerEntry(record, key);
+    try { return publicArtwork(entry?.evidence); } catch { return ''; }
+  }
+  function putBanner(record, projectKey, entry) {
+    const journey = (record.journey || []).slice(), index = journey.findIndex(j => isBanner(j) && j.projectKey === projectKey);
+    if (index !== -1) journey.splice(index, 1, ...(entry ? [entry] : []));
+    else if (entry) journey.push(entry);
+    return { ...record, journey };
+  }
+  function setProjectBanner(record, projectKey, value) {
+    const evidence = publicArtwork(value), prior = bannerEntry(record, projectKey);
+    if (evidence === (prior?.evidence || '')) return record;
+    if (!record.projects.some(p => p.key === projectKey)) throw new Error('Unknown project for this banner.');
+    const entry = evidence && { key: prior?.key || `banner-v1-${crypto.randomUUID()}`,
+      date: record.updatedAt.slice(0,10), projectKey, type: 'progress', note: bannerNote, evidence, payout: 'not-shared' };
+    return putBanner(record, projectKey, entry);
+  }
+  function copyProjectArtwork(base, source, key) {
+    return putBanner(base, key, bannerEntry(source, key));
+  }
+  // As with banners, keep the original signature grammar readable by Market and the relay.
+  const ledgerPrefix = 'Linked Base contract: ';
+  const ledgerKey = /^ledger-v1-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+  const ledgerURL = /^https:\/\/basescan\.org\/address\/(0x[0-9a-f]{40})$/;
+  const isLedger = j => ledgerKey.test(j?.key || '') && j.type === 'progress' && !!j.projectKey &&
+    typeof j.note === 'string' && j.note.startsWith(ledgerPrefix) && ledgerURL.test(j.evidence) &&
+    !j.evidence.endsWith('0x'+'0'.repeat(40)) && /^[^\r\n|]{1,80}$/.test(j.note.slice(ledgerPrefix.length)) &&
+    !!j.note.slice(ledgerPrefix.length).trim();
+  function ledgerAddress(value) {
+    return address(value, 'Base contract', false);
+  }
+  function ledgerLabel(value) {
+    const label = text(value, 'Contract role', 80);
+    if (/[\r\n|]/.test(label)) throw new Error('Keep each contract role on one line without a | separator.');
+    return label;
+  }
+  function readLedger(j) {
+    const match = ledgerURL.exec(j.evidence);
+    if (!isLedger(j))
+      throw new Error('Invalid project ledger attachment. Use a Base contract address and role.');
+    return { chainId: 8453, address: ledgerAddress(match[1]), label: ledgerLabel(j.note.slice(ledgerPrefix.length)) };
+  }
+  const ledgerEntries = (r, k) => (r?.journey || []).filter(j => isLedger(j) && j.projectKey === k);
+  function projectLedgers(record, key) {
+    return ledgerEntries(record, key).map(readLedger);
+  }
+  function parseLedgerLines(input) {
+    return input.split(/\r?\n/).map(s => s.trim()).filter(Boolean).map(line => {
+      const [value, label = 'Project ledger', ...extra] = line.split('|');
+      if (extra.length) throw new Error('Use one Base address and one role per line.');
+      return { chainId: 8453, address: ledgerAddress(value.trim()), label: ledgerLabel(label.trim()) };
+    });
+  }
+  function setProjectLedgers(record, key, links) {
+    if (!record.projects.some(p => p.key === key)) throw new Error('Unknown project for these ledgers.');
+    const prior = new Map(ledgerEntries(record, key).map(j => [readLedger(j).address, j])), seen = new Set();
+    const entries = rows(links, 'Linked Base contracts', 8).map(link => {
+      if (link.chainId !== 8453) throw new Error('Only Base mainnet contracts can be linked.');
+      const addr = ledgerAddress(link.address), label = ledgerLabel(link.label);
+      if (seen.has(addr)) throw new Error('Remove duplicate Base contract links.');
+      seen.add(addr);
+      const old = prior.get(addr), note = ledgerPrefix + label;
+      return old?.note === note ? old : { key: old?.key || `ledger-v1-${crypto.randomUUID()}`, date: record.updatedAt.slice(0,10),
+        projectKey: key, type: 'progress', note, evidence: `https://basescan.org/address/${addr}`, payout: 'not-shared' };
+    });
+    if (JSON.stringify(entries) === JSON.stringify(ledgerEntries(record, key))) return record;
+    return { ...record, journey: [...(record.journey || []).filter(j => !(isLedger(j) && j.projectKey === key)), ...entries] };
+  }
+  function copyProjectAttachments(base, source, key) {
+    const r = copyProjectArtwork(base, source, key);
+    return { ...r, journey: [...r.journey.filter(j => !(isLedger(j) && j.projectKey === key)), ...ledgerEntries(source, key)] };
+  }
   function date(value) {
     if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) || !Number.isFinite(Date.parse(value))
       || new Date(value).toISOString().slice(0, 10) !== value) throw new Error('Use a valid date (YYYY-MM-DD).');
@@ -220,11 +320,26 @@
     if (existing && record.revision === existing.record.revision && message(record) === existing.message) return 'duplicate';
     if (record.revision !== (existing ? existing.record.revision + 1 : 1)
       || record.previousCid !== (existing ? existing.cid : null)) throw new Error('Your profile has a newer published version. Reload it before signing again.');
+    for (const p of record.projects) {
+      const prior = existing?.record.projects.find(old => old.key === p.key);
+      if (p.image !== prior?.image) publicArtwork(p.image);
+    }
+    const banners = record.journey.filter(isBanner);
+    if (new Set(banners.map(j => j.projectKey)).size !== banners.length) throw new Error('Choose only one banner per project.');
+    for (const j of banners) publicArtwork(j.evidence);
+    for (const p of record.projects) {
+      const links = projectLedgers(record, p.key);
+      if (links.length > 8 || new Set(links.map(l => l.address)).size !== links.length)
+        throw new Error('Choose up to eight distinct Base contracts per project.');
+    }
+    for (const j of record.journey.filter(j => ledgerKey.test(j.key))) {
+      // A pre-existing ordinary journey key is not retroactively a ledger attachment.
+      if (!existing?.record.journey.some(old => JSON.stringify(old) === JSON.stringify(j))) readLedger(j);
+    }
     return 'next';
   }
   function apply(base, entries) {
     const projects = base.projects.slice(), associations = base.associations.slice();
-    const archiveById = new Map(base.projects.map(p => [p.id, p]));
     const known = new Set(projects.map(p => p.id)), owners = new Map(), claims = new Map();
     const repositoryNodes = new Map();
     const link = (source, target, type, note) => associations.push({ source, target, type, note, sourceLabel: 'Wallet-signed self-report' });
@@ -235,15 +350,14 @@
       add({ id: creatorId, name: r.name, kind: 'creator', track: 'Creators', status: 'active', description: r.bio, websiteUrl: r.website, image: r.avatar, publicWallet: { address: r.wallet, chainId: 8453 }, sharedLocation: r.location });
       r.projects.forEach(p => {
         const id = `decent-project:${r.wallet}:${p.key}`;
-        const projectDetails = archiveById.get(p.archiveId)?.projectDetails || null;
         add({ id, name: p.name, kind: 'project', track: 'Projects', status: p.status, description: p.description, websiteUrl: p.website, image: p.image, creatorProjectKey: p.key,
-          ...(projectDetails ? { projectDetails, raised: projectDetails.raised, goal: projectDetails.goal } : {}) });
+          raised: null, goal: null });
         link(creatorId, id, 'creator-associated', 'Project association claimed by this wallet; not independently verified ownership.');
         (p.repositories || []).forEach(repoUrl => {
           const fullName = repoUrl.slice('https://github.com/'.length), repoId = `github-repo:${fullName}`;
           if (!repositoryNodes.has(repoId)) {
             const repositoryNode = {
-              ...common, id: repoId, kind: 'repository', track: 'Repositories', status: 'not-reported',
+              id: repoId, kind: 'repository', track: 'Repositories', status: 'not-reported',
               name: fullName, repoUrl, raised: null, goal: null,
               description: 'Self-declared public repository association; GitHub identity, authorship, and ownership are not verified.',
               github: { fullName, url: repoUrl }
@@ -313,7 +427,9 @@
     if (!record.projects.some(p => p.key === project.key)) throw new Error('This project is no longer in your profile. Reopen your latest profile before editing.');
     return validate({ ...record, projects: record.projects.map(p => p.key === project.key ? project : p) });
   }
-  const api = { validate, message, parse, verify, verifyPublicIndex, projectId, assertNext, apply, replaceProject, repository, repositories, CID, MAX_BYTES, CHAINS, REF };
+  const api = { validate, message, parse, verify, verifyPublicIndex, projectId, assertNext, apply, replaceProject, repository, repositories,
+    publicArtwork, isBanner, projectBanner, setProjectBanner, copyProjectArtwork, isLedger, projectLedgers, parseLedgerLines,
+    setProjectLedgers, copyProjectAttachments, CID, MAX_BYTES, CHAINS, REF };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.DecentCreatorRecords = api;
 }(typeof globalThis !== 'undefined' ? globalThis : this));

@@ -1,0 +1,520 @@
+Project and repository artwork for Canopy wayfinding. Not claims of official logo status, token metadata or project ownership.
+Original art: The Jolly LaMa / A Decent Agency. Each source below is identified by immutable revision. No AI images.
+Adaptations: resized/converted to WebP, original proportions preserved. DBuskRadio overlays a small site-preview signal badge in the lower-right corner of the approved DBusker portrait; see ../creator-canopy/logos/art-credits.txt for the portrait.
+Site screenshots (NDA and Airdrop) are public website previews, not logos.
+planning-office.webp: https://github.com/A-Decent-Agency/a-decent-agency.github.io/blob/534401c0c483df155d3ded5548d62906b0722612/favicon.svg
+artfi.webp: https://github.com/TheJollyLaMa/ArtFi/blob/2d98a6f035a9acf0163dca423035bd89e7d11a10/favicon.png
+artfi-banner.webp: https://github.com/TheJollyLaMa/ArtFi/blob/2d98a6f035a9acf0163dca423035bd89e7d11a10/ArtFi_ens_header_banner_with_qrcode.png
+green-tea-party.webp: https://github.com/TheJollyLaMa/TheGreenTeaParty/blob/940f8af670e9f3a3058a410b8dab09e604ce298f/assets/favicon.png
+green-tea-party-banner.webp: https://github.com/TheJollyLaMa/TheGreenTeaParty/blob/940f8af670e9f3a3058a410b8dab09e604ce298f/assets/GreenTeaParty_underground.jpeg
+green-tea-hut.webp: https://github.com/TheJollyLaMa/GreenTeaHut_01/blob/0308532eadfc48018d78d81df2c698b0a6e45d4a/web/assets/images/green-tea-party-hut.png
+subscriptions.webp: https://github.com/TheJollyLaMa/DecentSubscriptions/blob/03aaa1752a575cfb62fa17a9a86928d0d1e61d0a/public/assets/DecentSubscriptions_Logo.png
+dlang.webp: https://github.com/TheJollyLaMa/DLang/blob/279aed357160dbe4a9bbf43022442e8c5fc0aa69/public/dlang/art/rabbit.svg
+escrow.webp: https://github.com/TheJollyLaMa/DecentEscrow/blob/8d2b712ca9c98be0fd01be35dc6011fb2e493729/img/favicon.png
+invoice.webp: https://github.com/TheJollyLaMa/DecentInvoice/blob/5da0f1fd2db46eda7891585d93d72ac3419422d0/img/favicon.png
+jolly-sim-siddhi.webp: https://github.com/TheJollyLaMa/jolly-sim-siddhi/blob/9d2ab578e71a9c6cf8357e3f391f98420ce07b05/public/assets/SimSiddhiDeFi.png
+arduino-smarthome.webp: https://github.com/TheJollyLaMa/Arduino_Smarthome/blob/2c2b0ec98dec97b2b90956120f68391d0fe48569/mnt/sda1/arduino/www/jonesGreenHouse/img/SmartHome.png
+ucann.webp: https://github.com/TheJollyLaMa/Decent_UCANN_Play/blob/e150b8926492994ac6a24c332128afd5d622f522/img/Horus.png
+jolly-sandbox.webp: https://github.com/TheJollyLaMa/JollySandbox/blob/ca61ea6845fa9e04f1d7d61b466b87a587e7ec55/public/assets/landing.png
+airdrop.webp: https://github.com/TheJollyLaMa/DecentAirdrop/blob/1085a648e7bf9888f85fcab3355f69fc63754331/assets/social-preview.jpg
+nda.webp: https://github.com/TheJollyLaMa/Decent_NDA/blob/577e86d8f0c7ace10f17f8f421b1bcdcc5211330/assets/social-preview.jpg
+../creator-canopy/logos/dbusker-radio-portrait.webp (signal badge only): https://github.com/A-Decent-Agency/DBuskRadio/blob/457f20cfc437afb7ea64ac918c7f6830a1473f04/assets/social-preview.jpg
+umbrella-academy.webp: https://github.com/TheJollyLaMa/UmbrellaAcademy/blob/fc46c010c1eba7d65d2cc42f7cb60be88c679dd0/public/assets/umbrella.png (declared site favicon)
+../Ens_Eth_Breathe-still.png: unmodified reduced-motion version of Canopy's ETH/ENS contract mark. The Jolly LaMa / A Decent Agency (CC BY 4.0).
+License: https://creativecommons.org/licenses/by/4.0/
+https://github.com/TheJollyLaMa/DecentHead/blob/7aacde655426c05d9e6fef5b7c778ffd5491b4cc/img/Ens_Eth_Breathe-still.png
+https://github.com/TheJollyLaMa/DecentHead/blob/7aacde655426c05d9e6fef5b7c778ffd5491b4cc/NOTICE
+
+The Decent Agency Planning Office
+Copyright 2026 The Jolly LaMa / A Decent Agency
+
+This product includes software developed by The Jolly LaMa / A Decent Agency.
+Licensed under the Apache License, Version 2.0. See LICENSE for details.
+
+Decent header visual language is adapted from the DecentCanopy family.
+The self-contained header adapter is not a vendored DecentHead release.
+
+Third-party software loaded at runtime (not vendored):
+- Three.js and OrbitControls: Copyright the three.js authors. MIT License.
+  https://github.com/mrdoob/three.js/blob/r169/LICENSE
+- ethers.js: Copyright Richard Moore. MIT License.
+  https://github.com/ethers-io/ethers.js/blob/v6.13.4/LICENSE.md
+- DM Sans and Space Grotesk fonts: SIL Open Font License 1.1.
+  Served optionally by Google Fonts; their respective copyrights apply.
+
+This NOTICE is informational and does not modify the Apache-2.0 license.
+
+Voyager spaceport Mandelblum artwork:
+- The Jolly LaMa / A Decent Agency, CC BY 4.0.
+  DecentVoyager revision fdac2a68dd587ec82ebca43eab59f154946209ea,
+  src/assets/game/rock-1.png (unmodified, displayed as a rotating sprite).
+  https://github.com/TheJollyLaMa/DecentVoyager/blob/fdac2a68dd587ec82ebca43eab59f154946209ea/src/assets/game/CREDITS.md
+  https://creativecommons.org/licenses/by/4.0/
+
+Vendored diagram and document engines:
+- draw.io v32.6.9, revision dcd4f1ba3e8ebca47286ec2524e866a05b04afcd.
+  Copyright JGraph Ltd / draw.io Ltd and draw.io AG and contributors.
+  Apache-2.0. See vendor/drawio/LICENSE and vendor/drawio/README.md
+  for the upstream stencil/icon terms and third-party notices.
+  Independently integrated; no affiliation or endorsement is claimed.
+  Office changes: restrictive network CSP, local-only boot configuration,
+  disabled service worker, title, and omission of unused integrations.
+- Mozilla PDF.js 5.4.296. Copyright Mozilla Foundation and contributors.
+  Apache-2.0; see vendor/pdfjs/LICENSE. Font and decoder notices are kept
+  alongside their assets in standard_fonts/, cmaps/, and wasm/.
+
+
+ArtFi
+Copyright 2026 The Jolly LaMa (TheJollyLaMa) and A Decent Agency contributors
+
+ArtFi is one of the "Decent Frankensteins" of A Decent Agency.
+  Project:  https://github.com/TheJollyLaMa/ArtFi
+  Umbrella: https://github.com/A-Decent-Agency
+
+Source code in this repository is licensed under the Apache License,
+Version 2.0 (see LICENSE). Original artwork, images, written documentation
+and other non-code creative content are licensed under Creative Commons
+Attribution 4.0 International (CC BY 4.0, see LICENSES/CC-BY-4.0.txt),
+unless a file says otherwise.
+
+A head nod, please. If you use, fork, remix or redistribute this work,
+keep this NOTICE file with it and credit "The Jolly LaMa / A Decent Agency"
+with a link to the project above. Apache-2.0 section 4(d) requires this
+NOTICE to travel with redistributions and derivative works.
+
+Not covered by these licenses:
+- Third-party libraries, fonts and assets keep their own licenses and
+  notices.
+- The names "A Decent Agency", the "Decent..." product names and their
+  logos are not licensed beyond describing where the work came from
+  (Apache-2.0 section 6).
+
+Earlier versions released under a previous license remain available under
+that license; this notice applies to the project from 2026-10-21 onward.
+
+Support the work: https://thejollylama.github.io/DecentMarket/ (Supporter DNFTs)
+
+
+TheGreenTeaParty
+Copyright 2026 The Jolly LaMa (TheJollyLaMa) and A Decent Agency contributors
+
+TheGreenTeaParty is one of the "Decent Frankensteins" of A Decent Agency.
+  Project:  https://github.com/TheJollyLaMa/TheGreenTeaParty
+  Umbrella: https://github.com/A-Decent-Agency
+
+Source code in this repository is licensed under the Apache License,
+Version 2.0 (see LICENSE). Original artwork, images, written documentation
+and other non-code creative content are licensed under Creative Commons
+Attribution 4.0 International (CC BY 4.0, see LICENSES/CC-BY-4.0.txt),
+unless a file says otherwise.
+
+A head nod, please. If you use, fork, remix or redistribute this work,
+keep this NOTICE file with it and credit "The Jolly LaMa / A Decent Agency"
+with a link to the project above. Apache-2.0 section 4(d) requires this
+NOTICE to travel with redistributions and derivative works.
+
+Not covered by these licenses:
+- Third-party libraries, fonts and assets keep their own licenses and
+  notices.
+- The names "A Decent Agency", the "Decent..." product names and their
+  logos are not licensed beyond describing where the work came from
+  (Apache-2.0 section 6).
+
+Earlier versions released under a previous license remain available under
+that license; this notice applies to the project from 2026-10-21 onward.
+
+Support the work: https://thejollylama.github.io/DecentMarket/ (Supporter DNFTs)
+
+
+GreenTeaHut_01
+Copyright 2026 The Jolly LaMa (TheJollyLaMa) and A Decent Agency contributors
+
+GreenTeaHut_01 is one of the "Decent Frankensteins" of A Decent Agency.
+  Project:  https://github.com/TheJollyLaMa/GreenTeaHut_01
+  Umbrella: https://github.com/A-Decent-Agency
+
+Source code in this repository is licensed under the Apache License,
+Version 2.0 (see LICENSE). Original artwork, images, written documentation
+and other non-code creative content are licensed under Creative Commons
+Attribution 4.0 International (CC BY 4.0, see LICENSES/CC-BY-4.0.txt),
+unless a file says otherwise.
+
+A head nod, please. If you use, fork, remix or redistribute this work,
+keep this NOTICE file with it and credit "The Jolly LaMa / A Decent Agency"
+with a link to the project above. Apache-2.0 section 4(d) requires this
+NOTICE to travel with redistributions and derivative works.
+
+Not covered by these licenses:
+- Third-party libraries, fonts and assets keep their own licenses and
+  notices.
+- The names "A Decent Agency", the "Decent..." product names and their
+  logos are not licensed beyond describing where the work came from
+  (Apache-2.0 section 6).
+
+Earlier versions released under a previous license remain available under
+that license; this notice applies to the project from 2026-10-21 onward.
+
+Support the work: https://thejollylama.github.io/DecentMarket/ (Supporter DNFTs)
+
+
+DecentSubscriptions
+Copyright 2024-2026 The Jolly LaMa (TheJollyLaMa) and A Decent Agency contributors
+
+DecentSubscriptions is one of the "Decent Frankensteins" of A Decent Agency.
+  Project:  https://github.com/TheJollyLaMa/DecentSubscriptions
+  Umbrella: https://github.com/A-Decent-Agency
+
+Source code in this repository is licensed under the Apache License,
+Version 2.0 (see LICENSE). Original artwork, images, written documentation
+and other non-code creative content are licensed under Creative Commons
+Attribution 4.0 International (CC BY 4.0, see LICENSES/CC-BY-4.0.txt),
+unless a file says otherwise.
+
+A head nod, please. If you use, fork, remix or redistribute this work,
+keep this NOTICE file with it and credit "The Jolly LaMa / A Decent Agency"
+with a link to the project above. Apache-2.0 section 4(d) requires this
+NOTICE to travel with redistributions and derivative works.
+
+Not covered by these licenses:
+- Third-party libraries, fonts and assets keep their own licenses and
+  notices.
+- The names "A Decent Agency", the "Decent..." product names and their
+  logos are not licensed beyond describing where the work came from
+  (Apache-2.0 section 6).
+
+Earlier versions released under a previous license remain available under
+that license; this notice applies to the project from 2026-10-21 onward.
+
+Support the work: https://thejollylama.github.io/DecentMarket/ (Supporter DNFTs)
+
+
+DLang
+Copyright 2026 The Jolly LaMa / A Decent Agency contributors.
+
+DLang is an independent visual language-learning application.
+Code is Apache-2.0; original scene artwork and written creative material
+are CC BY 4.0 unless otherwise marked. See LICENSE and LICENSES/.
+
+Selected foundation code was adapted from earlier experimental source.
+Required upstream attribution is preserved in LICENSES/BabelBet-NOTICE.txt.
+This attribution describes source provenance, not product affiliation.
+Vendored libraries retain their own licenses and notices.
+
+Landing video and derived media in public/dlang/media/ were supplied by the
+steward for DLang. No additional license to this supplied media is asserted;
+the original SVG artwork license does not relicense these files.
+
+
+DecentEscrow
+Copyright 2025-2026 The Jolly LaMa (TheJollyLaMa) and A Decent Agency contributors
+
+DecentEscrow is one of the "Decent Frankensteins" of A Decent Agency.
+  Project:  https://github.com/TheJollyLaMa/DecentEscrow
+  Umbrella: https://github.com/A-Decent-Agency
+
+Source code in this repository is licensed under the Apache License,
+Version 2.0 (see LICENSE). Original artwork, images, written documentation
+and other non-code creative content are licensed under Creative Commons
+Attribution 4.0 International (CC BY 4.0, see LICENSES/CC-BY-4.0.txt),
+unless a file says otherwise.
+
+A head nod, please. If you use, fork, remix or redistribute this work,
+keep this NOTICE file with it and credit "The Jolly LaMa / A Decent Agency"
+with a link to the project above. Apache-2.0 section 4(d) requires this
+NOTICE to travel with redistributions and derivative works.
+
+Not covered by these licenses:
+- Third-party libraries, fonts and assets keep their own licenses and
+  notices.
+- The names "A Decent Agency", the "Decent..." product names and their
+  logos are not licensed beyond describing where the work came from
+  (Apache-2.0 section 6).
+
+Earlier versions released under a previous license remain available under
+that license; this notice applies to the project from 2026-10-21 onward.
+
+Support the work: https://thejollylama.github.io/DecentMarket/ (Supporter DNFTs)
+
+
+DecentInvoice
+Copyright 2025-2026 The Jolly LaMa (TheJollyLaMa) and A Decent Agency contributors
+
+DecentInvoice is one of the "Decent Frankensteins" of A Decent Agency.
+  Project:  https://github.com/TheJollyLaMa/DecentInvoice
+  Umbrella: https://github.com/A-Decent-Agency
+
+Source code in this repository is licensed under the Apache License,
+Version 2.0 (see LICENSE). Original artwork, images, written documentation
+and other non-code creative content are licensed under Creative Commons
+Attribution 4.0 International (CC BY 4.0, see LICENSES/CC-BY-4.0.txt),
+unless a file says otherwise.
+
+A head nod, please. If you use, fork, remix or redistribute this work,
+keep this NOTICE file with it and credit "The Jolly LaMa / A Decent Agency"
+with a link to the project above. Apache-2.0 section 4(d) requires this
+NOTICE to travel with redistributions and derivative works.
+
+Not covered by these licenses:
+- Third-party libraries, fonts and assets keep their own licenses and
+  notices.
+- The names "A Decent Agency", the "Decent..." product names and their
+  logos are not licensed beyond describing where the work came from
+  (Apache-2.0 section 6).
+
+Earlier versions released under a previous license remain available under
+that license; this notice applies to the project from 2026-10-21 onward.
+
+Support the work: https://thejollylama.github.io/DecentMarket/ (Supporter DNFTs)
+
+
+jolly-sim-siddhi
+Copyright 2024-2026 The Jolly LaMa (TheJollyLaMa) and A Decent Agency contributors
+
+jolly-sim-siddhi is one of the "Decent Frankensteins" of A Decent Agency.
+  Project:  https://github.com/TheJollyLaMa/jolly-sim-siddhi
+  Umbrella: https://github.com/A-Decent-Agency
+
+Source code in this repository is licensed under the Apache License,
+Version 2.0 (see LICENSE). Original artwork, images, written documentation
+and other non-code creative content are licensed under Creative Commons
+Attribution 4.0 International (CC BY 4.0, see LICENSES/CC-BY-4.0.txt),
+unless a file says otherwise.
+
+A head nod, please. If you use, fork, remix or redistribute this work,
+keep this NOTICE file with it and credit "The Jolly LaMa / A Decent Agency"
+with a link to the project above. Apache-2.0 section 4(d) requires this
+NOTICE to travel with redistributions and derivative works.
+
+Not covered by these licenses:
+- Third-party libraries, fonts and assets keep their own licenses and
+  notices.
+- The names "A Decent Agency", the "Decent..." product names and their
+  logos are not licensed beyond describing where the work came from
+  (Apache-2.0 section 6).
+
+Earlier versions released under a previous license remain available under
+that license; this notice applies to the project from 2026-10-21 onward.
+
+Support the work: https://thejollylama.github.io/DecentMarket/ (Supporter DNFTs)
+
+
+Arduino_Smarthome
+Copyright 2020-2026 The Jolly LaMa (TheJollyLaMa) and A Decent Agency contributors
+
+Arduino_Smarthome is one of the "Decent Frankensteins" of A Decent Agency.
+  Project:  https://github.com/TheJollyLaMa/Arduino_Smarthome
+  Umbrella: https://github.com/A-Decent-Agency
+
+Source code in this repository is licensed under the Apache License,
+Version 2.0 (see LICENSE). Original artwork, images, written documentation
+and other non-code creative content are licensed under Creative Commons
+Attribution 4.0 International (CC BY 4.0, see LICENSES/CC-BY-4.0.txt),
+unless a file says otherwise.
+
+A head nod, please. If you use, fork, remix or redistribute this work,
+keep this NOTICE file with it and credit "The Jolly LaMa / A Decent Agency"
+with a link to the project above. Apache-2.0 section 4(d) requires this
+NOTICE to travel with redistributions and derivative works.
+
+Not covered by these licenses:
+- Third-party libraries, fonts and assets keep their own licenses and
+  notices.
+- The names "A Decent Agency", the "Decent..." product names and their
+  logos are not licensed beyond describing where the work came from
+  (Apache-2.0 section 6).
+
+Earlier versions released under a previous license remain available under
+that license; this notice applies to the project from 2026-10-21 onward.
+
+Support the work: https://thejollylama.github.io/DecentMarket/ (Supporter DNFTs)
+
+
+Decent_UCAN_Play
+Copyright 2025-2026 The Jolly LaMa (TheJollyLaMa) and A Decent Agency contributors
+
+Decent_UCAN_Play is one of the "Decent Frankensteins" of A Decent Agency.
+  Project:  https://github.com/TheJollyLaMa/Decent_UCAN_Play
+  Umbrella: https://github.com/A-Decent-Agency
+
+Source code in this repository is licensed under the Apache License,
+Version 2.0 (see LICENSE). Original artwork, images, written documentation
+and other non-code creative content are licensed under Creative Commons
+Attribution 4.0 International (CC BY 4.0, see LICENSES/CC-BY-4.0.txt),
+unless a file says otherwise.
+
+A head nod, please. If you use, fork, remix or redistribute this work,
+keep this NOTICE file with it and credit "The Jolly LaMa / A Decent Agency"
+with a link to the project above. Apache-2.0 section 4(d) requires this
+NOTICE to travel with redistributions and derivative works.
+
+Not covered by these licenses:
+- Third-party libraries, fonts and assets keep their own licenses and
+  notices.
+- The names "A Decent Agency", the "Decent..." product names and their
+  logos are not licensed beyond describing where the work came from
+  (Apache-2.0 section 6).
+
+Earlier versions released under a previous license remain available under
+that license; this notice applies to the project from 2026-10-21 onward.
+
+Support the work: https://thejollylama.github.io/DecentMarket/ (Supporter DNFTs)
+
+
+JollySandbox
+Copyright 2024-2026 The Jolly LaMa (TheJollyLaMa) and A Decent Agency contributors
+
+JollySandbox is one of the "Decent Frankensteins" of A Decent Agency.
+  Project:  https://github.com/TheJollyLaMa/JollySandbox
+  Umbrella: https://github.com/A-Decent-Agency
+
+Source code in this repository is licensed under the Apache License,
+Version 2.0 (see LICENSE). Original artwork, images, written documentation
+and other non-code creative content are licensed under Creative Commons
+Attribution 4.0 International (CC BY 4.0, see LICENSES/CC-BY-4.0.txt),
+unless a file says otherwise.
+
+A head nod, please. If you use, fork, remix or redistribute this work,
+keep this NOTICE file with it and credit "The Jolly LaMa / A Decent Agency"
+with a link to the project above. Apache-2.0 section 4(d) requires this
+NOTICE to travel with redistributions and derivative works.
+
+Not covered by these licenses:
+- Third-party libraries, fonts and assets keep their own licenses and
+  notices.
+- The names "A Decent Agency", the "Decent..." product names and their
+  logos are not licensed beyond describing where the work came from
+  (Apache-2.0 section 6).
+
+Earlier versions released under a previous license remain available under
+that license; this notice applies to the project from 2026-10-21 onward.
+
+Support the work: https://thejollylama.github.io/DecentMarket/ (Supporter DNFTs)
+
+
+DecentAirdrop
+Copyright 2025-2026 The Jolly LaMa (TheJollyLaMa) and A Decent Agency contributors
+
+DecentAirdrop is one of the "Decent Frankensteins" of A Decent Agency.
+  Project:  https://github.com/TheJollyLaMa/DecentAirdrop
+  Umbrella: https://github.com/A-Decent-Agency
+
+Source code in this repository is licensed under the Apache License,
+Version 2.0 (see LICENSE). Original artwork, images, written documentation
+and other non-code creative content are licensed under Creative Commons
+Attribution 4.0 International (CC BY 4.0, see LICENSES/CC-BY-4.0.txt),
+unless a file says otherwise.
+
+A head nod, please. If you use, fork, remix or redistribute this work,
+keep this NOTICE file with it and credit "The Jolly LaMa / A Decent Agency"
+with a link to the project above. Apache-2.0 section 4(d) requires this
+NOTICE to travel with redistributions and derivative works.
+
+Not covered by these licenses:
+- Third-party libraries, fonts and assets keep their own licenses and
+  notices.
+- The names "A Decent Agency", the "Decent..." product names and their
+  logos are not licensed beyond describing where the work came from
+  (Apache-2.0 section 6).
+
+Earlier versions released under a previous license remain available under
+that license; this notice applies to the project from 2026-10-21 onward.
+
+Support the work: https://thejollylama.github.io/DecentMarket/ (Supporter DNFTs)
+
+
+Decent_NDA
+Copyright 2025-2026 The Jolly LaMa (TheJollyLaMa) and A Decent Agency contributors
+
+Decent_NDA is one of the "Decent Frankensteins" of A Decent Agency.
+  Project:  https://github.com/TheJollyLaMa/Decent_NDA
+  Umbrella: https://github.com/A-Decent-Agency
+
+Source code in this repository is licensed under the Apache License,
+Version 2.0 (see LICENSE). Original artwork, images, written documentation
+and other non-code creative content are licensed under Creative Commons
+Attribution 4.0 International (CC BY 4.0, see LICENSES/CC-BY-4.0.txt),
+unless a file says otherwise.
+
+A head nod, please. If you use, fork, remix or redistribute this work,
+keep this NOTICE file with it and credit "The Jolly LaMa / A Decent Agency"
+with a link to the project above. Apache-2.0 section 4(d) requires this
+NOTICE to travel with redistributions and derivative works.
+
+Not covered by these licenses:
+- Third-party libraries, fonts and assets keep their own licenses and
+  notices.
+- The names "A Decent Agency", the "Decent..." product names and their
+  logos are not licensed beyond describing where the work came from
+  (Apache-2.0 section 6).
+
+Earlier versions released under a previous license remain available under
+that license; this notice applies to the project from 2026-10-21 onward.
+
+Support the work: https://thejollylama.github.io/DecentMarket/ (Supporter DNFTs)
+
+
+DecentBusking
+Copyright 2026 The Jolly LaMa (TheJollyLaMa) and A Decent Agency contributors
+
+DecentBusking is one of the "Decent Frankensteins" of A Decent Agency.
+  Project:  https://github.com/TheJollyLaMa/DecentBusking
+  Umbrella: https://github.com/A-Decent-Agency
+
+Source code in this repository is licensed under the Apache License,
+Version 2.0 (see LICENSE). Original artwork, images, written documentation
+and other non-code creative content are licensed under Creative Commons
+Attribution 4.0 International (CC BY 4.0, see LICENSES/CC-BY-4.0.txt),
+unless a file says otherwise.
+
+A head nod, please. If you use, fork, remix or redistribute this work,
+keep this NOTICE file with it and credit "The Jolly LaMa / A Decent Agency"
+with a link to the project above. Apache-2.0 section 4(d) requires this
+NOTICE to travel with redistributions and derivative works.
+
+Not covered by these licenses:
+- Third-party libraries, fonts and assets keep their own licenses and
+  notices.
+- Music, recordings, artwork and other works contributed by individual
+  artists (for example tracks played on DBusk radio) belong to those
+  artists and are used with their permission. Ask them before reusing them.
+- The names "A Decent Agency", the "Decent..." product names and their
+  logos are not licensed beyond describing where the work came from
+  (Apache-2.0 section 6).
+
+Earlier versions released under a previous license remain available under
+that license; this notice applies to the project from 2026-10-21 onward.
+
+Support the work: https://thejollylama.github.io/DecentMarket/ (Supporter DNFTs)
+
+
+
+UmbrellaAcademy
+Copyright 2025-2026 The Jolly LaMa (TheJollyLaMa) and A Decent Agency contributors
+
+UmbrellaAcademy is one of the "Decent Frankensteins" of A Decent Agency.
+  Project:  https://github.com/TheJollyLaMa/UmbrellaAcademy
+  Umbrella: https://github.com/A-Decent-Agency
+
+Source code in this repository is licensed under the Apache License,
+Version 2.0 (see LICENSE). Original artwork, images, written documentation
+and other non-code creative content are licensed under Creative Commons
+Attribution 4.0 International (CC BY 4.0, see LICENSES/CC-BY-4.0.txt),
+unless a file says otherwise.
+
+A head nod, please. If you use, fork, remix or redistribute this work,
+keep this NOTICE file with it and credit "The Jolly LaMa / A Decent Agency"
+with a link to the project above. Apache-2.0 section 4(d) requires this
+NOTICE to travel with redistributions and derivative works.
+
+Not covered by these licenses:
+- Third-party libraries, fonts and assets keep their own licenses and
+  notices.
+- The names "A Decent Agency", the "Decent..." product names and their
+  logos are not licensed beyond describing where the work came from
+  (Apache-2.0 section 6).
+
+Earlier versions released under a previous license remain available under
+that license; this notice applies to the project from 2026-10-21 onward.
+
+Support the work: https://thejollylama.github.io/DecentMarket/ (Supporter DNFTs)
+

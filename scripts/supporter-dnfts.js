@@ -177,7 +177,7 @@
   function mountOwned(container, data, node) {
     const section = element('section', undefined, 'details-group supporter-owned');
     section.setAttribute('data-supporter-owned', '');
-    section.append(element('h3', node.kind === 'creator' ? 'Supporter editions held by this creator' : 'Your Supporter editions for this project'));
+    section.append(element('h3', 'Your Supporter editions for this project'));
     section.append(element('p', 'Current wallet holdings, not purchase history: gifts/transfers may be included. Read-only public RPC queries; no signature or payment. Coverage is limited to this known inventory.', 'details-muted'));
     const status = element('p', '', 'details-muted'), refresh = element('button', 'Check / refresh holdings', 'toolbar-btn'), results = element('div');
     status.setAttribute('role', 'status'); refresh.type = 'button';
@@ -186,16 +186,15 @@
     async function check() {
       const request = ++generation;
       results.replaceChildren();
-      const wallet = node.kind === 'creator' ? node.creatorRecord?.wallet || node.wallet || node.address : root.decentCanopyWallet?.address;
+      const wallet = root.decentCanopyWallet?.address;
       if (!model.address(wallet)) { status.textContent = 'Connect a wallet to see your holdings. No ownership inferred from creator or escrow stock.'; refresh.disabled = false; return; }
       refresh.disabled = true; status.textContent = `Reading balances for ${wallet}…`;
       try {
-        const tokens = node.kind === 'creator' ? data.tokens : tokensForNode(data, node);
+        const tokens = tokensForNode(data, node);
         const scope = { ...data, tokens, ...model.indexTokens(tokens) };
         const result = await model.readHoldings(scope, wallet, root.ethers);
         if (!section.isConnected || request !== generation) return;
-        const ids = node.kind === 'creator' ? null : new Set(tokensForNode(data, node).map(t => t.id));
-        const owned = result.holdings.filter(h => !ids || ids.has(h.token.id));
+        const owned = result.holdings;
         status.textContent = `${owned.length ? `${owned.length} held edition(s)` : result.errors.length ? 'Holdings not fully known' : 'No held editions found in the checked inventory'}. Wallet ${result.wallet}. Checked ${result.checkedAt}. ${result.errors.join(' ')}${Object.values(data.chains).some(c => c.status !== 'ok') ? ' Inventory discovery is incomplete; absence here is not proof of no other holdings.' : ''}`;
         for (const h of owned) {
           const row = element('p', `${model.tokenName(h.token)} · quantity ${h.quantity} · ${model.CHAINS[h.token.chainId].name} block ${h.block} · `);
@@ -207,11 +206,28 @@
       } finally { if (request === generation) refresh.disabled = false; }
     }
     refresh.addEventListener('click', check);
-    if (node.kind !== 'creator' && root.addEventListener) {
+    if (root.addEventListener) {
       for (const view of ownedViews.keys()) if (!view.isConnected) ownedViews.delete(view);
       ownedViews.set(section, check);
     }
     status.textContent = 'Choose Check / refresh holdings to query this public wallet. Unknown until checked.';
+  }
+  async function mountCreator(section, node, data, status, treeVisit) {
+    try {
+      const { mountCreatorShelves } = await import('./creator-edition-shelves.mjs');
+      if (!section.isConnected) return;
+      mountCreatorShelves(section, node, data, treeVisit);
+      status.remove();
+    } catch {
+      status.textContent = 'Creator editions unavailable.';
+      return;
+    }
+    try {
+      const { mountHistory } = await import('./creator-trade-history.mjs');
+      if (section.isConnected) await mountHistory(section, node, data, treeVisit?.activity);
+    } catch {
+      if (section.isConnected) section.append(element('p', 'Base trade history unavailable.', 'details-muted'));
+    }
   }
   function mountSeries() {
     const container = document.getElementById('canopy-supporter-series');
@@ -250,12 +266,14 @@
     if (container.querySelector('[data-supporter-dnfts]')) return;
     const section = element('section', undefined, 'details-group supporter-dnfts');
     section.setAttribute('data-supporter-dnfts', '');
-    section.append(element('h3', 'Supporter DNFTs'));
+    if (node.kind !== 'creator') section.append(element('h3', 'Supporter DNFTs'));
     const status = element('p', 'Loading public-ledger snapshot…', 'details-muted');
     section.append(status);
     container.append(section);
+    const treeVisit = node.kind === 'creator' && root.CanopyCreatorTree?.visit(node);
     load().then(data => {
       if (!section.isConnected) return;
+      if (node.kind === 'creator') return mountCreator(section, node, data, status, treeVisit);
       const tokens = tokensForNode(data, node);
       const incomplete = Object.values(data.chains).some(c => c.status !== 'ok');
       status.textContent = `${tokens.length ? `${tokens.length} Supporter DNFT token${tokens.length === 1 ? '' : 's'}` : 'No matching Supporter DNFTs in this snapshot'}. Updated ${data.generatedAt}; scheduled about every 6 hours, not live stock. ${incomplete ? 'Chain reads are incomplete/unavailable; absence is not evidence that none exist.' : 'Cached public-ledger data; prices and availability may change.'}`;

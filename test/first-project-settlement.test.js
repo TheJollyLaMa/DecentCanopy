@@ -2,10 +2,10 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const ethers = require('../relay/node_modules/ethers');
 
-async function fixture() {
+async function fixture(split) {
   const api = await import('../scripts/first-project-settlement.mjs');
   const owner = '0x' + '11'.repeat(20), wallet = '0x' + '22'.repeat(20);
-  const contract = '0x' + '33'.repeat(20), routerAddress = '0x' + '44'.repeat(20);
+  const contract = split?.supporterRewards[0].contract || '0x' + '33'.repeat(20), routerAddress = '0x' + '44'.repeat(20);
   const hash = '0x' + 'ab'.repeat(32), claimId = 'claim-1';
   const campaign = {
     id: 'campaign-1', application: 'decentcanopy', template: 'first-project',
@@ -14,7 +14,8 @@ async function fixture() {
     supporterRewards: [{ chainId: 8453, contract, tokenId: '75', quantity: 1 }],
     supporterToken: { eligibleWallets: [wallet], deliveries: [] },
   };
-  campaign.bonusAwards = campaign.extraRewards.map(extra => ({
+  if (split) Object.assign(campaign, split);
+  campaign.bonusAwards = (split ? [{ asset: 'eth', rewardUnits: split.creatorRewardUnits }] : campaign.extraRewards).map(extra => ({
     id: `${extra.asset}-${claimId}`, claimId, kind: 'campaign-bonus', asset: extra.asset,
     amountUnits: extra.rewardUnits, wallet, status: 'approved',
   }));
@@ -22,9 +23,13 @@ async function fixture() {
     features: { firstProject: api.FIRST_PROJECT_VERSION, campaignExtraRewards: ['eth', 'usdc', 'ommm'], campaignSupporterRewards: true },
     campaigns: [campaign], claims: [{ id: claimId, campaignId: campaign.id, application: 'decentcanopy', wallet, status: 'approved' }],
   };
+  if (split) {
+    state.features.supporterReferralSplit = split.qualificationVersion;
+    Object.assign(state.claims[0], { subjectWallet: wallet, wallet: '0x' + '55'.repeat(20), amountUnits: split.rewardUnits });
+  }
   const f = { api, state, campaign, hash, claimId, writes: [], commands: [], journal: new Map(),
     confirmed: false, pending: false, reverted: false, recipientApproved: true, confirm: true };
-  const tx = () => ({ hash, wait: async () => { if (!f.pending) f.confirmed = true; return { status: 1 }; } });
+  const tx = () => ({ hash: f.hash, wait: async () => { if (!f.pending) f.confirmed = true; return { status: 1 }; } });
   const method = name => Object.assign(async (...args) => {
     if (f.rejectWallet) throw Object.assign(new Error('Wallet rejected'), { code: 4001 });
     f.writes.push({ name, args });
@@ -81,7 +86,7 @@ async function fixture() {
     },
     status: { textContent: '' }, confirmAction: () => f.confirm,
   };
-  f.optionsFor = id => ({ ...f.options, item: api.firstProjectRewards(state, claimId)
+  f.optionsFor = id => ({ ...f.options, item: api.campaignRewards(state, claimId)
     .find(item => item.asset === id || item.kind === id) });
   return f;
 }
@@ -125,6 +130,26 @@ test('Supporter delivery transfers one existing token from the admin and confirm
   assert.ok(f.commands.every(command => command.tokenKey === options.item.id));
   assert.equal(f.journal.size, 0);
   assert.match(options.status.textContent, /delivered and verified/);
+});
+
+test('split Canopy Payroll routes the second ETH and #79 to the new creator without paying the referrer leg', async () => {
+  const { splitReferralPayload } = await import('../scripts/canopy-referral-plan.mjs');
+  const f = await fixture(splitReferralPayload({ title: 'Fixture only', rewardUnits: '12', creatorRewardUnits: '31', maxAwards: 2,
+    startsAt: '2026-12-01T12:00:00Z', endsAt: '2026-12-08T12:00:00Z', claimDeadline: '2026-12-15T12:00:00Z' }));
+  const claim = f.state.claims[0], subject = claim.subjectWallet;
+  await f.api.sendFirstProjectReward(f.optionsFor('eth'));
+  const {args} = f.writes[0];
+  assert.deepEqual(args.slice(0, 5), [ethers.id('dcanopy-referral'), ethers.ZeroAddress, subject, 31n,
+    ethers.id(`decentcanopy:promotions:v1:8453:${claim.campaignId}:${subject}:eth-${claim.id}`)]);
+  assert.equal(f.optionsFor('supporter').item.status, 'owed');
+  const cashReceipt = f.hash;
+  f.hash = '0x' + 'cd'.repeat(32);
+  await f.api.sendFirstProjectReward(f.optionsFor('supporter'));
+  assert.deepEqual(f.writes[1], { name: 'transfer', args: [f.options.owner, subject, 79n, 1n, '0x'] });
+  assert.deepEqual(f.api.campaignRewards(f.state, claim.id).map(x => [x.status, x.txHash]), [['paid', cashReceipt], ['delivered', f.hash]]);
+  assert.equal(claim.status, 'approved');
+  assert.ok(f.commands.every(c => c.wallet === subject));
+  assert.equal(f.journal.size, 0);
 });
 
 test('recipient enablement preserves identity and requires its own confirmation before paying', async () => {

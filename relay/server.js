@@ -12,6 +12,7 @@ const { parseRewardMessage } = require('../scripts/reward-messages');
 const { requestIdFor } = require('../scripts/communityRewards');
 const CreatorRecords = require('../scripts/creator-records');
 const { createGitHubOAuth } = require('./github-oauth');
+const ledger = require('./ledger-threads');
 
 const MAX_BODY_BYTES = 40 * 1024;
 const MAX_CLOCK_SKEW_MS = 10 * 60 * 1000;
@@ -41,6 +42,7 @@ function createRelay({
   fetchImpl = fetch,
   now = () => Date.now(),
   githubOAuth = {},
+  ledgerProvider = null, ledgerStore,
 }) {
   const hits = new Map();
   const oauth = createGitHubOAuth({ ...githubOAuth, fetchImpl, now,
@@ -64,6 +66,8 @@ function createRelay({
     if (!response.ok) throw new Error(`GitHub contents ${file} returned ${response.status}`);
     return response.json();
   }
+  const ledgerThreads = ledger.reader({provider:ledgerProvider,store:ledgerStore,verifyMessage,now,
+    loadIndex:() => repoJson('data/decent-creators.json')});
 
   function limited(key, limit) {
     const time = now();
@@ -140,6 +144,11 @@ function createRelay({
     if (req.method === 'GET' && url.pathname === '/health') return send(200, { ok: true, repository });
     if (origin && !originMatches(origin, allowedOrigins)) return send(403, { error: 'Origin not allowed.' });
     try {
+      if (req.method === 'GET' && url.pathname === '/ledger/threads') {
+        if (url.search) return send(400,{error:'This public feed does not accept wallet or contract queries.'});
+        const feed = await ledgerThreads();
+        return send(feed.status === 'observed' ? 200 : 503,feed);
+      }
       if (await oauth.handle(req, res, url)) return;
       const publication = url.pathname.match(/^\/publications\/([a-f0-9]{20})$/);
       if (req.method === 'GET' && publication) {
@@ -167,7 +176,7 @@ function createRelay({
     }
   }
 
-  return { handle, submit, submitCreator, publicationStatus };
+  return { handle, submit, submitCreator, publicationStatus, ledgerThreads };
 }
 
 function readBody(req) {
@@ -206,12 +215,18 @@ if (require.main === module) {
       ...(process.env.ALLOW_IPFS_GATEWAYS === 'false' ? [] : IPFS_GATEWAY_ORIGINS),
     ],
     verifyMessage,
+    ledgerProvider: ledger.alchemyProvider(process.env.ALCHEMY_API_KEY),
+    ledgerStore: process.env.CANOPY_LEDGER_CHECKPOINT ? ledger.checkpoint(process.env.CANOPY_LEDGER_CHECKPOINT) : undefined,
     githubOAuth: {
       clientId: process.env.GITHUB_OAUTH_CLIENT_ID,
       clientSecret: process.env.GITHUB_OAUTH_CLIENT_SECRET,
       callbackUrl: process.env.GITHUB_OAUTH_CALLBACK_URL,
     },
   });
+  if (process.env.ALCHEMY_API_KEY) {
+    void relay.ledgerThreads();
+    setInterval(relay.ledgerThreads,ledger.TTL + 1000).unref();
+  }
   const port = Number(process.env.PORT || 8787);
   http.createServer((req, res) => relay.handle(req, res)).listen(port, () => console.log(`DecentCanopy relay listening on ${port}`));
 }

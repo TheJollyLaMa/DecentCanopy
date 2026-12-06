@@ -19,6 +19,10 @@ on:
       - styles/decent-head.css
       - styles/spiral.css
       - test/community-map.test.js
+      - test/ledger-threads.test.js
+      - test/fixtures/base-threads.cjs
+      - test/office-projects.test.mjs
+      - data/office-public-cache.json
       - test/map-performance.test.js
       - test/public-source.test.js
       - test/project-ens.test.js
@@ -78,6 +82,10 @@ on:
       - styles/decent-head.css
       - styles/spiral.css
       - test/community-map.test.js
+      - test/ledger-threads.test.js
+      - test/fixtures/base-threads.cjs
+      - test/office-projects.test.mjs
+      - data/office-public-cache.json
       - test/map-performance.test.js
       - test/public-source.test.js
       - test/project-ens.test.js
@@ -156,7 +164,7 @@ jobs:
         run: node --test test/supporter-release.test.js test/agency-current-evidence.test.js
 
       - name: Test map selection and source scopes
-        run: node --test test/map-views.test.js
+        run: node --test test/map-views.test.js test/office-projects.test.mjs test/ledger-threads.test.js
 
       - name: Test public-source schema and integration
         run: node --test test/public-source.test.js

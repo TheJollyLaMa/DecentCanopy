@@ -18,17 +18,15 @@ function resolved(node, options) {
   return done.then(() => ({ state, model }));
 }
 
-test('ENS-first identity belongs to exact project, with explicit GitHub owner and Discord fallback', () => {
+test('project identity never copies a GitHub owner or Discord user portrait', () => {
   const node = { id: 'test', agencyDetails: { ens: 'decentagency.eth',
     discordAvatar: 'https://cdn.discordapp.com/avatars/123/abc.png' }, repoUrl: 'https://github.com/TheJollyLaMa/DecentAgency' };
   const info = Identity.identity(node, ENS);
   assert.equal(info.name, 'decentagency.eth');
-  assert.match(info.fallbacks[0].url, /^https:\/\/github\.com\/TheJollyLaMa\.png/);
-  assert.match(info.fallbacks[0].source, /not project-specific/);
-  assert.match(info.fallbacks[1].source, /Discord/);
+  assert.deepEqual(info.fallbacks,{});
   assert.equal(Identity.identity({ name: 'DecentAgency' }, ENS).name, '');
   assert.deepEqual(Identity.identity({ repoUrl: 'https://github.com.evil.test/x/y',
-    discordAvatar: 'javascript:alert(1)' }, ENS).fallbacks, []);
+    discordAvatar: 'javascript:alert(1)' }, ENS).fallbacks, {});
   const project = { key: 'k', ens: 'project.eth', repositories: ['https://github.com/owner/repo'] };
   assert.equal(Identity.identity({ creatorProjectKey: 'k', creatorRecord: { wallet: '0x123', projects: [project] } }, ENS).name, 'project.eth');
 });
@@ -37,39 +35,39 @@ test('ENS artwork wins, banner remains separate, and shared fallback image reque
   const node = { id: 'p', agencyDetails: { ens: 'project.eth' }, repoUrl: 'https://github.com/owner/repo' };
   const requested = [];
   const { state } = await resolved(node, {
-    ens: { artworkProfile: async name => ({ name, avatar: 'https://art.test/a.png', header: 'https://art.test/h.png' }) },
+    ens: { ...ENS, artworkProfile: async name => ({ name, avatar: 'https://art.test/a.png', header: 'https://art.test/h.png' }) },
     loadImage: async url => { requested.push(url); return { src: url }; }
   });
   assert.equal(state.avatar, 'https://art.test/a.png');
   assert.equal(state.banner, 'https://art.test/h.png');
   assert.match(state.source, /ENS avatar/);
-  assert.deepEqual(requested, ['https://art.test/h.png', 'https://art.test/a.png']);
+  assert.deepEqual(requested.sort(), ['https://art.test/a.png', 'https://art.test/h.png']);
   let requests = 0, completed = 0, finish;
   const done = new Promise(resolve => { finish = resolve; });
   const model = Identity.create({ ens: ENS, loadImage: async url => { requests++; return { src: url }; },
     changed: () => { if (++completed === 2) finish(); } });
-  model.get({ id: 'a', repoUrl: node.repoUrl }); model.get({ id: 'b', repoUrl: node.repoUrl });
+  model.get({ id: 'a', image:'https://art.test/shared.png' }); model.get({ id: 'b', image:'https://art.test/shared.png' });
   await done;
   assert.equal(requests, 1);
 });
 
-test('ENS lookup/image failures visibly fall through GitHub then published Discord, retaining valid ENS banner', async () => {
+test('broken ENS avatar retains its independent banner but never substitutes an owner image', async () => {
   const node = { id: 'p', agencyDetails: { ens: 'project.eth', discordAvatar: 'https://cdn.discordapp.com/avatars/1/a.png' },
     repoUrl: 'https://github.com/owner/repo' };
   const warnings = [];
   const { state } = await resolved(node, {
-    ens: { artworkProfile: async () => ({ avatar: 'https://art.test/broken', header: 'https://art.test/banner' }) },
+    ens: { ...ENS, artworkProfile: async () => ({ avatar: 'https://art.test/broken', header: 'https://art.test/banner' }) },
     loadImage: async url => {
       if (url.includes('broken') || url.includes('github.com')) throw new Error('unavailable');
       return { src: url };
     }, warn: (...args) => warnings.push(args)
   });
-  assert.match(state.avatar, /discordapp/);
+  assert.equal(state.avatar, '');
   assert.equal(state.banner, 'https://art.test/banner');
-  assert.equal(warnings.length, 2);
-  assert.equal(state.notices.length, 2);
-  const failed = await resolved(node, { ens: { artworkProfile: async () => { throw new Error('RPC unavailable'); } } });
-  assert.match(failed.state.source, /GitHub/);
+  assert.equal(warnings.length, 1);
+  assert.equal(state.notices.length, 1);
+  const failed = await resolved(node, { ens: { ...ENS, artworkProfile: async () => { throw new Error('RPC unavailable'); } } });
+  assert.equal(failed.state.source, '');
   assert.match(failed.state.notices.join(' '), /ENS artwork unavailable/);
   const empty = await resolved({ id: 'unknown' }, {});
   assert.equal(empty.state.image, null);
@@ -99,7 +97,7 @@ test('identity loading bounds concurrency to four and never initiates wallet aut
   let active = 0, max = 0, completed = 0, finish;
   const done = new Promise(resolve => { finish = resolve; });
   const model = Identity.create({
-    ens: { artworkProfile: async () => {
+    ens: { ...ENS, artworkProfile: async () => {
       active++; max = Math.max(max, active);
       await new Promise(resolve => setTimeout(resolve, 2)); active--;
       return { avatar: 'https://art.test/a.png' };
@@ -116,9 +114,23 @@ test('identity and image cache refresh at five minutes rather than retaining obs
   let clock = 1000, calls = 0, images = 0, finish;
   let done = new Promise(resolve => { finish = resolve; });
   const model = Identity.create({
-    ens: { artworkProfile: async () => { calls++; return { avatar: 'https://art.test/avatar' }; } },
+    ens: { ...ENS, artworkProfile: async () => { calls++; return { avatar: 'https://art.test/avatar' }; } },
     loadImage: async url => { images++; return { src: url }; },
     now: () => clock, changed: () => finish()
+  });
+  test('a late cached ENS response cannot replace the new signed art after a project revision', async () => {
+    const wallet = '0x'+'ab'.repeat(20), key = 'p', id = `decent-project:${wallet}:${key}`;
+    const node = p => ({id,creatorProjectKey:key,creatorRecord:{wallet,projects:[{key,...p}]}});
+    let pending, started; const reading = new Promise(r=>{started=r;});
+    const model = Identity.create({loadImage: async url=>({src:url}),warn(){},ens:{...ENS,
+      artworkProfile:async()=>{started();return new Promise(r=>{pending=r;});}}});
+    const old = model.get(node({ens:'old.eth'})); await reading;
+    const next = node({image:'https://new.test/portrait.png'}), fresh = model.get(next); await fresh.ready;
+    pending({avatar:'https://old.test/portrait.png',header:'https://old.test/header'}); await old.ready;
+    assert.equal(model.get(next),fresh); assert.equal(fresh.image.src,'https://new.test/portrait.png');
+    assert.equal(fresh.banner,'');
+    const a = model.get({id:'office-project:bean',name:'Bean'}).badge, b = model.get({id:'office-project:bean-2',name:'Bean'}).badge;
+    assert.notEqual(a.color,b.color); assert.equal(a.initials,b.initials); assert.match(a.label,/not project artwork/);
   });
   const node = { id: 'p', agencyDetails: { ens: 'project.eth' } };
   const first = model.get(node); await done;

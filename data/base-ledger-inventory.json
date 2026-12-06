@@ -1,0 +1,1720 @@
+{
+  "inventory": {
+    "format": "decentcanopy-base-inventory",
+    "version": 1,
+    "chainId": 8453,
+    "reviewedAt": "2026-12-06T02:51:18.058Z",
+    "projects": [
+      {
+        "id": "airdrop",
+        "repo": "thejollylama/decentairdrop"
+      },
+      {
+        "id": "arduino-smarthome",
+        "repo": "thejollylama/arduino_smarthome",
+        "note": "No Base contract established by the reviewed sources."
+      },
+      {
+        "id": "artfi",
+        "repo": "thejollylama/artfi"
+      },
+      {
+        "id": "asteroid",
+        "repo": "thejollylama/decentvoyager"
+      },
+      {
+        "id": "babel-bet",
+        "repo": "thejollylama/babelbet",
+        "note": "The shared repository documents Polygon. No Base deployment was established for this product."
+      },
+      {
+        "id": "babel-prototype",
+        "repo": "thejollylama/babelbet",
+        "note": "The shared repository documents Polygon. No Base deployment was established for this prototype."
+      },
+      {
+        "id": "bean",
+        "repo": null,
+        "note": "Repository not resolved in this catalog; no Base address inferred."
+      },
+      {
+        "id": "big-nuten",
+        "repo": "thejollylama/bignuten_vanilla"
+      },
+      {
+        "id": "cadcad",
+        "repo": "cadcad-org/cadcad",
+        "note": "No Base contract established by the reviewed sources."
+      },
+      {
+        "id": "calendar",
+        "repo": "thejollylama/decentcalendar"
+      },
+      {
+        "id": "canvas",
+        "repo": null,
+        "note": "Repository not resolved in this catalog; no Base address inferred."
+      },
+      {
+        "id": "code-camp",
+        "repo": "thejollylama/ajollydecentcodecamp",
+        "note": "No Base contract established by the reviewed sources."
+      },
+      {
+        "id": "dbusk-radio",
+        "repo": "a-decent-agency/dbuskradio"
+      },
+      {
+        "id": "decent-agency",
+        "repo": "thejollylama/decentagency",
+        "note": "No Base contract established by the reviewed sources."
+      },
+      {
+        "id": "decent-busking",
+        "repo": "thejollylama/decentbusking"
+      },
+      {
+        "id": "decent-canopy",
+        "repo": "thejollylama/decentcanopy"
+      },
+      {
+        "id": "decent-jukebox",
+        "repo": "a-decent-agency/decentjukebox"
+      },
+      {
+        "id": "decent-maker",
+        "repo": null,
+        "note": "Repository not resolved in this catalog; no Base address inferred."
+      },
+      {
+        "id": "decent-settlements-router",
+        "repo": "thejollylama/artfi"
+      },
+      {
+        "id": "dhearse",
+        "repo": "a-decent-agency/dhearse"
+      },
+      {
+        "id": "dlang",
+        "repo": "thejollylama/dlang"
+      },
+      {
+        "id": "dmtv",
+        "repo": "a-decent-agency/dmtv"
+      },
+      {
+        "id": "duo-duel",
+        "repo": null,
+        "note": "Repository not resolved in this catalog; no Base address inferred."
+      },
+      {
+        "id": "dvert",
+        "repo": "a-decent-agency/dvert"
+      },
+      {
+        "id": "escrow",
+        "repo": "thejollylama/decentescrow"
+      },
+      {
+        "id": "footer",
+        "repo": null,
+        "note": "Repository not resolved in this catalog; no Base address inferred."
+      },
+      {
+        "id": "green-tea-hut",
+        "repo": "thejollylama/greenteahut_01"
+      },
+      {
+        "id": "green-tea-party",
+        "repo": "thejollylama/thegreenteaparty",
+        "note": "The reviewed registry configuration is on Optimism, not Base. The Hut has its own Base records."
+      },
+      {
+        "id": "head",
+        "repo": "thejollylama/decenthead"
+      },
+      {
+        "id": "invoice",
+        "repo": "thejollylama/decentinvoice",
+        "note": "The V1 default is a local demonstration. No Base deployment was confirmed in the reviewed sources."
+      },
+      {
+        "id": "jacobs-ladder",
+        "repo": null,
+        "note": "Repository not resolved in this catalog; no Base address inferred."
+      },
+      {
+        "id": "joker",
+        "repo": null,
+        "note": "Repository not resolved in this catalog; no Base address inferred."
+      },
+      {
+        "id": "jolly-sandbox",
+        "repo": "thejollylama/jollysandbox",
+        "note": "No Base contract established by the reviewed sources."
+      },
+      {
+        "id": "jolly-sim-siddhi",
+        "repo": "thejollylama/jolly-sim-siddhi",
+        "note": "No Base contract established by the reviewed sources."
+      },
+      {
+        "id": "market",
+        "repo": "thejollylama/decentmarket"
+      },
+      {
+        "id": "nda",
+        "repo": "thejollylama/decent_nda",
+        "note": "The archived address lacks verified deployment evidence. No Base contract is attributed here."
+      },
+      {
+        "id": "pilgrimages",
+        "repo": "thejollylama/decentpilgrimages",
+        "note": "The Supporter edition is on Base. V1 source and a network definition alone do not establish a deployed pilgrimage contract."
+      },
+      {
+        "id": "planning-office",
+        "repo": "a-decent-agency/a-decent-agency.github.io",
+        "note": "No Base contract established by the reviewed sources."
+      },
+      {
+        "id": "profile-606f2aed-eb5b-40bb-841f-1abadca8f811",
+        "repo": null,
+        "note": "Repository not resolved in this catalog; no Base address inferred."
+      },
+      {
+        "id": "subscriptions",
+        "repo": "thejollylama/decentsubscriptions"
+      },
+      {
+        "id": "ucann",
+        "repo": "thejollylama/decent_ucan_play",
+        "note": "No Base contract established by the reviewed sources."
+      },
+      {
+        "id": "umbrella-academy",
+        "repo": "thejollylama/umbrellaacademy",
+        "note": "No Base contract established by the reviewed sources."
+      }
+    ],
+    "sources": [
+      {
+        "repo": "thejollylama/decentairdrop",
+        "url": "https://github.com/thejollylama/decentairdrop/blob/67d573710830954e01751904eb477d3bef85481e/data/deployment.json",
+        "asOf": "2026-11-28T17:09:42Z",
+        "sha256": "0b67bed867b6cf350d205a825f540d8ffb7cb359d4f5be57fc7d9eda6b5807e7"
+      },
+      {
+        "repo": "thejollylama/decentescrow",
+        "url": "https://github.com/thejollylama/decentescrow/blob/8d2b712ca9c98be0fd01be35dc6011fb2e493729/default/deployment.json",
+        "asOf": "2026-11-28T17:09:31Z",
+        "sha256": "2a80ff1a5679babde8ce26d8529848ae2dab3cd661a5095fce2b18c6f0149dc4"
+      },
+      {
+        "repo": "thejollylama/decentsubscriptions",
+        "url": "https://github.com/thejollylama/decentsubscriptions/blob/03aaa1752a575cfb62fa17a9a86928d0d1e61d0a/default/deployment.json",
+        "asOf": "2026-11-28T17:09:37Z",
+        "sha256": "b169e8da0d3f3f8548558c6c31a4192a47091b947b47ef59c0cbb69e1d0cc6ba"
+      },
+      {
+        "repo": "thejollylama/artfi",
+        "url": "https://github.com/thejollylama/artfi/blob/2d98a6f035a9acf0163dca423035bd89e7d11a10/deployments/base-reward-nft-escrow.json",
+        "asOf": "2026-11-29T01:38:05Z",
+        "sha256": "4bea201d091bbb9967ef0d01c3e590903f938f3d534727bf856cc2b83dbb27c3"
+      },
+      {
+        "repo": "thejollylama/bignuten_vanilla",
+        "url": "https://github.com/thejollylama/bignuten_vanilla/blob/f33c4876b9d3ebf6380cc762b666d38e51036aac/deployments/base.json",
+        "asOf": "2026-11-13T13:20:14Z",
+        "sha256": "d456147ffcdabb93e31a333cf5ee37baf3a0fbc435fc549c3d401880084472ce"
+      },
+      {
+        "repo": "thejollylama/bignuten_vanilla",
+        "url": "https://github.com/thejollylama/bignuten_vanilla/blob/f33c4876b9d3ebf6380cc762b666d38e51036aac/settlement-router.json",
+        "asOf": "2026-11-13T13:20:14Z",
+        "sha256": "910941a09800b830d122eca5f33e88732fcaba0fde2e077a3ca3624aefd48bb6"
+      },
+      {
+        "repo": "thejollylama/bignuten_vanilla",
+        "url": "https://github.com/thejollylama/bignuten_vanilla/blob/f33c4876b9d3ebf6380cc762b666d38e51036aac/data-sharing-settlement.json",
+        "asOf": "2026-11-13T13:20:14Z",
+        "sha256": "9f97ec43b1fab0e1c26f4b51738ad141761f457ce024e1bbbe6efd77172b9100"
+      },
+      {
+        "repo": "thejollylama/bignuten_vanilla",
+        "url": "https://github.com/thejollylama/bignuten_vanilla/blob/f33c4876b9d3ebf6380cc762b666d38e51036aac/network-registry.json",
+        "asOf": "2026-11-13T13:20:14Z",
+        "sha256": "055f405c07543c5a8407b983abf5b2ad0d48c55cbb1d9c1c9e0c475290212162"
+      },
+      {
+        "repo": "thejollylama/greenteahut_01",
+        "url": "https://github.com/thejollylama/greenteahut_01/blob/0308532eadfc48018d78d81df2c698b0a6e45d4a/web/base-deployment.json",
+        "asOf": "2026-11-12T17:05:58Z",
+        "sha256": "5e06f2ad7a907574462daa873b9d87600ccdad5f1a92e3edcb712dc89b57bfd5"
+      },
+      {
+        "repo": "thejollylama/greenteahut_01",
+        "url": "https://github.com/thejollylama/greenteahut_01/blob/0308532eadfc48018d78d81df2c698b0a6e45d4a/web/storefront-deployment.json",
+        "asOf": "2026-11-12T17:05:58Z",
+        "sha256": "d00c54755a13936d8dfba34a01a5ec685e2684db568036139a923849664bdfa2"
+      },
+      {
+        "repo": "thejollylama/artfi",
+        "url": "https://github.com/thejollylama/artfi/blob/2d98a6f035a9acf0163dca423035bd89e7d11a10/index.html",
+        "asOf": "2026-11-29T01:38:05Z",
+        "sha256": "9d8abee8ddce50d946bbbf3680920326d926a2cfeb1c89894360786568edd845"
+      },
+      {
+        "repo": "thejollylama/decentbusking",
+        "url": "https://github.com/thejollylama/decentbusking/blob/6f32659beba992c492f6772fac475dd83fec11a3/payroll-assets.json",
+        "asOf": "2026-12-05T22:37:47Z",
+        "sha256": "d2292c45ace9c3500b3f72737d048e800ce39aeec3f77bf1f24ab102906f4c37"
+      },
+      {
+        "repo": "thejollylama/decentcanopy",
+        "url": "https://github.com/thejollylama/decentcanopy/blob/4c47219b3517bb24a1651c3f1f2045ad6d55c5b0/payroll-assets.json",
+        "asOf": "2026-12-05T20:56:03Z",
+        "sha256": "6721a6627288689a30df29940a89f7af152d11999c1816ffbb424d54947cc2ea"
+      },
+      {
+        "repo": "thejollylama/decentcanopy",
+        "url": "https://github.com/thejollylama/decentcanopy/blob/4c47219b3517bb24a1651c3f1f2045ad6d55c5b0/community-rewards.json",
+        "asOf": "2026-12-05T20:56:03Z",
+        "sha256": "78579911f5d331a2245f2be68607152232b4d7afd89886900324ee3038afa04f"
+      },
+      {
+        "repo": "thejollylama/decentmarket",
+        "url": "https://github.com/thejollylama/decentmarket/blob/a617442380f7b8f19ac6f8b6ac8e0890c41c9935/deployments/creator-supporter-base.json",
+        "asOf": "2026-12-01T07:36:48Z",
+        "sha256": "868d0b4967608938cbbb9f6aaa86309505c8b256fded2277c6c088789f353778"
+      },
+      {
+        "repo": "thejollylama/decentmarket",
+        "url": "https://github.com/thejollylama/decentmarket/blob/a617442380f7b8f19ac6f8b6ac8e0890c41c9935/js/config/contracts.js",
+        "asOf": "2026-12-01T07:36:48Z",
+        "sha256": "775a7b553698ed639a13bef8da00f82b444706fa0a8073cbb3b4cf1e1c95bcc7"
+      },
+      {
+        "repo": "thejollylama/decentbusking",
+        "url": "https://github.com/thejollylama/decentbusking/blob/6f32659beba992c492f6772fac475dd83fec11a3/decent.config.js",
+        "asOf": "2026-12-05T22:37:47Z",
+        "sha256": "7d259db79b173fb83a058e67b5682cc0647829b957533c23e9d32a161fa9b0cf"
+      },
+      {
+        "repo": "thejollylama/decentbusking",
+        "url": "https://github.com/thejollylama/decentbusking/blob/6f32659beba992c492f6772fac475dd83fec11a3/docs/CONTRACTS.md",
+        "asOf": "2026-12-05T22:37:47Z",
+        "sha256": "fa719f9f5fac553da6c891f61baf26433047b9acf74cd63c1c18f49b8c9638c8"
+      },
+      {
+        "repo": "a-decent-agency/decentjukebox",
+        "url": "https://github.com/a-decent-agency/decentjukebox/blob/3958594ca7f355f412894291cb12de8dd2b12ed1/index.html",
+        "asOf": "2026-11-12T17:13:20Z",
+        "sha256": "ccac69073cf1ba2c712ff3cb5fdb2c94e944fc05d71065d7ed78fd675eecdb63"
+      },
+      {
+        "repo": "thejollylama/decentmarket",
+        "url": "https://github.com/thejollylama/decentmarket/blob/a617442380f7b8f19ac6f8b6ac8e0890c41c9935/deployments/busking-tip-router-base.json",
+        "asOf": "2026-12-01T07:36:48Z",
+        "sha256": "6dc0e16ed617048568e58f31b9652ac525e8700f90ac5a355d17a788ee8c1d91"
+      },
+      {
+        "repo": "thejollylama/decentmarket",
+        "url": "https://github.com/thejollylama/decentmarket/blob/a617442380f7b8f19ac6f8b6ac8e0890c41c9935/deployments/busking-tip-router-v02-base.json",
+        "asOf": "2026-12-01T07:36:48Z",
+        "sha256": "7bf9ecdf4a483a362bfb4a12f3670eac2d0cfdba7ebbc06eb03d9dfe100b5912"
+      },
+      {
+        "repo": "thejollylama/decentmarket",
+        "url": "https://github.com/thejollylama/decentmarket/blob/a617442380f7b8f19ac6f8b6ac8e0890c41c9935/deployments/live-performance-escrow-base.json",
+        "asOf": "2026-12-01T07:36:48Z",
+        "sha256": "7c87f94e3a4d63d3db1cd721c99181ca553d2f85db79bddd906a67bbeab9ff31"
+      },
+      {
+        "repo": "thejollylama/decentmarket",
+        "url": "https://github.com/thejollylama/decentmarket/blob/a617442380f7b8f19ac6f8b6ac8e0890c41c9935/deployments/live-performance-assets-escrow-base.json",
+        "asOf": "2026-12-01T07:36:48Z",
+        "sha256": "710d780eafcacbf3a687263e39aa1328fee2ccb8c2487860257dbc7f709fbf50"
+      },
+      {
+        "repo": "thejollylama/decentmarket",
+        "url": "https://github.com/thejollylama/decentmarket/blob/a617442380f7b8f19ac6f8b6ac8e0890c41c9935/deployments/song-split-wallets-v01-base.json",
+        "asOf": "2026-12-01T07:36:48Z",
+        "sha256": "921c79638f48289997e2cf0befd92a64b811fa4b516b74894c27396275c891f0"
+      },
+      {
+        "repo": "thejollylama/decentmarket",
+        "url": "https://github.com/thejollylama/decentmarket/blob/a617442380f7b8f19ac6f8b6ac8e0890c41c9935/deployments/devert-queue-base.json",
+        "asOf": "2026-12-01T07:36:48Z",
+        "sha256": "6a3e6fd195b372af82151100e4944646886344f02ae969850200bec232d0facc"
+      },
+      {
+        "repo": "thejollylama/decentmarket",
+        "url": "https://github.com/thejollylama/decentmarket/blob/a617442380f7b8f19ac6f8b6ac8e0890c41c9935/deployments/devert-queue-v02-base.json",
+        "asOf": "2026-12-01T07:36:48Z",
+        "sha256": "72bbab0fe9e2425dedd898baa9362019f5d2f3cc1c7179314de7f83d4763a444"
+      },
+      {
+        "repo": "thejollylama/decentmarket",
+        "url": "https://github.com/thejollylama/decentmarket/blob/a617442380f7b8f19ac6f8b6ac8e0890c41c9935/deployments/devert-v01-base.json",
+        "asOf": "2026-12-01T07:36:48Z",
+        "sha256": "af3b4d6f0b8f5314a644c39ebf0d47226b325e2bef83247d3cbe38cbffc9d6cd"
+      },
+      {
+        "repo": "thejollylama/decentmarket",
+        "url": "https://github.com/thejollylama/decentmarket/blob/a617442380f7b8f19ac6f8b6ac8e0890c41c9935/deployments/djuke-v02-base.json",
+        "asOf": "2026-12-01T07:36:48Z",
+        "sha256": "86d6142dc8f928f43279c24f7bae35e6a3d801781aed43881c12986cf155585a"
+      },
+      {
+        "repo": "thejollylama/decentmarket",
+        "url": "https://github.com/thejollylama/decentmarket/blob/a617442380f7b8f19ac6f8b6ac8e0890c41c9935/deployments/dbusk-base.json",
+        "asOf": "2026-12-01T07:36:48Z",
+        "sha256": "6f96baaab394ba0eb43ff91744361cedddd810e06fbf0102153e7b0c8986b211"
+      },
+      {
+        "repo": "thejollylama/decentmarket",
+        "url": "https://github.com/thejollylama/decentmarket/blob/a617442380f7b8f19ac6f8b6ac8e0890c41c9935/deployments/djuke-v05-base.json",
+        "asOf": "2026-12-01T07:36:48Z",
+        "sha256": "bc3e9fe0132b14151282999cfa6b5c209a8e3fee3883bc8b8db28bb462233387"
+      },
+      {
+        "repo": "thejollylama/decentmarket",
+        "url": "https://github.com/thejollylama/decentmarket/blob/a617442380f7b8f19ac6f8b6ac8e0890c41c9935/deployments/devert-v02-base.json",
+        "asOf": "2026-12-01T07:36:48Z",
+        "sha256": "5ed9a7cbc6bffc4538068b0ff5db1668a5c0247e30e383f0d5c9530be0bd289d"
+      },
+      {
+        "repo": "thejollylama/decentcalendar",
+        "url": "https://github.com/thejollylama/decentcalendar/blob/08e60c4157e294be85d2fc88a5a53b33778d5bd9/docs/deployments/base-dcal-appointments-1.json",
+        "asOf": "2026-11-12T17:05:32Z",
+        "sha256": "79634d12e9bf7b9647199b1dbb3462a7ea495f1baf6563f7bdc30ed01de4ae3d"
+      },
+      {
+        "repo": "thejollylama/decentcalendar",
+        "url": "https://github.com/thejollylama/decentcalendar/blob/08e60c4157e294be85d2fc88a5a53b33778d5bd9/docs/deployments/base-dcal-invitations-1.json",
+        "asOf": "2026-11-12T17:05:32Z",
+        "sha256": "1614a24c19b3206188a4b936b343df93c6ecf96bf5ffc7fa635492e611157c17"
+      },
+      {
+        "repo": "thejollylama/decentcalendar",
+        "url": "https://github.com/thejollylama/decentcalendar/blob/08e60c4157e294be85d2fc88a5a53b33778d5bd9/docs/deployments/base-dcal-timebox-1.json",
+        "asOf": "2026-11-12T17:05:32Z",
+        "sha256": "f0c82ec103b8de2459473ca6b26764a64ad9db9b39e0584233117f1587506f27"
+      },
+      {
+        "repo": "thejollylama/decentcalendar",
+        "url": "https://github.com/thejollylama/decentcalendar/blob/08e60c4157e294be85d2fc88a5a53b33778d5bd9/docs/deployments/base-dcal-booking-rewards-1.json",
+        "asOf": "2026-11-12T17:05:32Z",
+        "sha256": "1a04a171c3eed4b12186f7bbc805f02794fc43b01487cc69c49789ce624647fa"
+      },
+      {
+        "repo": "thejollylama/decentvoyager",
+        "url": "https://github.com/thejollylama/decentvoyager/blob/3324b27fe727e2efd239cf73b601195c67f05b89/contracts/deployments/base.json",
+        "asOf": "2026-11-17T17:59:10Z",
+        "sha256": "06492b69d2295544f8ca5732e5a10bd6e6459c8168d51c2262f75ea120f8e4ac"
+      },
+      {
+        "repo": "thejollylama/decentvoyager",
+        "url": "https://github.com/thejollylama/decentvoyager/blob/3324b27fe727e2efd239cf73b601195c67f05b89/contracts/deployments/base-rewards.json",
+        "asOf": "2026-11-17T17:59:10Z",
+        "sha256": "e137b33c9f976f4dd28c5eeb37f849bbc3fbbf7bc6b42d4d334cab6c59660446"
+      },
+      {
+        "repo": "thejollylama/decentvoyager",
+        "url": "https://github.com/thejollylama/decentvoyager/blob/3324b27fe727e2efd239cf73b601195c67f05b89/contracts/deployments/base-reserves.json",
+        "asOf": "2026-11-17T17:59:10Z",
+        "sha256": "e76cbdc59f0792d4ca9633e36c6e617b94a36d27b7496c1a1f47c76643f67361"
+      },
+      {
+        "repo": "thejollylama/decentvoyager",
+        "url": "https://github.com/thejollylama/decentvoyager/blob/3324b27fe727e2efd239cf73b601195c67f05b89/contracts/deployments/dhearse-v0.1.1.json",
+        "asOf": "2026-11-17T17:59:10Z",
+        "sha256": "d3114d386ad344d925cbc31469768bb567c83d6270be8941b77cf13f5fc8237a"
+      },
+      {
+        "repo": "thejollylama/dlang",
+        "url": "https://github.com/thejollylama/dlang/blob/279aed357160dbe4a9bbf43022442e8c5fc0aa69/public/dlang/deployment.json",
+        "asOf": "2026-11-28T16:26:26Z",
+        "sha256": "d509b19da137124153216599f0784781c663b94bf5aabe2c3f94750f721df8bd"
+      },
+      {
+        "repo": "thejollylama/dlang",
+        "url": "https://github.com/thejollylama/dlang/blob/279aed357160dbe4a9bbf43022442e8c5fc0aa69/public/dlang/ommm-deployment.json",
+        "asOf": "2026-11-28T16:26:26Z",
+        "sha256": "c65981b5281aff6fab319780af21e7fe879fd640f39bcfabdc40d9112ca83f57"
+      },
+      {
+        "repo": "thejollylama/decentvoyager",
+        "url": "https://github.com/thejollylama/decentvoyager/releases/download/v1.0.0/supporter-minted.json",
+        "asOf": "2026-11-05T21:10:31Z",
+        "sha256": "9a881173809f9792acb2feb54145fb9430b4b23b9bd6ec519220d924fc740c83"
+      },
+      {
+        "repo": "thejollylama/bignuten_vanilla",
+        "url": "https://github.com/thejollylama/bignuten_vanilla/releases/download/v3.3.0/supporter-evidence.json",
+        "asOf": "2026-11-03T11:49:16Z",
+        "sha256": "bc33cf45d69543f8e291eabc3e24ff0f272a6ba198f8493d5c5c427b9d937ff0"
+      },
+      {
+        "repo": "thejollylama/decentcalendar",
+        "url": "https://github.com/thejollylama/decentcalendar/releases/download/v0.1.0/supporter-evidence.json",
+        "asOf": "2026-11-05T11:24:34Z",
+        "sha256": "2ec6b8106da95a4890935dde20beb05b865806e6be6e48b51a5ecd6d6e87967e"
+      },
+      {
+        "repo": "a-decent-agency/dbuskradio",
+        "url": "https://github.com/a-decent-agency/dbuskradio/releases/download/v0.2.0/supporter-evidence.json",
+        "asOf": "2026-10-24T19:24:36Z",
+        "sha256": "b52dd1afa2b6695c8e95f837df9461b74821fca301f73996c5dbe57457e06e27"
+      },
+      {
+        "repo": "thejollylama/decentbusking",
+        "url": "https://github.com/thejollylama/decentbusking/releases/download/v1.0.0/supporter-evidence.json",
+        "asOf": "2026-10-26T00:12:09Z",
+        "sha256": "dbbd9418756b9e16557e8ba2569a550aa6f8ff8ac208977164703c4354319db7"
+      },
+      {
+        "repo": "thejollylama/decentcanopy",
+        "url": "https://github.com/thejollylama/decentcanopy/releases/download/v0.1.0/supporter-evidence.json",
+        "asOf": "2026-11-05T11:33:17Z",
+        "sha256": "8886c9e6af9f65d6eb53ea8ab197c0898479d664405c4520540f12906e58f205"
+      },
+      {
+        "repo": "a-decent-agency/decentjukebox",
+        "url": "https://github.com/a-decent-agency/decentjukebox/releases/download/v0.2.0/supporter-evidence.json",
+        "asOf": "2026-10-24T19:24:20Z",
+        "sha256": "98021d9b5221bc8f1c2283d32f661146f441fc2779362f8527269ed7abbcd90d"
+      },
+      {
+        "repo": "a-decent-agency/dhearse",
+        "url": "https://github.com/a-decent-agency/dhearse/releases/download/v0.1.1/supporter-evidence.json",
+        "asOf": "2026-11-17T17:23:18Z",
+        "sha256": "edb27042a789e2a288cca222ab92241d8e21c6a47f44e7c19d62a504968f7eb0"
+      },
+      {
+        "repo": "thejollylama/decentcanopy",
+        "url": "https://github.com/thejollylama/decentcanopy/blob/4c47219b3517bb24a1651c3f1f2045ad6d55c5b0/data/supporter-dnfts.json",
+        "asOf": "2026-12-05T20:56:03Z",
+        "sha256": "107f7ff13cea283872e3cce15f00216164af181314c3fffa6be87a7be9929d07"
+      },
+      {
+        "repo": "a-decent-agency/dvert",
+        "url": "https://github.com/a-decent-agency/dvert/releases/download/v0.2.1/supporter-evidence.json",
+        "asOf": "2026-10-24T19:31:34Z",
+        "sha256": "b9afe8306377e2d22a119432c1c75d92356da36d5eea48c875d610fe16830490"
+      },
+      {
+        "repo": "thejollylama/decenthead",
+        "url": "https://github.com/thejollylama/decenthead/releases/download/v2.0.0/supporter-evidence.json",
+        "asOf": "2026-10-21T21:28:52Z",
+        "sha256": "32591b40fdf9060304219d16b7b50aa8dd7c3e576f67b73fb4988b04f36965e7"
+      },
+      {
+        "repo": "thejollylama/decentmarket",
+        "url": "https://github.com/thejollylama/decentmarket/releases/download/v0.3.1/supporter-evidence.json",
+        "asOf": "2026-10-22T02:26:31Z",
+        "sha256": "90aeb9db714884ef67681ac0ac015f715456af45a19336932463068278802602"
+      },
+      {
+        "repo": "thejollylama/decentpilgrimages",
+        "url": "https://github.com/thejollylama/decentpilgrimages/releases/download/v0.1.1/supporter-evidence.json",
+        "asOf": "2026-11-05T11:33:18Z",
+        "sha256": "1a3f013e926366bb7971e492630a79439f3c30fca4ef9f96cc4b9e992376e97c"
+      }
+    ],
+    "links": [
+      {
+        "project": "airdrop",
+        "address": "0x64ace0bdc76c18fa07dbe2cdc8caab510fb71961",
+        "name": "DecentAirdropV1",
+        "kind": "deployment",
+        "role": "Base deployment manifest",
+        "source": 0,
+        "when": "Deployment",
+        "block": 63474663,
+        "tx": "0x92e7d98e5c7bd5defffed4091e70ed7c3c25a49b80ed2ee7acc43a751c58b4f9"
+      },
+      {
+        "project": "escrow",
+        "address": "0xe693df57df02a037ed462bf6d3cc225067235ed7",
+        "name": "DecentEscrowV1",
+        "kind": "deployment",
+        "role": "Base deployment manifest",
+        "source": 1,
+        "when": "Deployment",
+        "block": 63474613,
+        "tx": "0x52dc1d2e859ea6996447c7e760776518fde184f33f70ed3a14d3885dd89e611a"
+      },
+      {
+        "project": "subscriptions",
+        "address": "0x71b6d4e7d6f71a50d7c1638058a13c5655dcaeae",
+        "name": "DecentSubscriptionsV1",
+        "kind": "deployment",
+        "role": "Base deployment manifest",
+        "source": 2,
+        "when": "Deployment",
+        "block": 63474645,
+        "tx": "0x2a778e067e06eec27dcb43158ad79f816699fd27ab9e492ad104de47ae33f7d5"
+      },
+      {
+        "project": "artfi",
+        "address": "0x7a3c23dcaaa4cf3e87a41bef113acfb490e86b91",
+        "name": "RewardNftEscrow",
+        "kind": "deployment",
+        "role": "Base deployment manifest",
+        "source": 3,
+        "when": "Deployment",
+        "block": 63624621,
+        "tx": "0xdccc1b548fb82efc0fff63928ab9807b766b073dc5c8cea96a5d4e56ec5a5d19"
+      },
+      {
+        "project": "big-nuten",
+        "address": "0x25acb773159af5a5c672defe31c7fff6a9a93736",
+        "name": "BNUT",
+        "kind": "use",
+        "role": "BigNuten manifest: bnut",
+        "source": 4
+      },
+      {
+        "project": "big-nuten",
+        "address": "0x9ac977ed07953b97575cde424c9bb67b53d9d09e",
+        "name": "BigNuten Treasury",
+        "kind": "deployment",
+        "role": "BigNuten manifest: treasury",
+        "source": 4
+      },
+      {
+        "project": "big-nuten",
+        "address": "0x9c9ae39400b9c723dd395211ab643eac3dfbfc5a",
+        "name": "BigNuten Governance",
+        "kind": "deployment",
+        "role": "BigNuten manifest: governance",
+        "source": 4
+      },
+      {
+        "project": "big-nuten",
+        "address": "0x0670b43b689d51fd04741b52507d4f87c24a5e75",
+        "name": "BigNuten Network Registry",
+        "kind": "deployment",
+        "role": "BigNuten manifest: networkRegistry",
+        "source": 4
+      },
+      {
+        "project": "big-nuten",
+        "address": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
+        "name": "DecentNFT v0.2",
+        "kind": "use",
+        "role": "BigNuten manifest: decentNft",
+        "source": 4
+      },
+      {
+        "project": "big-nuten",
+        "address": "0x31b07b83e99a9bdf379bf40225b8a80d3804c89d",
+        "name": "Supporter sales escrow",
+        "kind": "use",
+        "role": "BigNuten manifest: decentEscrow",
+        "source": 4
+      },
+      {
+        "project": "big-nuten",
+        "address": "0xffd8453ee3b2ff62dc2132dd59a42f9f50447c95",
+        "name": "StreakBet Escrow",
+        "kind": "deployment",
+        "role": "Replacement challenge escrow",
+        "source": 4,
+        "when": "Replacement",
+        "at": "2026-09-30T19:16:54.607Z"
+      },
+      {
+        "project": "big-nuten",
+        "address": "0x53cef3c2511bd648dc104af8e593b01895a35614",
+        "name": "StreakBet Escrow (previous)",
+        "kind": "historical",
+        "role": "Replaced challenge escrow",
+        "source": 4,
+        "when": "Replacement",
+        "at": "2026-09-30T19:16:54.607Z"
+      },
+      {
+        "project": "big-nuten",
+        "address": "0x8ecca903e2a6daa8ccbb933700e4f2c58c44a4b5",
+        "name": "Settlements Router",
+        "kind": "use",
+        "role": "Repo development: bignuten-repo-dev",
+        "source": 5
+      },
+      {
+        "project": "big-nuten",
+        "address": "0x25acb773159af5a5c672defe31c7fff6a9a93736",
+        "name": "BNUT",
+        "kind": "use",
+        "role": "Configured payroll asset",
+        "source": 5
+      },
+      {
+        "project": "big-nuten",
+        "address": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "name": "USDC",
+        "kind": "use",
+        "role": "Configured payroll asset",
+        "source": 5
+      },
+      {
+        "project": "big-nuten",
+        "address": "0x44c4516768e47cd97cff2561b81a74699f23f8ec",
+        "name": "ART",
+        "kind": "use",
+        "role": "Configured payroll asset",
+        "source": 5
+      },
+      {
+        "project": "big-nuten",
+        "address": "0x8ecca903e2a6daa8ccbb933700e4f2c58c44a4b5",
+        "name": "Settlements Router",
+        "kind": "use",
+        "role": "Data sharing: bignuten-health-data-rewards",
+        "source": 6
+      },
+      {
+        "project": "big-nuten",
+        "address": "0x8ecca903e2a6daa8ccbb933700e4f2c58c44a4b5",
+        "name": "Settlements Router",
+        "kind": "use",
+        "role": "Node rewards: bignuten-data-rewards",
+        "source": 7
+      },
+      {
+        "project": "green-tea-hut",
+        "address": "0xf75d1688d01fe29235b3bde450b615e4f3d2254a",
+        "name": "ProjectTreasuryV2",
+        "kind": "deployment",
+        "role": "Base treasury V2",
+        "source": 8,
+        "when": "Deployment",
+        "block": 52513179
+      },
+      {
+        "project": "green-tea-hut",
+        "address": "0x757b1f856f2faea5a661820f9da56af032b1f9a1",
+        "name": "ProjectTreasuryLedger",
+        "kind": "historical",
+        "role": "Retired Base treasury V1",
+        "source": 8,
+        "when": "Deployment",
+        "block": 52508544
+      },
+      {
+        "project": "green-tea-hut",
+        "address": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "name": "USDC",
+        "kind": "use",
+        "role": "Storefront currency",
+        "source": 9
+      },
+      {
+        "project": "artfi",
+        "address": "0x8ecca903e2a6daa8ccbb933700e4f2c58c44a4b5",
+        "name": "Settlements Router",
+        "kind": "use",
+        "role": "ArtFi treasury interface",
+        "source": 10
+      },
+      {
+        "project": "decent-settlements-router",
+        "address": "0x8ecca903e2a6daa8ccbb933700e4f2c58c44a4b5",
+        "name": "Settlements Router",
+        "kind": "use",
+        "role": "Shared router identified by the ArtFi interface",
+        "source": 10
+      },
+      {
+        "project": "artfi",
+        "address": "0x44c4516768e47cd97cff2561b81a74699f23f8ec",
+        "name": "ART",
+        "kind": "use",
+        "role": "Settlement asset",
+        "source": 10
+      },
+      {
+        "project": "artfi",
+        "address": "0x4e70ac13ea266d76d872411da8b4e80460af4423",
+        "name": "ArtFi Network Registry",
+        "kind": "use",
+        "role": "Network registry",
+        "source": 10
+      },
+      {
+        "project": "decent-busking",
+        "address": "0x8ecca903e2a6daa8ccbb933700e4f2c58c44a4b5",
+        "name": "Settlements Router",
+        "kind": "use",
+        "role": "Payroll fund: dbusk-repo-dev",
+        "source": 11
+      },
+      {
+        "project": "decent-busking",
+        "address": "0x44c4516768e47cd97cff2561b81a74699f23f8ec",
+        "name": "ART",
+        "kind": "use",
+        "role": "Configured payroll or campaign asset: ART",
+        "source": 11
+      },
+      {
+        "project": "decent-busking",
+        "address": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "name": "USDC",
+        "kind": "use",
+        "role": "Configured payroll or campaign asset: USDC",
+        "source": 11
+      },
+      {
+        "project": "decent-canopy",
+        "address": "0x8ecca903e2a6daa8ccbb933700e4f2c58c44a4b5",
+        "name": "Settlements Router",
+        "kind": "use",
+        "role": "Payroll fund: decentcanopy-repo-dev",
+        "source": 12
+      },
+      {
+        "project": "decent-canopy",
+        "address": "0x44c4516768e47cd97cff2561b81a74699f23f8ec",
+        "name": "ART",
+        "kind": "use",
+        "role": "Configured payroll or campaign asset: ART",
+        "source": 12
+      },
+      {
+        "project": "decent-canopy",
+        "address": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "name": "USDC",
+        "kind": "use",
+        "role": "Configured payroll or campaign asset: USDC",
+        "source": 12
+      },
+      {
+        "project": "decent-canopy",
+        "address": "0xd3244ac3552e983bdf2b9dd5c0fe51410447b778",
+        "name": "Ommm",
+        "kind": "use",
+        "role": "Configured payroll or campaign asset: Ommm",
+        "source": 12
+      },
+      {
+        "project": "decent-canopy",
+        "address": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
+        "name": "DecentNFT v0.2",
+        "kind": "use",
+        "role": "Creator Supporter flow configuration",
+        "source": 13
+      },
+      {
+        "project": "decent-canopy",
+        "address": "0x3e62ef3e204799ffd658b37b32ff8a359c0af4ad",
+        "name": "Creator Supporter Minter",
+        "kind": "use",
+        "role": "Creator Supporter flow configuration",
+        "source": 13
+      },
+      {
+        "project": "decent-canopy",
+        "address": "0x77a4d39e1926db9870de6172ab8079c2cfa68946",
+        "name": "Supporter Seller Listings",
+        "kind": "use",
+        "role": "Creator Supporter flow configuration",
+        "source": 13
+      },
+      {
+        "project": "market",
+        "address": "0x3e62ef3e204799ffd658b37b32ff8a359c0af4ad",
+        "name": "Creator Supporter Minter",
+        "kind": "deployment",
+        "role": "CreatorSupporterMinter_v0_1",
+        "source": 14,
+        "when": "Deployment",
+        "at": "2026-12-01T06:17:13.650Z",
+        "block": 64577285,
+        "tx": "0xf79f6dc03f69087f81ad3613e13874e26bea46d58b09071f001ab1665975ae24"
+      },
+      {
+        "project": "market",
+        "address": "0x77a4d39e1926db9870de6172ab8079c2cfa68946",
+        "name": "Supporter Seller Listings",
+        "kind": "deployment",
+        "role": "DecentSupporterListings_v0_1",
+        "source": 14,
+        "when": "Deployment",
+        "at": "2026-12-01T06:17:14.466Z",
+        "block": 64577294,
+        "tx": "0xc56c7067bc2e93e42d4d4796ef23c95c4b271a045f5b5506748ab9e763d54914"
+      },
+      {
+        "project": "market",
+        "address": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
+        "name": "DecentNFT v0.2",
+        "kind": "use",
+        "role": "Market configuration: DNFT",
+        "source": 15
+      },
+      {
+        "project": "market",
+        "address": "0x64d5adc50e5513975eff7e9ba366b7ee58586fa3",
+        "name": "DecentNFT v0.3",
+        "kind": "use",
+        "role": "Market configuration: DNFT_BUSKING",
+        "source": 15
+      },
+      {
+        "project": "market",
+        "address": "0x31b07b83e99a9bdf379bf40225b8a80d3804c89d",
+        "name": "Supporter sales escrow",
+        "kind": "use",
+        "role": "Market configuration: ESCROW",
+        "source": 15
+      },
+      {
+        "project": "market",
+        "address": "0x25acb773159af5a5c672defe31c7fff6a9a93736",
+        "name": "BNUT",
+        "kind": "use",
+        "role": "Market configuration: BNUT",
+        "source": 15
+      },
+      {
+        "project": "market",
+        "address": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "name": "USDC",
+        "kind": "use",
+        "role": "Market configuration: USDC",
+        "source": 15
+      },
+      {
+        "project": "decent-busking",
+        "address": "0xf51d2f7892cf9d49e14df4afdf227a59ee170a51",
+        "name": "DJuke v0.5",
+        "kind": "use",
+        "role": "Busking configuration: djukeContractAddress",
+        "source": 16
+      },
+      {
+        "project": "decent-busking",
+        "address": "0xc73c9623c6e8e9c43872b1883ae4a290f2badd6f",
+        "name": "DeVert v0.2",
+        "kind": "use",
+        "role": "Busking configuration: devertContractAddress",
+        "source": 16
+      },
+      {
+        "project": "decent-busking",
+        "address": "0x3a771295af7f15b68c53251683916b65440ed8d3",
+        "name": "DVert paid queue",
+        "kind": "use",
+        "role": "Busking configuration: devertQueueContractAddress",
+        "source": 16
+      },
+      {
+        "project": "decent-busking",
+        "address": "0x82a21d2039c239d141a26fa82999bfc2b295aba6",
+        "name": "DMTv video escrow",
+        "kind": "use",
+        "role": "Busking configuration: dmtvEscrowAddress",
+        "source": 16
+      },
+      {
+        "project": "decent-busking",
+        "address": "0x05d1151d75b4369343f983f5f0233bdcec5ba84a",
+        "name": "Song Split Wallet Factory",
+        "kind": "use",
+        "role": "Busking configuration: songSplitWalletFactory",
+        "source": 16
+      },
+      {
+        "project": "decent-busking",
+        "address": "0xc42d8aae0ef078cae573824ca784da2e9743da6d",
+        "name": "Song Split Wallet implementation",
+        "kind": "use",
+        "role": "Busking configuration: songSplitWalletImplementation",
+        "source": 16
+      },
+      {
+        "project": "decent-busking",
+        "address": "0xaa0207731e9f836273634f7b08ce87ffaa125183",
+        "name": "Busking Tip Router",
+        "kind": "use",
+        "role": "Busking configuration: tipRouterAddress",
+        "source": 16
+      },
+      {
+        "project": "decent-busking",
+        "address": "0xf774e24cda0732fa57b167a57d30204842df30dd",
+        "name": "Busking Split Tip Router",
+        "kind": "use",
+        "role": "Busking configuration: tipSplitRouterAddress",
+        "source": 16
+      },
+      {
+        "project": "decent-busking",
+        "address": "0x8ecca903e2a6daa8ccbb933700e4f2c58c44a4b5",
+        "name": "ArtFi settlement router",
+        "kind": "use",
+        "role": "Fund accounting: repo-dev, pinner, Top 10 funds and payroll payouts",
+        "source": 17
+      },
+      {
+        "project": "decent-busking",
+        "address": "0xf51d2f7892cf9d49e14df4afdf227a59ee170a51",
+        "name": "DJuke v0.5",
+        "kind": "use",
+        "role": "USDC-only single/playlist purchases; standard Base network gas, no worker surcharge; 90/8/2 song settlement",
+        "source": 17
+      },
+      {
+        "project": "decent-busking",
+        "address": "0x093d2dbccba612d2b2ad9b620ca4d0a03d98fe11",
+        "name": "DJuke sponsored playlist module",
+        "kind": "use",
+        "role": "Immutable v0.5 module; $1 fee release per fourth delivery, unreleased-fee refunds",
+        "source": 17
+      },
+      {
+        "project": "decent-busking",
+        "address": "0xbbcb7f7369978cbdc32c6719b1d24b07f3d55619",
+        "name": "DJuke v0.4",
+        "kind": "historical",
+        "role": "Drained before v0.5 migration; historical receipts retain their original refund terms",
+        "source": 17
+      },
+      {
+        "project": "decent-busking",
+        "address": "0x5d07489163febcdb39c9f579ccc36dff5a067ff9",
+        "name": "DJuke v0.3",
+        "kind": "historical",
+        "role": "Legacy song requests and listen purchases",
+        "source": 17
+      },
+      {
+        "project": "decent-busking",
+        "address": "0xc73c9623c6e8e9c43872b1883ae4a290f2badd6f",
+        "name": "DeVert v0.2",
+        "kind": "use",
+        "role": "USDC-only campaigns, platform-funded worker; unchanged 45/45/8/2 routing",
+        "source": 17
+      },
+      {
+        "project": "decent-busking",
+        "address": "0x3a771295af7f15b68c53251683916b65440ed8d3",
+        "name": "DVert paid queue v0.2",
+        "kind": "use",
+        "role": "Two-tier priority for v0.2 campaigns",
+        "source": 17
+      },
+      {
+        "project": "decent-busking",
+        "address": "0x135cbc573f87637158eb3186c87c584fb0b34cd9",
+        "name": "DeVert v0.1",
+        "kind": "historical",
+        "role": "Historical campaign purchases (45/45/8/2); original ETH contribution retained in old receipts",
+        "source": 17
+      },
+      {
+        "project": "decent-busking",
+        "address": "0xe54609f022a8d760417e7cc0eea6360b6e1d11bb",
+        "name": "DVert paid queue v0.2",
+        "kind": "historical",
+        "role": "Drained prior to campaign-contract replacement; retain historical receipts",
+        "source": 17
+      },
+      {
+        "project": "decent-busking",
+        "address": "0x64d5adc50e5513975eff7e9ba366b7ee58586fa3",
+        "name": "DecentNFT v0.3",
+        "kind": "use",
+        "role": "Song DNFT collection",
+        "source": 17
+      },
+      {
+        "project": "decent-busking",
+        "address": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
+        "name": "DecentNFT v0.2",
+        "kind": "use",
+        "role": "Legacy song DNFT collection",
+        "source": 17
+      },
+      {
+        "project": "decent-busking",
+        "address": "0x20c08f2e877389d68cfbcf49664211e8ce9554ec",
+        "name": "LivePerformanceEscrow",
+        "kind": "use",
+        "role": "Per-booking Friday Live escrow (Phase 1); no admin withdrawal, performer claim / funder refund only. Deployed 2026-10-22, block 52942855, Sourcify exact match",
+        "source": 17
+      },
+      {
+        "project": "decent-busking",
+        "address": "0x31b07b83e99a9bdf379bf40225b8a80d3804c89d",
+        "name": "DecentEscrow v0.1",
+        "kind": "use",
+        "role": "Supporter DNFT sales (no listings yet)",
+        "source": 17
+      },
+      {
+        "project": "decent-busking",
+        "address": "0x333aa353d6fc70ae79cf91ce090645cd740fef59",
+        "name": "DJuke v0.2",
+        "kind": "historical",
+        "role": "Superseded by v0.3",
+        "source": 17
+      },
+      {
+        "project": "decent-busking",
+        "address": "0x25acb773159af5a5c672defe31c7fff6a9a93736",
+        "name": "BNUT",
+        "kind": "use",
+        "role": "Governance and bounty token",
+        "source": 17
+      },
+      {
+        "project": "decent-busking",
+        "address": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "name": "USDC",
+        "kind": "use",
+        "role": "Payment token",
+        "source": 17
+      },
+      {
+        "project": "decent-jukebox",
+        "address": "0xf51d2f7892cf9d49e14df4afdf227a59ee170a51",
+        "name": "DJuke v0.5",
+        "kind": "use",
+        "role": "Widget host configuration, not an independent deployment",
+        "source": 18
+      },
+      {
+        "project": "decent-busking",
+        "address": "0xaa0207731e9f836273634f7b08ce87ffaa125183",
+        "name": "Busking Tip Router",
+        "kind": "deployment",
+        "role": "Market deployment record for Busking: Busking Tip Router",
+        "source": 19,
+        "when": "Deployment",
+        "at": "2026-11-14T19:12:14.336Z",
+        "block": 57465793,
+        "tx": "0xb046e5c7197eecc3318f1667f6df6dee39114a941aed30ce4365c4ff86e9030f"
+      },
+      {
+        "project": "decent-busking",
+        "address": "0xf774e24cda0732fa57b167a57d30204842df30dd",
+        "name": "Busking Split Tip Router",
+        "kind": "deployment",
+        "role": "Market deployment record for Busking: Busking Split Tip Router",
+        "source": 20,
+        "when": "Deployment",
+        "at": "2026-11-23T11:49:25.979Z",
+        "block": 61220951,
+        "tx": "0xa75061804bd64f41ed8d375c3880d5fbce7413aebe6fe203eb1d946854465abc"
+      },
+      {
+        "project": "decent-busking",
+        "address": "0x20c08f2e877389d68cfbcf49664211e8ce9554ec",
+        "name": "Live Performance Escrow",
+        "kind": "deployment",
+        "role": "Market deployment record for Busking: Live Performance Escrow",
+        "source": 21,
+        "when": "Deployment",
+        "at": "2026-10-22T13:17:39.529Z",
+        "block": 52942855,
+        "tx": "0xdf39e6d3b8d27402b2d1877f801f88a71f749235c7d9484c549762709e6fa98f"
+      },
+      {
+        "project": "decent-busking",
+        "address": "0x64a5ce57c5da4c35688b72366ec505e020ec9ce8",
+        "name": "Live Performance Assets Escrow",
+        "kind": "deployment",
+        "role": "Market deployment record for Busking: Live Performance Assets Escrow",
+        "source": 22,
+        "when": "Deployment",
+        "at": "2026-11-19T23:35:48.951Z",
+        "block": 59704864,
+        "tx": "0xecc680669d9f030921a3dc37ff4fcef6168a8b3d8d9d332ef22265652a65551e"
+      },
+      {
+        "project": "decent-busking",
+        "address": "0x05d1151d75b4369343f983f5f0233bdcec5ba84a",
+        "name": "Song Split Wallet Factory",
+        "kind": "deployment",
+        "role": "Market deployment record for Busking: Song Split Wallet Factory",
+        "source": 23,
+        "when": "Deployment",
+        "at": "2026-11-23T18:12:32.031Z",
+        "block": 61335876,
+        "tx": "0x0655a0e586e9a636f1483e92c86f619ab2b33ab66d372c42b6d2e58093c06ba1"
+      },
+      {
+        "project": "decent-busking",
+        "address": "0xc42d8aae0ef078cae573824ca784da2e9743da6d",
+        "name": "Song Split Wallet implementation",
+        "kind": "use",
+        "role": "Implementation recorded by factory rollout",
+        "source": 23
+      },
+      {
+        "project": "decent-busking",
+        "address": "0x9ebf98367319e6c8b15b5517d808ccfeb3ddda61",
+        "name": "DVert original queue",
+        "kind": "historical",
+        "role": "Market deployment record for Busking: DVert original queue",
+        "source": 24,
+        "when": "Deployment",
+        "at": "2026-10-17T10:44:05.481Z",
+        "block": 52722248,
+        "tx": "0x787351b818b6621bd1ced2606d825aab6b8d18fc40c6a455d370c14a5b0706bf"
+      },
+      {
+        "project": "decent-busking",
+        "address": "0xe54609f022a8d760417e7cc0eea6360b6e1d11bb",
+        "name": "DVert previous paid queue",
+        "kind": "historical",
+        "role": "Market deployment record for Busking: DVert previous paid queue",
+        "source": 25,
+        "when": "Deployment",
+        "at": "2026-10-17T11:35:27.334Z",
+        "block": 52723789,
+        "tx": "0x48e8c5ce12cefc8a735e9af016d5475ac290db50e2924bba9d54fd9fc58b5240"
+      },
+      {
+        "project": "decent-busking",
+        "address": "0x135cbc573f87637158eb3186c87c584fb0b34cd9",
+        "name": "DeVert v0.1",
+        "kind": "historical",
+        "role": "Market deployment record for Busking: DeVert v0.1",
+        "source": 26,
+        "when": "Deployment",
+        "at": "2026-10-11T05:39:53.243Z",
+        "block": 52453922,
+        "tx": "0x4850be6aa2539550b74800eebc47e8636dbd9eac92a71f9fd64a9026427dfeb4"
+      },
+      {
+        "project": "decent-busking",
+        "address": "0x333aa353d6fc70ae79cf91ce090645cd740fef59",
+        "name": "DJuke v0.2",
+        "kind": "historical",
+        "role": "Market deployment record for Busking: DJuke v0.2",
+        "source": 27,
+        "when": "Deployment",
+        "block": 52445901,
+        "tx": "0x27973e8bff75d4cf0a29356641dba04b8a787cfdd76ae27dd3893ef0c966658a"
+      },
+      {
+        "project": "decent-busking",
+        "address": "0x64d5adc50e5513975eff7e9ba366b7ee58586fa3",
+        "name": "DecentNFT v0.3",
+        "kind": "deployment",
+        "role": "Busking launch manifest",
+        "source": 28,
+        "when": "Deployment",
+        "at": "2026-10-10T21:19:15.000Z",
+        "block": 52438904,
+        "tx": "0x4d9d38f11eb1c8f4babc4002c488c23d1bbf3663e8ce3cd8e6eaa14345cc1eff"
+      },
+      {
+        "project": "decent-busking",
+        "address": "0x153ef59a57c9a88cbb7822252b5d9d0b11e48f0e",
+        "name": "DJuke v0.1",
+        "kind": "historical",
+        "role": "Busking launch manifest",
+        "source": 28,
+        "when": "Deployment",
+        "at": "2026-10-10T21:19:15.000Z",
+        "block": 52438904,
+        "tx": "0xd2e6905a525edb53f1a8a88d683ad8581b0c5f8068d740b26289fac72d2a16ca"
+      },
+      {
+        "project": "decent-busking",
+        "address": "0xf51d2f7892cf9d49e14df4afdf227a59ee170a51",
+        "name": "DJuke v0.5",
+        "kind": "deployment",
+        "role": "Jukebox host",
+        "source": 29,
+        "when": "Deployment",
+        "block": 52993982,
+        "tx": "0x7198f31a89a0d1477feb0872937fe14ba74bc6490e211c256e9f7bf4e99fa2b0"
+      },
+      {
+        "project": "decent-busking",
+        "address": "0x093d2dbccba612d2b2ad9b620ca4d0a03d98fe11",
+        "name": "DJuke sponsored playlist module",
+        "kind": "deployment",
+        "role": "Sponsored playlist module",
+        "source": 29,
+        "when": "Deployment",
+        "tx": "0xfffb2cdb3bfda3fc75f3133a98d0c123f4ab181a1117710bb6e3fa4c4614d280"
+      },
+      {
+        "project": "decent-busking",
+        "address": "0xc73c9623c6e8e9c43872b1883ae4a290f2badd6f",
+        "name": "DeVert v0.2",
+        "kind": "deployment",
+        "role": "Busking campaign and queue rollout",
+        "source": 30,
+        "when": "Deployment",
+        "block": 53048694,
+        "tx": "0x4b4f39ec8de8ce43b391a9a4f9284c3004fd9767a8e64aef3720c2eb141ce168"
+      },
+      {
+        "project": "decent-busking",
+        "address": "0x3a771295af7f15b68c53251683916b65440ed8d3",
+        "name": "DVert paid queue",
+        "kind": "deployment",
+        "role": "Busking campaign and queue rollout",
+        "source": 30,
+        "when": "Deployment",
+        "block": 53048696,
+        "tx": "0x1d35a6e27449c50a093985c48ec9dd8ca613dba7b7207b4b157cf970f177f9e9"
+      },
+      {
+        "project": "calendar",
+        "address": "0xa61869fd9c4376ff1da9e7df48b5ba746d4bd048",
+        "name": "DCal Appointments",
+        "kind": "deployment",
+        "role": "Calendar appointments-1",
+        "source": 31,
+        "when": "Deployment",
+        "block": 54943576,
+        "tx": "0x59b2266404930b3c88e565fc798f3b0066bd22ea4af29a9fdc5472e37e504997"
+      },
+      {
+        "project": "calendar",
+        "address": "0xde00a0b54fb76dc453b3a68522c592617430556c",
+        "name": "DCal Invitations",
+        "kind": "deployment",
+        "role": "Calendar invitations-1",
+        "source": 32,
+        "when": "Deployment",
+        "block": 53243136,
+        "tx": "0xf4803d4686eaa368087384cde9a7b90cc2ec7b460569c04f7a013c5d0914c82e"
+      },
+      {
+        "project": "calendar",
+        "address": "0x56844e14d2e29fb8d9df04b1f19fb9d732c5063a",
+        "name": "DCal Booking",
+        "kind": "deployment",
+        "role": "Calendar timebox-1",
+        "source": 33,
+        "when": "Deployment",
+        "at": "2026-10-29T00:18:04.620Z",
+        "block": 53221866,
+        "tx": "0xf13918bf3c053bf074081577ae13758ba1b8adffe62d3c837d40fc547bd4b8ac"
+      },
+      {
+        "project": "calendar",
+        "address": "0xb079b367efa71aa4c9358d4a46d72dfd0af4bc44",
+        "name": "DCal Booking Rewards",
+        "kind": "deployment",
+        "role": "Calendar booking-rewards-1",
+        "source": 34,
+        "when": "Deployment",
+        "block": 54961831,
+        "tx": "0x71af3c2ef55cdf651d6022859b588e71e60af9ea96b5ed614d640160a2696cd8"
+      },
+      {
+        "project": "asteroid",
+        "address": "0xa2e9d9773d924f09460bb427cc959413e7fc0719",
+        "name": "VoyagerPilots",
+        "kind": "deployment",
+        "role": "Voyager rollout",
+        "source": 35,
+        "when": "Deployment",
+        "at": "2026-11-05T21:06:32.423Z"
+      },
+      {
+        "project": "asteroid",
+        "address": "0xd7cbf782b95e05b24eb7d90a5ff3dd02b10f4b45",
+        "name": "VoyagerArena",
+        "kind": "deployment",
+        "role": "Voyager rollout",
+        "source": 35,
+        "when": "Deployment",
+        "at": "2026-11-05T21:06:32.423Z"
+      },
+      {
+        "project": "asteroid",
+        "address": "0x4584c9d9b7c2bfc13b2c762d3ecd2a068d2bed1a",
+        "name": "VoyagerPrizes",
+        "kind": "deployment",
+        "role": "Voyager rollout",
+        "source": 35,
+        "when": "Deployment",
+        "at": "2026-11-05T21:06:32.423Z"
+      },
+      {
+        "project": "asteroid",
+        "address": "0x66e8db66f074d2eb8910160f374d74958436ce4f",
+        "name": "VoyagerStamps",
+        "kind": "deployment",
+        "role": "Voyager rollout",
+        "source": 35,
+        "when": "Deployment",
+        "at": "2026-11-05T21:06:32.423Z"
+      },
+      {
+        "project": "asteroid",
+        "address": "0xca55a59bd2c15d0f11ae5f7e7e96bb58eb0b7de5",
+        "name": "Voyager Rewards",
+        "kind": "deployment",
+        "role": "Funded rewards vault",
+        "source": 36,
+        "when": "Deployment",
+        "tx": "0x2447a90468b84f9407db37d8b6fe1400c72a318eeb4b246572121dadd3265b00"
+      },
+      {
+        "project": "asteroid",
+        "address": "0x25acb773159af5a5c672defe31c7fff6a9a93736",
+        "name": "BNUT",
+        "kind": "use",
+        "role": "Rewards budget asset",
+        "source": 36
+      },
+      {
+        "project": "asteroid",
+        "address": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
+        "name": "DecentNFT v0.2",
+        "kind": "use",
+        "role": "Edition reserve and listing record",
+        "source": 37,
+        "when": "Verification",
+        "at": "2026-11-05T22:52:52.792Z",
+        "block": 53644409
+      },
+      {
+        "project": "asteroid",
+        "address": "0x31b07b83e99a9bdf379bf40225b8a80d3804c89d",
+        "name": "Supporter sales escrow",
+        "kind": "use",
+        "role": "Edition reserve and listing record",
+        "source": 37,
+        "when": "Verification",
+        "at": "2026-11-05T22:52:52.792Z",
+        "block": 53644409
+      },
+      {
+        "project": "dhearse",
+        "address": "0xca55a59bd2c15d0f11ae5f7e7e96bb58eb0b7de5",
+        "name": "Voyager Rewards",
+        "kind": "use",
+        "role": "DHearse #81 funded Voyager rewards",
+        "source": 38,
+        "when": "Funding",
+        "block": 58734929,
+        "tx": "0x0cc3e30a261a27d8d7e59739ffc9dbeb0ab931b9e6a6412e8a36a8d1bc5a65b1"
+      },
+      {
+        "project": "dlang",
+        "address": "0xd0f666df2dd23437f5e4d7eb975295b5885ee15e",
+        "name": "DLang round contract",
+        "kind": "deployment",
+        "role": "Round contract (deployment is not a funded round)",
+        "source": 39,
+        "when": "Deployment",
+        "block": 55825011,
+        "tx": "0x86d7eb94419d5bdb1ad92c971853ee142b5c355c4b59851d784cebeef29fe2af"
+      },
+      {
+        "project": "dlang",
+        "address": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "name": "USDC",
+        "kind": "use",
+        "role": "Round asset",
+        "source": 39
+      },
+      {
+        "project": "dlang",
+        "address": "0xd3244ac3552e983bdf2b9dd5c0fe51410447b778",
+        "name": "Ommm",
+        "kind": "deployment",
+        "role": "Ommm v1 rollout",
+        "source": 40,
+        "when": "Deployment",
+        "block": 63320064,
+        "tx": "0xb3fc55920cad18881e31fd45dc30185b95ddf9ec729dc2d30f9248cefd366d49"
+      },
+      {
+        "project": "dlang",
+        "address": "0x9c700ad2bda94f7a604cd93fec179088259547c8",
+        "name": "DLang voice pool",
+        "kind": "deployment",
+        "role": "Ommm v1 rollout",
+        "source": 40,
+        "when": "Deployment",
+        "block": 63320103,
+        "tx": "0x1ebe4dece495e7d2b67fc7af1beadf480e0115a9d3afc730ff160dcad88c89bb"
+      },
+      {
+        "project": "dlang",
+        "address": "0x3b565e005e2d411e252510eaf367cbb1b1fec5fa",
+        "name": "DLang learning pool",
+        "kind": "deployment",
+        "role": "Ommm v1 rollout",
+        "source": 40,
+        "when": "Deployment",
+        "block": 63320085,
+        "tx": "0x664c8ec36529eb7ccf5e9e0100f6740a84b9f29833f30952186fd471e5294eb7"
+      },
+      {
+        "project": "dlang",
+        "address": "0xd5062a20a9ec942322fb63407dc5b327cf9aa8b6",
+        "name": "DLang reserve (retired)",
+        "kind": "historical",
+        "role": "awards paused; no recovery function, 0.44 USDC remains locked, no outside holders",
+        "source": 40,
+        "when": "Retirement",
+        "tx": "0x1f3696acc481f2d72ed3e86f2bab9c310dc374819024c50b5fdd932ba04c6d0b"
+      },
+      {
+        "project": "dlang",
+        "address": "0xfeee3beba3e897f3db00d45ccf4ed6927e0e301f",
+        "name": "DLang staircase (retired)",
+        "kind": "historical",
+        "role": "prototype recovered to steward",
+        "source": 40,
+        "when": "Retirement",
+        "tx": "0xff5a27efc9634e607e3a6363ea946ad07526fa2912db0d3aa0a7286a00976737"
+      },
+      {
+        "project": "dlang",
+        "address": "0x8fff93a94ede08c462c2e6d1a61fe64fb2f3adb1",
+        "name": "DLang voicePilot (retired)",
+        "kind": "historical",
+        "role": "prototype recovered to steward; week Nov 16–23 had zero plays",
+        "source": 40,
+        "when": "Retirement",
+        "tx": "0x976c8561087ca7e035fa404e07811d6b294fb016fd58e09cebd443305927027b"
+      },
+      {
+        "project": "asteroid",
+        "address": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
+        "name": "DecentNFT v0.2",
+        "kind": "edition",
+        "role": "Supporter #80 · v1.0.0",
+        "source": 41,
+        "when": "Mint",
+        "tx": "0xf77e1813a37bbb31a7afb54fb0fbe2df26996e917e076d050718d1e45f9f17a5"
+      },
+      {
+        "project": "asteroid",
+        "address": "0x31b07b83e99a9bdf379bf40225b8a80d3804c89d",
+        "name": "Supporter sales escrow",
+        "kind": "edition",
+        "role": "Release lists Supporter #80 at listing 10; not live stock",
+        "source": 41
+      },
+      {
+        "project": "big-nuten",
+        "address": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
+        "name": "DecentNFT v0.2",
+        "kind": "edition",
+        "role": "Supporter #76 · v3.3.0",
+        "source": 42,
+        "when": "Mint",
+        "tx": "0x1217db9afef09f789e249e77fbca4d14ed085acf55cdb3dd04b6b1bdafa189bf"
+      },
+      {
+        "project": "big-nuten",
+        "address": "0x31b07b83e99a9bdf379bf40225b8a80d3804c89d",
+        "name": "Supporter sales escrow",
+        "kind": "edition",
+        "role": "Release lists Supporter #76 at listing 6; not live stock",
+        "source": 42
+      },
+      {
+        "project": "calendar",
+        "address": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
+        "name": "DecentNFT v0.2",
+        "kind": "edition",
+        "role": "Supporter #77 · v0.1.0",
+        "source": 43,
+        "when": "Mint",
+        "tx": "0x5c53d1eacf93e7ec1696e5e0e5b1fccab27d42de59b7ffd91dedcf47f69fe07b"
+      },
+      {
+        "project": "calendar",
+        "address": "0x31b07b83e99a9bdf379bf40225b8a80d3804c89d",
+        "name": "Supporter sales escrow",
+        "kind": "edition",
+        "role": "Release lists Supporter #77 at listing 7; not live stock",
+        "source": 43
+      },
+      {
+        "project": "dbusk-radio",
+        "address": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
+        "name": "DecentNFT v0.2",
+        "kind": "edition",
+        "role": "Supporter #74 · v0.2.0",
+        "source": 44,
+        "when": "Mint",
+        "tx": "0xa4e15fbead66c839e52271dfc989c6a507e74bdaf973b4000514d3d606f8be69"
+      },
+      {
+        "project": "dbusk-radio",
+        "address": "0x31b07b83e99a9bdf379bf40225b8a80d3804c89d",
+        "name": "Supporter sales escrow",
+        "kind": "edition",
+        "role": "Release lists Supporter #74 at listing 4; not live stock",
+        "source": 44
+      },
+      {
+        "project": "decent-busking",
+        "address": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
+        "name": "DecentNFT v0.2",
+        "kind": "edition",
+        "role": "Supporter #75 · v1.0.0",
+        "source": 45,
+        "when": "Mint",
+        "tx": "0x7f34b88b601c68c6f66e131f56b5b376e654c3bb836173ded8a4ab67546381ce"
+      },
+      {
+        "project": "decent-busking",
+        "address": "0x31b07b83e99a9bdf379bf40225b8a80d3804c89d",
+        "name": "Supporter sales escrow",
+        "kind": "edition",
+        "role": "Release lists Supporter #75 at listing 5; not live stock",
+        "source": 45
+      },
+      {
+        "project": "decent-canopy",
+        "address": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
+        "name": "DecentNFT v0.2",
+        "kind": "edition",
+        "role": "Supporter #79 · v0.1.0",
+        "source": 46,
+        "when": "Mint",
+        "tx": "0xde8d3fbf8dcc7f602e3c848c1eb4dd33bc582492fa68cb13864203c4aae7b041"
+      },
+      {
+        "project": "decent-canopy",
+        "address": "0x31b07b83e99a9bdf379bf40225b8a80d3804c89d",
+        "name": "Supporter sales escrow",
+        "kind": "edition",
+        "role": "Release lists Supporter #79 at listing 9; not live stock",
+        "source": 46
+      },
+      {
+        "project": "decent-jukebox",
+        "address": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
+        "name": "DecentNFT v0.2",
+        "kind": "edition",
+        "role": "Supporter #72 · v0.2.0",
+        "source": 47,
+        "when": "Mint",
+        "tx": "0xb244337fc61a2072fce840289725e73e29a280fa072d5d45694ff0d51f45c160"
+      },
+      {
+        "project": "decent-jukebox",
+        "address": "0x31b07b83e99a9bdf379bf40225b8a80d3804c89d",
+        "name": "Supporter sales escrow",
+        "kind": "edition",
+        "role": "Release lists Supporter #72 at listing 2; not live stock",
+        "source": 47
+      },
+      {
+        "project": "dhearse",
+        "address": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
+        "name": "DecentNFT v0.2",
+        "kind": "edition",
+        "role": "Supporter #81 · v0.1.1",
+        "source": 48,
+        "when": "Mint",
+        "tx": "0x97f4640aa1cc2fa761b5f26156ee86ff023457294a372cfdebc9437980b94474"
+      },
+      {
+        "project": "dhearse",
+        "address": "0x31b07b83e99a9bdf379bf40225b8a80d3804c89d",
+        "name": "Supporter sales escrow",
+        "kind": "edition",
+        "role": "Release lists Supporter #81 at listing 21; not live stock",
+        "source": 48
+      },
+      {
+        "project": "dmtv",
+        "address": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
+        "name": "DecentNFT v0.2",
+        "kind": "edition",
+        "role": "Supporter #82 in dated inventory; not a mint timestamp",
+        "source": 49,
+        "when": "Observation",
+        "at": "2026-12-05T18:24:56.879Z"
+      },
+      {
+        "project": "dvert",
+        "address": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
+        "name": "DecentNFT v0.2",
+        "kind": "edition",
+        "role": "Supporter #73 · v0.2.1",
+        "source": 50,
+        "when": "Mint",
+        "tx": "0xe95e1ca897c514ff89afb5643a8d8f393e67a083a97e7b1056f6bdba45d359e7"
+      },
+      {
+        "project": "dvert",
+        "address": "0x31b07b83e99a9bdf379bf40225b8a80d3804c89d",
+        "name": "Supporter sales escrow",
+        "kind": "edition",
+        "role": "Release lists Supporter #73 at listing 3; not live stock",
+        "source": 50
+      },
+      {
+        "project": "head",
+        "address": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
+        "name": "DecentNFT v0.2",
+        "kind": "edition",
+        "role": "Supporter #70 · v2.0.0",
+        "source": 51,
+        "when": "Mint",
+        "tx": "0x7b4c03b10c0a255a2a86410d8296d6745378e4d2e3d0af7cab9fa1213515e20b"
+      },
+      {
+        "project": "head",
+        "address": "0x31b07b83e99a9bdf379bf40225b8a80d3804c89d",
+        "name": "Supporter sales escrow",
+        "kind": "edition",
+        "role": "Release lists Supporter #70 at listing 0; not live stock",
+        "source": 51
+      },
+      {
+        "project": "market",
+        "address": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
+        "name": "DecentNFT v0.2",
+        "kind": "edition",
+        "role": "Supporter #71 · v0.3.1",
+        "source": 52,
+        "when": "Mint",
+        "tx": "0x2066fcd27b522f1824ca6543a8755d4b57c7cc56fc71d535c3fdc2b3352f7e4b"
+      },
+      {
+        "project": "market",
+        "address": "0x31b07b83e99a9bdf379bf40225b8a80d3804c89d",
+        "name": "Supporter sales escrow",
+        "kind": "edition",
+        "role": "Release lists Supporter #71 at listing 1; not live stock",
+        "source": 52
+      },
+      {
+        "project": "pilgrimages",
+        "address": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
+        "name": "DecentNFT v0.2",
+        "kind": "edition",
+        "role": "Supporter #78 · v0.1.1",
+        "source": 53,
+        "when": "Mint",
+        "tx": "0xea8c501ab694cda30b31f9a0336af9ad3d31c1897de4e3f2e1f6af068cb11652"
+      },
+      {
+        "project": "pilgrimages",
+        "address": "0x31b07b83e99a9bdf379bf40225b8a80d3804c89d",
+        "name": "Supporter sales escrow",
+        "kind": "edition",
+        "role": "Release lists Supporter #78 at listing 8; not live stock",
+        "source": 53
+      }
+    ]
+  },
+  "signature": "0xbf5ad12073b152f69a15e51b2b3909c353c5d06c48f7479e491f3d37bc1890f82972e4d5871e4b6b230e9b38095f519791858d704dca5f8e4695882774c1ccb11b"
+}

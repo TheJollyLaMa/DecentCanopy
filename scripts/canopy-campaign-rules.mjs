@@ -4,6 +4,7 @@
 import { CANOPY_APPLICATION, CANOPY_PINNER_FUND, CANOPY_REFERRAL_FUND, CANOPY_REFERRAL_VERSION, PINNER_CAMPAIGN_VERSION,
   CAMPAIGN_ASSETS, pinnerCampaignAmounts, campaignRewardAmounts, pinnerCampaignFullDays, pinnerDefaultQualifyingDays,
   pinnerCampaignTerms, supporterReferralTerms, formatAssetUnits } from './vendor/busking/campaign-rules.mjs';
+import { isSplitReferral, referralPrizes, creatorEthRemaining } from './canopy-referral-plan.mjs';
 
 export { CAMPAIGN_ASSETS, formatAssetUnits };
 const DAY = 86400000;
@@ -28,7 +29,7 @@ export function canopyCampaignKind(template) {
 // A signed worker campaign that this module owns (First Project campaigns stay with first-project-campaigns.mjs).
 export function isCanopyCampaign(campaign) {
   const kind = CANOPY_CAMPAIGN_KINDS[campaign?.template];
-  return !!kind && campaign.application === CANOPY_APPLICATION && campaign.qualificationVersion === kind.version && campaign.fund === kind.fund;
+  return isSplitReferral(campaign) || !!kind && campaign.application === CANOPY_APPLICATION && campaign.qualificationVersion === kind.version && campaign.fund === kind.fund;
 }
 const fullDays = (startsAt, endsAt) => { try { return pinnerCampaignFullDays(startsAt, endsAt); } catch { return 0; } };
 
@@ -118,7 +119,8 @@ export function fundAvailability({ fund, balanceUnits, campaigns = [], campaignI
       const primary = (c.asset || 'usdc') === asset ? BigInt(c.budgetUnits || 0) - BigInt(c.paidUnits || 0) : 0n;
       const extra = (c.extraRewards || []).find(x => x.asset === asset);
       const paid = (c.bonusAwards || []).filter(a => a.asset === asset && a.status === 'paid').reduce((n, a) => n + BigInt(a.amountUnits), 0n);
-      return sum + (primary > 0n ? primary : 0n) + (extra ? BigInt(extra.budgetUnits) - paid : 0n);
+      return sum + (primary > 0n ? primary : 0n) + (extra ? BigInt(extra.budgetUnits) - paid : 0n) +
+        (asset === 'eth' && isSplitReferral(c) ? creatorEthRemaining(c) : 0n);
     }, 0n);
   const balance = BigInt(balanceUnits || 0);
   const free = balance > others ? balance - others : 0n;
@@ -216,7 +218,9 @@ export function canopyCampaignEntries(campaigns = []) {
       ? [`📌 Pin Canopy data ${c.qualifyingDays} full day${Number(c.qualifyingDays) === 1 ? '' : 's'} → ${gifts} · first ${max}.`,
         `🏦 From ${c.fund} · earmarked on Base, not escrowed.`,
         '① Publish your creator profile · ② run an approved IPFS node · ③ stay 90%+ available · ④ steward review → Payroll.']
-      : [`🤝 Refer a creator who mints a Supporter series → ${gifts} each · up to ${max}.`,
+      : isSplitReferral(c) ? [...referralPrizes(c), `First Canopy profile, first project and first approved mint · up to ${max} reviewed referrals.`,
+        'Join through your recorded referrer before publishing. Prior Busking participation is allowed. Gifts and payouts settle separately on Base.']
+      : [`🤝 Refer a creator who mints a Supporter series → ${gifts} to the referrer · up to ${max}.`,
         `🏦 From ${c.fund} · earmarked on Base, not escrowed.`,
         '① Join · ② share your link · ③ they join + mint · ④ claim · ⑤ steward review → Payroll.'];
     return { id: `worker:${c.id}`, campaignId: c.id, kind: 'campaign', template: kind.template, icon: kind.icon, source: 'worker',

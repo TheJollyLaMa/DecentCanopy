@@ -87,20 +87,22 @@ test('heat is derived once per node per second, shared by edges and refreshed on
   ui.nodeHeat(node); assert.equal(calls, 4);
 });
 
-test('tiny overview blips do not enqueue artwork; zoom, hover and selection still load identity', () => {
+test('visible project blips have identity at overview zoom without eagerly loading the archive', () => {
   const source = read('spiral.js');
-  const expression = source.match(/const avatar = (.*);/)[1];
+  const expression = source.match(/const identity = (projectMark .*);/)[1];
   let requests = 0;
-  const sandbox = { visSize: 20, zoom: 0.1, isSelected: false, isHovered: false,
-    node: {}, graphIdentity: { get: () => { requests++; return { image: 'avatar' }; } } };
+  const sandbox = { projectMark:false, visSize: 20, zoom: 0.1, isSelected: false, isHovered: false,
+    node: {}, graphIdentity: { get: () => { requests++; return 'identity'; } } };
   assert.equal(vm.runInNewContext(expression, sandbox), null);
   assert.equal(requests, 0);
   sandbox.zoom = 0.5;
-  assert.equal(vm.runInNewContext(expression, sandbox), 'avatar');
+  assert.equal(vm.runInNewContext(expression, sandbox), 'identity');
   sandbox.zoom = 0.1; sandbox.isHovered = true;
-  assert.equal(vm.runInNewContext(expression, sandbox), 'avatar');
+  assert.equal(vm.runInNewContext(expression, sandbox), 'identity');
   sandbox.isHovered = false; sandbox.isSelected = true;
-  assert.equal(vm.runInNewContext(expression, sandbox), 'avatar');
-  assert.equal(requests, 3);
+  assert.equal(vm.runInNewContext(expression, sandbox), 'identity');
+  sandbox.isSelected = false; sandbox.projectMark = true;
+  assert.equal(vm.runInNewContext(expression, sandbox), 'identity');
+  assert.equal(requests, 4);
   assert.doesNotMatch(source, /allProjects\.forEach\(node => graphIdentity\.get\(node\)\)/);
 });

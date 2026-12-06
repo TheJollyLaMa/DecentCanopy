@@ -35,7 +35,9 @@ function fixture(overrides = {}) {
     async hasRole() { return overrides.creatorRole !== false; }
     async isCreatorProjectApproved() { return overrides.projectApproved !== false; }
     async allowedPayToken() { return true; }
-    async quote() { return [10_000_000n, 9_000_000n, creator, 0n, 1_000_000n]; }
+    async quote(id, n, at) { calls.push([this.address, 'quote', at]); return [overrides.quote ?? 10_000_000n, 9_000_000n, creator, 0n, 1_000_000n]; }
+    async custodied() { return overrides.reserved ?? 3n; }
+    async balanceOf() { return overrides.held ?? 3n; }
   }
   const provider = { getNetwork: async () => ({ chainId: 8453n }) };
   const config = { chainId: 8453, collectionAddress, minterAddress, listingsAddress };
@@ -79,4 +81,13 @@ test('sidecar project/creator revocation and unsupported payment assets stay exp
   const unsupported = fixture({ listing: { payToken: listingsAddress } });
   await assert.rejects(readCreatorListings(unsupported.config, creator, ['forest'],
     { ethers: unsupported.ethers, provider: unsupported.provider }), /unsupported payment asset/);
+});
+
+test('the creator sale needs a matching one-edition quote and covered custody at the observed block', async () => {
+  const { readCreatorListings } = await import('../scripts/vendor/market/supporter-listings.mjs');
+  for (const [overrides, reason] of [[{ reserved: 2n }, /funded/], [{ held: 2n }, /funded/], [{ quote: 123n }, /quote/]]) {
+    const f = fixture(overrides);
+    await assert.rejects(readCreatorListings(f.config, creator, ['forest'], { ...f, blockTag: 123 }), reason);
+    assert.deepEqual(f.calls.find(c => c[1] === 'quote')[2], { blockTag: 123 });
+  }
 });

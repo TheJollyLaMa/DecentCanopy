@@ -5,7 +5,7 @@
   const BACKUP_MANIFEST_URL = 'https://raw.githubusercontent.com/TheJollyLaMa/DecentCanopy/main/data/ipfs-backup.json';
   const SITE_MANIFEST_URL = 'https://raw.githubusercontent.com/TheJollyLaMa/DecentCanopy/main/ipfs-site.json';
   const SITE_CID = /^baf[a-z2-7]{20,100}$/;
-  let wallet = null;
+  let wallet = null, walletRead = 0;
 
   function shortAddress(address) {
     return address ? `${address.slice(0, 6)}…${address.slice(-4)}` : '';
@@ -84,6 +84,7 @@
   }
 
   async function syncWalletState() {
+    const read = ++walletRead;
     if (!window.ethereum) {
       publishWalletState(null);
       return;
@@ -94,7 +95,7 @@
     ]);
     const address = Array.isArray(accounts) ? accounts[0] : null;
     const chainId = Number.parseInt(chainHex, 16);
-    publishWalletState(address ? { address, chainId } : null);
+    if (read === walletRead) publishWalletState(address ? { address, chainId } : null);
   }
 
   async function connectWallet() {
@@ -107,16 +108,25 @@
     showWalletMessage('');
     try {
       const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
-      const chainHex = await window.ethereum.request({ method: 'eth_chainId' });
-      const address = Array.isArray(accounts) ? accounts[0] : null;
-      if (!address) throw new Error('The wallet did not return an account.');
-      publishWalletState({ address, chainId: Number.parseInt(chainHex, 16) });
+      if (!Array.isArray(accounts) || !accounts[0]) throw new Error('The wallet did not return an account.');
+      await syncWalletState();
     } catch (error) {
       showWalletMessage(`Wallet connection failed: ${error.message || 'request rejected'}`);
     } finally {
       if (button) button.disabled = false;
     }
   }
+
+  async function selectAccount() {
+    if (!window.ethereum?.request) throw new Error('Enable your browser wallet to connect an account.');
+    if (wallet) {
+      await window.ethereum.request({ method: 'wallet_requestPermissions', params: [{ eth_accounts: {} }] });
+    } else {
+      await window.ethereum.request({ method: 'eth_requestAccounts' });
+    }
+    await syncWalletState();
+  }
+  window.CanopyWalletAccounts = { selectAccount };
 
   function linePathsWithTrees(scene) {
     if (!scene) return;
@@ -252,14 +262,12 @@
     ipfsButton?.addEventListener('click', () => window.dispatchEvent(new CustomEvent('decentcanopy:pinners-open')));
 
     if (window.ethereum?.on) {
-      window.ethereum.on('accountsChanged', accounts => {
-        const address = Array.isArray(accounts) ? accounts[0] : null;
-        publishWalletState(address ? { address, chainId: wallet?.chainId || 0 } : null);
-      });
-      window.ethereum.on('chainChanged', chainHex => {
-        const chainId = Number.parseInt(chainHex, 16);
-        publishWalletState(wallet ? { ...wallet, chainId } : null);
-      });
+      const changed = () => {
+        if (wallet) publishWalletState(null);
+        syncWalletState().catch(error => showWalletMessage(`Could not refresh wallet: ${error.message}`));
+      };
+      window.ethereum.on('accountsChanged', changed);
+      window.ethereum.on('chainChanged', changed);
     }
 
     window.addEventListener('decentcanopy:supporter-purchased', () => {

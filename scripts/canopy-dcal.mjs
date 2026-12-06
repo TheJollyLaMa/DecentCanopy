@@ -2,9 +2,9 @@
 // Admin DCal (left ankh). Structure, classes, preset chips, detail lines and
 // portals follow DecentBusking js/dbusk-calendar.mjs and
 // js/radio-programming-calendar.mjs (c91c0fc, Apache-2.0; see scripts/vendor/busking/NOTICE).
-import { utcDate, addDays, calendarRange, intervalSegments, dayEvents, validInterval } from './vendor/busking/dcal-core.mjs';
+import { utcDate, addDays, calendarRange, intervalSegments, validInterval } from './vendor/busking/dcal-core.mjs';
 import { newYorkDayPeriod } from './vendor/busking/campaign-rules.mjs';
-import { canopyCampaignEntries, buskingCampaignEntries } from './canopy-campaign-rules.mjs?v=20261203-combined-campaigns';
+import { canopyCampaignEntries, buskingCampaignEntries } from './canopy-campaign-rules.mjs';
 
 export const DCAL_SOURCE = 'data/community-calendar.json';
 export const DCAL_STORAGE_KEY = 'decentcanopy:dcal-admin-v1';
@@ -168,7 +168,35 @@ export function isAdminWallet(wallet, owner) {
   return Boolean(owner && wallet?.address && wallet.chainId === BASE_CHAIN_ID && wallet.address.toLowerCase() === owner.toLowerCase());
 }
 
+const ORIGIN_MARKS = {
+  canopy: ['assets/decentcanopy-ens-avatar.jpg', 'DecentCanopy'],
+  busking: ['assets/creator-canopy/logos/dbusker-portrait.webp', 'DecentBusking'],
+};
+// Campaign bars show who runs them (Canopy or DBusker avatar) and what kind they are (IPFS pinning, 🤝 referral).
+export function campaignMarks(entry) {
+  if (entry.kind !== 'campaign') return { origin: null, type: { text: entry.icon || KINDS[entry.kind][0], label: KINDS[entry.kind][1] } };
+  const [src, label] = ORIGIN_MARKS[entry.source === 'busking' ? 'busking' : 'canopy'];
+  const template = String(entry.template || '');
+  const type = template === 'pinner' ? { src: 'assets/ipfs-logo.png', label: 'IPFS pinning campaign' }
+    : template.includes('referral') ? { text: '🤝', label: 'Referral campaign' }
+    : { text: entry.source === 'busking' ? (entry.icon || '🎸') : (entry.icon || KINDS.campaign[0]), label: KINDS.campaign[1] };
+  return { origin: { src, label }, type };
+}
+
 const asCalendarEvent = entry => ({ ...entry, interval: utcDate(entry.startUtc) !== utcDate(Date.parse(entry.endUtc) - 1) });
+
+export const DCAL_VISIBLE_LANES = 3;
+// Every entry in a week floats over its day cells in lanes. Lanes past `visible`
+// collapse into a per-day overflow list, so day cells never grow or shift.
+export function weekOverlay(events, dates, visible = DCAL_VISIBLE_LANES) {
+  const singles = events.filter(event => !event.interval).sort((a, b) => Date.parse(a.startUtc) - Date.parse(b.startUtc));
+  const ordered = [...events.filter(event => event.interval), ...singles].map(event => ({ ...event, interval: true, original: event }));
+  const segments = intervalSegments(ordered, dates).map(segment => ({ ...segment, event: segment.event.original }));
+  return {
+    shown: segments.filter(segment => segment.lane < visible),
+    hidden: dates.map((_, column) => segments.filter(segment => segment.lane >= visible && segment.start <= column && column < segment.end).map(segment => segment.event)),
+  };
+}
 const toInput = iso => (iso || '').slice(0, 16);
 const fromInput = value => value ? `${value}:00.000Z` : '';
 const shortDate = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' });
@@ -253,7 +281,17 @@ export function mountCanopyCalendar(root, { mode = 'creator', getEntries, onSele
     button('Today', () => { anchor = selectedDay = utcDate(now()); render(); }),
     button('›', () => navigate(1), 'Next calendar period'), weekButton, monthButton, jump);
   const legend = node('p', undefined, 'dbcal-options');
-  legend.append(node('span', '✦ 📌 🤝 Campaigns · ☿ Community events'), node('span', 'All times UTC'));
+  const legendKeys = node('span', undefined, 'dbcal-legend');
+  for (const [src, text] of [[ORIGIN_MARKS.canopy[0], 'Canopy'], [ORIGIN_MARKS.busking[0], 'DBusker'], ['assets/ipfs-logo.png', 'Pinning'], ['🤝', 'Referral'], ['☿', 'Community event']]) {
+    const key = node('span');
+    if (src.startsWith('assets/')) {
+      const img = node('img'); img.src = src; img.alt = ''; img.width = 16; img.height = 16;
+      key.append(img);
+    } else key.append(node('span', src, 'dbcal-symbol'));
+    key.append(` ${text}`);
+    legendKeys.append(key);
+  }
+  legend.append(legendKeys, node('span', 'All times UTC'));
   const picker = node('select');
   picker.setAttribute('aria-label', 'Day in this week');
   picker.addEventListener('change', () => { selectedDay = picker.value; render(); });
@@ -273,7 +311,17 @@ export function mountCanopyCalendar(root, { mode = 'creator', getEntries, onSele
   function entryButton(event, extra = '') {
     const el = node('button', undefined, `dbcal-event is-${event.kind} is-${event.status}${event.interval ? ' is-interval' : ''}${event.source ? ' is-projection' : ''}${extra}`);
     el.type = 'button';
-    el.append(node('span', event.icon || KINDS[event.kind][0], 'dbcal-symbol'), node('strong', event.title));
+    const marks = campaignMarks(event);
+    const icons = node('span', undefined, 'dbcal-marks');
+    for (const mark of [marks.origin, marks.type].filter(Boolean)) {
+      if (mark.src) {
+        const img = node('img', undefined, mark === marks.origin ? 'dbcal-origin' : 'dbcal-kind-icon');
+        img.src = mark.src; img.alt = ''; img.width = 18; img.height = 18; img.title = mark.label;
+        icons.append(img);
+      } else icons.append(node('span', mark.text, 'dbcal-symbol'));
+    }
+    icons.setAttribute('aria-hidden', 'true');
+    el.append(icons, node('strong', event.title));
     if (event.status !== 'published') el.append(node('small', STATUSES[event.status].split(' ·')[0], 'dbcal-status-badge'));
     if (event.localEdit) el.append(node('small', 'Local edit', 'dbcal-status-badge is-local'));
     if (event.status === 'cancelled') el.append(node('span', 'Cancelled', 'dbcal-cancel-stamp'));
@@ -286,7 +334,20 @@ export function mountCanopyCalendar(root, { mode = 'creator', getEntries, onSele
     const facts = node('div', undefined, 'dbcal-detail-facts');
     facts.append(node('p', `Starts ${longDate.format(new Date(event.startUtc))}`), node('p', `Ends ${longDate.format(new Date(event.endUtc))}`));
     if (event.claimDeadlineUtc) facts.append(node('p', `Reward claims by ${longDate.format(new Date(event.claimDeadlineUtc))}`));
-    detailBody.replaceChildren(node('div', event.icon || KINDS[event.kind][0], 'dbcal-detail-symbol'), node('h4', event.title),
+    const marks = campaignMarks(event);
+    const symbol = node('div', undefined, 'dbcal-detail-symbol');
+    for (const mark of [marks.origin, marks.type].filter(Boolean)) {
+      if (mark.src) {
+        const img = node('img');
+        img.src = mark.src; img.alt = mark.label; img.width = 44; img.height = 44;
+        symbol.append(img);
+      } else {
+        const span = node('span', mark.text);
+        span.setAttribute('role', 'img'); span.setAttribute('aria-label', mark.label);
+        symbol.append(span);
+      }
+    }
+    detailBody.replaceChildren(symbol, node('h4', event.title),
       node('p', `${KINDS[event.kind][1]} · ${STATUSES[event.status]}${event.localEdit ? ' · local admin edit, not yet published' : ''}${event.source === 'worker' ? ' · signed worker record' : ''}`, 'dbcal-detail-state'));
     if (event.status === 'tentative') detailBody.append(node('p', 'Tentative: dates are placeholders until a steward confirms them. Nothing is funded or open yet.', 'dbcal-callout'));
     detailBody.append(facts);
@@ -316,7 +377,13 @@ export function mountCanopyCalendar(root, { mode = 'creator', getEntries, onSele
     if (!detail.open) detail.showModal();
   }
 
-  function dayCell(date, today, events) {
+  function openDay(date, entries) {
+    const heading = node('h4', shortDate.format(new Date(`${date}T12:00:00Z`)));
+    detailBody.replaceChildren(heading, ...entries.map(event => entryButton({ ...event, interval: false }, ' is-agenda')));
+    if (!detail.open) detail.showModal();
+  }
+
+  function dayCell(date, today) {
     const day = node('div', undefined, 'dbcal-day');
     day.dataset.date = date;
     day.classList.toggle('is-outside', view === 'month' && date.slice(0, 7) !== anchor.slice(0, 7));
@@ -326,7 +393,7 @@ export function mountCanopyCalendar(root, { mode = 'creator', getEntries, onSele
     const number = onSelectDay ? button(String(Number(date.slice(-2))), () => onSelectDay(date), `Schedule the chosen preset on ${label}`)
       : node('span', String(Number(date.slice(-2))));
     number.classList.add('dbcal-date');
-    day.append(number, ...dayEvents(events, date).map(event => entryButton(event)));
+    day.append(number);
     if (onDropPreset) {
       day.addEventListener('dragover', event => { event.preventDefault(); day.classList.add('is-drop-target'); });
       day.addEventListener('dragleave', () => day.classList.remove('is-drop-target'));
@@ -366,21 +433,33 @@ export function mountCanopyCalendar(root, { mode = 'creator', getEntries, onSele
         }
         section.append(headings);
       }
-      const segments = intervalSegments(events, dates);
-      if (segments.length) {
+      const body = node('div', undefined, 'dbcal-week-body');
+      const { shown, hidden } = weekOverlay(events, dates);
+      const days = node('div', undefined, 'dbcal-days');
+      for (const date of dates) days.append(dayCell(date, today));
+      body.append(days);
+      if (shown.length) {
         const bars = node('div', undefined, 'dbcal-bars');
-        for (const segment of segments) {
-          const el = entryButton(segment.event, `${segment.before ? ' continues-before' : ''}${segment.after ? ' continues-after' : ''}`);
+        for (const segment of shown) {
+          const el = entryButton(segment.event, `${segment.event.interval ? '' : ' is-interval'}${segment.before ? ' continues-before' : ''}${segment.after ? ' continues-after' : ''}`);
           el.style.gridColumn = `${segment.start + 1} / ${segment.end + 1}`;
           el.style.gridRow = String(segment.lane + 1);
           if (view === 'week' && !(dates.indexOf(selectedDay) >= segment.start && dates.indexOf(selectedDay) < segment.end)) el.classList.add('is-off-day');
           bars.append(el);
         }
-        section.append(bars);
+        hidden.forEach((entries, column) => {
+          if (!entries.length) return;
+          const label = shortDate.format(new Date(`${dates[column]}T12:00:00Z`));
+          const more = button(`+${entries.length}`, () => openDay(dates[column], entries), `Show ${entries.length} more entries on ${label}`);
+          more.append(node('span', ' more', 'dbcal-more-word'));
+          more.classList.add('dbcal-more');
+          more.style.gridColumn = String(column + 1);
+          more.style.gridRow = String(DCAL_VISIBLE_LANES + 1);
+          bars.append(more);
+        });
+        body.append(bars);
       }
-      const days = node('div', undefined, 'dbcal-days');
-      for (const date of dates) days.append(dayCell(date, today, events));
-      section.append(days);
+      section.append(body);
       weeks.push(section);
     }
     scroll.replaceChildren(...weeks);
@@ -463,7 +542,11 @@ export function mountCanopyDcal(doc = document, { storage = globalThis.localStor
   const admin = mountCanopyCalendar(adminDialog.querySelector('[data-dcal-widget]'), {
     mode: 'admin', getEntries: adminEntries, now,
     onSelectDay: date => propose(date), onDropPreset: (date, chosen) => propose(date, chosen),
-    actions: (entry, portal) => entry.source === 'busking' ? [] : portal?.kind === 'canopy-campaign' ? [entry.workerStatus === 'draft'
+    actions: (entry, portal) => entry.source === 'busking' ? [] : portal?.kind === 'canopy-campaign' &&
+      entry.template === 'supporter-referral' && entry.workerStatus !== 'draft' ? [
+        ['⚙ Manage', () => view.dispatchEvent(new CustomEvent('decentcanopy:canopy-campaign-edit', { detail: { template: entry.template, campaignId: entry.campaignId } }))],
+        ['💸 Payouts', () => view.dispatchEvent(new CustomEvent('decentcanopy:campaign-payouts', { detail: { campaignId: entry.campaignId } }))],
+      ] : portal?.kind === 'canopy-campaign' ? [entry.workerStatus === 'draft'
       ? ['✏️ Edit · ▶ Activate', () => {
         view.dispatchEvent(new CustomEvent('decentcanopy:canopy-campaign-edit', { detail: { template: entry.template, campaignId: entry.campaignId } }));
       }]

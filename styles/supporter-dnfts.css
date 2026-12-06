@@ -46,3 +46,36 @@
 @media (prefers-reduced-motion: reduce) {
   .supporter-rolodex-stage .supporter-coin, .supporter-rolodex-stage .supporter-coin::after { animation: none; transform: none; transition: none; }
 }
+
+.creator-editions { min-width: 0; margin-block: 1rem; }
+.creator-editions > header { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .5rem; text-align: center; }
+.creator-editions > header button { min-width: 44px; min-height: 44px; background: #162b31; border: 1px solid #729d91; border-radius: 50%; color: #dbffe8; cursor: pointer; font-size: 1.25rem; }
+.creator-editions > header button:disabled { opacity: .4; cursor: default; }
+.creator-editions h3, .creator-editions h4, .creator-editions p { margin: 0; }
+.creator-editions small { color: #c0d2cb; }
+.creator-editions small:empty, .creator-editions [hidden] { display: none; }
+.shelf-stage { margin: .5rem 0 .25rem; }
+.shelf-tile { display: grid; align-content: start; justify-items: start; gap: .45rem; box-sizing: border-box; min-width: 0; padding: .75rem; overflow-wrap: anywhere; background: linear-gradient(150deg, #182c35, #101b23); border: 1px solid var(--shelf-accent); border-radius: .85rem; }
+.shelf-art { position: relative; display: block; justify-self: center; width: min(100%, 15rem); aspect-ratio: 1; perspective: 800px; padding: 0; border: 0; border-radius: .65rem; color: #d7eee7; background: #0d171f; }
+.shelf-flip { cursor: pointer; }
+.shelf-art-faces, .shelf-art-face { position: absolute; inset: 0; border-radius: inherit; }
+.shelf-art-faces { transform-style: preserve-3d; transition: transform .36s ease; }
+.shelf-art-face { display: grid; place-content: center; backface-visibility: hidden; overflow: hidden; padding: .4rem; text-align: center; }
+.shelf-art-face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #0d171f; }
+.shelf-art-face + .shelf-art-face, .shelf-flip[aria-pressed="true"] .shelf-art-faces { transform: rotateY(180deg); }
+.shelf-stage > .shelf-tile > p { font-size: .9rem; line-height: 1.45; }
+.shelf-actions { display: grid; width: 100%; align-content: start; gap: .4rem; }
+.shelf-actions nav, .shelf-offers { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; }
+.shelf-actions a { color: var(--shelf-accent); text-decoration: underline; text-underline-offset: .18em; }
+.shelf-actions button, .shelf-actions a { min-height: 36px; display: inline-flex; align-items: center; }
+.shelf-owned-rail { display: flex; gap: .6rem; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; }
+.shelf-owned-rail:not(:empty) { padding: .5rem .25rem; }
+.shelf-owned-rail > .shelf-tile { flex: 0 0 min(80%, 12rem); scroll-snap-align: start; }
+.creator-editions :is(a, button, [tabindex]):focus-visible { outline: 2px solid #ffe36b; outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .shelf-flip:hover .shelf-art-faces { transform: rotateY(180deg); }
+  .shelf-owned-rail .shelf-tile:not(:hover):not(:focus-within) .shelf-actions { opacity: 0; pointer-events: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shelf-art-faces { transition: none; }
+}

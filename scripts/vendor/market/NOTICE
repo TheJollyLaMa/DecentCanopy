@@ -4,3 +4,21 @@ Source file: js/supporter-listings.mjs
 Source state: DecentMarket commit 9fdc4563b00e3020d9feae009d80e0a60627be70.
 Canopy adapts the sidecar-aware reader for project sale rendering; creator/project provenance comes from the minter sidecar while listing custody remains with the v0.2 collection. Keep its behavior aligned with DecentMarket.
 Apache-2.0; see LICENSE.
+
+market-buy.mjs is the browser bundle of executeMarketPurchase, parseMarketPurchase,
+parseSupporterPrice and the escrow constants from js/market-listings.mjs at
+a617442380f7b8f19ac6f8b6ac8e0890c41c9935. Adapted as an ES module using
+Canopy's existing ethers runtime. See NOTICE.upstream and LICENSE.
+
+supporter-purchase.mjs is js/supporter-purchase.mjs from DecentMarket
+a617442380f7b8f19ac6f8b6ac8e0890c41c9935, with only the ethers import
+adapted to the existing Canopy UMD runtime. The Canopy dialog adapts the wallet
+session, confirmation, locking and journal recovery from js/supporter-sales-ui.mjs.
+
+creator-supporter.mjs and edition-airdrop.mjs are the creator mint/list/transfer
+engine and exact ERC-1155 allocator from the local DecentMarket
+feat/creator-mint-canopy-handoff worktree (base a617442380f7b8f19ac6f8b6ac8e0890c41c9935,
+including uncommitted distribution changes). Canopy adapts the ethers import
+and bounds the confirmation wait; timed-out broadcasts remain pending in the journal.
+The allocator credits DecentAirdrop/scripts/airdrop-plan.mjs at 67d5737.
+The Jolly LaMa / A Decent Agency; Apache-2.0. See NOTICE.upstream and LICENSE.
