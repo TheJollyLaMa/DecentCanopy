@@ -2,23 +2,23 @@
   "schema": "decentcanopy/pin-manifest/v1",
   "schemaVersion": 1,
   "chainId": 8453,
-  "generatedAt": "2026-12-06T06:45:51.059Z",
+  "generatedAt": "2026-12-06T12:44:24.844Z",
   "entryCount": 169,
   "sources": {
     "decentbusking": {
       "status": "ok",
-      "attemptedAt": "2026-12-06T06:45:43.261Z",
+      "attemptedAt": "2026-12-06T12:44:15.816Z",
       "entries": 342
     },
     "dnft-registry": {
       "status": "ok",
-      "attemptedAt": "2026-12-06T06:45:43.261Z",
+      "attemptedAt": "2026-12-06T12:44:15.816Z",
       "tokens": 83,
       "unresolved": 0
     },
     "decentcanopy": {
       "status": "ok",
-      "attemptedAt": "2026-12-06T06:45:43.261Z"
+      "attemptedAt": "2026-12-06T12:44:15.816Z"
     }
   },
   "apps": {
@@ -3373,24 +3373,6 @@
       ]
     },
     {
-      "cid": "bafybeiadv6jtpkjgbqsmwaf6nrzxvzxzevyvxu3bq5kfijhiis4iieynhe",
-      "kinds": [
-        "site"
-      ],
-      "titles": [
-        "DecentCanopy site"
-      ],
-      "apps": [
-        "decentcanopy"
-      ],
-      "projects": [
-        "thejollylama/decentcanopy"
-      ],
-      "sources": [
-        "decentcanopy"
-      ]
-    },
-    {
       "cid": "bafybeiapgtx7mm3d2rmlnxk23irwa6wlmgm7rka7vmtuppenxabc4lscge",
       "kinds": [
         "project-site"
@@ -3752,6 +3734,24 @@
       ]
     },
     {
+      "cid": "bafybeifpqr3kc2rkwcnxwen2a5zhnfsziwiwe4nal6awa6qmzvyfocd4wi",
+      "kinds": [
+        "site"
+      ],
+      "titles": [
+        "DecentCanopy site"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [
+        "thejollylama/decentcanopy"
+      ],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
       "cid": "bafybeifuvktv6ribvqsmr6ouc5ezjj7og2cd42qbne2v5ced2l7umzoalq",
       "kinds": [
         "project-site"
@@ -3808,7 +3808,23 @@
       ]
     },
     {
-      "cid": "bafybeig6s474uqe3yvkzwqvox6strdmuiaquywzprbxlfmk6t7xcj2tes4",
+      "cid": "bafybeigcl2pqgwkst6vmaac4oxxvp5lpmzu5dm47dunbzitljlxlauwaeq",
+      "kinds": [
+        "dnft-image"
+      ],
+      "titles": [
+        "674 short change hero"
+      ],
+      "apps": [
+        "decentmarket"
+      ],
+      "projects": [],
+      "sources": [
+        "dnft-registry"
+      ]
+    },
+    {
+      "cid": "bafybeigmlcewstoczizltt3jy3w7atlbulfl2gxyixmy4bcw4ln3m6opvu",
       "kinds": [
         "canopy-database"
       ],
@@ -3823,22 +3839,6 @@
       ],
       "sources": [
         "decentcanopy"
-      ]
-    },
-    {
-      "cid": "bafybeigcl2pqgwkst6vmaac4oxxvp5lpmzu5dm47dunbzitljlxlauwaeq",
-      "kinds": [
-        "dnft-image"
-      ],
-      "titles": [
-        "674 short change hero"
-      ],
-      "apps": [
-        "decentmarket"
-      ],
-      "projects": [],
-      "sources": [
-        "dnft-registry"
       ]
     },
     {
