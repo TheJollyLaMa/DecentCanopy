@@ -19,6 +19,8 @@
     Funds: '#a78bfa',
     Creators: '#fbbf24',
     Repositories: '#60a5fa',
+    Contracts: '#c4b5fd',
+    Editions: '#73ebde',
     Initiatives: '#fbbf24'
   };
 
@@ -55,7 +57,8 @@
     'fund-steward': 4,
     'fund-member': 3,
     boosted: 2,
-    'collected-artifacts': 2
+    'collected-artifacts': 2,
+    'contract-link': 2, 'repo-contract': 1, 'repository-link': 1, 'repository-reference': 2, 'ledger-payout': 4, 'ledger-permission': 1
   };
 
   const MIN_ZOOM = 0.35;
@@ -76,6 +79,8 @@
   let allAssociations = [];
   let allNeighborIds = {};
   let allEntitiesById = {};
+  let paymentRoutes = new Map();
+  let tree, treePanel, treeBalanceBlocks, treePurchaseThrough, treeReceiptCoverage, creatorRoutes = new Map();
   let isArtizenMode = false;
   let isGreenTeaMode = false;
   let isCreatorMode = false;
@@ -137,6 +142,7 @@
   let canvas;
   let ctx;
   let tooltipEl;
+  let syncSaleOrbits, syncContractMarks;
   let detailsPanel;
   let detailsContentEl;
   let assocBtn;
@@ -233,6 +239,8 @@
 
     graphIdentity = window.CanopyGraphIdentity.create({
       ens: window.DecentENS,
+      primaryName: async address => (await import('./primary-ens.mjs')).ensNameOf(window, address),
+      repaint: scheduleRender,
       loadImage: url => new Promise((resolve, reject) => {
         const image = new Image();
         const timeout = window.setTimeout(() => { image.src = ''; reject(new Error('Image request timed out.')); }, 15000);
@@ -242,11 +250,99 @@
         image.src = url;
       }),
       changed: id => {
-        if (selectedNode?.id === id && detailsPanel.classList.contains('open')) graphIdentity.mount(detailsContentEl, selectedNode);
+        if (selectedNode?.id === id && detailsPanel.classList.contains('open')) {
+          if (isProjectPanel(selectedNode)) window.CanopyProjectArt.mount(detailsContentEl, selectedNode);
+          else if (!['contract','repository'].includes(selectedNode.kind)) graphIdentity.mount(detailsContentEl, selectedNode);
+        }
         scheduleRender();
       }
     });
+    window.CanopyProjectArt.use(graphIdentity);
+    const fixed = {projects:allProjects, associations:allAssociations};
+    let editions = {projects:[],associations:[]}, references = [], graphKey = '';
+    let purchaseUntil = 0, expiryTimer, observationEpoch = 0, minReceiptRevision = 0;
+    if (isCreatorMode) {
+      try {
+        const [model, panel] = await Promise.all([import('./creator-tree.mjs'), import('./creator-tree-panel.mjs')]);
+        tree = model.createCreatorTree(fixed,{records:window.DecentCreatorRecords,weave:window.CanopyWeave,changed:() => queueMicrotask(() => compose())});
+        treePanel = panel;
+        window.CanopyCreatorTree = {visit:node => navigator.onLine ? tree.visit(node) : null};
+      } catch (err) { console.warn('[Canopy creator paths]',err); }
+    }
+    function compose(initial = false) {
+      const receipts = window.CanopyLedgerThreads?.edges() || [];
+      const time = Date.now(), receiptUntil = window.CanopyLedgerThreads?.expiresAt() || 0;
+      treePurchaseThrough = navigator.onLine && purchaseUntil > time ? editions.through : null;
+      treeReceiptCoverage = navigator.onLine && receiptUntil > time && window.CanopyLedgerThreads.revision() >= minReceiptRevision;
+      const extra = tree?.project(treePurchaseThrough != null ? editions : null, treeReceiptCoverage ? receipts : []);
+      treeBalanceBlocks = extra?.balanceBlocks;
+      clearTimeout(expiryTimer);
+      const until = Math.min(...[extra?.nextExpiry,purchaseUntil,receiptUntil].filter(t => t > time));
+      if (tree && Number.isFinite(until)) expiryTimer = setTimeout(compose,until-time+1);
+      const key = JSON.stringify([editions.projects.map(n=>n.id),editions.associations,references,receipts,extra?.associations]);
+      if (key === graphKey) { if (!initial) updateCreatorPaths(); return; }
+      graphKey = key;
+      const editionNodes = new Map(editions.projects.map(n => [n.id,n]));
+      for (const n of extra?.projects || []) if (!editionNodes.has(n.id)) editionNodes.set(n.id,n);
+      allProjects = [...fixed.projects,...editionNodes.values()];
+      const editionsHave = new Set(editions.associations.map(e => `${e.source}|${e.target}|${e.type}`));
+      allAssociations = [...fixed.associations,...editions.associations,...references,...receipts,
+        ...(extra?.associations || []).filter(e => !editionsHave.has(`${e.source}|${e.target}|${e.type}`))];
+      if (!initial) {
+        buildGlobalNeighbors();
+        if (editionNodes.size && ![...trackSel.options].some(o=>o.value==='edition')) trackSel.add(new Option('Supporter editions','edition'));
+        buildLayout(false); scheduleRender();
+        updateCreatorPaths();
+        const slot = detailsContentEl.querySelector('[data-edition-support]');
+        if (slot && selectedNode?.kind === 'edition') {
+          const links = supporterLinks(selectedNode);
+          if (slot.renderedLinks !== links) {
+            const active = slot.contains(document.activeElement) && document.activeElement.dataset.relatedNode;
+            slot.innerHTML = links; slot.renderedLinks = links;
+            if (active) {
+              const button = [...slot.querySelectorAll('button')].find(b=>b.dataset.relatedNode===active);
+              (button || detailsContentEl.querySelector('h2')).focus({preventScroll:true});
+            }
+          }
+        }
+      }
+    }
+    if (tree) {
+      window.addEventListener('offline', () => {
+        observationEpoch++; purchaseUntil=0; minReceiptRevision=(window.CanopyLedgerThreads?.revision() || 0)+1;
+        tree.clear(); compose();
+      });
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) compose(); });
+    }
+    let refreshSupport;
+    if (isCreatorMode && allProjects.some(n => n.kind === 'creator' && n.creatorCid && !n.creatorDraft)) {
+      let busy = false;
+      refreshSupport = async (initial = false) => {
+        if (busy) return;
+        busy = true;
+        const epoch = observationEpoch;
+        try {
+          const mod = await import('./supporter-connections.mjs');
+          const graph = await mod.loadSupportGraph(fixed.projects, window.ethers);
+          editions = graph;
+          purchaseUntil = navigator.onLine && epoch === observationEpoch ? Date.now()+300000 : 0;
+          compose(initial);
+          const note = document.getElementById('support-history-status');
+          if (note) note.textContent = `Base purchases checked through block ${graph.through}.`;
+        } catch (error) {
+          purchaseUntil = 0; compose(initial);
+          console.warn('[Canopy supporter connections]', error);
+          const note = document.getElementById('support-history-status');
+          if (note) note.textContent = 'Purchase check unavailable. Previously checked connections are not a live count.';
+        } finally { busy = false; }
+      };
+      if (new URLSearchParams(location.search).get('entity')?.startsWith('supporter-edition:')) await refreshSupport(true);
+      window.addEventListener('decentcanopy:purchase-confirmed', () => setTimeout(() => refreshSupport(), 8000));
+    }
+    if (tree) compose(true);
     buildGlobalNeighbors();
+    if (!archiveOnly) syncSaleOrbits = window.CanopyProjectSales?.createSaleOrbits(canvas.parentElement);
+    if (isCreatorMode) syncContractMarks = window.CanopyLedgerThreads?.marks(canvas.parentElement);
     updateCanopyDescription();
     populateFilters();
     if (isAgencyMode) populateAgencyIndex();
@@ -256,15 +352,45 @@
     updateBackButton();
     restoreSharedView();
     scheduleRender();
+    if (isCreatorMode && window.CanopyLedgerThreads) {
+      // Same graph the user sees, including the source evidence on each edge.
+      window.CanopyWeave.currentGraph = () => structuredClone({projects:allProjects,associations:allAssociations});
+      window.CanopyLedgerThreads.start(fixed, () => {
+        compose();
+        const slot = detailsContentEl.querySelector('[data-ledger-receipts]');
+        if (slot && selectedNode) window.CanopyLedgerThreads.updateReceipts(slot,selectedNode,fixed);
+        scheduleRender();
+      });
+    }
+    if (refreshSupport) {
+      const button = document.createElement('button'), status = document.createElement('small');
+      button.type = 'button'; button.className = 'toolbar-btn'; button.textContent = 'Refresh supporter connections';
+      status.id = 'support-history-status'; status.setAttribute('role', 'status');
+      button.onclick = () => refreshSupport(); visionNoteEl.append(button, status);
+      void refreshSupport();
+    }
     if (isAgencyMode) {
       window.setInterval(refreshAgencyGraph, 60000);
       document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshAgencyGraph(); });
     }
     if (!archiveOnly && allProjects.some(node => window.CanopyRepositoryActivity.repositoriesForNode(node).length)) {
       window.CanopyRepositoryActivityUI.start(() => {
+        if (isCreatorMode) {
+          const observed = window.CanopyRepositoryActivity.repositoryEdges(window.CanopyRepositoryActivityUI.getData(),fixed.projects);
+          const changed = JSON.stringify(observed) !== JSON.stringify(references);
+          references = observed;
+          compose();
+          const slot = detailsContentEl.querySelector('[data-repo-references]');
+          if (changed && slot && selectedNode) slot.innerHTML = repoReferences(selectedNode);
+        }
         if (selectedNode && detailsPanel.classList.contains('open') && !detailsContentEl.contains(document.activeElement)) {
-          window.CanopyRepositoryActivityUI.mount(detailsContentEl, selectedNode);
-          window.CanopySupporterDNFTs?.mount(detailsContentEl, selectedNode);
+          if (isProjectPanel(selectedNode)) {
+            const activity = detailsContentEl.querySelector('[data-project-leaf="activity"][open] [data-project-activity]');
+            if (activity) window.CanopyRepositoryActivityUI.mount(activity, selectedNode);
+          } else {
+            window.CanopyRepositoryActivityUI.mount(detailsContentEl, selectedNode);
+            window.CanopySupporterDNFTs?.mount(detailsContentEl, selectedNode);
+          }
         }
         scheduleRender();
       });
@@ -334,6 +460,9 @@
       if (state.z !== undefined) {
         zoom = clamp(state.z, MIN_ZOOM, MAX_ZOOM);
         pan = { x: -state.x * zoom, y: -state.y * zoom };
+      } else if (focusMode && selectedNode) {
+        zoom = 1.2;
+        pan = { x: -selectedNode.x * zoom, y: -selectedNode.y * zoom };
       } else applyHomeCamera(false);
       updateBreadcrumbs();
       updateBackButton();
@@ -364,7 +493,8 @@
       });
       window.history.replaceState(null, '', url);
       await navigator.clipboard.writeText(url);
-      note.textContent = 'View link copied. Local imports and private drafts are not included.';
+      note.textContent = note.id === 'share-details-status' && selectedNode?.kind === 'creator'
+        ? 'Creator panel link copied.' : 'View link copied. Local imports and private drafts are not included.';
     } catch (error) {
       console.error('[Canopy share view]', error);
       note.textContent = `Could not copy view link: ${error.message} You can copy the address bar if it contains the shared view.`;
@@ -386,11 +516,12 @@
   }
 
   function filterToGreenTeaCluster() {
-    const root = allProjects.find((project) => project.slug === 'green-tea-party');
-    if (!root) throw new Error('The Artizen snapshot does not contain the Green Tea Party project.');
+    const root = allProjects.find(project => project.creatorRecord?.wallet === window.CanopyPlanningOffice?.JOLLY &&
+      project.creatorProjectKey === 'bb15e18e-41de-4f79-9479-9ebcc3e5e467');
+    if (!root) throw new Error('The published Green Tea Party project is unavailable.');
 
     const associations = allAssociations.filter((edge) =>
-      edge.type === 'associated-project' && (edge.source === root.id || edge.target === root.id)
+      ['related-project','associated-project','parent-child'].includes(edge.type) && (edge.source === root.id || edge.target === root.id)
     );
     const projectIds = new Set([root.id]);
     associations.forEach((edge) => {
@@ -405,6 +536,8 @@
   function buildGlobalNeighbors() {
     allNeighborIds = {};
     allEntitiesById = {};
+    paymentRoutes = new Map();
+    creatorRoutes = new Map();
     allProjects.forEach((project) => {
       allNeighborIds[project.id] = new Set();
       allEntitiesById[project.id] = project;
@@ -413,6 +546,18 @@
       if (!allNeighborIds[edge.source] || !allNeighborIds[edge.target]) return;
       allNeighborIds[edge.source].add(edge.target);
       allNeighborIds[edge.target].add(edge.source);
+      if (edge.type === 'creator-path') for (const id of [edge.source,edge.target]) {
+        if (!creatorRoutes.has(id)) creatorRoutes.set(id,new Set());
+        for (const p of edge.paths) for (const hop of p.route) creatorRoutes.get(id).add(hop);
+      }
+      if (edge.type === 'ledger-payout') for (const ev of edge.evidence) {
+        if (!ev.projectId) continue;
+        const route = [ev.projectId,edge.source,edge.target];
+        for (const id of route) {
+          if (!paymentRoutes.has(id)) paymentRoutes.set(id,new Set());
+          for (const hop of route) paymentRoutes.get(id).add(hop);
+        }
+      }
     });
   }
 
@@ -453,7 +598,7 @@
 
   // ---- Layout -------------------------------------------------------------------
 
-  function buildLayout() {
+  function buildLayout(refreshPanel = true) {
     const filtered = filteredProjects();
 
     if (filtered.length === 0) {
@@ -544,6 +689,8 @@
         const baseSize = node.kind === 'creator' ? 11 : node.kind === 'fund' ? 6 : 4.5;
         node.size = Math.min(baseSize + Math.sqrt(node.degree) * 0.8, node.kind === 'creator' ? 13 : 10.5);
       }
+      if (isCreatorMode && node.kind === 'project') node.size = node.officeProject?.role === 'umbrella' ? 16 : node.creatorProjectKey ? 12 : 10;
+      if (isCreatorMode && node.kind === 'contract') node.size = 12;
       if (isAgencyMode) {
         node.size = node.kind === 'initiative' ? 25 : node.kind === 'repository' ? 14
           : node.status === 'now' ? 24 : node.status === 'next' ? 22 : 20;
@@ -559,7 +706,7 @@
       .map((track) => nodes.filter((node) => node.track === track))
       .filter((group) => group.length > 0);
 
-    if (isAgencyMode) {
+    if (isAgencyMode || isCreatorMode && !fundCanopyId) {
       const signature = JSON.stringify([allProjects.map(n => [n.id, n.kind]), allAssociations.map(e => [e.source, e.target, e.type])]);
       const changed = signature !== connectionSignature;
       const old = new Map(nodes.map(n => [n.id, connectionPositions.get(n.id)]).filter(([, p]) => p));
@@ -613,7 +760,7 @@
 
     if (selectedNode && nodeMap[selectedNode.id]) {
       selectedNode = nodeMap[selectedNode.id];
-      if (focusMode) showDetails(selectedNode);
+      if (focusMode && refreshPanel) showDetails(selectedNode);
     } else if (selectedNode) {
       closeDetails({ clearSelection: true });
       focusHistory = [];
@@ -664,7 +811,7 @@
     });
 
     const outerEntities = nodes.filter((node) =>
-      (node.kind === 'fund' && node.id !== fundCanopyId) || node.kind === 'creator'
+      (node.kind === 'fund' && node.id !== fundCanopyId) || ['creator','edition','contract','repository'].includes(node.kind)
     );
     outerEntities.forEach((node, index) => {
       const angle = -Math.PI / 2 + (Math.PI * 2 * index) / Math.max(outerEntities.length, 1);
@@ -712,6 +859,10 @@
       Creators: { x: 40, y: 720, spacing: 18 }
     };
     if (!isAgencyMode) settings.Repositories = { x: -300, y: -500, spacing: 48 };
+    if (isCreatorMode) {
+      settings.Projects = { x: -300, y: 30, spacing: 51 };
+      settings.Editions = { x: -60, y: 475, spacing: 42 };
+    }
 
     groups.forEach((group, index) => {
       group.sort(compareNodePriority);
@@ -919,13 +1070,21 @@
         });
       });
     }
+    const contractContext = new Set();
+    if (isCreatorMode && filterTrack === 'contract') {
+      for (const edge of allAssociations) if (['contract-link','repo-contract','ledger-payout','ledger-permission'].includes(edge.type)) {
+        contractContext.add(edge.source);
+        contractContext.add(edge.target);
+      }
+    }
 
     const matchingProjects = allProjects.filter((project) => {
       if (lensIds && !lensIds.has(project.id)) return false;
       if (fundCanopyIds && !fundCanopyIds.has(project.id)) return false;
       const okTrack = filterTrack === 'all'
         || project.kind === filterTrack
-        || (filterTrack === 'creator' && creatorContext.has(project.id));
+        || (filterTrack === 'creator' && creatorContext.has(project.id))
+        || contractContext.has(project.id);
       const okStatus = filterStatus === 'all' || project.status === filterStatus;
       const haystack = [project.name, project.description, project.creator]
         .concat(project.tags || [], project.facets || [])
@@ -937,6 +1096,8 @@
     if (!isArtizenMode || !search || isAgencyMode) return matchingProjects;
     const matchingIds = new Set(matchingProjects.map((project) => project.id));
     const visibleIds = new Set(matchingIds);
+    for (const id of matchingIds) for (const hop of paymentRoutes.get(id) || []) visibleIds.add(hop);
+    for (const id of matchingIds) for (const hop of creatorRoutes.get(id) || []) visibleIds.add(hop);
     allAssociations.forEach((edge) => {
       if (matchingIds.has(edge.source)) visibleIds.add(edge.target);
       if (matchingIds.has(edge.target)) visibleIds.add(edge.source);
@@ -962,6 +1123,9 @@
         if (allEntitiesById[relatedId]) ids.add(relatedId);
       });
     });
+    for (const edge of allAssociations) {
+      if (edge.type === 'purchased-edition' && ids.has(edge.target)) ids.add(edge.source);
+    }
     return ids;
   }
 
@@ -990,7 +1154,8 @@
       && now - activityReplay.startedAt < activityReplay.duration + 1800;
     const heating = window.CanopyRepositoryActivityUI?.animate() &&
       nodes.some(node => !['unknown', 'quiet'].includes(window.CanopyRepositoryActivityUI.nodeHeat(node)));
-    const communityPulsing = window.CanopyRepositoryActivityUI?.pulses().length > 0;
+    const communityPulsing = window.CanopyRepositoryActivityUI?.pulses().length > 0 ||
+      window.CanopyLedgerThreads?.pulses(now).length > 0 && isCreatorMode && showAssoc && zoom >= NEAR_LOD_ZOOM;
     if (activityReplay && !replaying) activityReplay = null;
     if (needRender || animating || arranging || replaying || heating || communityPulsing) {
       needRender = false;
@@ -1031,7 +1196,7 @@
     ctx.fillRect(0, 0, W, H);
     drawStarField(W, H);
 
-    if (!nodes.length) return;
+    if (!nodes.length) { syncSaleOrbits?.([]); syncContractMarks?.([]); return; }
 
     ctx.save();
     ctx.translate(W / 2 + pan.x, H / 2 + pan.y);
@@ -1039,9 +1204,10 @@
 
     drawTrackHubs(lod, focusContext, world);
     drawBranchEdges(lod, focusContext, world);
-    if (showAssoc && (isAgencyMode || lod !== 'far')) drawAssociationEdges(focusContext, world);
+    if (showAssoc && (isAgencyMode || isCreatorMode || lod !== 'far')) drawAssociationEdges(focusContext, world);
     drawRepositoryHeat(focusContext, world);
     drawCommunityPulses(focusContext, world);
+    if (isCreatorMode && showAssoc && lod === 'near') drawLedgerPulses(focusContext, world);
     drawNodes(lod, focusContext, world);
     drawActivityReplay();
 
@@ -1151,7 +1317,25 @@
         ctx.fillStyle = hexAlpha(color, 1 - progress);
         ctx.fill();
       }
+
     });
+    ctx.restore();
+  }
+
+  function drawLedgerPulses(focusContext, world) {
+    ctx.save();
+    for (const {ev,t,replay} of window.CanopyLedgerThreads?.pulses() || []) {
+      const contract = window.CanopyWeave.cid(ev.address), recipient = `decent-creator:${ev.wallet}`;
+      if (focusContext && ![ev.projectId,contract,recipient].some(id=>focusContext.has(id))) continue;
+      const routed = ev.projectId && nodeMap[ev.projectId], first = routed && t < .5;
+      const a = nodeMap[first ? ev.projectId : contract], b = nodeMap[first ? contract : recipient];
+      if (!a || !b || !edgeVisible(a,b,world)) continue;
+      const u = routed ? first ? t*2 : (t-.5)*2 : t;
+      const pt = window.CanopyRepositoryActivity.curvePoint(a,b,associationPriority(first ? 'contract-link' : ev.type),u);
+      const color = replay ? '#c4b5fd' : ev.type === 'ledger-payout' ? '#69ffcd' : '#ff9edb';
+      ctx.beginPath(); ctx.arc(pt.x,pt.y,11/zoom,0,Math.PI*2); ctx.fillStyle=hexAlpha(color,.25); ctx.fill();
+      ctx.beginPath(); ctx.arc(pt.x,pt.y,4.5/zoom,0,Math.PI*2); ctx.fillStyle=color; ctx.fill();
+    }
     ctx.restore();
   }
 
@@ -1198,6 +1382,9 @@
       }
       if (!pointInBounds(cluster.x, cluster.y, world, 90 / zoom)) return;
       const root = nodeMap[cluster.rootId];
+      // A singleton track hub sits exactly on its creator blip. Its extra
+      // "Creators / 1 entities" label obscures the creator and the sale orbit.
+      if (cluster.count === 1 && root?.kind === 'creator' && root.creatorCid && !root.creatorDraft) return;
       const selectedTrack = selectedNode?.track;
       const isDimmed = focusContext && selectedTrack && cluster.track !== selectedTrack;
       const alpha = isDimmed ? 0.16 : lod === 'far' ? 0.6 : 0.3;
@@ -1222,7 +1409,7 @@
         ctx.font = `${Math.max(8, 10 / zoom)}px Inter, system-ui, sans-serif`;
         ctx.textBaseline = 'top';
         ctx.fillText(`${cluster.count} ${isArtizenMode ? 'entities' : 'projects'}`, cluster.x, cluster.y + 9 / zoom);
-      } else if (root && root.depth === 0) {
+      } else if (root && root.depth === 0 && !isCreatorMode) {
         ctx.fillStyle = hexAlpha(color, isDimmed ? 0.25 : 0.45);
         ctx.font = `${Math.max(8, 10 / zoom)}px Inter, system-ui, sans-serif`;
         ctx.textAlign = 'center';
@@ -1258,11 +1445,14 @@
   }
 
   function drawAssociationEdges(focusContext, world) {
-    if (isArtizenMode && !isAgencyMode && !selectedNode && zoom < 0.55) return;
+    if (isArtizenMode && !isAgencyMode && !isCreatorMode && !selectedNode && zoom < 0.55) return;
     ctx.save();
     relationEdges.forEach(({ source, target, type, priority, sourceLabel, decentClaim, relationshipState }) => {
       if (!edgeVisible(source, target, world)) return;
       const touchesSelection = selectedNode && (source.id === selectedNode.id || target.id === selectedNode.id);
+      const overview = isCreatorMode && zoom < FAR_LOD_ZOOM;
+      if (overview && !touchesSelection &&
+          !['repository-link','repository-reference','contract-link','repo-contract','creator-associated','purchased-edition','held-edition','creator-path'].includes(type) && !type.startsWith('ledger-')) return;
       const inFocusContext = !focusContext || focusContext.has(source.id) || focusContext.has(target.id);
       if (focusMode && !touchesSelection && !inFocusContext) return;
 
@@ -1275,12 +1465,31 @@
       ctx.beginPath();
       ctx.moveTo(source.x, source.y);
       ctx.quadraticCurveTo(control.x, control.y, target.x, target.y);
+      if (isCreatorMode && (type === 'creator-path' || type === 'held-edition')) {
+        ctx.strokeStyle = hexAlpha('#d9c69e', touchesSelection ? .95 : overview ? .27 : .5);
+        ctx.lineWidth = (touchesSelection ? 2 : 1.25)/zoom;
+        ctx.setLineDash([2/zoom,4/zoom]); ctx.stroke(); return;
+      }
+      if (isCreatorMode && ['repository-link','repository-reference','contract-link','repo-contract','ledger-payout','ledger-permission'].includes(type)) {
+        const hues = {'repository-link':'#70b9ff','repository-reference':'#ffd984','contract-link':'#c4b5fd','repo-contract':'#7dd3dc','ledger-payout':'#69ffcd','ledger-permission':'#ff9edb'};
+        const evidence = type.startsWith('ledger-');
+        const quiet = overview && type === 'repository-link' && target.degree === 1;
+        const catalogOverview=overview && (type==='repo-contract' || type==='contract-link');
+        ctx.strokeStyle=hexAlpha(hues[type],touchesSelection ? .97 : catalogOverview ? .12 : focusMode ? .21 : evidence ? .8 : quiet ? .28 : .45);
+        ctx.lineWidth=(touchesSelection || evidence ? 2 : 1.2)/zoom;
+        ctx.setLineDash(evidence ? [] : [4/zoom,4/zoom]); ctx.stroke(); return;
+      }
       if (isAgencyMode) {
         const style = window.GTPAgencyDataAdapter.STATES[relationshipState];
         ctx.strokeStyle = hexAlpha(style.color, touchesSelection ? 0.95 : type === 'under-umbrella' ? 0.16 : 0.5);
         ctx.lineWidth = (touchesSelection ? 2 : 1) / zoom;
         ctx.setLineDash(style.dashed ? [4 / zoom, 5 / zoom] : []);
         ctx.stroke();
+        return;
+      }
+      if (type === 'purchased-edition') {
+        ctx.strokeStyle = hexAlpha('#73ebde', touchesSelection ? .98 : .72);
+        ctx.lineWidth = (touchesSelection ? 2.8 : 1.8) / zoom; ctx.setLineDash([]); ctx.stroke();
         return;
       }
       if (decentClaim) {
@@ -1306,7 +1515,8 @@
   // ---- Nodes --------------------------------------------------------------------
 
   function drawNodes(lod, focusContext, world) {
-    const labels = [];
+    const labels = [], captions = [];
+    const salePlaces = [], contractPlaces = [];
     const visibleNodes = nodes
       .filter((node) => pointInBounds(node.x, node.y, world, node.size + 18 / zoom))
       .filter((node) => isArtizenMode || lod !== 'far' || node.depth <= 1 || hoveredNode?.id === node.id || selectedNode?.id === node.id)
@@ -1321,6 +1531,11 @@
       const alpha = isDimmed ? 0.16 : 1;
       const lodScale = lod === 'far' ? 0.9 : 1;
       const visSize = (isHovered || isSelected ? node.size * 1.28 : node.size) * lodScale;
+      if (syncContractMarks && node.kind === 'contract') contractPlaces.push({id:node.id,...worldToScreen(node.x,node.y),size:visSize*zoom*1.95,alpha});
+      if (syncSaleOrbits && node.kind === 'creator' && node.creatorRecord && !isDimmed) {
+        const { x, y } = worldToScreen(node.x, node.y);
+        if (x >= 0 && x <= cw() && y >= 0 && y <= ch()) salePlaces.push({ node, x, y, radius: visSize * zoom, hovered: isHovered });
+      }
 
       if ((isHovered || isSelected) && !isDimmed) {
         ctx.beginPath();
@@ -1338,12 +1553,17 @@
         ctx.fill();
       }
 
-      const avatar = visSize * zoom >= 10 || isSelected || isHovered ? graphIdentity?.get(node).image : null;
+      const projectMark = !!(node.creatorProjectKey || node.officeProject || node.id.startsWith('agency-project:'));
+      const identity = projectMark || (!['contract','repository'].includes(node.kind) && (visSize * zoom >= 10 || isSelected || isHovered)) ? graphIdentity?.get(node) : null;
+      const avatar = identity?.image, mark = !avatar && projectMark && identity?.badge;
       ctx.beginPath();
-      if (avatar) ctx.arc(node.x, node.y, visSize, 0, Math.PI * 2);
+      if (avatar || mark) ctx.arc(node.x, node.y, visSize, 0, Math.PI * 2);
       else traceNodeShape(node, visSize);
-      ctx.fillStyle = hexAlpha(color, alpha * (lod === 'far' ? 0.55 : 0.74));
+      ctx.fillStyle = mark ? mark.color : hexAlpha(color, alpha * (lod === 'far' ? 0.55 : 0.74));
+      ctx.save();
+      if (mark) ctx.globalAlpha = alpha;
       ctx.fill();
+      ctx.restore();
       if (avatar) {
         ctx.save();
         ctx.clip();
@@ -1352,6 +1572,10 @@
         ctx.drawImage(avatar, (avatar.naturalWidth - side) / 2, (avatar.naturalHeight - side) / 2, side, side,
           node.x - visSize, node.y - visSize, visSize * 2, visSize * 2);
         ctx.restore();
+      } else if (mark) {
+        ctx.save(); ctx.globalAlpha = alpha; ctx.fillStyle = '#f1fff4';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `600 ${visSize * .8}px system-ui`;
+        ctx.fillText(mark.initials,node.x,node.y,visSize * 1.7); ctx.restore();
       }
       ctx.strokeStyle = hexAlpha(color, alpha);
       ctx.lineWidth = (isSelected ? 2.2 : node.depth === 0 ? 1.6 : 1) / zoom;
@@ -1377,12 +1601,22 @@
       }
 
       if (shouldDrawLabel(node, lod, isHovered, isSelected, isDimmed)) {
-        drawNodeLabel(node, visSize, lod, alpha, labels);
+        captions.push({node, visSize, alpha, priority: isHovered ? 3 : isSelected ? 2 : node.officeProject?.role === 'umbrella' || node.kind === 'creator' ? 1 : 0});
       }
     });
+    // Paint labels last, so a later blip cannot cover the selected name.
+    const budget = Math.max(3, Math.floor(cw() * ch() / (zoom < NEAR_LOD_ZOOM ? 60000 : 19000)));
+    captions.sort((a,b) => b.priority-a.priority || b.node.degree-a.node.degree);
+    for (const c of captions) {
+      if (labels.length >= budget) break;
+      drawNodeLabel(c.node,c.visSize,lod,c.alpha,labels);
+    }
+    syncSaleOrbits?.(salePlaces);
+    syncContractMarks?.(contractPlaces);
   }
 
   function traceNodeShape(node, radius) {
+    if (node.kind === 'contract') { ctx.arc(node.x,node.y,radius,0,Math.PI*2); return; }
     if (node.kind === 'repository') {
       ctx.moveTo(node.x, node.y - radius);
       ctx.lineTo(node.x + radius, node.y);
@@ -1419,29 +1653,34 @@
   }
 
   function shouldDrawLabel(node, lod, isHovered, isSelected, isDimmed) {
-    if (isDimmed) return false;
     if (isHovered || isSelected) return true;
-    if (isAgencyMode) return node.kind !== 'repository' || lod !== 'far';
+    if (isDimmed) return false;
+    if (filterSearch && nodes.length <= 6) return true;
+    if (isCreatorMode || isAgencyMode || isGreenTeaMode) {
+      if (zoom < 1.45) return node.kind === 'creator' || node.officeProject?.role === 'umbrella' || node.kind === 'initiative';
+      if (zoom < NEAR_LOD_ZOOM) return node.kind === 'creator' || node.officeProject?.role === 'umbrella' || Boolean(node.creatorProjectKey) || node.status === 'now';
+      return node.kind !== 'repository' || zoom >= 2.3;
+    }
     if (lod === 'far') return false;
     if (lod === 'mid') return node.depth <= 1 || node.degree >= 4;
     return node.depth <= 2 || node.degree >= 3 || node.size >= 10;
   }
 
   function drawNodeLabel(node, visSize, lod, alpha, labels) {
-    const nameSize = Math.max(9, 11 / zoom);
-    const metaSize = Math.max(8, 9 / zoom);
+    const nameSize = 11 / zoom, metaSize = 10 / zoom;
     const screen = worldToScreen(node.x, node.y);
     const lines = [node.name];
 
-    if (isArtizenMode && lod !== 'far' && zoom >= META_LOD_ZOOM) {
+    const nameOnly = isCreatorMode || isAgencyMode || isGreenTeaMode;
+    if (!nameOnly && isArtizenMode && lod !== 'far' && zoom >= META_LOD_ZOOM) {
       lines.push(`${capitalize(node.kind)} · ${node.degree} connection${node.degree === 1 ? '' : 's'}`);
-    } else if (isArtizenMode && lod === 'near') {
+    } else if (!nameOnly && isArtizenMode && lod === 'near') {
       lines.push(capitalize(node.kind));
-    } else if (lod === 'near' && zoom >= META_LOD_ZOOM) {
+    } else if (!nameOnly && lod === 'near' && zoom >= META_LOD_ZOOM) {
       const gap = Math.max(0, (node.goal || 0) - (node.raised || 0));
       lines.push(`${capitalize(node.status)} · ${gap > 0 ? `${shortCurrency(gap)} to go` : 'Goal met'}`);
       lines.push(shortActionLabel(node));
-    } else if (lod === 'near') {
+    } else if (!nameOnly && lod === 'near') {
       lines.push(`${capitalize(node.status)} · ${Math.round(progressPct(node))}% funded`);
     }
 
@@ -1450,16 +1689,16 @@
       return ctx.measureText(line).width;
     });
 
-    const width = Math.max(...widths) + 10;
+    const width = Math.max(...widths) * zoom + 12;
     const lineHeight = zoom >= META_LOD_ZOOM && lod === 'near' ? 12 : 11;
     const height = lines.length * lineHeight + 2;
     const bounds = {
       left: screen.x - width / 2,
       right: screen.x + width / 2,
-      top: screen.y + visSize * zoom + 8,
-      bottom: screen.y + visSize * zoom + 8 + height
+      top: screen.y + visSize * zoom + 5,
+      bottom: screen.y + visSize * zoom + 7 + height
     };
-
+    if (bounds.right < 0 || bounds.left > cw() || bounds.bottom < 0 || bounds.top > ch()) return;
     if (!reserveLabel(bounds, labels)) return;
 
     lines.forEach((line, index) => {
@@ -1592,6 +1831,8 @@
       }
       const related = event.target.closest('[data-related-node]');
       if (!related) return;
+      const fromTree = related.closest('[data-creator-paths]');
+      if (fromTree && fundCanopyId && !nodeMap[related.dataset.relatedNode]) returnToArtizenCanopy();
       let node = nodeMap[related.dataset.relatedNode];
       if (!node && isAgencyMode) {
         clearAgencyFilters();
@@ -1600,7 +1841,7 @@
       if (!node && isArtizenMode) {
         filterTrack = 'all';
         if (trackSel) trackSel.value = 'all';
-        if (selectedNode?.kind === 'repository' || allEntitiesById[related.dataset.relatedNode]?.kind === 'repository') {
+        if (isCreatorMode || selectedNode?.kind === 'repository' || allEntitiesById[related.dataset.relatedNode]?.kind === 'repository') {
           filterStatus = 'all';
           filterSearch = '';
           if (statusSel) statusSel.value = 'all';
@@ -1609,11 +1850,17 @@
         buildLayout();
         node = nodeMap[related.dataset.relatedNode];
       }
-      if (node) focusNode(node, { recordHistory: true, openDetails: true });
+      if (node) {
+        focusNode(node, { recordHistory: true, openDetails: true });
+        if (fromTree) {
+          const title = detailsContentEl.querySelector('h2');
+          if (title) { title.tabIndex=-1; title.focus({preventScroll:true}); }
+        }
+      }
     });
 
     window.addEventListener('decentcanopy:wallet-change', () => {
-      if ((selectedNode?.kind === 'creator' || selectedNode?.creatorRecord) && detailsPanel?.classList.contains('open')) showDetails(selectedNode);
+      if ((selectedNode?.kind === 'creator' || selectedNode?.creatorRecord || selectedNode?.officeProject) && detailsPanel?.classList.contains('open')) showDetails(selectedNode);
     });
 
     window.addEventListener('decentcanopy:focus-entity', event => {
@@ -1633,7 +1880,7 @@
         document.getElementById('agency-lens').value = 'all';
       }
       if (fundCanopyId) returnToArtizenCanopy();
-      if (isAgencyMode || entity.kind === 'repository' || selectedNode?.kind === 'repository') {
+      if (isAgencyMode || isCreatorMode || entity.kind === 'repository' || selectedNode?.kind === 'repository') {
         filterStatus = 'all';
         if (statusSel) statusSel.value = 'all';
       }
@@ -2083,8 +2330,11 @@
     const offset = 16;
     const ttW = 230;
     const ttH = 84;
-    const left = mx + offset + ttW > W ? mx - offset - ttW : mx + offset;
-    const top = my + offset + ttH > H ? my - offset - ttH : my + offset;
+    const gap = hoveredNode?.kind === 'creator' && hoveredNode.creatorCid && !hoveredNode.creatorDraft ? 135 : offset;
+    const spaceRight = mx + gap + ttW <= W, spaceLeft = mx - gap - ttW >= 0;
+    const left = spaceRight ? mx + gap : spaceLeft ? mx - gap - ttW : Math.max(0, Math.min(mx, W - ttW));
+    const dy = (spaceRight || spaceLeft) ? offset : gap;
+    const top = my + dy + ttH > H ? Math.max(0, my - dy - ttH) : my + dy;
     tooltipEl.style.left = left + 'px';
     tooltipEl.style.top = top + 'px';
   }
@@ -2095,14 +2345,35 @@
 
   // ---- Details panel ------------------------------------------------------------
 
+  function isProjectPanel(node) {
+    return !archiveOnly && !isAgencyMode && !!(node.officeProject || node.creatorProjectKey);
+  }
   function showDetails(node) {
+    const creator = node.kind === 'creator' && !!node.creatorRecord;
+    const project = isProjectPanel(node);
+    const heading = creator ? 'Decent Creator' : project ? 'Decent Project' : node.contract ? 'Base contract' : node.github ? 'GitHub repository' : 'Project details';
+    detailsPanel.querySelector('.details-header h3').textContent = heading;
+    detailsPanel.setAttribute('aria-label', heading);
+    document.getElementById('close-details').setAttribute('aria-label', `Close ${heading}`);
+    document.getElementById('share-details-view').hidden = creator || project;
+    document.getElementById('share-details-status').textContent = '';
+    if (project) {
+      // Visit-scoped holding controls live in the updating tree and edition
+      // sections, not in a project disclosure that outlives its balance check.
+      detailsContentEl.innerHTML = window.CanopyProjectPanel.render(node, { projects:allProjects, associations:allAssociations.filter(e=>!e.balanceOrigin) });
+      detailsPanel.classList.add('open');
+      detailsPanel.setAttribute('aria-hidden', 'false');
+      window.CanopyProjectPanel.mount(detailsContentEl,node);
+      window.CanopyProjectArt.mount(detailsContentEl,node);
+      return;
+    }
     showDetailsContent(node);
+    if (isCreatorMode && node.contract) return;
     window.CanopySupporterDNFTs?.mount(detailsContentEl, node);
-    window.CanopyPlanningOffice?.mount(detailsContentEl, node);
     window.CanopyRepositoryActivityUI?.mount(detailsContentEl, node);
     window.CanopyPublicSourceUI?.mount(detailsContentEl, node);
-    graphIdentity?.mount(detailsContentEl, node);
-    if (node.creatorRecord) {
+    if (node.kind !== 'repository') graphIdentity?.mount(detailsContentEl, node);
+    if (!creator && node.creatorRecord) {
       for (const [selector, title] of [
         [':scope > figure', 'Saved project / creator artwork'],
         ['[data-project-ens]', 'ENS records & website controls']
@@ -2221,28 +2492,84 @@
     detailsPanel.setAttribute('aria-hidden', 'false');
   }
 
+  function repoReferences(node) {
+    const refs = allAssociations.filter(a=>a.type==='repository-reference' && [a.source,a.target].includes(node.id));
+    if (!refs.length) return '';
+    return `<h3>References between repos</h3><ul>${refs.map(a=>{
+      const outgoing=a.source===node.id, other=allEntitiesById[outgoing?a.target:a.source];
+      const items=a.evidence.map(ev=>`<small><a href="${escAttr(safeUrl(ev.url))}" target="_blank" rel="noopener noreferrer">${escHtml(ev.label)} · ${escHtml(ev.date.slice(0,10))} ↗</a></small>`).join('');
+      return `<li>${outgoing?'References':'Referenced by'} <button class="related-entity" type="button" data-related-node="${escAttr(other.id)}">${escHtml(other.name)}</button>${items}</li>`;
+    }).join('')}</ul>`;
+  }
+  function updateCreatorPaths() {
+    const section = detailsContentEl.querySelector('[data-creator-paths]');
+    if (!section || !treePanel || !selectedNode) return;
+    const block = treeBalanceBlocks?.get(selectedNode.id);
+    const status = [treePurchaseThrough != null ? `Purchases checked through Base block ${treePurchaseThrough}.` : 'Purchase history unknown or out of date.',
+      treeReceiptCoverage ? 'Project receipts: limited reader coverage.' : 'Project receipts unavailable or out of date.',
+      block != null ? `Signer balances checked at Base block ${block}.` : 'Current signer holdings unknown.',
+      'Only editions identified in a recently opened creator panel can add holding paths.'].join(' ');
+    treePanel.updateTreePanel(section,selectedNode.id,allAssociations,allEntitiesById,status);
+  }
+  function supporterLinks(node) {
+    const supportEdges = allAssociations.filter(e => (['purchased-edition','edition-of','issued-by'].includes(e.type) && (!e.balanceOrigin || node.kind === 'edition') ||
+      node.kind === 'edition' && e.type === 'held-edition') && (e.source === node.id || e.target === node.id));
+    return supportEdges.length ? `<section class="details-group"><h3>Supporter connections</h3><ul>${supportEdges.map(edge => {
+      const outgoing = edge.source === node.id, other = allEntitiesById[outgoing ? edge.target : edge.source];
+      const label = edge.type === 'purchased-edition' ? outgoing ? 'Bought' : 'Supported by' :
+        edge.type === 'held-edition' ? outgoing ? 'Observed holding' : 'Held at last balance check by' :
+        outgoing ? edge.type === 'issued-by' ? 'Issued by' : 'Edition of' : 'Supporter edition';
+      return `<li><button type="button" class="related-entity" data-related-node="${escHtml(other.id)}">${label} · ${escHtml(other.name)}</button></li>`;
+    }).join('')}</ul></section>` : '';
+  }
   function showArtizenDetails(node, color) {
+    const supportLinks = supporterLinks(node);
+    if (node.kind === 'edition') {
+      detailsContentEl.innerHTML = `<p class="details-track">Supporter edition</p><h2 class="details-title" tabindex="-1">${escHtml(node.name)}</h2><div data-edition-support>${supportLinks}</div><small>Purchases record past sales. A checked balance does not establish how a copy was acquired.</small>`;
+      detailsContentEl.querySelector('[data-edition-support]').renderedLinks = supportLinks;
+      detailsPanel.classList.add('open'); detailsPanel.setAttribute('aria-hidden', 'false'); return;
+    }
+    if (isCreatorMode && node.contract) {
+      const ui = window.CanopyLedgerThreads, graph = {projects:allProjects,associations:allAssociations};
+      detailsContentEl.innerHTML = `<article class="weave-panel"><header>${ui.glyph()}<h2 class="details-title">${escHtml(node.name)}</h2></header>
+        <div class="details-links"><a href="https://basescan.org/address/${escAttr(node.contract.address)}" target="_blank" rel="noopener noreferrer">View address on BaseScan ↗</a></div>
+        <h3>Linked projects</h3>${ui.section(node,graph)}
+        <h3>Repositories documenting this contract</h3>${ui.section(node,graph,'repo-contract')}
+        <h3>Creator receipts</h3><div data-ledger-receipts>${ui.receipts(node,graph)}</div>
+        <small>A project link is not control of this contract. Router permissions are not GitHub access.</small></article>`;
+      detailsPanel.classList.add('open'); detailsPanel.setAttribute('aria-hidden','false'); return;
+    }
     if (node.kind === 'repository' && node.github && !node.agencyDetails) {
       const connections = allAssociations.filter(edge => edge.type === 'repository-link' && edge.target === node.id);
-      detailsContentEl.innerHTML = `<p class="details-track">GitHub repository · self-declared links</p>
+      detailsContentEl.innerHTML = `<article class="weave-panel"><p class="details-track">Public code repository</p>
         <h2 class="details-title">${escHtml(node.name)}</h2>
-        <p class="details-muted">Discovery links declared in creator records. A wallet signature does not verify GitHub identity, authorship, affiliation, ownership, or endorsement. Public visibility and availability are not checked live.</p>
+        <p class="details-muted">Projects can share source code without sharing owners. Each link names its source; none establishes GitHub membership.</p>
         <div class="details-links"><a href="${escAttr(safeUrl(node.repoUrl))}" target="_blank" rel="noopener noreferrer">Open GitHub repository</a></div>
-        <div class="details-group"><h3>Linked creator projects (${connections.length})</h3><ul>${connections.map(edge =>
-          `<li><button type="button" class="related-entity" data-related-node="${escAttr(edge.source)}">${escHtml(allEntitiesById[edge.source]?.name || edge.source)}</button><small>${escHtml(edge.sourceLabel)}</small></li>`
-        ).join('')}</ul></div>`;
+        <div class="details-group"><h3>Linked projects (${connections.length})</h3><ul>${connections.map(edge =>
+          `<li><button type="button" class="related-entity" data-related-node="${escAttr(edge.source)}">${escHtml(allEntitiesById[edge.source]?.name || edge.source)}</button><small>${window.CanopyLedgerThreads.sources(edge)}</small></li>`
+        ).join('')}</ul></div><h3>Documented Base contracts</h3>${window.CanopyLedgerThreads.section(node,{projects:allProjects,associations:allAssociations},'repo-contract')}<div data-repo-references>${repoReferences(node)}</div></article>`;
       detailsPanel.classList.add('open');
       detailsPanel.setAttribute('aria-hidden', 'false');
       return;
     }
     if (node.creatorRecord) {
       const image = window.DecentCreatorImages.imageUrl(safeUrl(node.image));
-      detailsContentEl.innerHTML = `<p class="details-track" style="color:${color}">Decent ${escHtml(capitalize(node.kind))}</p>` +
+      const creator = node.kind === 'creator';
+      const ledger = creator && isCreatorMode && !node.creatorDraft ? `<details class="details-group" name="creator-public-project"><summary>Project ledger connections</summary><div data-ledger-receipts>${window.CanopyLedgerThreads.receipts(node,{projects:allProjects})}</div></details>` : '';
+      detailsContentEl.innerHTML = creator ? window.DecentCreators.renderDetails(node, escHtml) + ledger + supportLinks :
+        `<p class="details-track" style="color:${color}">Decent ${escHtml(capitalize(node.kind))}</p>` +
         (image ? `<figure class="${node.kind === 'creator' ? 'details-avatar' : 'details-artwork'}"><img data-creator-image src="${escAttr(image)}" alt="${escAttr(node.name)}" loading="${node.kind === 'creator' ? 'eager' : 'lazy'}" referrerpolicy="no-referrer" /></figure>` : '') +
         `<h2 class="details-title">${escHtml(node.name)}</h2><p class="details-desc">${escHtml(node.description)}</p>` +
-        window.DecentCreators.renderDetails(node, escHtml);
+        supportLinks + window.DecentCreators.renderDetails(node, escHtml);
       window.DecentENS?.mount(detailsContentEl);
-      void window.CanopyProjectSales?.mount(detailsContentEl);
+      if (creator) window.CanopyCreatorPortfolio?.mount(detailsContentEl);
+      else {
+        void window.CanopyProjectSales?.mount(detailsContentEl);
+        window.CanopyMintedSeries?.mount(detailsContentEl);
+      }
+      if (tree && creator && !node.creatorDraft && window.DecentCreatorRecords.CID.test(node.creatorCid || '')) {
+        treePanel.mountTreePanel(detailsContentEl); updateCreatorPaths();
+      }
       detailsPanel.classList.add('open');
       detailsPanel.setAttribute('aria-hidden', 'false');
       return;
@@ -2473,7 +2800,7 @@
       const option = document.createElement('option');
       option.value = track;
       option.textContent = track === 'project' ? 'Projects' : track === 'fund' ? 'Funds' : track === 'creator' ? 'Creators'
-        : track === 'repository' ? 'Repositories' : track;
+        : track === 'repository' ? 'Repositories' : track === 'contract' ? 'Base contracts' : track;
       trackSel.appendChild(option);
     });
 
@@ -2514,7 +2841,7 @@
       const graphStatus = document.createElement('p');
       graphStatus.id = 'agency-graph-status';
       graphStatus.setAttribute('role', 'status');
-      graphStatus.textContent = 'Connection-aware clusters · ENS-first avatars · map checks published connections every minute. Links show offerings and needs, not verified adoption or impact.';
+      graphStatus.textContent = 'Connection-aware clusters · project-specific artwork · map checks published connections every minute. Links show offerings and needs, not verified adoption or impact.';
       visionNoteEl.appendChild(graphStatus);
       document.querySelector('.spiral-hint').textContent = 'Connected communities cluster together · Select DecentHead to inspect foundational offerings · Project / repo index supports keyboard navigation';
       document.getElementById('spiral-canvas').setAttribute('aria-label', 'DecentAgency project and repository map; use the project / repo index to open every node without the canvas');
@@ -2560,7 +2887,7 @@
       `${counts.relationships || 0} project–fund records. Lines reflect submitted, curated, or funded relationships. ` +
       'No further Artizen updates. None of these records establishes whether payouts were or were not made. ' +
       'New Decent Creator profiles, projects, funding sources and journeys are separate wallet-signed self-reports; signatures prove wallet control, not the truth of claims. Browser-local previews are labeled as drafts. Node size reflects connections, not money.';
-    if (isCreatorMode) summary.textContent = 'Whole Canopy · independent Decent Creators, projects, funding sources and journeys. Historical Artizen blips live in the separate Artizen archive map. Public updates are wallet-signed, portable IPFS records discovered through a repo index. Claims, including optional Artizen experiences, are self-reported, not independently verified. Local drafts are not signed or public. Create your blip with My creator.';
+    if (isCreatorMode) summary.textContent = 'Follow a project to its code, its contracts, or the creators those contracts paid. Open a line’s endpoints for the source. A project declaration, a GitHub reference, a router permission and a payment mean different things. Local drafts are not public.';
     visionNoteEl.replaceChildren(summary);
     visionNoteEl.setAttribute('aria-label', isCreatorMode ? 'Decent Creators scope and limitations' : 'Artizen data source and limitations');
     const hint = document.querySelector('.spiral-hint');
@@ -2571,7 +2898,9 @@
         '<div class="legend-item"><span class="legend-dot" style="background:#34d399"></span> Projects</div>' +
         '<div class="legend-item"><span class="legend-dot" style="background:#a78bfa"></span> Funds</div>' +
         '<div class="legend-item"><span class="legend-dot" style="background:#fbbf24"></span> Creators / curated links</div>' +
-        (allProjects.some(node => node.kind === 'repository') ? '<div class="legend-item"><span class="legend-dot" style="background:#60a5fa"></span> Repositories / self-declared links</div>' : '');
+        (isCreatorMode ? '<div class="legend-item"><span class="legend-dot" style="background:#73ebde"></span> Supporter → edition purchased</div>' : '') +
+        (allProjects.some(node => node.kind === 'repository') ? '<div class="legend-item"><span class="legend-dot" style="background:#60a5fa"></span> Repositories · signed or Planning Office links</div>' : '') +
+        (isCreatorMode ? '<div class="legend-item"><span class="legend-dot" style="background:#c4b5fd"></span> Base contracts · dashed links are declarations</div>' : '');
       legend.setAttribute('aria-label', isCreatorMode ? 'Decent Creators entity legend' : 'Artizen entity legend');
     }
   }
@@ -2612,7 +2941,6 @@
     back.textContent = '← All Artizen projects and funds';
     back.addEventListener('click', returnToArtizenCanopy);
     visionNoteEl.replaceChildren(summary, back);
-    window.CanopyDataNotes?.open();
     visionNoteEl.setAttribute('aria-label', `${fund.name} fund canopy summary`);
     if (modeBadgeEl) modeBadgeEl.querySelector('.mode-badge-label').textContent = `${fund.name} · fund canopy`;
     const hint = document.querySelector('.spiral-hint');
@@ -2734,6 +3062,8 @@
     (childrenById[selectedNode.id] || []).forEach((id) => ids.add(id));
     (descendantCache[selectedNode.id] || []).forEach((id) => ids.add(id));
     (adjacency[selectedNode.id] || []).forEach((id) => ids.add(id));
+    for (const id of paymentRoutes.get(selectedNode.id) || []) ids.add(id);
+    for (const id of creatorRoutes.get(selectedNode.id) || []) ids.add(id);
     return ids;
   }
 

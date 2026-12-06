@@ -9,6 +9,8 @@ on:
       - data/agency-map.json
       - data/decent-creators.json
       - data/project-details.json
+      - data/office-public-cache.json
+      - scripts/office-projects.mjs
       - scripts/build-repository-activity.mjs
       - scripts/repository-activity.js
       - .github/workflows/repository-activity.yml

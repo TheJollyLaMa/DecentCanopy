@@ -209,20 +209,19 @@ test('unverified public links remain publishable when metadata is unavailable; m
   assert.equal(canonical.projects[0].repositoryMetadata, undefined);
 });
 
-test('creator cards expose repository discovery, self-declared provenance, and project editing', () => {
+test('project cards expose repository discovery, self-declared provenance, and signer-only editing', () => {
   const r = record();
-  const sandbox = {
-    window: { decentCanopyWallet: { address: r.wallet } },
-    document: { addEventListener() {} }, DecentLedgerProof: { CHAINS: {} },
-    location: { href: 'https://example.org/' }, console
-  };
-  vm.runInNewContext(read('scripts/decent-creators.js'), sandbox);
-  const escape = value => String(value ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-  const html = sandbox.window.DecentCreators.renderDetails({ creatorRecord: r, creatorProjectKey: 'music' }, escape);
-  assert.match(html, /GitHub repositories · self-declared/);
+  const sandbox = {window:{decentCanopyWallet:{address:r.wallet},DecentCreatorRecords:Records},URL};
+  vm.runInNewContext(read('scripts/project-panel.js'),sandbox);
+  const graph=require('../scripts/ledger-weave').project(Records.apply({projects:[],associations:[]},[{record:r,cid}]));
+  const project=graph.projects.find(n=>n.creatorProjectKey==='music');
+  const render=()=>sandbox.window.CanopyProjectPanel.render(project,graph);
+  const html=render();
+  assert.match(html, /Wallet-signed self-declared repository link/);
   assert.match(html, /data-creator-view="github-repo:thejollylama\/decentbusking"/);
-  assert.match(html, /link repositories/);
-  assert.match(html, /not GitHub identity or ownership verification/);
+  assert.match(html, /data-creator-project-edit="music"/);
+  assert.match(graph.associations.find(a=>a.type==='repository-link').note,/not GitHub account verification, ownership/);
+  sandbox.window.decentCanopyWallet=null; assert.doesNotMatch(render(),/data-creator-project-edit/);
 });
 
 test('publication packages and validation include the connector without new runtime dependencies', () => {

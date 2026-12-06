@@ -1,0 +1,105 @@
+(function (root) {
+  'use strict';
+  const records = typeof module !== 'undefined' && module.exports ? require('./creator-records') : root.DecentCreatorRecords;
+  const images = typeof module !== 'undefined' && module.exports ? require('./creator-images') : root.DecentCreatorImages;
+  const JOLLY = '0x807061df657a7697c04045da7d16d941861caabc';
+  const QART = `decent-project:${JOLLY}:606f2aed-eb5b-40bb-841f-1abadca8f811`;
+  const donorIds = new Set('planning-office artfi green-tea-party green-tea-hut subscriptions dlang escrow invoice jolly-sim-siddhi arduino-smarthome ucann jolly-sandbox airdrop nda umbrella-academy'.split(' '));
+  // The original portfolio used these three URLs before its reviewed project
+  // marks existed. Match the *exact* product and URL; never infer by name/owner.
+  const priorIcons = {
+    'decent-canopy': 'https://thejollylama.github.io/DecentCanopy/assets/favicon.png',
+    'decent-busking': 'https://thejollylama.github.io/DecentBusking/img/DBusker_in_Town_Square.jpeg',
+    'big-nuten': 'https://thejollylama.github.io/BigNuten_Vanilla/img/BigNuten.png',
+  };
+  const bundled = /^assets\/(?:[\w-]+\/)*[\w-]+\.(?:webp|png|jpg|jpeg|svg)$/i;
+  function safe(value, local = false) {
+    if (local && bundled.test(value || '')) return value;
+    try { return images.imageUrl(records.publicArtwork(value)); } catch { return ''; }
+  }
+  function catalogId(node) {
+    if (node.kind === 'repository') return '';
+    const office = node.officeProject;
+    if (office && (node.id === `office-project:${office.id}` || node.creatorRecord?.wallet === JOLLY &&
+        node.id === `decent-project:${JOLLY}:${node.creatorProjectKey}`)) return office.id;
+    if (node.creatorRecord?.wallet === JOLLY && node.id === `decent-project:${JOLLY}:${node.creatorProjectKey}`)
+      return root.CanopyOfficeProjects?.signedCatalogId?.(JOLLY,node.creatorProjectKey) || '';
+    return node.agencyDetails && node.id === `agency-project:${node.agencyDetails.id}` ? node.agencyDetails.id : '';
+  }
+  function badge(node) {
+    const name = String(node.name || node.id || '?'), words = name.replace(/([a-z])([A-Z])/g,'$1 $2').match(/[\p{L}\p{N}]+/gu) || [];
+    const initials = (words.length > 1 ? words[0][0] + words[words.length-1][0] : name.slice(0,2)).toUpperCase();
+    const hash = Array.from(node.id || name).reduce((h,c) => Math.imul(h ^ c.codePointAt(0), 16777619), 2166136261);
+    const hue = (hash >>> 0) % 360;
+    return { initials, color: `hsl(${hue} 43% 27%)`, label: `${name} · generated initials, not project artwork` };
+  }
+  function describe(node, ens) {
+    const record = node.creatorRecord, p = record?.projects?.find(p => p.key === node.creatorProjectKey);
+    const id = catalogId(node), explicit = {}, fallbacks = {}, info = { explicit, fallbacks, name: '' };
+    const add = (bag, slot, value, source, local = false) => {
+      const url = safe(value, local);
+      if (url) (bag[slot] ||= []).push({url, source});
+    };
+    if (node.kind !== 'repository') {
+      const declared = p && ens?.nameFor?.(record.wallet,p,node), reviewed = ens?.validName?.(node.officeProject?.ens || node.agencyDetails?.ens || node.ens);
+      info.name = declared || reviewed || '';
+      // Do not override a signer's declared name. Otherwise a second exact,
+      // documented name may have a media record missing from the primary one.
+      info.names = p?.ens ? [info.name] : [...new Set([info.name, reviewed,
+        id === 'decent-canopy' && 'decentcanopy.decentagency.eth'].filter(Boolean))];
+    }
+    const emblem = root.CanopyOfficeProjects?.emblemFor?.(id);
+    const historic = p && emblem && priorIcons[id] === p.image;
+    if (p) {
+      if (!historic) add(explicit, 'avatar', p.image, node.creatorDraft ? 'Local project avatar' : 'Published project avatar');
+      add(explicit, 'banner', records.projectBanner(record, p.key), node.creatorDraft ? 'Local project banner' : 'Published project banner');
+    }
+    if (id === 'decent-agency') add(explicit,'avatar','assets/creator-canopy/secret-pyramid.webp','A Decent Agency · Secret Pyramid',true);
+    else if (emblem) add(explicit, 'avatar', emblem, 'Curated project emblem', true);
+    if (donorIds.has(id)) add(fallbacks, 'avatar', `assets/project-art/${id}.webp`,
+      ['airdrop','nda'].includes(id) ? 'Project website preview' : 'Project repository artwork', true);
+    if (id === 'artfi' || id === 'green-tea-party') add(fallbacks, 'banner', `assets/project-art/${id}-banner.webp`, 'Project repository artwork', true);
+    if (node.id === QART) {
+      const source = 'https://raw.githubusercontent.com/TheJollyLaMa/qArt-code/246e8da017efc35471f447eb89403e42d04e942c/';
+      add(fallbacks, 'avatar', source + 'favicon.png', 'qArt-code project favicon');
+      add(fallbacks, 'banner', source + 'header_banner.jpeg', 'qArt-code website header');
+    }
+    if (historic) add(fallbacks,'avatar',p.image,'Earlier published project artwork');
+    if (!id && !p && node.kind !== 'repository') add(fallbacks,'avatar',node.image,node.imageSource || 'Published artwork');
+    return info;
+  }
+  let resolver;
+  const mounts = new WeakMap();
+  function mount(container, node) {
+    if (!resolver || !container) return;
+    for (const img of container.querySelectorAll('img[data-project-avatar],img[data-project-banner],img[data-project-creator-avatar]')) {
+      const creator = img.hasAttribute('data-project-creator-avatar'), ref = creator ?
+        (node.creatorProjectKey && node.creatorRecord ? `decent-creator:${node.creatorRecord.wallet}` : null) : img.dataset.artFor;
+      const target = ref ? root.GTPData?.getProjectById(ref) : !creator && node;
+      const slot = img.hasAttribute('data-project-banner') ? 'banner' : 'avatar';
+      const state = target && resolver.get(target, true), mark = target && badge(target);
+      mounts.set(img,state);
+      const host = img.parentElement;
+      if (mark && slot === 'avatar') {
+        host.style.backgroundColor = mark.color;
+        const text = Array.from(host.childNodes).find(el => el.nodeType === 3 && el.textContent.trim());
+        if (text) text.textContent = mark.initials;
+        else host.prepend(img.ownerDocument.createTextNode(mark.initials));
+      }
+      function paint() {
+        if (mounts.get(img) !== state || !img.isConnected) return;
+        const url = state?.[slot], source = slot === 'banner' ? state?.bannerSource : state?.source;
+        img.hidden = !url;
+        if (!url) img.removeAttribute('src');
+        else if (img.getAttribute('src') !== url) { img.referrerPolicy = 'no-referrer'; img.src = url; }
+        img.dataset.artSource = source || 'none';
+        if (slot === 'avatar' && target) host.title = url ? `${target.name} · ${source}` : mark.label;
+      }
+      paint();
+      if (state?.status === 'loading') { state.initial.then(paint); state.ready.then(paint); }
+    }
+  }
+  const api = { safe, describe, badge, mount, use: model => { resolver = model; }, get: node => resolver?.get(node) };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.CanopyProjectArt = api;
+}(typeof globalThis !== 'undefined' ? globalThis : this));

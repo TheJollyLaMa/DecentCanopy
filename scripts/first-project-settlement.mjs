@@ -1,4 +1,6 @@
 import { routerPayout } from './vendor/busking/promotion-payout.mjs';
+import { assertSplitTerms, isSplitReferral, splitReady } from './canopy-referral-plan.mjs';
+import { CANOPY_REFERRAL_SPLIT } from './vendor/busking/canopy-referral-split.mjs';
 
 export const FIRST_PROJECT_VERSION = 'canopy-first-project-v1';
 export const FIRST_PROJECT_FUND = 'decentcanopy-promotionals';
@@ -30,11 +32,14 @@ export const CAMPAIGN_SETTLEMENT_KINDS = Object.freeze({
 // The worker must advertise this campaign kind and the bonus asset (or Supporter gifts) before anything is sent.
 export function rewardSupported(features, item) {
   const kind = CAMPAIGN_SETTLEMENT_KINDS[item?.template];
+  if (item?.qualificationVersion === CANOPY_REFERRAL_SPLIT) return kind?.template === 'supporter-referral' &&
+    splitReady(features) && (item.kind === 'bonus' ? features.campaignExtraRewards?.includes('eth') === true : features.campaignSupporterRewards === true);
   if (!kind || features?.[kind.feature] !== kind.version) return false;
   return item.kind === 'bonus' ? !!features[kind.extraFeature]?.includes(item.asset) : features.campaignSupporterRewards === true;
 }
 export function campaignSettlementKind(campaign) {
   const kind = CAMPAIGN_SETTLEMENT_KINDS[campaign?.template];
+  if (isSplitReferral(campaign)) return { ...kind, version: CANOPY_REFERRAL_SPLIT, feature: 'supporterReferralSplit' };
   return kind && campaign.application === 'decentcanopy' && campaign.qualificationVersion === kind.version &&
     campaign.fund === kind.fund ? kind : null;
 }
@@ -45,12 +50,22 @@ export function campaignRewards(state, claimId) {
   const kind = campaignSettlementKind(campaign);
   if (!claim || claim.application !== 'decentcanopy' || !kind || !address(claim.wallet)) return [];
   const earned = reviewed(claim.status) && ['published', 'paused', 'closed', 'archived'].includes(campaign.status);
-  const common = { campaignId: campaign.id, claimId, wallet: claim.wallet.toLowerCase(), title: campaign.title, template: kind.template };
-  const bonuses = (campaign.extraRewards || []).map(extra => {
+  const split = isSplitReferral(campaign);
+  if (split) {
+    assertSplitTerms(campaign);
+    if (!address(claim.subjectWallet) || sameWallet(claim.subjectWallet, claim.wallet) || claim.amountUnits !== campaign.rewardUnits) {
+      throw new Error('The split claim has inconsistent recipients or referrer amount.');
+    }
+  }
+  const recipient = split ? claim.subjectWallet : claim.wallet;
+  const common = { campaignId: campaign.id, claimId, wallet: recipient.toLowerCase(), title: campaign.title, template: kind.template,
+    ...(split ? { qualificationVersion: campaign.qualificationVersion } : {}) };
+  const extras = split ? [{ asset: 'eth', rewardUnits: campaign.creatorRewardUnits }] : campaign.extraRewards || [];
+  const bonuses = extras.map(extra => {
     const award = campaign.bonusAwards?.find(item => item.claimId === claimId && item.asset === extra.asset);
-    if (!kind.bonusAssets.includes(extra.asset) || extra.asset === campaign.asset || !/^[1-9]\d{0,29}$/.test(extra.rewardUnits) ||
+    if (!kind.bonusAssets.includes(extra.asset) || !split && extra.asset === campaign.asset || !/^[1-9]\d{0,29}$/.test(extra.rewardUnits) ||
         award && (award.id !== `${extra.asset}-${claimId}` || award.kind !== kind.bonusKind ||
-          !sameWallet(award.wallet, claim.wallet) || award.amountUnits !== extra.rewardUnits ||
+          !sameWallet(award.wallet, recipient) || award.amountUnits !== extra.rewardUnits ||
           !['approved', 'payment-pending', 'paid'].includes(award.status))) {
       throw new Error('Campaign bonus does not match the reviewed claim and published terms');
     }
@@ -58,17 +73,18 @@ export function campaignRewards(state, claimId) {
       status: !earned ? 'not-earned' : award?.status || 'unavailable',
       txHash: award?.txHash || '', lastRevertedHash: award?.lastRevertedHash || '' };
   });
-  const supporters = (campaign.supporterRewards || []).map(token => {
+  const giftRecipients = split && campaign.referrerGift ? [recipient, claim.wallet] : [recipient];
+  const supporters = giftRecipients.flatMap(to => (campaign.supporterRewards || []).map(token => {
     if (token.chainId !== 8453 || !address(token.contract) || !/^(?:0|[1-9]\d{0,77})$/.test(token.tokenId) ||
         BigInt(token.tokenId) >= 2n ** 256n || token.quantity !== 1) throw new Error('Invalid Base Supporter reward');
     const id = `${token.contract.toLowerCase()}:${token.tokenId}`;
-    const delivery = campaign.supporterToken?.deliveries?.find(item => sameWallet(item.wallet, claim.wallet) && item.tokenKey === id);
+    const delivery = campaign.supporterToken?.deliveries?.find(item => sameWallet(item.wallet, to) && item.tokenKey === id);
     if (delivery && !['owed', 'transfer-pending', 'delivered'].includes(delivery.status)) throw new Error('Invalid Supporter delivery state');
-    const eligible = campaign.supporterToken?.eligibleWallets?.some(wallet => sameWallet(wallet, claim.wallet));
-    return { ...common, kind: 'supporter', id, token,
+    const eligible = campaign.supporterToken?.eligibleWallets?.some(wallet => sameWallet(wallet, to));
+    return { ...common, wallet: to.toLowerCase(), kind: 'supporter', id, token,
       status: !earned ? 'not-earned' : !eligible ? 'unavailable' : delivery?.status || 'owed',
       txHash: delivery?.txHash || '', lastRevertedHash: delivery?.lastRevertedHash || '' };
-  });
+  }));
   return [...bonuses, ...supporters];
 }
 export function firstProjectRewards(state, claimId) {
@@ -77,8 +93,9 @@ export function firstProjectRewards(state, claimId) {
 
 export const rewardJournalKey = item =>
   `decentcanopy:first-project-${item.kind}:${item.campaignId}:${item.wallet}:${item.id}`;
-export function rewardJournal(storage, item) {
-  const raw = storage.getItem(rewardJournalKey(item));
+export const rewardJournal = (storage, item) => readPaymentJournal(storage, rewardJournalKey(item));
+export function readPaymentJournal(storage, key) {
+  const raw = storage.getItem(key);
   if (!raw) return null;
   let saved;
   try { saved = JSON.parse(raw); }
@@ -89,7 +106,7 @@ export function rewardJournal(storage, item) {
   return saved;
 }
 function currentReward(state, item) {
-  const current = campaignRewards(state, item.claimId).find(row => row.kind === item.kind && row.id === item.id);
+  const current = campaignRewards(state, item.claimId).find(row => row.kind === item.kind && row.id === item.id && row.wallet === item.wallet);
   if (!current || current.campaignId !== item.campaignId || current.wallet !== item.wallet) {
     throw new Error('Reward is missing from the campaign; refresh and check wallet history before retrying');
   }

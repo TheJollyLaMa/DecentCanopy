@@ -12,11 +12,17 @@ The archived project and fund dataset is frozen by [the archive manifest](../dat
 
 ## Add your Decent Creator
 
+**Start a project** in the Canopy menu, or choose **Start my project** after joining through a referral. Name it, describe it, preview it and review the native creator editor. A name, artwork, or purchase does not create a public project. Your panel uses the same signed creator records and sidepanel as other creators; it grants no administrative permissions.
+
+The illustrated canopy’s project emblems open the DecentMarket buyer *without* leaving your draft; inspecting an edition doesn’t request a signature. Your image stays separate from the tree. Artwork may be a public HTTPS URL, or a locally prepared PNG/JPEG/WebP. **Pin publicly with my IPFS Desktop** explicitly sends the prepared bytes to your own loopback Kubo API, checks the pin, and checks that the public gateway returns those exact bytes. This requires a reachable, origin-authorized node. If unavailable, download and host the prepared image, paste your public HTTPS URL, or explicitly continue without it. Local files are not uploaded when selected and aren’t silently included in the public record. Pinning is separate from signing.
+
+After confirmed signed publication, **Open my creator panel** loads the native map sidepanel (the public index may take time to refresh). Use **Add a project** there to append another without replacing earlier projects or publishing unrelated draft changes. The mint button opens Canopy cards for that exact signing wallet and stable project key; use it for the first or a later series. A local draft offers publication, never a mint shortcut. Steward authorization and Base mint confirmation happen separately.
+
 1. Connect an EVM wallet in the header and select **My creator**.
 2. Add your name, bio, HTTPS website/avatar and optional city/country label. Add your projects and their planning/active/paused/completed status.
 3. Add funding sources with exploring/applied/pledged/received/ended stages. Optional amounts require a currency; no receipt is inferred. If the source is a **Decent fund** on the canopy, choose it to draw a line to that fund's blip. Add the payment chain and transaction hash to let anyone check the payment on the public ledger.
 4. Link **related Decent projects**, whether yours or another wallet's, to connect your project to theirs.
-5. Add journey milestones. Artizen experiences are optional, separate self-reports. Payout experience defaults to **Not shared**; attach public evidence if you choose.
+5. Add a progress update or milestone. Legacy historical references are preserved when revising older signatures but aren’t offered as active project data.
 6. Consent to local storage and **Save draft & preview my blip**, or consent to public publication and **Sign & publish to the canopy**.
 
 Drafts are browser-local, unsigned and wallet-specific. Public publication requires a readable signature, not gas or payment. It needs an operational relay and community pinning service. The editor reports pending, published or failed rather than treating submission as publication.
@@ -25,7 +31,23 @@ Publishing opens a glowing, rotating icon-ring modal adapted from DecentJukebox,
 
 Only your wallet can revise its signed record. Referencing an archived project does not transfer ownership or edit the historical graph. A new funding source is a reported connection, not automatic fund membership.
 
-Creator cards show projects as compact artwork-and-name dropdown cards. Expand one to see the full artwork, description, website and project actions. **Open project blip** takes you to its map card; **View creator profile** on a project card returns to its creator. Project artwork fits inside its frame without cropping.
+**Decent Project** opens an artwork-first sidepanel. A published project's signer sees **Mint a new Supporter series** at the top; a visitor sees its editions, not mint authority. **☿🔊** describes the planned DReach connection and sends nothing. The **Project canopy** includes the public A Decent Agency planning catalog as well as signed projects, including those with no mint. Opening an ordinary project never plays the verified mint-arrival animation. An eligible Office entry can be added to the signer’s profile; a public planning entry alone cannot mint. Archived financial reports are available in the Artizen map, not active project panels.
+
+The **Decent Creator** panel opens with the signed portrait, primary ENS avatar and banner (if available), name and bio. The wallet icon distinguishes your current account from the profile signer. Choosing another account in your wallet does not grant it edit rights. The file cabinet opens this exact revision on IPFS; the share icon copies a link to the selected blip and panel. The Rabbit Hole’s copy button shares a room invite instead. A private, unlisted room is not advertised to visitors.
+
+Every visitor can search the creator’s projects. Expand one for its site, repositories and **Open project blip**. The signer can edit a published project, start a series or open the illustrated **Add a project** tile. Its leaves sway three times, then on hover or keyboard focus; this is not the mint-gated entrance animation.
+
+**Jolly’s Planning Office** opens from the tour preview above **Projects**. The signer’s animated **Add a project** tile leads the searchable list. The Office adds public planning entries to that same list and map. The planning umbrella, **A Decent Agency**, is not a claim of legal ownership. cadCAD is an external reference. Two products can share one repository: neither the independent Settlements Router nor the BabelBet prototype inherits the other product’s work. All thirteen curated emblems identify specific Base collection/token/metadata triples, not approval to mint, proof of inventory or a price. An unsigned row has no mint button. **Add to my signed projects…** opens an editable draft for the connected signer; only a separate, explicit publication can append it to their signed record.
+
+The [deployed Office loader](https://a-decent-agency.github.io/js/main.js) reads `data/project.json` (v1 board), `data/project-recall.json` (v2 recent/open source work), and `data/progress.json` (v2 repository checks). The [site and card URL model](https://a-decent-agency.github.io/js/site-links.js) uses public `?site=…&card=…` addresses. Canopy reads only these three anonymous JSON exports for Office updates; private/restricted cards and raw card bodies are not stored. Dated source reports mean neither verified delivery nor deployment. For example the bundled board export is **2026-11-06**, but recall on **2026-12-05** includes [Busking #604](https://github.com/TheJollyLaMa/DecentBusking/pull/604), [Canopy #94](https://github.com/TheJollyLaMa/DecentCanopy/pull/94) and [Market #93](https://github.com/TheJollyLaMa/DecentMarket/pull/93).
+
+If the public feeds fail, the map labels its last successful or [bundled snapshot](../data/office-public-cache.json) as cached and retains the **source** dates, never the fallback time. If both fail it shows only the local public catalog, edition references and verified creator records. `node scripts/build-office-public-cache.mjs` refreshes the reduced bundle without a GitHub token or private source access. The frozen Artizen archive does not feed the active project list, and planning annotations are never written back into signed profiles.
+
+**Panel contract:** read `node.officeProject` on a `kind: 'project'` node for `id`, `name`, `summary`, `url` (public Office destination, or empty), `repoURL`, `sourceURL`, `updatedAt`, `tasks: [{title, url, status, updatedAt, source}]`, optional `image` and `edition`, `role`, `external` and `adoptable`. Planning node IDs start `office-project:`; merged signed nodes keep their existing `decent-project:<wallet>:<key>` and signed content. Do not derive edit, issuance, or purchase authority from any planning field. Use `data-office-adopt="<node.id>"` only for the connected, published Jolly account’s adoptable planning-only node.
+
+Both the creator and project panels take one third of a desktop viewport and keep the full-width bottom sheet on phones. The creator’s signing portrait and ENS avatar overlap in the lower-left corner of the banner. **☿🔊** opens the same DReach preview in either toolbar; it does not publish or send anything.
+
+Below **Owned editions**, **Buys, sales & transfers** links each verified movement to its Base receipt. Select **Sales** or **Buys** for prices actually paid; an asking price, gift or transfer into escrow is not a sale. **Load more receipts** checks additional candidates, the public explorer, and earlier blocks without requiring a wallet connection. Coverage is limited to the Base Supporter collection, the two known Market contracts, [release windows](../data/creator-transfer-checkpoint.json), and bounded recent reads. An empty result is not a lifetime trading history.
 
 With the owning wallet connected, **Edit project** (or **Edit this project** on its blip) opens only that project's fields, publishing consent, and a single **Sign & publish** action. Draft/preview and signed-download tools remain in **My creator**, not the focused project editor. The project keeps its key and creator connection; your signature still authorizes a complete updated creator record, not an independent unsigned project. Other published profile fields, projects, funds, funding sources and journey entries are preserved. A saved draft for the selected project is restored, but unrelated browser-local draft edits are not published by this action and remain saved. Use **My creator** for whole-profile edits, adding/removing projects, funds and journey updates.
 
@@ -36,11 +58,10 @@ edits start open. Collapsing a card does not remove its fields from drafts or pu
 Names, progress and repository counts update as you edit. Browser-invalid fields reopen
 their project card so they can be corrected.
 
-**Load ENS / repository artwork** requests an optional preview for that project only.
-It uses the same ENS-first, GitHub-owner and published-artwork fallback rules as the map,
-with source attribution. No identity requests run merely because the project list opens.
-Artwork previews never overwrite your project image, ENS name or signed fields.
-GitHub-owner artwork is not a project-specific logo or proof of ownership.
+**Project avatar** and **Project banner** accept public HTTPS image URLs. Use the pencil
+on your project, edit either field and sign/publish. Leaving a field blank restores
+automatic project-specific artwork. The canvas, panel and portfolio thumbnails use the
+same [project artwork resolver](Project-artwork.md); no GitHub owner portrait is substituted.
 
 To remove a published project or fund, open **My creator**, choose **Remove entry** on that row, and sign/publish the updated profile. Before removing a project, retarget or clear any journey, funding, related-project, or fund-support links that refer to it; before removing a fund, clear or retarget funding-source links to it. The updated profile removes those items from current discovery, but earlier signed exports and IPFS revisions remain public. This is not deletion of the frozen Artizen archive or a way to erase prior public copies.
 
@@ -101,7 +122,7 @@ Repository metadata/visibility can change after checking. The editor preview is 
 
 ### Public build activity and release freshness
 
-**Data / build activity** opens the accessible heat legend, snapshot status, refresh button,
+**About → Map key & display settings** opens the heat legend, snapshot status, refresh button,
 heat overlay toggle and animation toggle. The collector reads public repositories already
 listed in the curated Agency map, public project catalog or published creator records.
 Unpublished browser drafts do not enroll repositories. An unresolved repository identity
@@ -175,10 +196,34 @@ authenticate a GitHub account, or request access to private repositories.
 
 ### Supporter editions
 
+Creators can start a project from their own sidepanel and publish a signed profile
+revision. **Mint a new Supporter series** opens cards in Canopy for exactly that
+wallet and project key; newcomers use the same cards. Choose collectible art and
+edition details, divide the quantity between keep/list/airdrop, and review the
+price and royalty. **Pin details & prepare mint** checks the current publication
+and steward approval, then pins metadata with local IPFS Desktop and verifies its
+public bytes. This step is not a mint. Review the gas estimate before confirming
+each wallet action. The Market operator approval covers the whole collection;
+listing moves only the reviewed quantity into escrow. Each airdrop is a separate
+ERC-1155 transfer, not a sale. No external mint Studio or new contract is required.
+
+**See your project enter the canopy** unlocks on mint, before optional distribution.
+Reopen the same project on this browser and origin to resume a series. An unknown
+submission stays pending; reconcile its wallet hash instead of sending again.
+The entrance independently checks the canonical Base receipt (two confirmations),
+the minter's project/creator/edition events, the collection's registration and
+ERC-1155 delivery, and the current signed project before animating its artwork.
+**Project canopy** and the project's series section read the sidecar's immutable
+project bindings in pages, independently of sale status. The creator sale orbit
+is deliberately separate: only available listings are buyable. A seller's
+approval and listing each require explicit wallet action; minting is not a sale.
+The creator and project blips themselves still come from signed publications.
+
 Supporter discovery refreshes separately, approximately every six hours, using public
 registry/escrow reads on Base and Optimism. Snapshot prices and stock are dated observations,
-not live offers. Purchase links open the exact chain/escrow/listing buyer page, which checks
-current conditions before a wallet transaction. Canopy sends no purchase transaction.
+not live offers. Supported Base listings open a wallet checkout inside Canopy that
+rechecks the offer before asking the buyer to confirm. Other inventory may link
+to its exact buyer page. Reading a listing does not send a transaction.
 
 When an official latest release includes consistent Supporter manifest, metadata and mint
 evidence, the activity collector records its front/back artwork asset links and caches
@@ -220,26 +265,56 @@ Recipient wallet = the project's receiving wallet, or your signing wallet if lef
 
 Unresolved references (to a fund or project not on the canopy) are kept in your record, but no line is drawn. Unlinked funding sources still appear as private funding-source blips.
 
+### Why two creator trees connect
+
+In **Whole Canopy**, open a published creator and expand **Connections to other creators**. A dotted sand-colored line is a shortcut between two signers, not a new claim. Select **Open …’s tree** to see the same evidence from the other end, or follow an individual project, repo, Base contract or edition blip. The arrows list the route; they do not indicate who paid whom.
+
+| Reason | Evidence required |
+| --- | --- |
+| Explicit project association | One signed project references another by its exact publisher and key, both reference each other, or both explicitly reference the same published project. One-sided claims are labeled. Matching project names never suffice. |
+| Same repository or Base contract | The projects link the exact `owner/repo` in their signed records, or have project-specific signed or documented links to the same Base address. Follow each source separately. Planning Office membership, a repo merely documenting another project's deployment, a common currency or the shared NFT collection do not connect signers. |
+| Confirmed edition purchase | The existing Base purchase reader matched a sale and delivery to the buyer's signing wallet and identified the issuer. A project hop is shown only when attributable. The purchase is historical, not a balance, membership or proof the issuer received the money. |
+| Observed edition holding | A positive, block-dated balance in the supported Base collection **and** an identified edition origin. The map reuses the opened signer's existing shelf read, not the visitor's wallet. Separate matched purchase or gift receipts are labeled; an ordinary transfer cannot identify a gift, purchase or issuer. Editions are interchangeable: those receipts don't identify which copy is still held. |
+| Project-attributed receipt | The receipt weave matched this exact signing wallet and attributed the log to a specific signed project. Contract-only claims, permissions, and other projects using the same router do not gain a payment path. GitHub is not required. |
+
+Evidence is partial. Opening a creator panel checks that signer's known editions; it does **not** check every other creator or search wallet activity for more paths. Holding paths expire 90 seconds after their observed Base block. Reopen the holder's panel to check again. If a purchase check fails or ages out of the tree view, use **Refresh supporter connections**; previously checked purchase history is separate. Missing profiles, unknown edition origins and unavailable receipt data do not create paths. Shared resources never establish co-ownership or code contribution.
+
+### Project ledgers and creator payments
+
+**Follow a documented connection:** choose **View → Base contracts**, or open **BigNuten → Project ledgers & receipts**. The shared Settlements Router lists separate BigNuten purposes for repo development, data sharing, and node rewards. The replaced streak escrow has its own blip and replacement date. From a repository, open **Documented Base contracts → sources & dates** to see the project a source is about: for example, DecentMarket records the deployment of Busking's tip router. Neither the directory containing the manifest nor the catalog signature makes Market the payer. A Supporter edition links its project to the collection it used; that doesn't mean the app deployed the collection.
+
+**Follow a payment:** open **DecentBusking → Project ledgers & receipts → Settlements Router**. The router panel lists the projects that use it. When the reader has matched a payout, its row shows the purpose, amount, recipient, **Base receipt** and **How identified**. Select the recipient to open their creator panel; **Project ledger connections** shows the paths involving that wallet. No code contribution is needed. A shared contract does not mean every linked project paid that person.
+
+**Link your own ledger:** connect the wallet that signed your published project and open **Project ledgers & receipts → Link or edit Base contracts**. Enter one `address | role` per line (up to eight distinct, nonzero Base addresses). Remove a line to unlink it from just this project. Review, sign, and publish the new revision. Visitors can explore but cannot edit. A contract address is a declaration, not proof of control or a request to watch its entire history. An unsupported address gets a blip with **no receipt reader**. A published configuration can remain linked even if you remove your own declaration.
+
+| What you see | What it establishes |
+| --- | --- |
+| Diamond repository blip | A signed project or public Planning Office entry links that repository. Two projects sharing a repo remain two projects. A repo-to-repo reference links the specific public GitHub item, not a presumed collaboration. |
+| Breathing ETH/ENS mark | A linked **Base contract**, not an ENS name or a creator wallet. **View → Base contracts** keeps the linked projects and observed payees in context. Reduced motion uses a still mark. |
+| Mint-green light | A checked `PayrollPaid` from a recognized Settlements Router fund, or `PerformancePaid` on the [original performer escrow](https://github.com/TheJollyLaMa/DecentMarket/blob/a617442380f7b8f19ac6f8b6ac8e0890c41c9935/deployments/live-performance-escrow-base.json). Busking pinning, playback and live-performer payroll have different labels. A claimed booking fee can be partial. Neither a claim nor payroll proves that a show aired. |
+| Pink light | `ContributorApprovalUpdated`: a router permission was granted or revoked **at that time**. Not a payment, GitHub membership, or proof the permission remains current. |
+| Violet light | A deliberate **Replay checked history** in **About → Map key & display settings**. Opening the map or returning after an outage does not animate old receipts as new. |
+
+Zoom in with connections on to see traveling lights. The [fund and deployment rules](../scripts/ledger-weave.js) attribute a project leg only for a recognized fund, or for the identified Busking pilot booking matching its performer, terms and documented fee cap. Other legitimate escrow claims remain **contract → creator**. Unsupported contracts, unrelated wallet activity, unregistered payout addresses and off-chain work are outside the reader. If it is unavailable, declarations still show and payment activity is **unknown**, not zero.
+
+Ledger links use the existing project-scoped signed journey grammar (`ledger-v1-<UUID>`, typed note and canonical BaseScan address URL), not a new field in the project JSON. Market and Busking can still verify the same bytes. The 40-entry journey and 16 KB whole-record limits still apply. For the public feed, credentials, checkpoint and coverage limits, see [relay setup](../README.md#base-receipt-reader-for-whole-canopy).
+
 ## ENS project profiles and website updates
 
 Project editors accept an optional ASCII `.eth` name, including subnames. It is included in the wallet-signed record only when filled in; existing signed records remain unchanged. ENS names can also be inferred from a project's `.eth.limo` website. DecentCanopy, The Green Tea Party, and DecentBusking's existing projects have explicitly scoped public ENS associations (not rewrites of their signed records): `decentcanopy.eth`, `thegreenteaparty.thejollylama.eth`, and `decentbusking.decentagency.eth`. An explicit signed ENS field overrides these defaults. The Busking display association was updated at the steward's request; this does not rename, transfer, delete or update any ENS record or historical alias.
 
-### ENS-first map blips and compact cards
+### Project artwork on map blips and cards
 
-Map nodes use the associated project's ENS `avatar` when its resolver and image are available.
-The curated Agency identities also explicitly associate `decentagency.eth` with DecentAgency and
-`bignuten.thejollylama.eth` with BigNuten. Names are not guessed from display labels. These are
-steward/creator associations, not proof of ENS ownership. Existing signed profiles remain intact.
-
-Fallback order is the linked GitHub **owner** avatar (labeled as not project-specific), then an
-explicitly published Discord CDN avatar. No Discord login, private account lookup or invented user ID
-is used. Existing published artwork is retained as a last fallback; unavailable artwork leaves the
-original node shape. Both ENS lookup and image failures are reported in the card and console.
+Signed artwork, curated project marks and exact project ENS records are resolved separately for
+avatar and banner. The Secret Pyramid marks A Decent Agency only. Project-specific repository art
+and finally colored initials are available when ENS is absent or unavailable. A creator or repository
+owner's portrait is not a project logo. See [Project artwork](Project-artwork.md) for precedence,
+provenance, historic display aliases and the signature-compatible banner representation.
 Public image requests use no-referrer; ENS reads use the existing Ethereum public RPC.
 Four node identity jobs run at once, shared image requests deduplicate, and ENS artwork is cached
 for five minutes per tab. Map artwork reads do not depend on a website contenthash being set.
-Tiny overview blips retain their shapes without fetching artwork until their displayed
-radius reaches 10 pixels, or they are hovered or selected. This avoids downloading
+Visible active project blips retain their artwork at overview zoom. Tiny archive blips
+retain their shapes until their displayed radius reaches 10 pixels, or they are hovered or selected. This avoids downloading
 the entire historical artwork archive just to show an overview. Opening a card still
 loads its identity artwork regardless of zoom.
 
@@ -307,6 +382,68 @@ How it works and what to expect:
 - Introductions between browsers use the free public PeerJS service, and there is no TURN relay server. Some strict corporate or mobile-carrier networks can block direct connections.
 - [`rabbit-hole/index.html`](../rabbit-hole/index.html) is one standalone file, so it can be pinned to IPFS and opened from any gateway.
 - **Radio:** 🎵 plays and pauses; the station button switches between **🎼 WQXR** classical and **🎸 DecentBusking**. DecentBusking plays its live [JukeLoop radio](https://thejollylama.github.io/DecentBusking/) track by track from IPFS, kept in step with the broadcast and showing the current song. Each person's radio is local to their own browser and isn't sent to other people in the room.
+
+## Creator sale orbits
+
+Hover over a signed creator’s blip to spread its verified sale tokens. Choose a
+token for its terms, or tab/tap **Editions** for the full selectable list. The
+ring shows up to 16 project emblems; the list includes every verified result.
+The space between the creator and the emblems is part of the hover area.
+Click an emblem to keep its edition card open. Its **collectible front** and
+**Buy** button both start the same one-edition checkout at the displayed price.
+An authorized MetaMask account on Base can proceed directly to the wallet
+after the checks. A separate token approval may be needed; gas is extra.
+The card tells the story of this release, with its website, repository, tagged
+release notes and links to public creator profiles. A shared repository or
+declared project link is labeled as such, not evidence of authorship. Browsing does not
+connect a wallet. **Editions** alone does **not** mean anything is for sale.
+
+Two Base sources qualify: the existing sidecar-aware project sales reader for
+the current signed profile, and known official v0.2 collection releases for
+which `creatorOf` matches that wallet. The latter also verifies the IPFS URI,
+mint count, active USDC terms and actual escrow balance against **all** active
+reservations for that token. The scheduled inventory supplies candidate IDs,
+never live stock. A GitHub name, project association, balance or local draft is
+not attribution. This is not a resale index, nor a list of all minted series.
+The ring and card header use the curated project emblem or the signed project
+image. The separate collectible front must match the edition's on-chain URI;
+missing fronts are labeled unavailable, not substituted with project art.
+Project sidepanels use the same card for project-bound listings and official
+editions matching a unique signed repository association for that creator.
+
+At most one visible creator is checked automatically per map visit. Other
+checks require interaction; there is no polling. Legacy escrow discovery uses
+read-only batches of 32 calls at a fixed block and stops above 128 listings;
+the project reader stops above 100 seller listing IDs. Observations expire 90
+seconds after the block timestamp. Expiry disables buying without dismissing
+the selected card. **Recheck availability** updates it in place; a vanished
+listing is never silently replaced by a different purchase.
+
+Checkout reuse: the official lane matches the emblem manifest’s token, CID and
+exact listing URL, then calls Canopy’s `openEmblemOffer`. The project lane
+uses DecentMarket’s `SupporterPurchase` (`js/supporter-purchase.mjs`, `a617442`)
+with Canopy’s ethers runtime and the published collection/minter/listings triple.
+The visitor confirms the current quote; token approval and purchase are separate
+wallet steps. Final project success requires a matching `Purchased` event and
+two canonical confirmations. A pending local journal permits receipt-only
+recovery from **Editions**, including after sellout. Do not resend an uncertain
+transaction or clear browser storage until it is reconciled.
+
+**Supporter connections.** On the Creators map a turquoise line means a
+published creator's wallet bought that specific edition, not that they still
+hold it. Open the edition to follow it to its project (or its issuer if no
+unique project is linked). A project's existing fund connections remain
+separate; support does not enroll a buyer in a school or pool.
+
+Coverage begins at Base block **66,548,000**, not contract deployment. The
+six-hour inventory job indexes `Purchased` log candidates from both Market
+contracts. The browser rechecks matching public wallets' canonical receipts,
+listing-to-token identity at the purchase block and actual ERC-1155 delivery.
+An approval, gift, mint or balance alone cannot draw a line. Historical checks
+need an RPC that serves the relevant blocks; failed reads are not zero sales.
+The map checks on open and after a local purchase, without connecting a wallet.
+**Refresh supporter connections** in Data notes checks again. A browser check
+adds up to 80,000 blocks beyond the bundled index; the status reports coverage.
 
 ## Keep your record
 

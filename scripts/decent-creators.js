@@ -6,7 +6,7 @@
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   let index = { creators: [] }, editingWallet = null, signed = null, generation = 0, lastGraph = { projects: [], associations: [] };
   let publishing = false;
-  let editingProjectKey = null, editingRecord = null;
+  let editingProjectKey = null, editingRecord = null, startingProject = null;
   let githubConnection = null, githubLogin = '', githubBusy = false;
   async function disconnectGitHub() {
     const connection = githubConnection;
@@ -80,6 +80,14 @@
     }
   }
   const wallet = () => window.decentCanopyWallet?.address?.toLowerCase() || null;
+  function panelUrl(address) {
+    const url = new URL('index.html', location.href);
+    url.searchParams.set('canopy', 'creators');
+    url.searchParams.set('view', '1');
+    url.searchParams.set('entity', `decent-creator:${address}`);
+    url.searchParams.set('details', '1');
+    return url.href;
+  }
   const local = () => ['localhost', '127.0.0.1'].includes(location.hostname);
   const indexUrl = () => local() ? 'data/decent-creators.json' : 'https://raw.githubusercontent.com/TheJollyLaMa/DecentCanopy/main/data/decent-creators.json';
   function status(message, error = false) {
@@ -130,8 +138,13 @@
   }
   function projectDraft(record, saved) {
     if (!saved) return record;
-    if (!saved.projects.some(p => p.key === editingProjectKey)) return saved;
-    return DecentCreatorRecords.replaceProject({ ...saved, version: 2 }, record.projects.find(p => p.key === editingProjectKey));
+    if (!saved.projects.some(p => p.key === editingProjectKey)) {
+      if (startingProject?.key === editingProjectKey) {
+        return DecentCreatorRecords.copyProjectAttachments({ ...saved, projects: [...saved.projects, record.projects.find(p => p.key === editingProjectKey)] }, record, editingProjectKey);
+      }
+      return saved;
+    }
+    return DecentCreatorRecords.replaceProject(DecentCreatorRecords.copyProjectAttachments({ ...saved, version: 2 }, record, editingProjectKey), record.projects.find(p => p.key === editingProjectKey));
   }
   async function overlay(base) {
     let entries = [];
@@ -142,7 +155,11 @@
     }
     try {
       const saved = drafts(), preview = saved.previewWallet && saved[saved.previewWallet];
-      if (preview) {
+      const params = new URL(location.href).searchParams;
+      const entity = params.get('entity'), viewingPublication = params.get('view') === '1' &&
+        (entity === `decent-creator:${saved.previewWallet}` || entries.some(({record}) => record.wallet === saved.previewWallet &&
+          record.projects.some(p => entity === `decent-project:${record.wallet}:${p.key}`)));
+      if (preview && !viewingPublication) {
         const record = DecentCreatorRecords.validate(preview);
         entries = entries.filter(e => e.record.wallet !== record.wallet).concat({ record, cid: null, draft: true });
       }
@@ -151,15 +168,24 @@
       byId('creator-service-status').textContent = `Local creator preview could not be loaded: ${error.message}. Open My creator to clear it.`;
     }
     lastGraph = DecentCreatorRecords.apply(base, entries);
-    if (window.ArtizenFinancials) {
-      try {
-        const response = await fetch('data/artizen-comprehensive-capture.json');
-        if (!response.ok) throw new Error(`Supplementary financial capture could not be loaded (${response.status}).`);
-        lastGraph = window.ArtizenFinancials.applyComprehensive(lastGraph, await response.json());
-      } catch (error) {
-        console.error('[Artizen financial captures]', error);
-        byId('creator-service-status').textContent = `${error.message} Frozen archive figures are unchanged.`;
+    if (window.CanopyOfficeProjects) {
+      try { lastGraph = await window.CanopyOfficeProjects.overlay(lastGraph); }
+      catch (error) {
+        console.warn('[Public Office catalog]', error);
+        byId('creator-service-status').textContent = 'Public Office catalog unavailable. Creator records are unchanged.';
       }
+    }
+    if (window.CanopyWeave) {
+      let inventory;
+      const state=byId('ledger-inventory-status');
+      try {
+        inventory=await window.CanopyBaseInventory.load(window.ethers);
+        if (state) state.textContent=`Steward-signed Base catalog · reviewed ${inventory.reviewedAt.slice(0,10)}. Dotted lines are source records, not payments.`;
+      } catch (error) {
+        console.warn('[Canopy Base inventory]',error.message);
+        if (state) state.textContent='Signed Base catalog unavailable or invalid. Only individual project links are shown.';
+      }
+      lastGraph = window.CanopyWeave.project(lastGraph,inventory);
     }
     if (window.DecentENS) lastGraph = window.DecentENS.decorateGraph(lastGraph);
     if (typeof DecentLedgerProof !== 'undefined' && typeof ethers !== 'undefined') {
@@ -248,9 +274,11 @@
         + '<p class="details-muted">Give this project a name and tell people what you are building.</p>'
         + field('name', 'Project name', value.name) + field('description', 'What you are building', value.description, 'textarea')
         + '</section><section class="creator-editor-group" aria-label="Website and identity artwork"><h4>🌐 Website & identity</h4>'
-        + field('website', 'Project website (HTTPS)', value.website, 'url') + field('image', 'Artwork URL (HTTPS, optional)', value.image, 'url')
+        + field('website', 'Project website (HTTPS)', value.website, 'url')
+        + field('image', 'Project avatar URL (HTTPS)', value.image, 'url')
+        + field('banner', 'Project banner URL (HTTPS)', value.banner, 'url')
         + field('ens', 'ENS name (optional, e.g. yourproject.eth)', value.ens)
-        + '<button type="button" class="toolbar-btn" data-project-artwork>Load ENS / repository artwork</button><div data-project-artwork-preview role="status" aria-live="polite">Artwork is loaded only on request; no identity fields are changed.</div></section>'
+        + '<p class="details-muted">Leave an image blank to use this project’s available artwork or ENS record. Changes are public only after you sign and publish.</p></section>'
         + '<section class="creator-github-section" aria-label="GitHub repositories"><h4>Connect your code</h4>'
         + '<p class="details-muted">Bring your public repositories into this project.</p>'
         + '<div class="participation-actions"><button type="button" class="toolbar-btn creator-github-connect" data-github-connect><img src="https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png" width="24" height="24" alt="" aria-hidden="true" referrerpolicy="no-referrer" /><span>Sign in with GitHub / choose repositories</span></button><button type="button" class="toolbar-btn" data-github-disconnect>Disconnect GitHub</button></div>'
@@ -259,11 +287,13 @@
         + field('repositories', 'Public GitHub repositories (HTTPS URLs, one per line; no fixed count limit)', (value.repositories || []).join('\n'), 'textarea')
         + '<details class="creator-editor-help"><summary>Privacy & publication details</summary><p class="details-muted">Optional self-declared discovery links. Only the URLs are included in your public signed profile; do not enter private repository names, tokens, or private data. The whole profile has a 16 KB safety budget. Sign-in and metadata previews do not prove project ownership. GitHub credentials stay on the relay, expire from its memory after 10 minutes and are not saved in your profile or browser storage. Disconnect revokes the session token; GitHub Settings → Applications lets you revoke the app.</p></details>'
         + '<div class="participation-actions"><button type="button" class="toolbar-btn" data-preview-repositories>Preview public GitHub metadata</button><button type="button" class="toolbar-btn" data-clear-repositories>Unlink all repositories</button></div><p data-repository-preview role="status" aria-live="polite">Not checked. Edit or remove URLs before publishing.</p></section>'
+        + '<section class="creator-editor-group"><h4>Project ledgers · Base</h4>'
+        + field('ledgers', 'Contract address | role (one per line)', (value.ledgers || []).map(l => `${l.address} | ${l.label}`).join('\n'), 'textarea')
+        + '<p class="details-muted">Add or remove a public Base mainnet contract here, then sign and publish. This links your project; it does not prove ownership or give anyone wallet access. Only supported deployments have receipt readers.</p></section>'
         + '<section class="creator-editor-group" aria-label="Progress and connections"><h4>🔗 Progress & connections</h4>'
         + field('status', 'Progress', value.status || 'active', 'text', [['planning', 'Planning'], ['active', 'Active'], ['paused', 'Paused'], ['completed', 'Completed']])
         + field('wallet', 'Receiving wallet for this project (optional; blank = your signing wallet)', value.wallet)
         + multi('related', 'Related Decent projects (theirs or yours)', value.related, 'project')
-        + field('archiveId', 'Optional historical project reference', value.archiveId, 'text', [['', 'No archive reference'], ...GTPData.getProjects().filter(p => p.id.startsWith('artizen-project:') || p.id.startsWith('curated-project:')).sort((a, b) => a.name.localeCompare(b.name)).map(p => [p.id, p.name])])
         + '</section>';
     } else if (kind === 'funds') {
       html += field('name', 'Fund name', value.name) + field('description', 'What this fund supports', value.description, 'textarea')
@@ -286,11 +316,9 @@
     } else {
       html += field('date', 'Date', value.date || new Date().toISOString().slice(0, 10), 'date')
         + field('projectKey', 'For', value.projectKey || '', 'text', projectOptions())
-        + field('type', 'Update type', value.type || 'progress', 'text', [['progress', 'Project progress'], ['milestone', 'Milestone'], ['artizen-experience', 'Artizen experience (optional)']])
+        + field('type', 'Update type', value.type || 'progress', 'text', [['progress', 'Project progress'], ['milestone', 'Milestone']])
         + field('note', 'Your account of what happened / what comes next', value.note, 'textarea')
-        + field('evidence', 'Evidence or update URL (HTTPS, optional)', value.evidence, 'url')
-        + `<div data-payout-field${value.type !== 'artizen-experience' ? ' hidden' : ''}>`
-        + field('payout', 'Your self-reported payout experience — no platform verification', value.payout || 'not-shared', 'text', [['not-shared', 'Not shared'], ['received', 'Received'], ['partially-received', 'Partially received'], ['not-received', 'Not received'], ['uncertain', 'Uncertain'], ['not-applicable', 'Not applicable']]) + '</div>';
+        + field('evidence', 'Evidence or update URL (HTTPS, optional)', value.evidence, 'url');
     }
     row.innerHTML = html + '<button type="button" class="toolbar-btn" data-remove-entry>Remove entry</button>'
       + (kind === 'projects' ? '</div></details>' : '');
@@ -304,51 +332,6 @@
     title.textContent = read('name').trim() || 'New project';
     const repositories = read('repositories').split(/\r?\n/).filter(line => line.trim()).length;
     row.querySelector('[data-project-meta]').textContent = [read('status'), read('ens').trim(), `${repositories} repositories`].filter(Boolean).join(' · ');
-  }
-  async function projectArtwork(row, button) {
-    const output = row.querySelector('[data-project-artwork-preview]'), currentGeneration = generation;
-    const current = () => row.isConnected && generation === currentGeneration && !publishing;
-    button.disabled = true;
-    output.textContent = 'Loading public identity artwork…';
-    try {
-      const project = { key: row.dataset.key, ens: row.querySelector('[data-field="ens"]').value.trim().toLowerCase(),
-        website: row.querySelector('[data-field="website"]').value,
-        repositories: window.CanopyGitHubRepositories.parseInput(row.querySelector('[data-field="repositories"]').value) };
-      const image = row.querySelector('[data-field="image"]').value;
-      const info = window.CanopyGraphIdentity.identity({ creatorProjectKey: project.key,
-        creatorRecord: { wallet: editingWallet, projects: [project] }, image }, window.DecentENS);
-      const candidates = info.fallbacks.slice(), notices = [];
-      if (info.name) {
-        try {
-          const art = await window.DecentENS.artworkProfile(info.name);
-          notices.push(...(art.notices || []));
-          if (art.avatar) candidates.unshift({ url: art.avatar, source: `ENS avatar · ${info.name}` });
-        } catch (error) { console.warn('[Canopy editor artwork]', error); notices.push('ENS unavailable; trying published fallbacks.'); }
-      }
-      if (!current()) return;
-      output.replaceChildren();
-      const caption = document.createElement('p'), img = document.createElement('img');
-      img.alt = 'Project identity artwork preview'; img.referrerPolicy = 'no-referrer';
-      img.width = 64; img.height = 64;
-      let index = 0;
-      const next = () => {
-        if (!current()) return;
-        const candidate = candidates[index++];
-        if (!candidate) {
-          img.hidden = true;
-          caption.textContent = [...notices, 'No available identity artwork. Project fields are unchanged.'].join(' ');
-          return;
-        }
-        img.src = candidate.url;
-        caption.textContent = [...notices, candidate.source, 'Preview only; not proof of ownership.'].join(' · ');
-      };
-      img.onerror = () => { notices.push('Artwork unavailable; trying the next source.'); next(); };
-      output.append(img, caption);
-      next();
-    } catch (error) {
-      console.error('[Canopy editor artwork]', error);
-      if (current()) output.textContent = `Artwork unavailable: ${error.message}`;
-    } finally { button.disabled = false; }
   }
   function collect() {
     if (!editingWallet || wallet() !== editingWallet) throw new Error('Connect the wallet that owns this profile.');
@@ -364,21 +347,38 @@
       }
       return result;
     });
-    const projects = readRows('projects');
-    if (projects.some(p => p.archiveId && !GTPData.getProjectById(p.archiveId))) throw new Error('Choose an existing historical project reference, or remove that reference.');
+    const projects = readRows('projects'), banners = new Map(), ledgers = new Map();
+    // Older signatures can carry archive metadata. Preserve it across edits
+    // without offering the archive as an active project or fetching its records.
+    for (const p of projects) {
+      const prior = editingRecord?.projects?.find(prior => prior.key === p.key);
+      p.archiveId = prior?.archiveId || '';
+      if (p.image !== prior?.image) p.image = DecentCreatorRecords.publicArtwork(p.image);
+      banners.set(p.key, p.banner);
+      ledgers.set(p.key, DecentCreatorRecords.parseLedgerLines(p.ledgers));
+      delete p.ledgers;
+      delete p.banner;
+    }
     const revision = existing ? existing.record.revision + 1 : 1, previousCid = existing?.cid || null, updatedAt = new Date().toISOString();
     if (editingProjectKey) {
       if (projects.length !== 1 || projects[0].key !== editingProjectKey) throw new Error('The selected project could not be found. Reopen its editor.');
-      return DecentCreatorRecords.replaceProject({ ...editingRecord, version: 2, revision, previousCid, updatedAt }, projects[0]);
+      const next = DecentCreatorRecords.setProjectBanner(
+        DecentCreatorRecords.replaceProject({ ...editingRecord, version: 2, revision, previousCid, updatedAt }, projects[0]), editingProjectKey, banners.get(editingProjectKey));
+      return DecentCreatorRecords.validate(DecentCreatorRecords.setProjectLedgers(next, editingProjectKey, ledgers.get(editingProjectKey)));
     }
-    return DecentCreatorRecords.validate({
+    let next = {
       format: 'decentcanopy-creator', version: 2, consent: true, wallet: editingWallet,
       revision, previousCid, updatedAt, name: byId('creator-name').value, bio: byId('creator-bio').value,
       website: byId('creator-website').value, avatar: byId('creator-avatar').value,
       location: byId('creator-location-consent').checked ? { consent: true, label: byId('creator-location').value, precision: byId('creator-location-precision').value } : null,
-      projects, funds: readRows('funds'), funding: readRows('funding'), journey: readRows('journey'),
+      projects, funds: readRows('funds'), funding: readRows('funding'), journey: [
+        ...readRows('journey'), ...(editingRecord?.journey || []).filter(j => j.type === 'artizen-experience' ||
+          (DecentCreatorRecords.isBanner(j) || DecentCreatorRecords.isLedger(j)) && banners.has(j.projectKey))],
       rabbitHole: byId('creator-rabbit-hole').checked,
-    });
+    };
+    for (const [key, value] of banners) next = DecentCreatorRecords.setProjectBanner(next, key, value);
+    for (const [key, value] of ledgers) next = DecentCreatorRecords.setProjectLedgers(next, key, value);
+    return DecentCreatorRecords.validate(next);
   }
   function fill(record) {
     byId('creator-name').value = record?.name || '';
@@ -391,7 +391,8 @@
     byId('creator-rabbit-hole').checked = record?.rabbitHole === true;
     ['projects', 'funds', 'funding', 'journey'].forEach(kind => {
       byId(`creator-${kind}`).replaceChildren();
-      (record?.[kind] || []).forEach(row => addRow(kind, row));
+      (record?.[kind] || []).filter(row => kind !== 'journey' || row.type !== 'artizen-experience' && !DecentCreatorRecords.isBanner(row) && !DecentCreatorRecords.isLedger(row))
+        .forEach(row => addRow(kind, kind === 'projects' ? { ...row, banner: DecentCreatorRecords.projectBanner(record, row.key), ledgers: DecentCreatorRecords.projectLedgers(record,row.key) } : row));
     });
     byId('creator-public-consent').checked = false;
     signed = null;
@@ -416,23 +417,33 @@
     byId('creator-title').textContent = focused ? `Edit project: ${project?.name || 'your project'}` : 'Your Decent Creator';
     byId('creator-editor-description').textContent = focused
       ? 'Update this project. Your other profile details stay unchanged.'
-      : 'A living home for your projects and what comes next. An Artizen account, token balance, or payment is not required.';
+      : 'A living home for your projects and what comes next. You don’t need tokens or a payment to publish.';
     byId('creator-publish-heading').textContent = focused ? 'Publish update' : 'Save, sign, or publish';
     byId('creator-publish').textContent = focused ? 'Sign & publish' : 'Sign & publish to the canopy';
   }
-  async function openEditor(projectKey = null) {
+  async function openEditor(projectKey = null, start = null) {
     if (publishing) return;
     if (byId('canopy-about-dialog').open) byId('canopy-about-dialog').close();
     const dialog = byId('creator-dialog');
+    delete dialog.dataset.projectStart;
+    delete dialog.dataset.startCompact;
+    byId('creator-show-full').hidden = true;
+    byId('creator-existing-panel').hidden = true;
     if (!dialog.open) dialog.showModal();
     editingWallet = wallet();
+    startingProject = start;
     editingProjectKey = typeof projectKey === 'string' ? projectKey : null;
     editingRecord = null;
     editorScope();
-    byId('creator-wallet').textContent = editingWallet || 'Connect a wallet using the button below. No Artizen account needed.';
+    byId('creator-wallet').textContent = editingWallet || 'Connect a wallet using the button below.';
     byId('creator-form').hidden = true;
     byId('creator-connect').hidden = Boolean(editingWallet);
-    if (!editingWallet) { status('Connecting proves control of your new canopy profile, not your former Artizen identity.'); return; }
+    if (!editingWallet) { status('Connect the wallet that will sign your creator profile. Nothing is published by connecting.'); return; }
+    if (start?.wallet && start.wallet !== editingWallet) {
+      status('Switch back to the wallet that started this project, or close and start again.', true);
+      return;
+    }
+    if (start) start.wallet = editingWallet;
     const request = ++generation, selected = editingWallet;
     status('Loading your latest signed profile…');
     try {
@@ -441,16 +452,46 @@
       if (generation !== request || wallet() !== selected) return;
       const saved = drafts()[selected];
       const published = index.creators.find(e => e.record.wallet === selected)?.record;
+      if (published && !start && !editingProjectKey) {
+        byId('creator-existing-panel').href = panelUrl(selected);
+        byId('creator-existing-panel').hidden = false;
+      }
       editingRecord = editingProjectKey ? published || saved : saved || published;
+      byId('creator-bio').required = !published;
+      if (start) {
+        // Adding to a signed profile must never publish unrelated edits from a local draft.
+        const base = published || saved;
+        if (base?.projects.some(p => p.key === start.key)) throw new Error('This project key already exists. Reopen your creator panel.');
+        const project = { key: start.key, name: start.name, description: start.description, image: start.image, status: 'active' };
+        editingRecord = { ...base, projects: [...(base?.projects || []), project] };
+        editingProjectKey = published ? start.key : null;
+      }
       if (editingProjectKey && !editingRecord?.projects.some(p => p.key === editingProjectKey)) throw new Error('This project is no longer in your profile. Open your creator profile to check the latest projects.');
       const savedProject = saved?.projects.find(p => p.key === editingProjectKey);
-      fill(editingProjectKey && savedProject ? DecentCreatorRecords.replaceProject({ ...editingRecord, version: 2 }, savedProject) : editingRecord);
+      fill(editingProjectKey && savedProject ? DecentCreatorRecords.replaceProject(
+        DecentCreatorRecords.copyProjectAttachments({ ...editingRecord, version: 2 }, saved, editingProjectKey), savedProject) : editingRecord);
       editorScope();
       byId('creator-form').hidden = false;
-      status(editingProjectKey
+      if (start) {
+        byId('creator-title').textContent = published ? `Publish ${start.name}` : 'Who’s making it?';
+        byId('creator-editor-description').textContent = published
+          ? `Add ${start.name} to your signed creator panel. Your other published projects stay unchanged.`
+          : `Your creator panel will include ${start.name}. Review the profile and project before signing.`;
+        byId('creator-dialog').dataset.projectStart = published ? 'append' : 'first';
+        if (!saved && !published) {
+          byId('creator-dialog').dataset.startCompact = 'true';
+          byId('creator-show-full').hidden = false;
+          byId('creator-publish-heading').textContent = 'Publish your creator panel';
+        }
+        const row = [...byId('creator-projects').children].find(item => item.dataset.key === start.key);
+        if (row?.querySelector('.creator-project-editor')) row.querySelector('.creator-project-editor').open = false;
+        (published ? byId('creator-public-consent') : byId('creator-name')).focus();
+      }
+      status(start ? (saved && !published ? 'Includes your existing local draft. Review all fields before publishing this full profile.' :
+        'Nothing is public yet for this project. Signing publishes your record, not a mint or steward approval.') : editingProjectKey
         ? ''
         : saved ? 'Restored your browser-local draft. Publishing requires a new signature.' : 'Edit your profile, projects, funding sources and journey. Nothing publishes until you consent and sign.');
-    } catch (error) { byId('creator-form').hidden = true; status(error.message, true); }
+    } catch (error) { if (generation === request) { byId('creator-form').hidden = true; status(error.message, true); } }
   }
   function download(value) {
     const url = URL.createObjectURL(new Blob([JSON.stringify(value, null, 2)], { type: 'application/json' }));
@@ -459,7 +500,9 @@
   }
   async function sign() {
     if (!byId('creator-public-consent').checked) throw new Error('Consent to public, permanently copyable IPFS publication before signing.');
-    const record = collect(), message = DecentCreatorRecords.message(record);
+    const record = collect();
+    if (record.revision === 1 && !record.bio.trim()) throw new Error('Add a short bio so visitors know who is making the project.');
+    const message = DecentCreatorRecords.message(record);
     const hex = '0x' + [...new TextEncoder().encode(message)].map(b => b.toString(16).padStart(2, '0')).join('');
     publicationStage('Approve the signature in your wallet', 'Review the profile in your wallet. Signing is free and authorizes publication, not a payment.',
       'Approve the signature in your wallet when prompted. No gas or payment is needed. Please keep this tab open; editing is paused.');
@@ -497,17 +540,24 @@
     if (!DecentCreatorRecords.CID.test(result.cid || '')) throw new Error('Publication status did not include a valid CID. Check the public index before retrying.');
     if (wallet() !== selected) throw new Error('Wallet changed. The signed request may still publish; reopen the original wallet profile to check.');
     index.creators = index.creators.filter(entry => entry.record.wallet !== selected).concat({ record, ...envelope, cid: result.cid });
-    const saved = drafts();
-    if (editingProjectKey && saved[selected]) {
-      const draft = DecentCreatorRecords.validate({ ...projectDraft(record, saved[selected]), version: 2,
-        revision: record.revision, previousCid: record.previousCid, updatedAt: record.updatedAt });
-      if (JSON.stringify(draft) !== JSON.stringify(record)) saved[selected] = draft;
-      else delete saved[selected];
-    } else delete saved[selected];
-    if (!saved[selected] && saved.previewWallet === selected) delete saved.previewWallet;
-    localStorage.setItem(KEY, JSON.stringify(saved));
+    let draftNotice = '';
+    try {
+      const saved = drafts();
+      if (editingProjectKey && saved[selected]) {
+        const draft = DecentCreatorRecords.validate({ ...projectDraft(record, saved[selected]), version: 2,
+          revision: record.revision, previousCid: record.previousCid, updatedAt: record.updatedAt });
+        if (JSON.stringify(draft) !== JSON.stringify(record)) saved[selected] = draft;
+        else delete saved[selected];
+      } else delete saved[selected];
+      if (!saved[selected] && saved.previewWallet === selected) delete saved.previewWallet;
+      localStorage.setItem(KEY, JSON.stringify(saved));
+    } catch { draftNotice = ' Your browser-local draft could not be reconciled. Check it before editing again.'; }
     editingRecord = record;
-    status(`Published at ipfs://${result.cid}. Your wallet authorized this record; its claims are self-reported. Reload the canopy to see it (site deployment may still be running).`);
+    const panelLink = byId('creator-published-panel');
+    panelLink.href = panelUrl(selected);
+    panelLink.hidden = false;
+    if (startingProject) window.CanopyProjectStart?.published(startingProject.key);
+    status(`Published at ipfs://${result.cid}. Open your creator panel to see the signed record. If indexing is still catching up, reload the Creators map later.${draftNotice}`);
   }
   function connections(node, e, link) {
     const names = new Map(lastGraph.projects.map(p => [p.id, p.name]));
@@ -535,25 +585,48 @@
     url.searchParams.set('room', room);
     return url.toString();
   }
-  function rabbitHole(r, e, own) {
-    if (!own && r.rabbitHole !== true) return '';
-    const url = rabbitHoleUrl(r.wallet);
-    const body = own
-      ? `<a class="toolbar-btn" href="${e(url)}" target="_blank" rel="noopener" title="Your own small, peer-to-peer video room. Open it, then share the invite link with the people you want to chat with." aria-label="Open my Rabbit Hole">🕳️🐇</a>
-        <button type="button" class="toolbar-btn" data-copy-rabbit-hole="${e(url)}">📋 Copy invite link</button>
-        ${r.rabbitHole === true ? '' : '<p class="details-muted">Only people you send the link to can find it. Turn on the canopy knock button in My creator to list it on your blip.</p>'}`
-      : `<p>${e(r.name)} hosts a small, peer-to-peer video room. You can knock while it is open; they decide who to let in.</p>
-        <a class="toolbar-btn" href="${e(url)}" target="_blank" rel="noopener">🕳️ Knock on ${e(r.name)}’s Rabbit Hole</a>`;
-    return `<div class="details-group"><h3>Rabbit Hole</h3>${body}<p class="details-muted">Both sides sign in with their wallet. Video and chat go directly between browsers and are never recorded.</p></div>`;
+  const profileIcons = {
+    wallet: 'M20 8V5H5a2 2 0 0 0 0 4h16v11H5a2 2 0 0 1-2-2V7m18 6h-6v4h6',
+    cabinet: 'M4 3h16v18H4z M4 12h16 M9 7h6 M9 16h6',
+    edit: 'm4 16-1 5 5-1L20 8l-4-4z M13 7l4 4',
+    share: 'M14 3l6 5-6 5V9c-6 0-9 3-11 8 0-8 4-12 11-12z',
+    copy: 'M8 8h12v13H8z M16 5V3H4v14h1',
+  };
+  const icon = key => `<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="${profileIcons[key]}"/></svg>`;
+  function creatorHeader(node, own, published, e) {
+    const r = node.creatorRecord, room = rabbitHoleUrl(r.wallet);
+    const info = (key, label, face, cls = '') => `<button type="button" class="creator-tool ${cls}" data-profile-info="${key}" aria-controls="creator-info-${key}" aria-expanded="false" aria-label="${label}" title="${label}">${face}</button>`;
+    const roomVisible = !node.creatorDraft && (own || r.rabbitHole === true);
+    return `<header class="creator-passport">
+      <div class="creator-portraits" data-creator-portraits></div>
+      <div class="creator-tool-row" role="group" aria-label="Creator actions">
+        ${info('wallet', 'Wallet and signing record', icon('wallet'))}
+        ${published ? `<span class="creator-tool-pair"><a class="creator-tool" href="https://gateway.pinata.cloud/ipfs/${e(node.creatorCid)}" target="_blank" rel="noopener noreferrer" aria-label="Open portable signed IPFS record" title="Open signed record">${icon('cabinet')}</a>${info('cabinet','About the signed record','i','corner right')}</span>` : ''}
+        ${own ? `<button class="creator-tool" type="button" data-creator-open aria-label="Edit my creator profile" title="Edit my creator profile">${icon('edit')}</button>` : ''}
+        ${roomVisible ? `<span class="creator-tool-pair"><a class="creator-tool" href="${e(room)}" target="_blank" rel="noopener noreferrer" aria-label="${own ? 'Open my Rabbit Hole' : 'Knock on this Rabbit Hole'}" title="Rabbit Hole">🐇</a>${info('rabbit','About the Rabbit Hole','i','corner left')}<button type="button" class="creator-tool corner right" data-copy-rabbit-hole="${e(room)}" aria-label="Copy Rabbit Hole invite" title="Copy invite">${icon('copy')}</button></span>` : ''}
+        ${!node.creatorDraft ? `<button class="creator-tool" data-profile-share type="button" aria-label="Share creator panel and map location" title="Share panel and map location">${icon('share')}</button>` : ''}
+        <button class="creator-tool" data-dreach type="button" aria-haspopup="dialog" aria-controls="canopy-dreach" aria-label="DReach · planned connection" title="DReach · planned connection">☿🔊</button>
+      </div><span class="creator-copy-status" role="status"></span>
+      <div class="creator-info" id="creator-info-wallet" hidden>
+        <strong>Your connected wallet</strong><span>${e(wallet() || 'Not connected')}</span>
+        <button class="toolbar-btn" type="button" data-profile-account>${wallet() ? 'Choose another wallet account' : 'Connect wallet'}</button>
+        <strong>${node.creatorDraft ? 'Local draft wallet' : 'Profile signer'}</strong><span>${e(r.wallet)}</span>
+        <small>Revision ${e(r.revision)} · ${e(r.updatedAt.slice(0,10))}. ${node.creatorDraft ? 'Unpublished browser-local draft.' : 'The signature proves wallet control, not identity, project ownership or payout.'}</small>
+      </div>
+      ${published ? '<p class="creator-info" id="creator-info-cabinet" hidden>The cabinet opens a public copy of this signed profile on IPFS. Save its link to inspect or carry this revision elsewhere. No wallet connection needed.</p>' : ''}
+      ${roomVisible ? `<p class="creator-info" id="creator-info-rabbit" hidden>A small peer-to-peer video room. Send the invite so someone can knock; the host chooses who enters.${own && !r.rabbitHole ? ' This room is not listed on your public panel.' : ''}</p>` : ''}
+      <h2 class="details-title">${e(r.name)}</h2>${r.bio ? `<p class="creator-bio">${e(r.bio)}</p>` : ''}
+    </header>`;
   }
   function renderDetails(node, escape) {
     const r = node.creatorRecord, e = escape;
     const projectKey = node.creatorProjectKey, fundingKey = node.creatorFundingKey, fundKey = node.creatorFundKey;
+    if (projectKey) return window.CanopyProjectPanel.render(node, { projects:lastGraph.projects, associations:lastGraph.associations });
     const link = (value, label) => value ? `<a href="${e(value)}" target="_blank" rel="noopener noreferrer">${e(label)} ↗</a>` : '';
     const projects = projectKey ? r.projects.filter(p => p.key === projectKey) : fundingKey || fundKey ? [] : r.projects;
     const funds = fundKey ? (r.funds || []).filter(f => f.key === fundKey) : projectKey || fundingKey ? [] : (r.funds || []);
     const funding = fundKey ? [] : fundingKey ? r.funding.filter(f => f.key === fundingKey) : r.funding.filter(f => !projectKey || f.projectKey === projectKey);
-    const journey = fundKey ? [] : r.journey.filter(j => !projectKey || !j.projectKey || j.projectKey === projectKey).slice().sort((a, b) => b.date.localeCompare(a.date));
+    const journey = fundKey ? [] : r.journey.filter(j => j.type !== 'artizen-experience' && !DecentCreatorRecords.isBanner(j) && !DecentCreatorRecords.isLedger(j) && (!projectKey || !j.projectKey || j.projectKey === projectKey)).slice().sort((a, b) => b.date.localeCompare(a.date));
     const fundName = ref => lastGraph.projects.find(p => p.id === ref)?.name || 'a Decent fund no longer on the canopy';
     const treasury = f => {
       if (!f.treasury) return '<p class="details-muted">No treasury declared, so payments cannot be ledger-verified.</p>';
@@ -562,59 +635,105 @@
       return `<p>Treasury on ${e(c.name)}: ${link(`${c.explorer}/address/${f.treasury.address}`, f.treasury.address)}
         <span class="claim-badge ${signerTreasury ? 'is-ledger' : 'is-claimed'}">${signerTreasury ? 'Steward’s signing wallet' : 'Declared, not the signing wallet'}</span></p>`;
     };
-    const payoutLabels = { 'not-shared': 'Not shared', received: 'Received', 'partially-received': 'Partially received', 'not-received': 'Not received', uncertain: 'Uncertain', 'not-applicable': 'Not applicable' };
     const own = wallet() === r.wallet;
-    const repositoryLinks = p => !(p.repositories || []).length ? '' : `<div class="details-group"><h3>GitHub repositories · self-declared</h3>
-      <ul>${p.repositories.map(url => `<li>${link(url, url.slice('https://github.com/'.length))}
-        <button type="button" class="toolbar-btn" data-creator-view="github-repo:${e(url.slice('https://github.com/'.length))}">Open repository blip</button></li>`).join('')}</ul>
-      <p class="details-muted">Wallet-authorized association, not GitHub identity or ownership verification. Visibility and metadata are not checked live; repositories may change or become unavailable.</p></div>`;
-    const financials = p => window.ArtizenFinancials ? window.ArtizenFinancials.renderHistory(
-      lastGraph.projects.find(n => n.id === `decent-project:${r.wallet}:${p.key}`)?.financialCaptures,
-      e, amount => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount)) : '';
-    const projectBody = (p, describe = true) => `${describe ? `<p>${e(p.description)}</p>` : `<small>Progress: ${e(p.status)}</small>`}${p.wallet ? `<small>Receiving wallet ${e(p.wallet)}${p.wallet === r.wallet ? ' (signing wallet)' : ' (declared)'}</small>` : ''}
-      ${link(p.website, 'Project website')}${p.archiveId ? '<p class="details-muted">Historical association self-reported; archive unchanged.</p>' : ''}
-      ${window.CanopyProjectDetails ? window.CanopyProjectDetails.render(lastGraph.projects.find(n => n.id === `decent-project:${r.wallet}:${p.key}`) || (projectKey === p.key ? node : null), e) : ''}
-      ${financials(p)}
-      ${repositoryLinks(p)}
-      ${!node.creatorDraft ? `<p><a href="https://thejollylama.github.io/DecentMarket/studio.html?creator=${e(r.wallet)}&amp;projectKey=${encodeURIComponent(p.key)}" target="_blank" rel="noopener noreferrer">${own ? 'Mint / list this project’s Supporter edition' : 'View this project in Supporter Studio'}</a></p>` : '<p class="details-muted">Publish this project before using Supporter Studio; a local draft is not mint approval.</p>'}
-      ${!node.creatorDraft ? `<div data-project-sales data-creator-wallet="${e(r.wallet)}" data-project-key="${e(p.key)}" role="status" aria-live="polite">Project Supporter sales require verified deployment and current public evidence.</div>` : ''}
-      ${window.DecentENS ? window.DecentENS.section(r.wallet, p, own, e, lastGraph) : ''}`;
-    const projectCards = projects.map(p => `<details class="creator-project-card">
-      <summary>${p.image ? `<img data-creator-image class="creator-project-thumb" src="${e(window.DecentCreatorImages.imageUrl(p.image))}" alt="${e(p.name)} artwork" loading="lazy" referrerpolicy="no-referrer" />` : '<span class="creator-project-thumb" aria-hidden="true">🌱</span>'}
+    const published = !node.creatorDraft && DecentCreatorRecords.CID.test(node.creatorCid || '');
+    const studio = (p, projectActions = '') => {
+      if (!published) return `<p class="details-muted">Publish this project before using Supporter Studio; a local draft is not mint approval.</p>${own ? '<button class="toolbar-btn" type="button" data-creator-open>Review, sign &amp; publish my draft</button>' : ''}`;
+      return `<section class="creator-series-tools">${own ? `<button type="button" class="toolbar-btn creator-studio" data-creator-studio data-creator-wallet="${e(r.wallet)}" data-project-key="${e(p.key)}" aria-haspopup="dialog">✦ <span class="first-series">Mint a new Supporter series</span><span class="next-series">Mint another Supporter series</span></button>` : ''}
+        ${projectActions}<div data-creator-series data-creator-wallet="${e(r.wallet)}" data-project-key="${e(p.key)}"></div>
+        <div data-project-sales data-creator-wallet="${e(r.wallet)}" data-project-key="${e(p.key)}" role="status" aria-live="polite">Project Supporter sales require verified deployment and current public evidence.</div></section>`;
+    };
+    const cardActions = p => `<div class="participation-actions"><button type="button" class="toolbar-btn" data-creator-view="decent-project:${e(r.wallet)}:${e(p.key)}">Open project blip</button>
+      ${own ? `<button type="button" class="toolbar-btn" data-creator-project-edit="${e(p.key)}" data-creator-wallet="${e(r.wallet)}">Edit project</button>` : ''}</div>`;
+    const creator = !projectKey && !fundingKey && !fundKey;
+    const office = creator && window.CanopyPlanningOffice?.isJolly(node);
+    const catalog = office ? lastGraph.projects.filter(n => n.officeProject) : [];
+    const officeByNode = new Map(catalog.map(n => [n.id, n.officeProject]));
+    const officeInfo = p => !p || p.role === 'profile' ? '' : `<small>${e(p.external ? 'External planning reference' : 'Public planning catalog')}${p.feedMode === 'cached' ? ' · cached Office snapshot' : ''}</small>
+      ${p.tasks.length ? `<ul>${p.tasks.slice(0,3).map(t => `<li>${link(t.url,t.title)} · ${e(t.status)} · ${e(t.updatedAt.slice(0,10))}</li>`).join('')}</ul>` : ''}
+      ${link(p.sourceURL,'Planning source')}`;
+    const projectSearch = p => {
+      const entry = officeByNode.get(`decent-project:${r.wallet}:${p.key}`);
+      return e([p.name, p.status, ...(p.repositories || []), entry?.name, entry?.status, entry?.repoURL].join(' ').toLowerCase());
+    };
+    const thumbnail = (id,name) => `<span class="creator-project-thumb" aria-hidden="true">${e(name.slice(0,2))}<img data-project-avatar data-art-for="${e(id)}" hidden alt="" referrerpolicy="no-referrer"></span>`;
+    const projectCards = projects.map(p => `<details class="creator-project-card" name="creator-public-project" data-search="${projectSearch(p)}">
+      <summary>${thumbnail(`decent-project:${r.wallet}:${p.key}`,p.name)}
         <span><strong>${e(p.name)}</strong><small>${e(p.status)}</small></span></summary>
-      <div class="creator-project-card-body">${p.image ? `<figure class="details-artwork"><img data-creator-image src="${e(window.DecentCreatorImages.imageUrl(p.image))}" alt="${e(p.name)} artwork" loading="lazy" referrerpolicy="no-referrer" /></figure>` : ''}
-        ${projectBody(p)}<div class="participation-actions"><button type="button" class="toolbar-btn" data-creator-view="decent-project:${e(r.wallet)}:${e(p.key)}">Open project blip</button>
-        ${own ? `<button type="button" class="toolbar-btn" data-creator-project-edit="${e(p.key)}">Edit project</button>` : ''}</div></div></details>`).join('');
-    return `<div class="creator-profile-details"><p class="data-provenance">${node.creatorDraft ? 'Browser-local draft · not signed or public' : 'Wallet-authorized publication · self-reported claims'}</p>
+      <div class="creator-project-card-body">${studio(p, cardActions(p))}${published ? '' : cardActions(p)}
+        ${p.description ? `<p>${e(window.CanopyProjectPanel.activeText(p.description))}</p>` : ''}${link(p.website,'Project website')}${(p.repositories || []).map(url => link(url, url.slice('https://github.com/'.length))).join('')}
+        ${officeInfo(officeByNode.get(`decent-project:${r.wallet}:${p.key}`))}
+      </div></details>`).join('');
+    const planned = catalog.filter(n => !n.creatorRecord).sort((a,b) =>
+      Number(b.officeProject.role === 'umbrella') - Number(a.officeProject.role === 'umbrella') || a.name.localeCompare(b.name));
+    const plannedCards = planned.map(n => {
+      const p = n.officeProject, label = p.role === 'umbrella' ? 'Planning umbrella' : p.external ? 'External reference' : 'Planning project';
+      return `<details class="creator-project-card" name="creator-public-project" data-office-card data-search="${e([p.name,p.repoURL,p.status,label].join(' ').toLowerCase())}">
+        <summary>${thumbnail(n.id,n.name)}
+        <span><strong>${e(p.name)}</strong><small>${e(label)}</small></span></summary>
+        <div class="creator-project-card-body"><p>${e(p.summary)}</p>
+        <button type="button" class="toolbar-btn" data-creator-view="${e(n.id)}">Open project blip</button>
+        ${own && published && p.adoptable ? `<button type="button" class="toolbar-btn" data-office-adopt="${e(n.id)}">Add to my signed projects…</button>` : ''}
+        ${officeInfo(p)}${link(p.url,'Project context')}${link(p.repoURL,'Public repository')}</div></details>`;
+    });
+    const firstCard = planned[0]?.officeProject.role === 'umbrella' ? plannedCards.shift() : '';
+    const gallery = `<div class="creator-portfolio">
+      ${office ? `<section class="details-group" aria-labelledby="creator-office-title"><h3 id="creator-office-title">Planning Office</h3>
+        <a class="creator-office-tile" href="${window.CanopyPlanningOffice.OFFICE}" target="_blank" rel="noopener noreferrer"><video muted playsinline preload="none" src="assets/creator-canopy/office-flight.mp4" poster="assets/creator-canopy/office-flight.webp" aria-hidden="true"></video><strong>Open the full interactive Planning Office ↗</strong></a></section>` : ''}
+      <section class="details-group" aria-labelledby="creator-projects-title"><h3 id="creator-projects-title">Projects</h3>
+      ${own ? `<button class="creator-add-tile" type="button" data-creator-add-project="${e(r.wallet)}"><span class="creator-tree-preview" aria-hidden="true"></span><strong>＋ Add a project</strong></button>` : ''}
+      ${projects.length || planned.length ? `<label class="creator-project-search">Find a project<input type="search" data-filter-projects placeholder="Name, repository or status"></label>
+        <div class="creator-project-list">${firstCard}${projectCards}${plannedCards.join('')}</div><small data-no-projects role="status" hidden>No matching projects.</small>` : '<p>No projects added yet.</p>'}
+    </section></div>`;
+    return `<div class="creator-profile-details">${creator ? creatorHeader(node, own, published, e) + gallery : `<p class="data-provenance">${node.creatorDraft ? 'Browser-local draft · not signed or public' : 'Wallet-authorized publication · self-reported claims'}</p>
       <p class="details-muted">Wallet ${e(r.wallet)} · revision ${r.revision} · ${e(r.updatedAt.slice(0, 10))}. A signature proves wallet control, not real-world identity, project ownership, or payout truth.</p>
       ${node.creatorCid ? link(`https://gateway.pinata.cloud/ipfs/${node.creatorCid}`, 'Portable signed IPFS record') : ''}
       ${projectKey ? `<button type="button" class="toolbar-btn" data-creator-view="decent-creator:${e(r.wallet)}">View ${e(r.name)}’s creator profile</button>` : ''}
       ${own ? projectKey ? `<button type="button" class="toolbar-btn" data-creator-project-edit="${e(projectKey)}">Edit this project / link repositories</button>` : '<button type="button" class="toolbar-btn" data-creator-open>Edit my creator / projects / funds / journey</button>' : ''}
-      ${projectKey || fundingKey || fundKey || node.creatorDraft ? '' : rabbitHole(r, e, wallet() === r.wallet)}
+      `}
       ${funds.length ? `<div class="details-group"><h3>Decent funds stewarded</h3><ul>${funds.map(f => `<li><strong>${e(f.name)}</strong> · ${e(f.status)}<p>${e(f.description)}</p>${treasury(f)}${link(f.website, 'Fund website')}</li>`).join('')}</ul></div>` : ''}
-      ${window.CanopyPlanningOffice?.isJolly(node) ? '<section class="details-group"><h3>Projects going forward · Planning Office</h3><div data-jolly-planning></div></section>'
-        : projects.length ? projectKey ? `<div class="details-group">${projectBody(projects[0], false)}</div>` : `<div class="details-group"><h3>Projects going forward</h3><div class="creator-project-list">${projectCards}</div></div>` : ''}
       ${connections(node, e, link)}
       ${funding.length ? `<div class="details-group"><h3>Funding sources · self-reported</h3><ul>${funding.map(f => `<li><strong>${e(f.name)}</strong> · ${e(f.status)}${f.amount !== null ? ` · ${e(f.amount)} ${e(f.currency)}` : ''}<small>As of ${e(f.asOf)}${f.projectKey ? ` · ${e(r.projects.find(p => p.key === f.projectKey)?.name)}` : ''}${f.fundRef ? ` · via ${e(fundName(f.fundRef))}` : ''}</small><p>${e(f.note)}</p>${link(f.website, 'Source')}${f.txHash ? link(`${DecentLedgerProof.CHAINS[f.chain].explorer}/tx/${f.txHash}`, 'Payment transaction') : ''}</li>`).join('')}</ul><p class="details-muted">Exploring, applying, and pledges are not receipts. Only transfers checked on the public ledger are verified.</p></div>` : ''}
-      ${journey.length ? `<div class="details-group"><h3>Journey &amp; progress</h3><ul>${journey.map(j => `<li><strong>${e(j.date)} · ${j.type === 'artizen-experience' ? 'Artizen experience · creator’s account' : e(j.type)}</strong>${j.projectKey ? `<small>${e(r.projects.find(p => p.key === j.projectKey)?.name)}</small>` : ''}<p>${e(j.note)}</p>${j.type === 'artizen-experience' ? `<p>Self-reported payout experience: ${e(payoutLabels[j.payout])}. Not independently verified.</p>` : ''}${link(j.evidence, 'Evidence / update')}</li>`).join('')}</ul></div>` : ''}</div>`;
+      ${journey.length ? `<div class="details-group"><h3>Journey &amp; progress</h3><ul>${journey.map(j => `<li><strong>${e(j.date)} · ${e(j.type)}</strong>${j.projectKey ? `<small>${e(r.projects.find(p => p.key === j.projectKey)?.name)}</small>` : ''}<p>${e(j.note)}</p>${link(j.evidence, 'Evidence / update')}</li>`).join('')}</ul></div>` : ''}</div>`;
   }
   window.DecentCreators = { overlay, openEditor, renderDetails };
   document.addEventListener('DOMContentLoaded', () => {
     const form = byId('creator-form');
     document.addEventListener('click', event => {
+      const construction = event.target.closest('[data-dreach],[data-construction]');
+      if (construction) {
+        const field = construction.dataset.construction, planned = ['Website','Repository','Creator'].includes(field);
+        byId('canopy-dreach-title').textContent = planned ? `${field} not linked yet` : 'DReach';
+        byId('canopy-dreach').querySelector('[data-construction-note]').textContent = !planned ? 'The DReach widget isn’t connected yet. Nothing is published or sent.' :
+          field === 'Creator' ? 'This planning entry does not name a signed project creator.' : `No ${field.toLowerCase()} has been linked to this project yet.`;
+        byId('canopy-dreach').showModal(); return;
+      }
       if (event.target.closest('[data-creator-open]')) openEditor();
       const editProject = event.target.closest('[data-creator-project-edit]');
-      if (editProject) openEditor(editProject.dataset.creatorProjectEdit);
+      if (editProject) {
+        const key = editProject.dataset.creatorProjectEdit, owner = editProject.dataset.creatorWallet ||
+          editProject.closest('.decent-project-panel')?.querySelector('[data-creator-view^="decent-creator:"]')?.dataset.creatorView.slice('decent-creator:'.length);
+        if (owner && owner === wallet()) {
+          if (editProject.hasAttribute('data-edit-project-art') || editProject.hasAttribute('data-edit-project-ledgers')) {
+            void openEditor(key).then(() => {
+              if (byId('creator-dialog').open && editingProjectKey === key && wallet() === editingWallet) {
+                const row = [...byId('creator-projects').children].find(r => r.dataset.key === key);
+                row?.querySelector(editProject.hasAttribute('data-edit-project-ledgers') ? '[data-field="ledgers"]' : '[data-field="image"]')?.focus();
+              }
+            });
+          } else openEditor(key);
+        }
+      }
       const view = event.target.closest('[data-creator-view]');
       if (view) window.dispatchEvent(new CustomEvent('decentcanopy:select-entity', { detail: view.dataset.creatorView }));
-      const copy = event.target.closest('[data-copy-rabbit-hole]');
-      if (copy) {
-        navigator.clipboard.writeText(copy.dataset.copyRabbitHole)
-          .then(() => { copy.textContent = '✅ Invite link copied'; setTimeout(() => { copy.textContent = '📋 Copy invite link'; }, 1500); })
-          .catch(() => window.prompt('Copy your Rabbit Hole invite link:', copy.dataset.copyRabbitHole));
-      }
     });
     byId('creator-connect').addEventListener('click', () => byId('wallet-connect-button').click());
+    byId('creator-show-full').addEventListener('click', event => {
+      delete byId('creator-dialog').dataset.startCompact;
+      event.currentTarget.hidden = true;
+      editorScope();
+      byId('creator-name').focus();
+    });
     byId('creator-close').addEventListener('click', () => { if (!publishing) byId('creator-dialog').close(); });
     byId('creator-dialog').addEventListener('cancel', event => { if (publishing) event.preventDefault(); });
     byId('creator-publishing-dialog').addEventListener('cancel', event => { if (publishing) event.preventDefault(); });
@@ -624,14 +743,13 @@
     });
     byId('creator-dialog').addEventListener('close', () => {
       generation++;
+      startingProject = null;
       disconnectGitHub().catch(error => {
         console.error('[Canopy GitHub disconnect]', error);
         status(`GitHub disconnect was not confirmed: ${error.message}`, true);
       });
     });
     form.addEventListener('click', event => {
-      const artwork = event.target.closest('[data-project-artwork]');
-      if (artwork) { projectArtwork(artwork.closest('fieldset'), artwork); return; }
       const connectGitHub = event.target.closest('[data-github-connect], [data-github-more]');
       if (connectGitHub) { githubRepositories(connectGitHub.closest('fieldset'), connectGitHub); return; }
       const disconnect = event.target.closest('[data-github-disconnect]');
@@ -697,7 +815,6 @@
     form.addEventListener('change', event => {
       signed = null;
       if (event.target.closest('#creator-projects')) updateProjectSummary(event.target.closest('fieldset'));
-      if (event.target.matches('[data-field="type"]')) event.target.closest('fieldset').querySelector('[data-payout-field]').hidden = event.target.value !== 'artizen-experience';
     });
     form.addEventListener('invalid', event => {
       const disclosure = event.target.closest('.creator-project-editor');
@@ -714,6 +831,7 @@
           byId('creator-close').disabled = true;
           form.setAttribute('aria-busy', 'true');
           dialog.dataset.state = 'working';
+          byId('creator-published-panel').hidden = true;
           byId('creator-publishing-done').hidden = true;
           byId('creator-publishing-help').hidden = false;
           publicationStage('Preparing your canopy record', 'Checking your profile before requesting a signature…');
@@ -776,7 +894,7 @@
         console.error('[Canopy GitHub disconnect]', error);
         status(error.message, true);
       });
-      if (byId('creator-dialog').open && !publishing) openEditor();
+      if (byId('creator-dialog').open && !publishing) openEditor(null, startingProject);
     });
   });
 }());

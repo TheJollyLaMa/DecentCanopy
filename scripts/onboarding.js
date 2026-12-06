@@ -1,13 +1,12 @@
 /* global GTPData, CanopyParticipationModel */
 /*
- * First-visit beginner tour, the visitor's "view" preference, and the stashable data-notes drawer.
+ * First-visit beginner tour and the visitor's "view" preference.
  * Everything here is stored in this browser only; a chosen view is a preference, never an ownership claim.
  */
 (function () {
   'use strict';
   const TOUR_KEY = 'decentcanopy-tour-v1';
   const VIEWER_KEY = 'decentcanopy-viewer-v1';
-  const NOTES_KEY = 'decentcanopy-data-notes-v1';
   const EXAMPLE_ID = 'decent-creator:0x807061df657a7697c04045da7d16d941861caabc';
   const LOCAL_ID = 'local-creator:me';
   const STEPS = 5;
@@ -30,20 +29,6 @@
   function focusEntity(id) {
     window.dispatchEvent(new CustomEvent('decentcanopy:focus-entity', { detail: id }));
   }
-
-  // ---- Data notes drawer --------------------------------------------------------
-  const notes = {
-    set(open, remember = true) {
-      const root = document.getElementById('data-notes');
-      if (!root) return;
-      root.dataset.open = String(open);
-      document.getElementById('data-notes-panel').hidden = !open;
-      document.getElementById('data-notes-tab').setAttribute('aria-expanded', String(open));
-      if (remember) store(NOTES_KEY, open ? 'open' : 'stashed');
-    },
-    open() { notes.set(true, false); },
-  };
-  window.CanopyDataNotes = notes;
 
   // ---- Tour ----------------------------------------------------------------------
   let step = 0;
@@ -133,12 +118,7 @@
     const dialog = el('canopy-tour-dialog');
     if (!dialog) return;
 
-    el('data-notes-tab')?.addEventListener('click', () => notes.set(true));
-    el('data-notes-stash')?.addEventListener('click', () => {
-      notes.set(false);
-      el('data-notes-tab').focus();
-    });
-    notes.set(load(NOTES_KEY) === 'open', false);
+    el('map-key-open').addEventListener('click', () => el('map-key-dialog').showModal());
 
     el('tour-open').addEventListener('click', openTour);
     document.querySelectorAll('input[name="tour-viewer"]').forEach(radio => radio.addEventListener('change', syncChoice));
@@ -166,7 +146,8 @@
 
   window.addEventListener('decentcanopy:ready', event => {
     const params = new URLSearchParams(window.location.search);
-    if (params.get('supporters') === '1') return;
+    if (params.get('startProject') === '1' || (params.get('view') === '1' && /^(?:decent-(?:creator|project)|office-project):/.test(params.get('entity') || ''))) return;
+    if (params.get('supporters') === '1' || params.has('creatorMint') || params.has('projectCanopy')) return;
     if (params.get('canopyCampaign') || params.get('canopyReferral') || params.get('mintTxHash') || params.has('pinning') || el('first-project-dialog')?.open) return;
     if (params.get('tour') === '1') { openTour(); return; }
     if (event.detail?.agency) return;

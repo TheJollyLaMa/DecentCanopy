@@ -33,17 +33,20 @@
     <link rel="stylesheet" href="styles/payroll.css?v=20261203-campaign-payroll" />
     <link rel="stylesheet" href="styles/participation.css" />
     <link rel="stylesheet" href="styles/onboarding.css" />
+    <link rel="stylesheet" href="styles/creator-grove.css" />
     <link rel="stylesheet" href="styles/creators.css" />
+    <link rel="stylesheet" href="styles/project-panel.css" />
     <link rel="stylesheet" href="styles/first-project.css" />
   <link rel="stylesheet" href="styles/supporter-dnfts.css" />
     <link rel="stylesheet" href="styles/canopy-dcal.css" />
     <link rel="stylesheet" href="styles/canopy-pinners.css" />
-    <link rel="stylesheet" href="styles/canopy-campaigns.css" />
+    <link rel="stylesheet" href="styles/canopy-campaigns.css?v=20261206-split-referrals" />
     <link rel="stylesheet" href="styles/canopy-inviter.css" />
+    <link rel="stylesheet" href="styles/creator-start.css?v=20261205-project-start" />
     <script type="importmap">
       {"imports":{
-        "./scripts/first-project-campaigns.mjs":"./scripts/first-project-campaigns.mjs?v=20261203-campaign-payroll",
-        "./scripts/canopy-campaigns.mjs":"./scripts/canopy-campaigns.mjs?v=20261203-referral-card"
+        "./scripts/first-project-campaigns.mjs":"./scripts/first-project-campaigns.mjs?v=20261205-project-start",
+        "./scripts/canopy-campaigns.mjs":"./scripts/canopy-campaigns.mjs?v=20261206-split-referrals"
       }}
     </script>
   </head>
@@ -125,6 +128,7 @@
             <li role="none"><button type="button" role="menuitem" data-first-project-open>✦ First Project</button></li>
             <li role="none"><button type="button" role="menuitem" data-canopy-campaigns-open>🎁 Campaigns · 📌 🤝</button></li>
             <li role="none"><button type="button" role="menuitem" data-creator-open>🌱 My creator</button></li>
+            <li role="none"><button type="button" role="menuitem" data-creator-add-project>🌿 Start a project</button></li>
             <li role="none"><button type="button" role="menuitem" data-canopy-pinners-open>📡 Pinner Canopy</button></li>
             <li role="none"><button type="button" role="menuitem" data-fund-us-open>⚸ ✨ Fund Us ✨ ⚸</button></li>
           </ul>
@@ -208,9 +212,9 @@
         and pending fund submissions (a submission is not membership), all labeled with their source.
       </p>
       <p>
-        New here? The <strong>🧭 Tour</strong> walks you through the map and lets you choose your own view. Sources and
-        limits live in the <strong>ⓘ Data notes</strong> tab.
+        New here? The <strong>🧭 Tour</strong> walks you through the map and lets you choose your own view.
       </p>
+      <button id="map-key-open" class="toolbar-btn" type="button" aria-haspopup="dialog" aria-controls="map-key-dialog">Map key &amp; display settings</button>
       <button class="toolbar-btn" data-creator-open type="button">Create / edit my Decent Creator</button>
       <button class="toolbar-btn" data-first-project-open type="button" aria-haspopup="dialog" aria-controls="first-project-dialog">First Project · creator incentive</button>
       <p><a href="https://github.com/TheJollyLaMa/DecentCanopy/tree/main/wiki" target="_blank" rel="noopener noreferrer">Read the canopy wiki</a> · Creator guides, pinning and contributing.</p>
@@ -286,28 +290,43 @@
       <div data-fund-us-body></div>
     </dialog>
 
+    <dialog id="canopy-dreach" class="project-dreach" aria-labelledby="canopy-dreach-title">
+      <form method="dialog">
+        <div class="construction-stamp"><span aria-hidden="true">🚧</span> Under Construction</div>
+        <div class="construction-yard" aria-hidden="true">
+          <i class="yard-frame"></i><i class="yard-hoist"></i>
+          <b class="yard-carrier">☿</b><b class="yard-carrier">☿</b><b class="yard-hauler">🜡</b><b class="yard-hauler">🜐</b>
+          <b class="yard-builder">♀︎</b><b class="yard-builder">⚸</b><b class="yard-builder">🜑</b>
+        </div>
+        <h2 id="canopy-dreach-title">DReach</h2>
+        <p data-construction-note>The DReach widget isn’t connected yet. Nothing is published or sent.</p>
+        <button class="toolbar-btn" type="submit" autofocus>Back to panel</button>
+      </form>
+    </dialog>
     <dialog id="creator-dialog" class="participation-dialog creator-dialog" aria-labelledby="creator-title">
       <button id="creator-close" class="toolbar-btn" type="button">Close editor ×</button>
       <h2 id="creator-title">Your Decent Creator</h2>
-      <p id="creator-editor-description">A living home for your projects and what comes next. An Artizen account, token balance, or payment is not required.</p>
+      <p id="creator-editor-description">A living home for your projects and what comes next. You don’t need tokens or a payment to publish.</p>
       <p id="creator-wallet"></p>
+      <a id="creator-existing-panel" class="toolbar-btn" hidden>Open my published creator panel →</a>
       <button id="creator-connect" class="toolbar-btn" type="button">Connect my wallet</button>
       <form id="creator-form" class="reward-form" hidden>
         <fieldset class="creator-profile-section" data-creator-profile-only>
         <legend>Creator profile</legend>
         <label>Display name <input id="creator-name" required maxlength="100" /></label>
         <label>About you <textarea id="creator-bio" rows="3" maxlength="1200"></textarea></label>
-        <label>Website (HTTPS) <input id="creator-website" type="url" /></label>
+        <label data-start-extra>Website (HTTPS) <input id="creator-website" type="url" /></label>
         <label>Avatar URL (HTTPS) <input id="creator-avatar" type="url" /></label>
-        <label>Optional location label <input id="creator-location" maxlength="120" /></label>
-        <label>Location precision <select id="creator-location-precision"><option value="city">City</option><option value="country">Country</option></select></label>
-        <label class="reward-check"><input id="creator-location-consent" type="checkbox" /> Include this location publicly. Label-only locations appear in the globe list, not at guessed coordinates.</label>
+        <label data-start-extra>Optional location label <input id="creator-location" maxlength="120" /></label>
+        <label data-start-extra>Location precision <select id="creator-location-precision"><option value="city">City</option><option value="country">Country</option></select></label>
+        <label data-start-extra class="reward-check"><input id="creator-location-consent" type="checkbox" /> Include this location publicly. Label-only locations appear in the globe list, not at guessed coordinates.</label>
         </fieldset>
         <h3>Projects going forward</h3>
-        <p>New project records are yours to edit. Linking an archived project does not edit it or prove ownership.</p>
+        <p data-start-extra>Publish a project, connect its repositories, and share what you’re working on.</p>
         <div id="creator-projects"></div>
-        <button class="toolbar-btn" type="button" data-add-entry="projects" data-creator-profile-only>Add project</button>
-        <fieldset class="creator-profile-section" data-creator-profile-only>
+        <button class="toolbar-btn" type="button" data-add-entry="projects" data-creator-profile-only data-start-extra>Add project</button>
+        <button id="creator-show-full" type="button" class="toolbar-btn" hidden>Show full editor &amp; draft options</button>
+        <fieldset class="creator-profile-section" data-creator-profile-only data-start-extra>
         <legend>Funds, funding and journey</legend>
         <h3>Decent funds you steward</h3>
         <p>Run or organize a fund? Publish it as its own blip. Projects you support get a line; it turns solid when the project confirms it. If your treasury is this signing wallet, transfers you list can be checked on-chain.</p>
@@ -318,7 +337,7 @@
         <div id="creator-funding"></div>
         <button class="toolbar-btn" type="button" data-add-entry="funding">Add funding source</button>
         <h3>Your journey</h3>
-        <p>Progress and milestones first. Artizen experiences are optional: share your own account, a payout status if you wish, and supporting links. We make no assumption about any payout.</p>
+        <p>Share a milestone, a progress update, or a link to what you’ve built.</p>
         <div id="creator-journey"></div>
         <button class="toolbar-btn" type="button" data-add-entry="journey">Add journey update</button>
         <h3>Rabbit Hole meeting room</h3>
@@ -328,7 +347,7 @@
         <h3 id="creator-publish-heading">Save, sign, or publish</h3>
         <label id="creator-local-consent-label" class="reward-check" data-creator-profile-only><input id="creator-local-consent" type="checkbox" /> Save a draft in this browser. This is not a public or signed update.</label>
         <button id="creator-preview" class="toolbar-btn" type="button" data-creator-profile-only>Save draft &amp; preview my blip</button>
-        <label class="reward-check"><input id="creator-public-consent" type="checkbox" /> I authorize publishing these records, links and my wallet address publicly. IPFS copies and previous versions may persist permanently. I share only my own experience and information I have permission to publish.</label>
+        <label class="reward-check"><input id="creator-public-consent" type="checkbox" /> I authorize publishing these records, links and my wallet address publicly. Canopy can connect this wallet to checked payments and permission changes on supported project contracts. IPFS copies and previous versions may persist permanently. I share only my own experience and information I have permission to publish.</label>
         <div class="participation-actions">
           <button id="creator-export" class="toolbar-btn" type="button" data-creator-profile-only>Sign &amp; download portable record</button>
           <button id="creator-publish" class="toolbar-btn" type="submit">Sign &amp; publish to the canopy</button>
@@ -375,6 +394,7 @@
       <p id="creator-publishing-message" role="status" aria-live="polite"></p>
       <p id="creator-publishing-help">Please keep this tab open. Editing is paused while we publish. Approve the signature in your wallet when prompted; no gas or payment is needed.</p>
       <button id="creator-publishing-done" class="toolbar-btn" type="button" hidden>Back to editor</button>
+      <a id="creator-published-panel" class="toolbar-btn" hidden>Open my creator panel →</a>
     </dialog>
 
     <dialog id="canopy-tour-dialog" class="canopy-tour-dialog" aria-labelledby="canopy-tour-title">
@@ -399,7 +419,7 @@
           <li><span class="tour-line" aria-hidden="true"></span><strong>Lines</strong> — historical relationships and separately labeled creator reports, not proof of payments</li>
           <li><span class="tour-halo" aria-hidden="true"></span><strong>Glow</strong> — dated reported totals, not payout evidence</li>
         </ul>
-        <p>Click any blip to open its card. The <strong>ⓘ Data notes</strong> tab on the right explains where everything comes from.</p>
+        <p>Hover or tap a blip to identify it. Zoom in to see more names; open a project to follow its sources.</p>
       </section>
 
       <section class="tour-step" data-step="2" hidden>
@@ -504,6 +524,7 @@
         <div class="toolbar-sep" role="separator"></div>
 
         <button id="tour-open" class="toolbar-btn tour-open" type="button" aria-haspopup="dialog" aria-controls="canopy-tour-dialog">🧭 Tour</button>
+        <button id="creator-grove-open" class="toolbar-btn" type="button" aria-haspopup="dialog" hidden>🌳 Project canopy</button>
         <button id="share-view" class="toolbar-btn" type="button" title="Copy a link to this map view">Share view</button>
         <span id="share-view-status" class="creator-service-status" role="status"></span>
         <button data-creator-open class="toolbar-btn" type="button" aria-haspopup="dialog" aria-controls="creator-dialog">My creator</button>
@@ -582,21 +603,19 @@
         ></div>
       </nav>
 
-      <div id="data-notes" class="data-notes" data-open="false">
-        <button id="data-notes-tab" class="data-notes-tab" type="button" aria-expanded="false" aria-controls="data-notes-panel" title="About this data">
-          <span aria-hidden="true">ⓘ</span><span class="data-notes-tab-label">Data notes</span>
-        </button>
-        <div id="data-notes-panel" class="data-notes-panel" hidden>
-          <div class="data-notes-head">
-            <strong>About this data</strong>
-            <button id="data-notes-stash" class="data-notes-stash" type="button" aria-label="Stash data notes">Stash ⇥</button>
-          </div>
+      <dialog id="map-key-dialog" class="map-key-dialog" aria-labelledby="map-key-title">
+          <form method="dialog"><h2 id="map-key-title">Map key &amp; display settings</h2><button type="submit" class="toolbar-btn" aria-label="Close map key">✕</button></form>
           <aside class="prototype-vision-note" aria-label="Prototype explainer">
-            <p>
-              DecentCanopy now snapshots public Artizen season data so the constellation, filters, and detail panels can
-              reflect real funding cadence instead of placeholder fixtures.
-            </p>
+            <p>Blips represent projects and creators. Zoom in or select one to see its name and connections.</p>
           </aside>
+          <section id="ledger-thread-controls" class="repository-activity-controls" hidden aria-label="Base contract connections">
+            <h3>Contract threads · Base</h3>
+            <p>A breathing ETH/ENS mark is a linked Base contract. Zoom in for payment lights (mint green) and router permission changes (pink). Violet is a replay.</p>
+            <p id="ledger-inventory-status" role="status">Checking signed Base catalog…</p>
+            <p id="ledger-thread-status" role="status">Checking the public receipt reader…</p>
+            <button id="ledger-thread-check" class="toolbar-btn" type="button">Check receipts</button>
+            <button id="ledger-thread-replay" class="toolbar-btn" type="button" disabled>Replay checked history</button>
+          </section>
           <section id="repository-activity-controls" class="repository-activity-controls" hidden aria-label="Public repository activity">
             <h3>Build activity · last 7 days</h3>
             <p id="repository-activity-status" role="status">Loading public GitHub activity…</p>
@@ -614,8 +633,7 @@
               <ul id="repository-reference-list"></ul>
             </details>
           </section>
-        </div>
-      </div>
+      </dialog>
 
       <!-- ---- Canvas ---- -->
       <div class="spiral-canvas-wrap" role="region" aria-label="Interactive project constellation">
@@ -814,7 +832,8 @@
         <h3 id="canopy-campaign-admin-title">📌 🤝 Pinner &amp; referral campaigns <button type="button" class="fp-icon-btn" data-cc-info aria-controls="cc-admin-info" aria-expanded="false" aria-label="How pinner and referral campaigns work">ⓘ</button></h3>
         <ol id="cc-admin-info" class="fp-info" hidden>
           <li>🗓️ Drop 📌 or 🤝 on a day in the Admin DCal, or start one here</li>
-          <li>✍️ Sign the draft → 🏦 the editor tops up the fund from your wallet → ▶ activate</li>
+          <li>🤝 Referrals: Manage the live offer, or save new terms as a separate draft. Check both ETH awards and the new creator’s #79, top up if needed, then sign to publish.</li>
+          <li>📌 Pinners: sign the draft → fund any shortfall → activate.</li>
           <li>📡 Approved pinner nodes join automatically; their claims file themselves</li>
           <li>👀 Review each claim → 💸 pay from its fund → Ξ 💵 🕉 ✦ extras separately</li>
         </ol>
@@ -967,11 +986,11 @@
             <span class="fp-step-label">Mint &amp; list</span>
             <span class="fp-state" data-fp-state></span>
             <button type="button" class="fp-icon-btn" data-fp-info aria-controls="fp-info-mint" aria-expanded="false" aria-label="How to mint and list">ⓘ</button>
-            <ol id="fp-info-mint" class="fp-info" hidden><li>🖼️ Pick your project</li><li>✦ Open Studio · review art and terms</li><li>🦊 Confirm mint, then 🏷️ list for sale</li><li>↩️ Studio returns your receipts here</li></ol>
+            <ol id="fp-info-mint" class="fp-info" hidden><li>🖼️ Pick your project</li><li>✦ Review the edition and how many to sell</li><li>🦊 Confirm the mint, approval and listing separately</li><li>🧾 Bring the receipts to this campaign</li></ol>
             <div class="fp-step-body">
               <div class="fp-projects" data-fp-projects role="group" aria-label="My published projects"></div>
               <label class="fp-compact">🔑<span class="sr-only">Project key</span><input name="projectKey" maxlength="50" pattern="[a-zA-Z0-9_-]{1,50}" placeholder="project key"></label>
-              <button type="button" class="toolbar-btn" data-open-studio>✦ Open Studio ↗</button>
+              <button type="button" class="toolbar-btn" data-open-studio aria-haspopup="dialog">✦ Mint a Supporter series</button>
             </div>
           </li>
           <li class="fp-step" data-fp-step="claim">
@@ -979,7 +998,7 @@
             <span class="fp-step-label">Claim your reward</span>
             <span class="fp-state" data-fp-state></span>
             <button type="button" class="fp-icon-btn" data-fp-info aria-controls="fp-info-claim" aria-expanded="false" aria-label="How to claim">ⓘ</button>
-            <ol id="fp-info-claim" class="fp-info" hidden><li>🧾 Paste the mint tx and listing # (Studio fills these)</li><li>✍️ Sign · free</li><li>👀 A steward verifies on Base, then pays</li></ol>
+            <ol id="fp-info-claim" class="fp-info" hidden><li>🧾 Use the mint receipt and listing number</li><li>✍️ Sign · free</li><li>👀 A steward verifies on Base, then pays</li></ol>
             <div class="fp-step-body">
               <label class="fp-compact">🧾<span class="sr-only">Supporter mint transaction</span><input name="mintTxHash" maxlength="66" placeholder="mint tx 0x…"></label>
               <label class="fp-compact">🏷️<span class="sr-only">Active seller listing ID</span><input name="listingId" inputmode="numeric" pattern="0|[1-9][0-9]*" placeholder="listing #"></label>
@@ -1116,6 +1135,9 @@
     <script src="scripts/data-layer.js"></script>
     <script src="scripts/canopy-globe.js"></script>
     <script src="scripts/creator-records.js"></script>
+    <script src="scripts/base-inventory.js"></script>
+    <script src="scripts/ledger-weave.js"></script>
+    <script src="scripts/ledger-thread-ui.js"></script>
     <script src="scripts/github-repositories.js"></script>
     <script src="scripts/github-connection.js"></script>
     <script src="scripts/creator-images.js"></script>
@@ -1125,25 +1147,32 @@
     <script src="scripts/public-source-ui.js"></script>
     <script src="scripts/supporter-dnft-model.js"></script>
     <script src="scripts/planning-office.js"></script>
+    <script type="module" src="scripts/office-projects.mjs"></script>
     <script src="scripts/repository-activity.js"></script>
     <script src="scripts/repository-activity-ui.js"></script>
     <script src="scripts/supporter-dnfts.js"></script>
     <script src="scripts/artizen-financials.js"></script>
     <script src="scripts/project-ens.js"></script>
+    <script src="scripts/project-art.js"></script>
     <script src="scripts/graph-identity.js"></script>
     <script src="scripts/connection-layout.js"></script>
     <script src="scripts/ledger-proof.js"></script>
-    <script src="scripts/decent-creators.js"></script>
+    <script src="scripts/project-panel.js"></script>
+    <script type="module" src="scripts/supporter-mint-cards.mjs"></script>
+    <script src="scripts/decent-creators.js?v=20261205-project-start"></script>
+    <script type="module" src="scripts/creator-project-start.mjs?v=20261205-project-start"></script>
     <script src="scripts/onboarding.js"></script>
     <script src="scripts/share-view.js"></script>
     <script src="scripts/spiral.js"></script>
     <script src="scripts/community-rewards-ui.js"></script>
     <script type="module" src="scripts/canopy-ipfs-ui.mjs"></script>
-    <script type="module" src="scripts/first-project-campaigns.mjs?v=20261203-campaign-payroll"></script>
-    <script type="module" src="scripts/canopy-dcal.mjs?v=20261203-combined-campaigns"></script>
+    <script type="module" src="scripts/creator-grove.mjs"></script>
+    <script type="module" src="scripts/creator-portfolio.mjs"></script>
+    <script type="module" src="scripts/first-project-campaigns.mjs?v=20261205-project-start"></script>
+    <script type="module" src="scripts/canopy-dcal.mjs?v=20261206-split-referrals"></script>
     <script type="module" src="scripts/project-supporter-sales.mjs"></script>
     <script type="module" src="scripts/canopy-pinners.mjs?v=20261203-combined-campaigns"></script>
     <script type="module" src="scripts/canopy-fund-us.mjs"></script>
-    <script type="module" src="scripts/canopy-campaigns.mjs?v=20261203-referral-card"></script>
+    <script type="module" src="scripts/canopy-campaigns.mjs?v=20261206-split-referrals"></script>
   </body>
 </html>

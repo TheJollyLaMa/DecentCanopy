@@ -1,0 +1,77 @@
+import { COMMUNITY_CAR_GATEWAY, localIpfsBase } from './vendor/busking/pinner-client.mjs';
+
+export function publicImage(value) {
+  if (!value.trim()) return '';
+  let url;
+  try { url = new URL(value); } catch { /* report the field, not a browser parsing error */ }
+  if (url?.protocol !== 'https:' || url.username || url.password || url.href.length > 2048) {
+    throw new Error('Enter a public HTTPS artwork URL without credentials.');
+  }
+  return url.href;
+}
+
+export async function prepareImage(file) {
+  if (file.size > 8 * 1024 * 1024) throw new Error('Choose an image of 8 MB or less.');
+  const header = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+  const match = (start, bytes) => bytes.every((n, i) => header[start + i] === n);
+  if (!(match(0, [255,216,255]) || match(0, [137,80,78,71,13,10,26,10]) ||
+      (match(0, [82,73,70,70]) && match(8, [87,69,66,80])))) throw new Error('Choose a PNG, JPG or WebP image.');
+  const original = URL.createObjectURL(file);
+  try {
+    const img = new Image(); img.src = original; await img.decode();
+    const w = img.naturalWidth, h = img.naturalHeight;
+    if (!w || !h || w * h > 40e6) throw new Error('Choose an image of 40 megapixels or less.');
+    const scale = Math.min(1, 1200 / Math.max(w, h));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(w * scale)); canvas.height = Math.max(1, Math.round(h * scale));
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('This browser cannot prepare your image.');
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', .9));
+    if (!blob) throw new Error('The image could not be prepared.');
+    return blob;
+  } finally { URL.revokeObjectURL(original); }
+}
+
+// No relay credentials or guessed CID. Publish bytes only after the separate "Pin publicly" action.
+export async function pinPreparedImage(blob, { fetchImpl = fetch } = {}) {
+  return pinPublicBlob(blob,'project-art','artwork',fetchImpl);
+}
+export async function pinPublicBlob(blob, filename, label, fetchImpl = fetch) {
+  const api = `${localIpfsBase('http://127.0.0.1:5001')}/api/v0`, body = new FormData();
+  body.append('file', blob, filename);
+  const request = (url, options) => fetchImpl(url, { credentials: 'omit', redirect: 'error',
+    signal: AbortSignal.timeout(30000), ...options });
+  let cid;
+  try {
+    const add = await request(`${api}/add?pin=true&cid-version=1`, { method: 'POST', body });
+    if (!add.ok) throw new Error(`IPFS Desktop returned ${add.status}.`);
+    cid = (await add.json()).Hash;
+    if (!/^baf[a-z2-7]{20,100}$/.test(cid || '')) throw new Error('IPFS Desktop did not return a valid CID.');
+    const pins = await request(`${api}/pin/ls?arg=${cid}&type=recursive`, { method: 'POST' });
+    if (!pins.ok || (await pins.json()).Keys?.[cid]?.Type !== 'recursive') throw new Error('Recursive pin not confirmed.');
+  } catch (error) {
+    const hint = label === 'artwork' ? 'Keep your draft or host the prepared file yourself.'
+      : 'Keep this card open. Check that IPFS Desktop is running and allows this Canopy origin, then retry. No wallet transaction was requested.';
+    throw new Error(`Could not confirm the ${label} pin on your IPFS Desktop node: ${error.message} ${hint}`);
+  }
+  const url = `${COMMUNITY_CAR_GATEWAY}/ipfs/${cid}`;
+  try {
+    const response = await request(url, { cache: 'no-store' });
+    if (!response.ok || Number(response.headers.get('content-length')) > blob.size) throw new Error();
+    const reader = response.body.getReader(), expected = new Uint8Array(await blob.arrayBuffer());
+    let offset = 0;
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      if (offset + value.length > expected.length || !value.every((b, i) => expected[offset+i] === b)) {
+        await reader.cancel(); throw new Error();
+      }
+      offset += value.length;
+    }
+    if (offset !== expected.length) throw new Error();
+  } catch {
+    throw new Error(`Pinned on your node: ${cid}. The public gateway hasn’t returned the matching ${label} yet. No URL was filled in. Keep your node online and retry.`);
+  }
+  return url;
+}

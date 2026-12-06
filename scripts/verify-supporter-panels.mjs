@@ -55,18 +55,17 @@ try {
   await page.evaluate(() => window.dispatchEvent(new CustomEvent('decentcanopy:select-entity', {
     detail: 'decent-creator:0x807061df657a7697c04045da7d16d941861caabc',
   })));
-  const mirror = page.locator('[data-jolly-planning]');
-  await mirror.locator('.creator-project-card').first().waitFor();
-  assert.ok(await mirror.locator('.creator-project-card').count() >= 30);
-  assert.match(await mirror.innerText(), /signed creator record is unchanged/);
-  await mirror.getByRole('searchbox').fill('DecentCanopy');
-  assert.ok((await mirror.locator('.creator-project-card').count()) >= 1);
-  await mirror.locator('summary').first().click();
-  assert.match(await mirror.innerText(), /Supporter token 79|token 79/);
-  assert.ok(await mirror.getByRole('link', { name: 'Visit this Planning Office site ↗' }).count());
+  const portfolio = page.locator('.creator-portfolio');
+  await portfolio.locator('.creator-project-card').first().waitFor();
+  const expected = await page.evaluate(() => window.GTPData.getProjects().find(n => n.id === 'decent-creator:0x807061df657a7697c04045da7d16d941861caabc').creatorRecord.projects.length);
+  assert.equal(await portfolio.locator('.creator-project-card').count(), expected);
+  await portfolio.getByRole('searchbox').fill('DecentCanopy');
+  assert.equal(await portfolio.locator('.creator-project-card:visible').count(), 1);
+  await portfolio.locator('summary:visible').click();
+  assert.match(await portfolio.innerText(), /Open project blip/);
+  assert.ok(await portfolio.getByRole('link', { name: 'Open the full interactive Planning Office ↗' }).count());
   if (shots) await page.screenshot({ path: `${shots}/jolly-projects-320.png` });
-  assert.equal(await page.locator('[data-supporter-owned]').count(), 1);
-  assert.match(await page.locator('[data-supporter-owned]').innerText(), /Unknown until checked/);
+  assert.equal(await page.locator('#details-content').getByRole('button', { name: 'Check / refresh holdings' }).count(), 0);
 
   await page.evaluate(() => {
     const holder = document.createElement('div');
@@ -114,5 +113,5 @@ try {
   await page.goto(new URL('?tour=1', base).href);
   await page.locator('#canopy-tour-dialog').waitFor({ state: 'visible' });
   assert.deepEqual(errors, []);
-  console.log('PASS: Canopy-only About, one editions section, current Market listing link, no wallet request on open, themed links, 1440/390/320px, reduced motion; 30+ Jolly-only public Office projects; separate holdings, partial errors, account-switch race and disconnect. No signing or transactions.');
+  console.log('PASS: About editions, public signed projects and optional Office link, narrow layouts, reduced motion, project holdings, partial errors, account-switch race and disconnect. No signing or transactions.');
 } finally { await browser.close(); }

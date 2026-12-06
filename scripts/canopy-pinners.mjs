@@ -5,7 +5,7 @@ import { buildPinnerCommandMessage, inspectLocalPinnerSetup, pinCommunityManifes
   PINNER_POLICY, pinPinnerOwnership, readLocalPinnerIdentity } from './vendor/busking/pinner-client.mjs';
 import { infoTip } from './vendor/busking/pinner-tip.mjs';
 import { formatFundUnits, readCanopyFunds, SETTLEMENT_ROUTER } from './canopy-funds.mjs';
-import { canopyCampaignEntries, buskingCampaignEntries } from './canopy-campaign-rules.mjs?v=20261203-combined-campaigns';
+import { canopyCampaignEntries, buskingCampaignEntries } from './canopy-campaign-rules.mjs';
 
 export const CANOPY_MANIFEST_SCHEMA = 'decentcanopy/pin-manifest/v1';
 export const PINNER_PATH = '/api/canopy/pinners';

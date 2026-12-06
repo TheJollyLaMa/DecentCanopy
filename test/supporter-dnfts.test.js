@@ -185,7 +185,7 @@ test('bundled JSON, Pages, IPFS and all shared sidepanel paths retain Supporter 
   const files = require('../scripts/siteFiles').listSiteFiles();
   for (const file of ['data/supporter-dnfts.json', 'scripts/supporter-dnft-model.js', 'scripts/supporter-dnfts.js', 'styles/supporter-dnfts.css']) assert.ok(files.includes(file));
   assert.ok(require('../scripts/pinDataBackup').DATA_FILES.includes('data/supporter-dnfts.json'));
-  assert.match(read('scripts/spiral.js'), /showDetailsContent\(node\);\s*window\.CanopySupporterDNFTs\?\.mount\(detailsContentEl, node\)/);
+  assert.match(read('scripts/spiral.js'), /showDetailsContent\(node\);\s*if \(isCreatorMode && node\.contract\) return;\s*window\.CanopySupporterDNFTs\?\.mount\(detailsContentEl, node\)/);
   assert.match(read('styles/supporter-dnfts.css'), /prefers-reduced-motion/);
   assert.match(read('index.html'), /scripts\/supporter-dnft-model.js/);
   assert.match(read('.github/workflows/publish-site.yml'), /Refresh Supporter DNFTs/);

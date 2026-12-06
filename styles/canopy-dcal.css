@@ -109,7 +109,7 @@
 .canopy-dcal .dbcal-headings { position: sticky; top: 0; z-index: 4; background: #183524; }
 .canopy-dcal .dbcal-headings h4 { margin: 0; padding: 10px 4px; font-size: .78rem; text-align: center; border-right: 1px solid #3f6a4c; }
 .canopy-dcal .dbcal-headings .is-today { background: #2f6a49; color: #e3fff2; }
-.canopy-dcal .dbcal-day { position: relative; min-width: 0; min-height: 74px; padding: 4px; border-right: 1px solid #3f6a4c; border-bottom: 1px solid #3f6a4c; display: grid; align-content: start; gap: 3px; }
+.canopy-dcal .dbcal-day { position: relative; box-sizing: border-box; min-width: 0; height: var(--dcal-day-h); padding: 4px; border-right: 1px solid #3f6a4c; border-bottom: 1px solid #3f6a4c; display: grid; align-content: start; gap: 3px; }
 .canopy-dcal .dbcal-day.is-outside { opacity: .45; }
 .canopy-dcal .dbcal-day.is-today { box-shadow: inset 0 0 0 2px #86efac66; }
 .canopy-dcal .dbcal-day.is-drop-target { background: #86efac22; box-shadow: inset 0 0 0 2px #f2d17b; }
@@ -127,11 +127,29 @@
 .canopy-dcal .dbcal-event.is-cancelled { opacity: .8; border-color: #ff5555; }
 .canopy-dcal .dbcal-cancel-stamp { position: absolute; left: 20%; top: 10%; padding: 1px 5px; border: 2px solid currentColor; color: #ff5555; font-weight: 900; transform: rotate(-12deg); pointer-events: none; }
 .canopy-dcal .dbcal-event.is-projection { opacity: .72; border-style: dotted; }
-.canopy-dcal .dbcal-bars { gap: 4px 0; padding: 5px 0; }
-.canopy-dcal[data-mode=week] .dbcal-bars { position: sticky; top: 38px; z-index: 3; background: #0f2419; }
+.canopy-dcal .dbcal-legend { display: inline-flex; flex-wrap: wrap; gap: 4px 12px; }
+.canopy-dcal .dbcal-legend img { width: 16px; height: 16px; border-radius: 50%; object-fit: cover; vertical-align: -3px; }
+/* Day cells have one fixed height; entries float over them (3 lanes + a "+N more" row, see DCAL_VISIBLE_LANES). */
+.canopy-dcal { --dcal-bar-top: 30px; --dcal-bar-h: 20px; --dcal-bar-gap: 3px; --dcal-icon: 16px;
+  --dcal-day-h: calc(var(--dcal-bar-top) + 4 * (var(--dcal-bar-h) + var(--dcal-bar-gap)) + 2px); }
+.canopy-dcal .dbcal-week-body { position: relative; }
+.canopy-dcal .dbcal-bars { position: absolute; inset: var(--dcal-bar-top) 0 auto; z-index: 2; gap: var(--dcal-bar-gap) 0; grid-auto-rows: var(--dcal-bar-h); pointer-events: none; }
+.canopy-dcal .dbcal-bars > * { pointer-events: auto; }
+.canopy-dcal .dbcal-bars .dbcal-marks img { width: var(--dcal-icon); height: var(--dcal-icon); }
+.canopy-dcal .dbcal-bars .dbcal-marks .dbcal-symbol { font-size: calc(var(--dcal-icon) * .8); }
+.canopy-dcal .dbcal-more { justify-self: start; margin: 0 3px; padding: 0 8px; border: 1px solid #86efac55; border-radius: 999px; color: #c9f7d8; background: #0f2419cc; font-size: .68rem; line-height: 1; white-space: nowrap; }
+.canopy-dcal .dbcal-marks { display: inline-flex; align-items: center; flex: none; }
+.canopy-dcal .dbcal-marks img { width: 18px; height: 18px; object-fit: cover; flex: none; }
+.canopy-dcal .dbcal-marks .dbcal-origin { border-radius: 50%; box-shadow: 0 0 0 1.5px #fde68a; }
+.canopy-dcal .dbcal-marks .dbcal-origin + * { margin-left: -5px; }
+.canopy-dcal .dbcal-marks .dbcal-kind-icon { border-radius: 50%; background: #0f2419; box-shadow: 0 0 0 1.5px #0f2419; }
+.canopy-dcal .dbcal-marks .dbcal-symbol { font-size: .9rem; line-height: 1; }
+.dbcal-detail-symbol { display: flex; align-items: center; }
+.dbcal-detail-symbol img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px #fde68a; }
+.dbcal-detail-symbol img + *, .dbcal-detail-symbol span + * { margin-left: -10px; }
 /* Half-height campaign/event bars with a slow shine, as in Busking's promotional bars. */
 .canopy-dcal .dbcal-event.is-interval {
-  flex-direction: row; align-items: center; gap: 6px; height: 22px; margin: 0 3px; padding: 0 10px; border-radius: 999px;
+  flex-direction: row; align-items: center; gap: 6px; height: var(--dcal-bar-h, 22px); margin: 0 3px; padding: 0 10px; border-radius: 999px;
   background: linear-gradient(90deg, #5a3a80, #24606a); white-space: nowrap; isolation: isolate;
 }
 .canopy-dcal .dbcal-event.is-interval.is-event { background: linear-gradient(90deg, #1f5a3c, #3c6a2a); }
@@ -205,7 +223,11 @@
   .canopy-dcal { padding: 8px; }
   .canopy-dcal .dbcal-controls h3 { flex-basis: 100%; }
   .canopy-dcal .dbcal-controls button, .canopy-dcal input[type=month] { padding: 6px 9px; }
-  .canopy-dcal .dbcal-day { min-height: 54px; padding: 2px; }
+  .canopy-dcal .dbcal-day { padding: 2px; }
+  .canopy-dcal { --dcal-bar-top: 26px; --dcal-bar-h: 16px; --dcal-bar-gap: 2px; --dcal-icon: 13px; }
+  .canopy-dcal .dbcal-marks img { width: 14px; height: 14px; }
+  .canopy-dcal .dbcal-more { padding: 0 4px; font-size: .6rem; }
+  .canopy-dcal .dbcal-more-word { display: none; }
   .canopy-dcal .dbcal-headings h4 { padding: 8px 1px; font-size: .68rem; }
   .canopy-dcal .dbcal-days .dbcal-event:not(.is-interval) .dbcal-status-badge { display: none; }
   .canopy-dcal .dbcal-event.is-interval { padding: 0 6px; font-size: .66rem; }

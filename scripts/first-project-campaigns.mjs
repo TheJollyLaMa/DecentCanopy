@@ -8,7 +8,6 @@ import { FIRST_PROJECT_VERSION, FIRST_PROJECT_FUND, REWARD_ASSETS, firstProjectR
 export { FIRST_PROJECT_VERSION, FIRST_PROJECT_FUND, REWARD_ASSETS };
 
 const USDC = REWARD_ASSETS.usdc;
-const STUDIO = 'https://thejollylama.github.io/DecentMarket/studio.html';
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 export const ROUTER_ABI = [
   'function PAYROLL_ROLE() view returns(bytes32)', 'function hasRole(bytes32,address) view returns(bool)',
@@ -77,12 +76,10 @@ export function firstProjectDraft(startsAt, endsAt, claimDeadline, extra = {}) {
     terms: ['5 native Base USDC per participant after steward review; twelve rewards, 60 USDC total.',
       ...rewardTerms, 'Once per participant across First Project campaigns. Wallets are not proof of unique people. Existing published profiles may join; mint must occur after joining, inside the campaign. All registrations, public evidence and review notes are published on IPFS and may persist permanently. Do not submit secrets or personal information about others. Budget is earmarked, not escrowed. No automatic or guaranteed payment. Mint/listing gas is separate.'].join(' ') };
 }
-export function studioProjectLink(wallet, key, campaignId = '') {
+export function canopyProjectLink(wallet, key) {
   if (!/^0x[0-9a-f]{40}$/i.test(wallet || '') || !/^[a-zA-Z0-9_-]{1,50}$/.test(key || '')) throw new Error('Choose your published Canopy project');
-  const url = new URL(STUDIO);
-  url.searchParams.set('creator', wallet.toLowerCase());
-  url.searchParams.set('projectKey', key);
-  if (campaignId) url.searchParams.set('canopyCampaign', campaignId);
+  const url = new URL(globalThis.location?.pathname || '/DecentCanopy/',globalThis.location?.origin || 'https://thejollylama.github.io');
+  url.search=new URLSearchParams({canopy:'creators',view:'1',entity:`decent-project:${wallet.toLowerCase()}:${key}`,focus:'1',details:'1'});
   return url.href;
 }
 export function formatRewardUnits(units, assetId) {
@@ -344,7 +341,7 @@ export async function mountFirstProject(admin, dialog) {
     payroll.querySelector('[data-campaign-claims]').innerHTML = (state?.claims || []).filter(fpClaim).map(c => `<article data-claim="${escape(c.id)}">
       <p>${escape(c.wallet)} · ${escape(c.status)} · 5 USDC base reward</p><p>${escape(c.evidence)}</p>
       <a href="https://basescan.org/tx/${escape(c.qualification.mintTxHash)}" target="_blank" rel="noopener noreferrer">Mint receipt</a>
-      <a href="${escape(studioProjectLink(c.wallet, c.qualification.projectKey, c.campaignId))}" target="_blank" rel="noopener noreferrer">Project's Supporter Studio</a>
+      <a href="${escape(canopyProjectLink(c.wallet, c.qualification.projectKey))}" target="_blank" rel="noopener noreferrer">View this project in Canopy</a>
       <label>Review reason / recovery explanation<input data-review-reason maxlength="2000"></label>
       <label><input type="checkbox" data-human-review> I reviewed this participant and their creator/project approvals.</label>
       <button type="button" data-claim-action="approve" ${!isOwner || !['submitted', 'needs-evidence'].includes(c.status) ? 'disabled' : ''}>Approve reviewed reward</button>
@@ -520,8 +517,8 @@ export async function mountFirstProject(admin, dialog) {
     });
   });
   dialog.querySelector('[data-open-studio]').addEventListener('click', () => {
-    try { window.open(studioProjectLink(window.decentCanopyWallet?.address, dialog.querySelector('[name="projectKey"]').value.trim(),
-      dialog.querySelector('[name="campaignId"]').value), '_blank', 'noopener,noreferrer'); }
+    try { if (!window.CanopySupporterMint) throw Error('The mint cards are unavailable. Reload Canopy to try again.');
+      void window.CanopySupporterMint.open(window.decentCanopyWallet?.address, dialog.querySelector('[name="projectKey"]').value.trim(),{firstProject:dialog.querySelector('[name="campaignId"]').value}); }
     catch (error) { notice(error.message); }
   });
   const refresh = () => guard(async () => {
@@ -584,7 +581,7 @@ export async function mountFirstProject(admin, dialog) {
     const value = returnParams.get(key);
     if (value) dialog.querySelector(`[name="${key}"]`).value = value;
   }
-  // Studio returns to Canopy with ?canopyCampaign for every campaign kind; open this dialog only for First Project offers.
+  // Receipt links use canopyCampaign for different offer types; only First Project opens this dialog.
   if (linkedCampaign) {
     let firstProject = true;
     try { firstProject = (await request()).campaigns?.some(c => c.id === linkedCampaign && c.template === 'first-project'); }

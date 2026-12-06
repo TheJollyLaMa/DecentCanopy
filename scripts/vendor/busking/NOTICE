@@ -104,3 +104,10 @@ referral campaign, confirming signs that campaign's join with its terms, the
 card then shows the referee's publish, approval and mint path, and the styles
 are recoloured to the Canopy palette.
 Licensed under Apache-2.0; see LICENSE.
+
+canopy-referral-split.mjs is the unchanged shared wire module from the
+DecentBusking Canopy split-referral worker. The Canopy referral manager adapts
+js/campaign-management.mjs and js/referral-campaign-editor.mjs at 7aa7780:
+it keeps the original offer and uses Canopy's own funding and mint criteria.
+Copyright 2026 The Jolly LaMa and A Decent Agency contributors.
+Licensed under Apache-2.0; see LICENSE.

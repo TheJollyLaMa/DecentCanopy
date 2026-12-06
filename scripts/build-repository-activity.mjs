@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import Model from './repository-activity.js';
 import Supporters from './supporter-dnft-model.js';
 import { buildCatalog } from './build-supporter-dnfts.mjs';
+import { catalog as officeCatalog } from './office-projects.mjs';
 
 const ROOT = new URL('../', import.meta.url);
 const read = async file => JSON.parse(await fs.readFile(new URL(file, ROOT), 'utf8'));
@@ -178,9 +179,13 @@ export async function collect(repo, { fetchImpl = fetch, now = () => new Date(),
   }
 }
 
+export function activityCatalog(agency, creators, details, officeSnapshot) {
+  const office = officeCatalog(agency,{mode:'cached',snapshot:officeSnapshot});
+  return buildCatalog(agency,creators,{projects:[...details.projects,...office.map(p=>({name:p.name,repoUrl:p.repoURL}))]});
+}
+
 export async function main() {
-  const [agency, creators, details] = await Promise.all(['data/agency-map.json', 'data/decent-creators.json', 'data/project-details.json'].map(read));
-  const catalog = buildCatalog(agency, creators, details);
+  const catalog = activityCatalog(...await Promise.all(['data/agency-map.json','data/decent-creators.json','data/project-details.json','data/office-public-cache.json'].map(read)));
   const repositories = [];
   let cursor = 0;
   await Promise.all(Array.from({ length: Math.min(4, catalog.length) }, async () => {

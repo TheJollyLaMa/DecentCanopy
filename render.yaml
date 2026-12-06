@@ -1,6 +1,8 @@
 # Render blueprint for the DecentCanopy creator publishing and GitHub OAuth relay.
 # Set GITHUB_TOKEN in the Render dashboard: a fine-grained token for TheJollyLaMa/DecentCanopy only,
 # with Contents: read and write (required for repository_dispatch) and Metadata: read.
+# Optional receipt reader: set ALCHEMY_API_KEY privately on this service. See README
+# before enabling CANOPY_LEDGER_CHECKPOINT; the free filesystem is not persistent.
 services:
   - type: web
     name: decentcanopy-relay
@@ -10,6 +12,8 @@ services:
     startCommand: node relay/server.js
     healthCheckPath: /health
     envVars:
+      - key: ALCHEMY_API_KEY
+        sync: false
       - key: GITHUB_TOKEN
         sync: false
       - key: GITHUB_REPOSITORY

@@ -137,10 +137,11 @@ test('official release artwork requires consistent manifest, metadata and mint e
 });
 
 test('checked-in snapshot and workflow wiring cover the public catalog without claiming private visibility', async () => {
-  const { buildCatalog } = await import('../scripts/build-supporter-dnfts.mjs');
+  const { activityCatalog } = await import('../scripts/build-repository-activity.mjs');
   const read = file => fs.readFileSync(require.resolve(`../${file}`), 'utf8');
   const data = Model.validate(JSON.parse(read('data/repository-activity.json')));
-  const catalog = buildCatalog(...['data/agency-map.json', 'data/decent-creators.json', 'data/project-details.json'].map(file => JSON.parse(read(file))));
+  const catalog = activityCatalog(...['data/agency-map.json', 'data/decent-creators.json', 'data/project-details.json','data/office-public-cache.json'].map(file => JSON.parse(read(file))));
+  assert.equal(catalog.filter(row=>row.repo==='a-decent-agency/dmtv').length,1,'the Office-only DMTv repo can participate in public references');
   // A freshly published creator can precede the next collector run.
   assert.ok(data.repositories.length > 0);
   assert.ok(data.repositories.every(r => catalog.some(c => c.repo === r.repo)));

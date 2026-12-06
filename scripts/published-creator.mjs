@@ -5,7 +5,9 @@ const MAX_RESPONSE_BYTES = 5_000_000;
 
 async function publicJson(url, fetchImpl) {
   const response = await fetchImpl(url, {
-    headers: { Accept: 'application/json', 'Cache-Control': 'no-cache', 'User-Agent': 'DecentCanopy-supporter-review' },
+    // GitHub rejects cross-origin preflights for a caller-set Cache-Control
+    // header. Fetch's no-store bypasses the browser cache without that header.
+    headers: { Accept: 'application/json' },
     cache: 'no-store',
     redirect: 'error',
     signal: AbortSignal.timeout(20000),
@@ -49,6 +51,7 @@ export async function loadPublishedCreator(wallet, { fetchImpl = fetch, records 
   if (entries.length !== 1) throw new Error('Exactly one current public creator profile is required; local or bundled display drafts are not evidence');
   return {
     record: entries[0].record,
+    publicRecords: index.creators.map(e => e.record),
     sourceRevision: snapshot.revision,
     cid: entries[0].entry.cid,
     source: snapshot.source,

@@ -11,6 +11,8 @@ import {
 } from '../scripts/canopy-campaigns.mjs';
 import { inviteChoices, inviterCardMode, inviteePath, canCloseInviter, inviterInfoLines } from '../scripts/canopy-inviter-card.mjs';
 import { canopyPayrollClaims, canopyPayrollActions } from '../scripts/campaign-payroll.mjs';
+import { CANOPY_GIFT, splitReferralPayload, splitCoverage, referralPrizes } from '../scripts/canopy-referral-plan.mjs';
+import { campaignRewards, rewardSupported } from '../scripts/first-project-settlement.mjs';
 
 const A = '0x' + 'a1'.repeat(20), B = '0x' + 'b2'.repeat(20), C = '0x' + 'c3'.repeat(20), D = '0x' + 'd4'.repeat(20);
 const TX = '0x' + 'ef'.repeat(32);
@@ -301,4 +303,89 @@ test('signed Canopy campaigns become iconned DCal entries with award progress', 
   assert.equal(entries[0].progress.label, '1 of 2 awards reserved · 1 left');
   assert.match(entries[0].details[0], /^📌 Pin Canopy data 3 full days → Ξ0\.00003 · first 2/);
   assert.match(canopyCampaignEntries([offer('pinner', { qualifyingDays: 1 })])[0].details[0], /data 1 full day → /);
+});
+
+const splitOffer = over => ({ id: 'canopy-split', version: 1, status: 'published', paidUnits: '0',
+  ...splitReferralPayload({ ...offer('supporter-referral'), rewardUnits: '12', creatorRewardUnits: '31',
+    maxAwards: 2, curatedReferrers: [A, C], ...over }) });
+const features = { supporterReferralSplit: 'canopy-supporter-referral-v2', campaignExtraRewards: ['eth'], campaignSupporterRewards: true };
+
+test('returning Busking musician can follow the original inviter in the new offer, not in the existing one', () => {
+  const c = splitOffer(), old = offer('supporter-referral'), state = {
+    features, campaigns: [old, c, { id: 'busking', template: 'musician', application: 'decentbusking' }],
+    members: [{ campaignId: 'busking', wallet: B, referrer: A }, { campaignId: old.id, wallet: A, referrer: '' }],
+    inviters: [{ wallet: B, referrer: A }], claims: [{ campaignId: 'busking', subjectWallet: B, status: 'paid' }],
+  };
+  const problem = (campaignId, referrer = A) => referralInvite(state, { campaignId, referrer }, B, NOW).problem;
+  assert.match(problem(old.id), /new to Canopy and Busking/);
+  assert.equal(problem(c.id), '');
+  assert.deepEqual(inviteChoices(state, { campaignId: c.id, referrer: A }, B, NOW), [A, C]);
+  assert.match(problem(c.id, C), /different inviter/);
+  assert.match(problem(c.id, D), /not on the offer/);
+  assert.match(problem(c.id, B), /own link/);
+  c.remainingAwards = 0;
+  assert.match(problem(c.id), /No referral slots/);
+  c.remainingAwards = 2;
+  state.members.push({ campaignId: old.id, wallet: B, referrer: A });
+  assert.match(problem(c.id), /already joined a Canopy referral/);
+  state.claims.push({ campaignId: old.id, subjectWallet: B, status: 'paid' });
+  assert.match(problem(c.id), /already has a Canopy referral/);
+  delete state.features;
+  assert.match(problem(c.id), /does not support/);
+});
+
+test('the displayed ETH and NFT shortfall includes already-underfunded offers, including partly paid splits', () => {
+  const p = splitOffer(), other = { ...splitOffer(), id: 'other', paidUnits: '12',
+    bonusAwards: [{ asset: 'eth', status: 'approved', amountUnits: '31' }, { asset: 'eth', status: 'paid', amountUnits: '31' }],
+    supporterToken: { deliveries: [{ tokenKey: `${CANOPY_GIFT.contract}:79`, status: 'delivered' }] } };
+  const old = offer('supporter-referral', { budgetUnits: '50', paidUnits: '10' });
+  const campaigns = [old, other];
+  const coverage = (balanceUnits, walletCopies) => splitCoverage(p, { campaigns, balanceUnits, walletCopies });
+  // Need 86 wei / two tokens in the new offer; an additional 83 wei and one copy remain promised elsewhere.
+  assert.deepEqual(coverage(20n, 0n), { needed: 86n, otherEth: 83n, otherCopies: 1n, freeEth: 0n, freeCopies: 0n,
+    missingEth: 149n, missingCopies: 3n, covered: false });
+  assert.ok(coverage(169n, 3n).covered);
+  assert.ok(!coverage(169n, 2n).covered);
+  campaigns.push({ ...other, id: 'archived', status: 'archived', supporterToken: { ...other.supporterToken, eligibleWallets: [B, C] } },
+    { ...other, id: 'busking-escrow', fund: 'dbusk-referral', settlementVersion: 'mixed-asset-v2' });
+  assert.equal(coverage(169n, 3n).missingEth, 31n, 'archived outstanding ETH; not the full archived budget');
+  assert.equal(coverage(169n, 3n).missingCopies, 1n, 'archived undelivered earned copy; not segregated Busking escrow');
+  assert.throws(() => coverage(null, 3n), /unavailable/);
+  assert.throws(() => splitOffer({ curatedReferrers: [A, A] }), /twice/);
+  assert.throws(() => referralPrizes({ ...p, creatorRewardUnits: '32' }), /budget/);
+  assert.throws(() => referralPrizes({ ...p, supporterRewards: [{ ...CANOPY_GIFT, tokenId: '80' }] }), /#79/);
+});
+
+test('a referrer gift doubles the #79 reserve and appears in the prizes', () => {
+  const p = splitOffer({ referrerGift: true });
+  assert.match(p.terms, /each referrer receives one #79 per offer/);
+  assert.match(referralPrizes(p)[0], /\+ 1 DecentCanopy #79$/);
+  assert.equal(splitCoverage(p, { campaigns: [], balanceUnits: 10n ** 18n, walletCopies: 3n }).missingCopies, 1n);
+  assert.ok(splitCoverage(p, { campaigns: [], balanceUnits: 10n ** 18n, walletCopies: 4n }).covered);
+  assert.throws(() => referralPrizes({ ...p, referrerGift: false }), /does not match/);
+});
+
+test('two recipient ETH amounts and the newcomer gift remain distinct in the calendar, invite, and Payroll after partial settlement', () => {
+  const c = splitOffer(), claim = { id: 'q', application: 'decentcanopy', campaignId: c.id, wallet: A,
+    subjectWallet: B, amountUnits: '12', status: 'paid' };
+  const state = { campaigns: [c], claims: [claim], features, members: [{ campaignId: c.id, wallet: B, referrer: A }] };
+  c.bonusAwards = [{ kind: 'campaign-bonus', asset: 'eth', claimId: 'q', id: 'eth-q', wallet: B, amountUnits: '31', status: 'approved' }];
+  c.supporterToken = { eligibleWallets: [B], deliveries: [] };
+  const [creatorMoney, gift] = campaignRewards(state, 'q');
+  assert.deepEqual([creatorMoney.wallet, creatorMoney.amountUnits, creatorMoney.status, gift.wallet, gift.token.tokenId, gift.status],
+    [B, '31', 'approved', B, '79', 'owed']);
+  assert.ok(rewardSupported(features, creatorMoney));
+  assert.equal(rewardSupported({ supporterReferral: 'canopy-supporter-referral-v1' }, creatorMoney), false);
+  const lines = referralPrizes(c);
+  for (const text of lines) {
+    assert.ok(inviterInfoLines(c).includes(text)); assert.ok(canopyCampaignEntries([c])[0].details.includes(text));
+  }
+  assert.ok(canopyPayrollActions(state).length);
+  assert.equal(inviteePath(state, c.id, B).steps.at(-1).state, 'waiting');
+  c.bonusAwards[0].status = 'paid';
+  c.supporterToken.deliveries.push({ wallet: B, tokenKey: `${CANOPY_GIFT.contract}:79`, status: 'delivered', txHash: TX });
+  assert.equal(canopyPayrollActions(state).length, 0);
+  assert.equal(inviteePath(state, c.id, B).steps.at(-1).state, 'done');
+  c.bonusAwards[0].wallet = A;
+  assert.throws(() => campaignRewards(state, 'q'), /does not match/, 'v1 referrer bonus cannot be mistaken for a v2 creator award');
 });

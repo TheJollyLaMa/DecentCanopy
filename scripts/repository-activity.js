@@ -101,7 +101,7 @@
   }
   function repositoriesForNode(node) {
     const project = node.creatorRecord?.projects?.find(p => p.key === node.creatorProjectKey);
-    return [...new Set([node.repoUrl, node.projectDetails?.repoUrl, ...(project?.repositories || [])]
+    return [...new Set([node.repoUrl, node.officeProject?.repoURL, node.projectDetails?.repoUrl, ...(project?.repositories || [])]
       .map(Repos.normalizeRepo).filter(Boolean))];
   }
   function forNode(data, node) {
@@ -127,6 +127,20 @@
       .filter(event => Date.parse(event.date) >= now - WINDOW_MS && Date.parse(event.date) <= now)
       .sort((a, b) => Date.parse(b.date) - Date.parse(a.date) || a.id.localeCompare(b.id));
   }
+  function repositoryEdges(data, nodes) {
+    const ids = new Set(nodes.filter(n => n.kind === 'repository').map(n => n.id)), edges = new Map();
+    // The validated snapshot can describe a dated reference even when it's too old to animate.
+    for (const row of data?.repositories || []) {
+      if (row.status === 'unavailable' || row.crossReferenceStatus === 'unavailable') continue;
+      for (const ev of row.crossReferences || []) {
+        const source = `github-repo:${ev.source}`, target = `github-repo:${ev.target}`, key = `${source}|${target}`;
+        if (!ids.has(source) || !ids.has(target)) continue;
+        if (!edges.has(key)) edges.set(key,{source,target,type:'repository-reference',sourceLabel:'Explicit reference in public GitHub activity',evidence:[]});
+        edges.get(key).evidence.push(ev);
+      }
+    }
+    return [...edges.values()];
+  }
   function referenceRoutes(events, edges) {
     return events.flatMap(event => {
       const candidates = edges.flatMap(edge => {
@@ -134,7 +148,7 @@
         const forward = sourceRepos.includes(event.source) && targetRepos.includes(event.target);
         const reverse = targetRepos.includes(event.source) && sourceRepos.includes(event.target);
         if (!forward && !reverse) return [];
-        const score = Number(edge.source.kind === 'repository') + Number(edge.target.kind === 'repository');
+        const score = edge.type === 'repository-reference' ? -1 : Number(edge.source.kind === 'repository') + Number(edge.target.kind === 'repository');
         return [{ event, edge, reverse: !forward, score }];
       }).sort((a, b) => a.score - b.score ||
         `${a.edge.source.id}:${a.edge.target.id}:${a.edge.type}`.localeCompare(`${b.edge.source.id}:${b.edge.target.id}:${b.edge.type}`));
@@ -174,7 +188,7 @@
     return null;
   }
   const api = { WINDOW_MS, STALE_MS, LEVELS, validate, heat, repositoriesForNode, forNode, nodeHeat, edgeHeat,
-    referenceId, references, referenceRoutes, curve, curvePoint, referenceTracker, releaseMirror };
+    referenceId, references, repositoryEdges, referenceRoutes, curve, curvePoint, referenceTracker, releaseMirror };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CanopyRepositoryActivity = api;
 }(typeof globalThis !== 'undefined' ? globalThis : this));

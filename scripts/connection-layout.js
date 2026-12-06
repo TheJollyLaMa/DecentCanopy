@@ -16,7 +16,8 @@
     for (const edge of associations) {
       if (edge.source === edge.target || !byId.has(edge.source) || !byId.has(edge.target)) continue;
       const key = JSON.stringify([edge.source, edge.target].sort());
-      const weight = edge.type === 'under-umbrella' ? 0.025 : edge.type === 'foundational-offering' ? 0.3 : 1;
+      const weight = ['under-umbrella','office-context','office-project','office-reference'].includes(edge.type) ? 0.025 :
+        ['foundational-offering','repository-reference'].includes(edge.type) ? 0.3 : 1;
       const old = pairs.get(key);
       if (!old || old.weight < weight) pairs.set(key, { source: byId.get(edge.source), target: byId.get(edge.target), weight });
     }

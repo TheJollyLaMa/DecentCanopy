@@ -13,29 +13,32 @@
   ];
   const NAME = /^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+eth$/;
   const CID = /^(?:Qm[1-9A-HJ-NP-Za-km-z]{44}|baf[a-z2-7]{20,100})$/;
+  const records = typeof module !== 'undefined' && module.exports ? require('./creator-records') : root.DecentCreatorRecords;
+  const validName = value => typeof value === 'string' && value.length <= 255 && NAME.test(value) ? value : '';
   const WEEK = 7 * 24 * 60 * 60 * 1000;
   const cache = new Map(), pending = new Map();
   const artCache = new Map(), artPending = new Map();
-  function nameFor(wallet, project) {
+  function nameFor(wallet, project, node) {
     if (project.ens && NAME.test(project.ens)) return project.ens;
     const publishedName = PUBLISHED_NAMES[`decent-project:${wallet}:${project.key}`];
     if (publishedName) return publishedName;
     try {
-      const host = new URL(project.website).hostname;
+      const host = new URL(records.publicArtwork(project.website)).hostname;
       const name = host.endsWith('.eth.limo') ? host.slice(0, -5) : '';
-      return NAME.test(name) ? name : '';
-    } catch { return ''; }
+      if (validName(name)) return name;
+    } catch { /* No project-specific ENS website. */ }
+    const id = `decent-project:${wallet}:${project.key}`;
+    node ||= root.GTPData?.getProjectById(id);
+    return node?.id === id && node.creatorRecord?.wallet === wallet ? validName(node.officeProject?.ens) : '';
   }
   function imageUrl(value) {
     if (!value) return '';
     if (value.startsWith('ipfs://')) {
       const [cid, ...path] = value.slice(7).replace(/^ipfs\//, '').split('/');
-      if (!CID.test(cid)) throw new Error('ENS artwork contains an invalid IPFS CID.');
+      if (!CID.test(cid) || path.some(p => p === '.' || p === '..' || /[\\\u0000-\u001f]/.test(p))) throw new Error('ENS artwork contains an invalid IPFS CID or path.');
       return `https://ipfs.io/ipfs/${cid}/${path.map(encodeURIComponent).join('/')}`;
     }
-    const url = new URL(value);
-    if (url.protocol !== 'https:' || url.username || url.password) throw new Error('ENS artwork must use HTTPS or IPFS.');
-    return url.href;
+    return records.publicArtwork(value);
   }
   function contentUri(value) {
     const cid = String(value || '').trim().replace(/^ipfs:\/\//, '');
@@ -45,12 +48,17 @@
   function due(last, now = Date.now()) {
     return !Number.isFinite(last) || now - last >= WEEK;
   }
+  const reminderKey = name => `decentcanopy-ens-review:${name}`;
+  function reviewDue(name) {
+    try { return due(Number(localStorage.getItem(reminderKey(name)))); }
+    catch { return false; } // Browser-local reminder unavailable; the records remain readable.
+  }
   function namedProjects(graph) {
     const nodes = new Map();
     for (const node of graph.projects || []) {
       if (!node.creatorProjectKey || !node.creatorRecord) continue;
       const project = node.creatorRecord.projects.find(p => p.key === node.creatorProjectKey);
-      const name = nameFor(node.creatorRecord.wallet, project);
+      const name = nameFor(node.creatorRecord.wallet, project, node);
       if (name) nodes.set(name, nodes.has(name) ? null : node);
     }
     return nodes;
@@ -122,11 +130,11 @@
     const resolver = await provider.getResolver(name);
     if (!resolver) throw new Error('This ENS name has no resolver.');
     const [address, avatar, header, contenthash] = await Promise.all([
-      resolver.getAddress(), resolver.getText('avatar'), resolver.getText('header'), readContenthash(resolver),
+      resolver.getAddress(), resolver.getText('avatar'), bannerFrom(resolver), readContenthash(resolver),
     ]);
     const avatarUrl = avatar?.startsWith('eip155:') ? await resolver.getAvatar() : avatar;
     if (avatar && !avatarUrl) throw new Error('ENS NFT avatar could not be verified or resolved.');
-    return { name, address, avatar: imageUrl(avatarUrl), header: imageUrl(header), contenthash: contenthash || '' };
+    return { name, address, avatar: imageUrl(avatarUrl), header, contenthash: contenthash || '' };
   }
   function profile(name) {
     const saved = cache.get(name);
@@ -143,11 +151,25 @@
     pending.set(name, promise);
     return promise;
   }
+  async function bannerFrom(resolver) {
+    let lastError;
+    // All three conventions occur in public project records (see
+    // data/ens-project-deployments.json). Do not infer a banner from the avatar.
+    for (const key of ['header', 'banner', 'com.twitter.header']) {
+      try {
+        const url = imageUrl(await resolver.getText(key));
+        if (url) return url;
+      } catch (error) { lastError = error; }
+    }
+    if (lastError) throw lastError;
+    return '';
+  }
   async function readArtwork(name, provider) {
     if (!NAME.test(name)) throw new Error('Invalid ENS name.');
     const resolver = await provider.getResolver(name);
     if (!resolver) throw new Error('This ENS name has no resolver.');
     const results = await Promise.allSettled(['avatar', 'header'].map(async field => {
+      if (field === 'header') return bannerFrom(resolver);
       const raw = await resolver.getText(field);
       const resolved = field === 'avatar' && raw?.startsWith('eip155:') ? await resolver.getAvatar() : raw;
       if (raw && !resolved) throw new Error('ENS NFT avatar could not be verified or resolved.');
@@ -200,15 +222,6 @@
       image.className = `project-ens-${kind}`;
       image.referrerPolicy = 'no-referrer';
       image.setAttribute('data-creator-image', '');
-      if (kind === 'avatar') image.addEventListener('load', () => {
-        const card = section.closest('.creator-project-card');
-        const thumb = card?.querySelector('.creator-project-thumb');
-        if (thumb) {
-          const replacement = image.cloneNode();
-          replacement.className = 'creator-project-thumb';
-          thumb.replaceWith(replacement);
-        }
-      });
       art.appendChild(image);
     }
   }
@@ -226,7 +239,8 @@
     label.appendChild(input); container.appendChild(label);
     const message = document.createElement('p');
     message.className = 'details-muted'; message.setAttribute('role', 'status');
-    const key = `decentcanopy-ens-review:${value.name}`;
+    const key = reminderKey(value.name);
+    const badge = section.closest('[data-project-leaf]')?.querySelector('[data-ens-review-badge]');
     let last;
     try { last = Number(localStorage.getItem(key)); } catch (error) {
       console.warn('[ENS] Reminder preferences unavailable.', error);
@@ -235,6 +249,7 @@
     if (!message.textContent) message.textContent = candidate && candidate === value.contenthash
       ? 'ENS already points to the latest pinned canopy.'
       : pinError ? pinError : due(last) ? 'Weekly check due: review your pinned site and ENS website record.' : 'Next weekly check is snoozed.';
+    if (badge) badge.hidden = !message.textContent.startsWith('Weekly check due:');
     const update = document.createElement('button');
     update.type = 'button'; update.className = 'toolbar-btn'; update.textContent = 'Copy CID & open ENS ↗';
     update.addEventListener('click', async () => {
@@ -256,7 +271,7 @@
     const snooze = document.createElement('button');
     snooze.type = 'button'; snooze.className = 'toolbar-btn'; snooze.textContent = 'Remind me next week';
     snooze.addEventListener('click', () => {
-      try { localStorage.setItem(key, String(Date.now())); message.textContent = 'Reminder snoozed for one week in this browser. ENS has not been changed.'; }
+      try { localStorage.setItem(key, String(Date.now())); if (badge) badge.hidden = true; message.textContent = 'Reminder snoozed for one week in this browser. ENS has not been changed.'; }
       catch (error) { message.textContent = `Reminder could not be saved: ${error.message}`; console.warn('[ENS]', error); }
     });
     container.append(update, snooze, message);
@@ -294,7 +309,7 @@
       hydrate(section);
     });
   }
-  const api = { nameFor, imageUrl, contentUri, due, section, readProfile, readArtwork, artworkProfile, latestCanopy, decodeIpfsContenthash, decorateGraph, mount };
+  const api = { validName, nameFor, imageUrl, contentUri, due, reviewDue, section, readProfile, readArtwork, artworkProfile, latestCanopy, decodeIpfsContenthash, decorateGraph, mount };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.DecentENS = api;
 }(typeof globalThis !== 'undefined' ? globalThis : this));

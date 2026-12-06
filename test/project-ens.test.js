@@ -88,6 +88,21 @@ test('ENS artwork and proposed contenthash reject unsafe schemes and malformed v
   assert.equal(ENS.contentUri(`ipfs://${cid}`), `ipfs://${cid}`);
   for (const invalid of ['invalid', `ipfs://${cid}/index.html`, `https://ipfs.io/ipfs/${cid}`]) assert.throws(() => ENS.contentUri(invalid), /root IPFS CID/);
 });
+test('actual deployed banner conventions work without a primary address or website contenthash', async () => {
+  const calls = [];
+  const value = await ENS.readArtwork('planningoffice.decentagency.eth',{getResolver:async()=>({
+    getText:async k => {
+      calls.push(k);
+      return ({header:'https://user:password@bad.invalid/header',banner:null,'com.twitter.header':`ipfs://${cid}/banner.png`})[k];
+    }
+  })});
+  assert.equal(value.avatar,''); assert.equal(value.header,`https://ipfs.io/ipfs/${cid}/banner.png`);
+  assert.deepEqual(new Set(calls),new Set(['avatar','header','banner','com.twitter.header']));
+  const p = {key:'office-calendar'}, n = {id:`decent-project:${wallet}:${p.key}`,creatorRecord:{wallet},officeProject:{ens:'decentcalendar.decentagency.eth'}};
+  assert.equal(ENS.nameFor(wallet,p,n),'decentcalendar.decentagency.eth');
+  assert.equal(ENS.nameFor(wallet,{...p,ens:'my-calendar.eth'},n),'my-calendar.eth');
+  assert.equal(ENS.nameFor('0x'+'11'.repeat(20),p,n),'');
+});
 test('weekly reminders trigger at the exact seven-day threshold', () => {
   const week = 7 * 86400000;
   assert.equal(ENS.due(100, 100 + week - 1), false);

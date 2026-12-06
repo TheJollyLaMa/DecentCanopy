@@ -1,0 +1,117 @@
+import { editionProjectId, projectEmblem } from './canopy-emblems.mjs';
+import { officialEmblem, projectBuyerSupported, openProjectCheckout } from './creator-sale-checkout.mjs';
+
+export function element(tag, text, className) {
+  const el = document.createElement(tag);
+  if (text) el.textContent = text;
+  if (className) el.className = className;
+  if (tag === 'button') el.type = 'button';
+  return el;
+}
+export const listingKey = row => `${row.market.toLowerCase()}:${row.listingId}:${row.tokenId}`;
+
+export function projectFace(row) {
+  const emblem = projectEmblem(row), name = emblem?.name || row.title;
+  const face = element('span', '', 'sale-project-face');
+  const src = emblem?.icon || row.projectImage;
+  face.textContent = name.slice(0, 1);
+  if (src) {
+    const img = element('img');
+    img.alt = ''; img.referrerPolicy = 'no-referrer';
+    img.onerror = () => img.remove();
+    img.src = src; face.append(img);
+  }
+  return face;
+}
+
+export function saleCard(wallet, row, fresh, refresh, { inProject = false } = {}) {
+  const emblem = projectEmblem(row), name = emblem?.name || row.title;
+  const direct = officialEmblem(row) || projectBuyerSupported(row);
+  const card = element('article', '', 'creator-sale-offer');
+  card.style.setProperty('--sale-accent', emblem?.accent || '#95e2b5');
+  const title = element('div', '', 'sale-project-title'), type = element('div');
+  type.append(element('small', 'SUPPORTER EDITION'), element('h3', name));
+  title.append(projectFace(row), type);
+  const price = `${window.ethers.formatUnits(row.priceUnits, row.decimals).replace(/\.0+$/, '')} ${row.symbol}`;
+  const front = element(direct ? 'button' : 'div', '', 'sale-edition-front');
+  if (direct) front.setAttribute('aria-label', `Buy one ${name} edition for ${price}`);
+  const img = element('img');
+  img.alt = `${name} · collectible front`; img.referrerPolicy = 'no-referrer';
+  let index = 0;
+  function nextImage() {
+    const source = row.pictures?.[index++];
+    if (source) img.src = source.url;
+    else front.replaceChildren(element('span', `#${row.tokenId} · NFT artwork unavailable`));
+  }
+  img.onerror = nextImage; front.append(img); nextImage();
+  const foot = element('div', '', 'sale-terms'), info = element('div');
+  info.append(element('strong', price), element('small', `${row.quantity} available · Base`));
+  const buy = element('button', 'Buy', 'creator-sale-buy');
+  foot.append(info); if (direct) foot.append(buy);
+  const note = element('small', `${row.symbol === 'ETH' ? '' : 'Token approval if needed · '}Base gas extra.`);
+  const details = element('section', '', 'edition-story'), story = row.story;
+  const link = (label, url) => {
+    const a = element('a', label); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a;
+  };
+  if (story) {
+    details.append(element('h4', story.version ? `What’s in ${story.version}` : 'About this edition'), element('p', story.summary));
+    const links = element('nav'); links.setAttribute('aria-label', `${name} project links`);
+    const entity = !inProject && editionProjectId(window.GTPData?.getProjects() || [],wallet,row);
+    if (entity) {
+      const url = new URL(location.pathname,location.origin);
+      url.search = new URLSearchParams({ canopy:'creators', view:'1', entity, focus:'1', details:'1' });
+      links.append(link('Canopy project ↗',url.href));
+    }
+    const destinations = inProject ? [] : [['Website ↗', story.site], ['Repository ↗', story.repoURL]];
+    for (const [label, url] of [...destinations, ['Release notes ↗', story.releaseURL]]) {
+      if (url) links.append(link(label, url));
+    }
+    if (links.childElementCount) details.append(links);
+    const people = element('div', '', 'edition-people');
+    for (const p of inProject ? [] : story.people) {
+      const url = new URL(location.pathname, location.origin);
+      url.search = new URLSearchParams({ canopy: 'creators', view: '1', entity: `decent-creator:${p.wallet}`, focus: '1', details: '1' });
+      const a = link('', url.href), portrait = element('span', p.name.slice(0, 1));
+      const src = window.DecentCreatorImages?.imageUrl(p.avatar);
+      if (src) {
+        const img = element('img'); img.alt = ''; img.referrerPolicy = 'no-referrer'; img.onerror = () => img.remove();
+        img.src = src; portrait.append(img);
+      }
+      const label = element('span', p.name); label.append(element('small', p.role));
+      a.append(portrait, label); people.append(a);
+    }
+    if (people.childElementCount) details.append(people);
+  }
+  // Unsupported listings can still use their exact reviewed purchase route.
+  const market = direct ? null : link('Buy this edition ↗', row.href);
+  if (market) foot.append(market);
+  const status = element('small'); status.setAttribute('role', 'status');
+  const check = element('button', 'Recheck availability', 'toolbar-btn'); check.hidden = true;
+  check.onclick = refresh;
+  let busy = false;
+  function expire() {
+    if (direct) front.disabled = true;
+    buy.disabled = true; market?.removeAttribute('href');
+    check.hidden = false; info.lastChild.textContent = 'Availability needs a fresh check';
+  }
+  async function purchase(event) {
+    if (!fresh()) return expire();
+    if (busy) return;
+    const trigger = event.currentTarget;
+    busy = true;
+    try {
+      const official = officialEmblem(row);
+      if (official) {
+        const { openEmblemOffer } = await import('./canopy-emblem-checkout.mjs');
+        if (!card.isConnected || !fresh()) return expire();
+        openEmblemOffer(official, trigger, '← Back to edition', true);
+      } else openProjectCheckout(wallet, row, trigger);
+    } catch (err) { status.textContent = `Could not open checkout: ${err.message}`; }
+    finally { busy = false; }
+  }
+  if (direct) buy.onclick = front.onclick = purchase;
+  if (market) market.onclick = event => { if (!fresh()) { event.preventDefault(); expire(); } };
+  card.append(title, front, foot, note, check, status, details);
+  if (!fresh()) expire();
+  return { card, expire, check };
+}
