@@ -52,7 +52,7 @@ test('PR 58 adaptation preserves main BigNuten evidence and independent Canopy i
   assert.equal(bigNuten.ens, 'bignuten.decentagency.eth');
   const canopy = data.projects.find(project => project.id === 'decent-canopy');
   assert.match(canopy.currentState, /token 79.*listing 9/);
-  assert.equal(canopy.ens, 'decentcanopy.eth');
+  assert.equal(canopy.ens, 'decentcanopy.decentagency.eth');
 });
 
 test('three published editions retain independent mint evidence and separate journey deployment gates', () => {

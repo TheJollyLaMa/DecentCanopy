@@ -12,11 +12,15 @@ ENS transactions or fund movement are included in this frontend sprint.
 ## ENS websites
 
 [decentcanopy.decentagency.eth](https://decentcanopy.decentagency.eth.limo)
-is the Agency-owned alias for reviewed public build `3527348`. Its own canopy
-avatar, banner, description and repository records were independently checked
-through two Ethereum RPC endpoints on 2026-11-05. The existing
-**[decentcanopy.eth](https://decentcanopy.eth.limo)** remains unchanged and may
-serve a different dated snapshot; no ownership was transferred.
+is DecentCanopy's ENS name, a subname of `decentagency.eth`. On 2026-12-06 its
+contenthash moved to the pinned build of `b8ce637`
+(`bafybeig5el3o7xt57lgwbz2lz5ek7kqjzqlaswfp77liics4fypiwypqbu`, held in
+[agency pins](data/agency-pins.json) so site pruning never releases it), and it
+gained `header`, `keywords`, a `supporter` record for Supporter #79 on Base and
+`url` pointing at the full GitHub Pages app
+([tx](https://etherscan.io/tx/0xd7503fc6f1dbdd7df5c8881b0c92b58f2af45708f4365cbfc5ba3c374b64dd17)).
+The `.eth.limo` copy is a dated IPFS snapshot and does not update on its own.
+The older **[decentcanopy.eth](https://decentcanopy.eth.limo)** is unchanged.
 
 [Public deployment evidence](data/ens-project-deployments.json) records all four
 approved names (Calendar, Pilgrimages, Canopy and Planning Office), source commits,
