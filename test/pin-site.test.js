@@ -51,5 +51,7 @@ test('recent versions are bounded and gateway URLs use subdomains', () => {
   const { keep, drop } = nextRecent({ recent: rows.slice(1) }, rows[0]);
   assert.equal(keep.length, KEEP_VERSIONS);
   assert.equal(drop.length, 2);
+  const held = nextRecent({ recent: rows.slice(1) }, rows[0], new Set([rows.at(-1).cid]));
+  assert.deepEqual(held.drop.map(row => row.cid), [rows.at(-2).cid]);
   assert.equal(siteUrls('bafyx').inbrowser, 'https://bafyx.ipfs.inbrowser.link/');
 });

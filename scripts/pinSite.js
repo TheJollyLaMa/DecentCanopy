@@ -36,11 +36,16 @@ function readManifest() {
   try { return JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8')); } catch { return null; }
 }
 
-function nextRecent(previous, current) {
+function heldAgencyCids(file = path.join(ROOT, 'data', 'agency-pins.json')) {
+  try { return new Set((JSON.parse(fs.readFileSync(file, 'utf8')).pins || []).map(row => row.cid)); } catch { return new Set(); }
+}
+
+// Versions an ENS contenthash relies on are recorded in agency-pins.json and must never be released here.
+function nextRecent(previous, current, held = new Set()) {
   const rows = [current, ...((previous && previous.recent) || [])];
   const seen = new Set();
   const unique = rows.filter(row => row && CID_V1.test(row.cid) && !seen.has(row.cid) && seen.add(row.cid));
-  return { keep: unique.slice(0, KEEP_VERSIONS), drop: unique.slice(KEEP_VERSIONS) };
+  return { keep: unique.slice(0, KEEP_VERSIONS), drop: unique.slice(KEEP_VERSIONS).filter(row => !held.has(row.cid)) };
 }
 
 async function pinFolder(files, token, { root = ROOT, name, folder = FOLDER, fetchImpl = fetch } = {}) {
@@ -76,7 +81,7 @@ async function main() {
   const pinnedAt = new Date().toISOString();
   const cid = await pinFolder(files, token, { name: `DecentCanopy site ${pinnedAt}` });
   const commit = process.env.GITHUB_SHA || null;
-  const { keep, drop } = nextRecent(previous, { cid, pinnedAt, commit });
+  const { keep, drop } = nextRecent(previous, { cid, pinnedAt, commit }, heldAgencyCids());
   const manifest = {
     format: 'decentcanopy-site-pin', version: 1, provider: 'Pinata',
     cid, uri: `ipfs://${cid}`, urls: siteUrls(cid), pinnedAt, commit,
@@ -100,4 +105,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { digestSite, nextRecent, pinFolder, siteUrls, KEEP_VERSIONS };
+module.exports = { digestSite, heldAgencyCids, nextRecent, pinFolder, siteUrls, KEEP_VERSIONS };
