@@ -1,6 +1,7 @@
 // Canopy pinner and Supporter referral campaigns: the participant dialog, the steward's campaign cards and claim settlement.
 // Worker client, review and payout flow follow scripts/first-project-campaigns.mjs; cards and progress follow
 // TheJollyLaMa/DecentBusking js/promotions.mjs at commit 0963fb7 (Apache-2.0; see scripts/vendor/busking/NOTICE).
+import { sameWallet } from './canopy-wallet.mjs';
 import { routerPayout } from './vendor/busking/promotion-payout.mjs';
 import { infoTip } from './vendor/busking/pinner-tip.mjs';
 import { firstProjectAuthorization, rewardChips, ROUTER_ABI } from './first-project-campaigns.mjs';
@@ -180,7 +181,7 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
     const signer = await provider.getSigner();
     const check = async () => {
       const accounts = await win.ethereum.request({ method: 'eth_accounts' });
-      if (win.decentCanopyWallet !== current || lower(accounts[0]) !== lower(current.address) ||
+      if (!sameWallet(win.decentCanopyWallet, current) || lower(accounts[0]) !== lower(current.address) ||
           Number(await win.ethereum.request({ method: 'eth_chainId' })) !== 8453 ||
           lower(await signer.getAddress()) !== lower(current.address)) throw new Error('Wallet or Base network changed; refresh before continuing');
     };
@@ -754,7 +755,7 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
   // Invite links open the "Who brought you here?" card instead of this dialog; it falls back here if the card cannot load.
   async function showInviterCard(invite) {
     try {
-      const { mountInviterCard } = await import('./canopy-inviter-card.mjs?v=20261206-split-referrals');
+      const { mountInviterCard } = await import('./canopy-inviter-card.mjs?v=20261206-wallet-reannounce');
       mountInviterCard({ doc, invite, campaigns: { state: () => state, viewer, refresh, withBusy, join, openDialog, creators: loadCreators } });
     } catch (error) {
       console.warn('[Canopy inviter card]', error);

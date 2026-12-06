@@ -1,6 +1,7 @@
 // Canopy pinner network: the Pinner Canopy map of every pinning branch, "My node" enrollment and steward approvals.
 // Pinning flow adapted from TheJollyLaMa/DecentBusking js/pinner-rewards-ui.mjs and js/pinner-network-view.mjs
 // at commit b8d7304 (Apache-2.0; see scripts/vendor/busking/NOTICE).
+import { sameWallet } from './canopy-wallet.mjs';
 import { buildPinnerCommandMessage, inspectLocalPinnerSetup, pinCommunityManifest,
   PINNER_POLICY, pinPinnerOwnership, readLocalPinnerIdentity } from './vendor/busking/pinner-client.mjs';
 import { infoTip } from './vendor/busking/pinner-tip.mjs';
@@ -240,7 +241,7 @@ export function mountCanopyPinners({ dialog, doc = document, fetchImpl = fetch }
     const signer = await provider.getSigner();
     const check = async () => {
       const accounts = await win.ethereum.request({ method: 'eth_accounts' });
-      if (win.decentCanopyWallet !== current || accounts[0]?.toLowerCase() !== current.address.toLowerCase() ||
+      if (!sameWallet(win.decentCanopyWallet, current) || accounts[0]?.toLowerCase() !== current.address.toLowerCase() ||
           (await signer.getAddress()).toLowerCase() !== current.address.toLowerCase()) throw new Error('Wallet changed; refresh before continuing');
     };
     await check();

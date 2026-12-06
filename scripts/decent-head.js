@@ -266,8 +266,16 @@
         if (wallet) publishWalletState(null);
         syncWalletState().catch(error => showWalletMessage(`Could not refresh wallet: ${error.message}`));
       };
-      window.ethereum.on('accountsChanged', changed);
-      window.ethereum.on('chainChanged', changed);
+      // MetaMask can re-announce the same account or chain (e.g. while waking for a signature);
+      // clearing the wallet then would abort the signed action in progress.
+      window.ethereum.on('accountsChanged', accounts => {
+        if (wallet && Array.isArray(accounts) && String(accounts[0] || '').toLowerCase() === wallet.address.toLowerCase()) return;
+        changed();
+      });
+      window.ethereum.on('chainChanged', chainHex => {
+        if (wallet && Number.parseInt(chainHex, 16) === wallet.chainId) return;
+        changed();
+      });
     }
 
     window.addEventListener('decentcanopy:supporter-purchased', () => {
