@@ -15,7 +15,8 @@ const topic = name => iface.getEvent(name).topicHash;
 const word = address => eth.zeroPadValue(address,32);
 const hashOK = x => typeof x === 'string' && /^0x[0-9a-f]{64}$/.test(x);
 const integer = x => Number.isSafeInteger(x) && x >= 0;
-const MAX_EVENTS = 512, SPAN = 100, CONFIRMATIONS = 3, TTL = 30000;
+const MAX_EVENTS = 512, SPAN = 1000, LOG_CHUNK = 100, CONFIRMATIONS = 3, TTL = 30000;
+const LOG_RANGE_LIMIT = /block range.{0,40}(?:limit|large|maximum|exceed)|(?:limit(?:ed)? to|maximum|up to) (?:a )?[\d,]+[- ]block|too many (?:logs|results)|query returned more than|response size.{0,40}(?:maximum|limit|exceed)/i;
 const history = [{address:W.ROUTER,block:55642373,source:W.sources.booking}];
 function publicScope(index, verifyMessage) {
   const {creators} = Records.verifyPublicIndex(index,verifyMessage);
@@ -72,10 +73,20 @@ async function confirmed(provider,hint,queries,{receipts,blocks},discovery) {
 }
 async function scan(provider,queries,from,to) {
   const rows = [], cache = caches();
-  for (let lo=from;lo<=to;lo+=10) {
-    const hi = Math.min(lo+9,to);
+  async function getLogs(filter,lo,hi) {
+    try { return await provider.getLogs({...filter,fromBlock:lo,toBlock:hi}); }
+    catch (error) {
+      const message = [error?.message,error?.shortMessage,error?.info?.error?.message,error?.error?.message]
+        .filter(value=>typeof value==='string').join(' ');
+      if (lo === hi || !LOG_RANGE_LIMIT.test(message)) throw error;
+      const mid = Math.floor((lo+hi)/2);
+      return [...await getLogs(filter,lo,mid),...await getLogs(filter,mid+1,hi)];
+    }
+  }
+  for (let lo=from;lo<=to;lo+=LOG_CHUNK) {
+    const hi = Math.min(lo+LOG_CHUNK-1,to);
     for (const f of queries) {
-      const found = await provider.getLogs({...f,fromBlock:lo,toBlock:hi});
+      const found = await getLogs(f,lo,hi);
       for (const log of found) {
         if (!matched(log,f)) continue;
         if (log.removed || !integer(log.index) || !hashOK(log.transactionHash) || !integer(log.blockNumber) || log.blockNumber < lo || log.blockNumber > hi)

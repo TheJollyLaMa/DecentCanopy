@@ -50,7 +50,7 @@ test('one payee without a repo: purpose-specific payouts, fee claims and router 
   pay(wallet,'dbusk-playback',rpc.head,0); rpc.duplicates=true;
   const first=await read();
   assert.equal(first.events.length,4); assert.equal(new Set(first.events.map(e=>e.id)).size,4);
-  assert.ok(rpc.queries.every(q=>[W.ROUTER,W.ESCROW].includes(q.address) && q.toBlock-q.fromBlock<10 &&
+  assert.ok(rpc.queries.every(q=>[W.ROUTER,W.ESCROW].includes(q.address) && q.toBlock-q.fromBlock<100 &&
     q.topics.some(t=>Array.isArray(t) && t.includes(eth.zeroPadValue(wallet,32)))));
   const {edges,fresh}=UI.observe(graph,first,null,eth,now);
   assert.equal(fresh.length,0);
@@ -68,6 +68,36 @@ test('one payee without a repo: purpose-specific payouts, fee claims and router 
   assert.throws(()=>W.threads(graph,[first.events[0],{...first.events[0],blockHash:eth.id('different')}],eth),/Conflicting/);
   const shrunk={...watch,wallets:new Set([...watch.wallets].filter(w=>w!==wallet))};
   assert.equal((await collect({provider:rpc,watch:shrunk,previous:second,now:()=>now})).events.length,0);
+});
+
+test('log scans use bounded larger chunks and subdivide provider range-limit errors',async () => {
+  const {wallet,watch}=await account(), {rpc,now,pay}=fixture();
+  rpc.maxLogRange=30;
+  pay(wallet,'dbusk-pinners',rpc.head-3,1);
+  const feed=await collect({provider:rpc,watch,now:()=>now});
+  assert.equal(feed.events.length,1);
+  assert.ok(rpc.queries.some(q=>q.toBlock-q.fromBlock+1>30),'the initial bounded chunk is retried in smaller ranges');
+  assert.ok(rpc.queries.some(q=>q.toBlock-q.fromBlock+1<=30),'subdivided ranges fit the provider limit');
+});
+
+test('provider rate limits are rethrown instead of being subdivided as range errors',async () => {
+  const {watch}=await account(), {rpc,now}=fixture();
+  watch.projects.delete(W.ROUTER); // Start with a multi-block scan, not the single-block router sample.
+  let calls=0;
+  rpc.getLogs=async()=>{calls++; throw Object.assign(new Error('eth_getLogs: Rate limit reached; try again shortly'),{code:-32005});};
+  await assert.rejects(collect({provider:rpc,watch,now:()=>now}),/Rate limit/);
+  assert.equal(calls,1);
+});
+
+test('a catch-up beyond the bounded scan window remains explicitly marked as a gap',async () => {
+  const {watch}=await account(), {rpc,now}=fixture();
+  let time=now;
+  const first=await collect({provider:rpc,watch,now:()=>time});
+  rpc.head+=1200;
+  time+=2400000;
+  const recovered=await collect({provider:rpc,watch,previous:first,now:()=>time});
+  assert.equal(recovered.coverage.gap,true);
+  assert.equal(recovered.coverage.from,recovered.coverage.through-999);
 });
 
 test('incomplete or noncanonical confirmations do not create a thread; restarts recheck receipts and reorgs reset lights',async () => {

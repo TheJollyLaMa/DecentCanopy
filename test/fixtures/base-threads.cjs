@@ -14,6 +14,11 @@ function fixture(now = Date.now()) {
     hash:n => eth.id(`fixture block ${n}/${rpc.fork.get(n) || 0}`),
     getLogs:async query => {
       queries.push(query);
+      if (rpc.maxLogRange && query.toBlock-query.fromBlock+1>rpc.maxLogRange) {
+        const error = new Error('eth_getLogs block range exceeds provider limit');
+        error.code = -32005;
+        throw error;
+      }
       const found = logs.filter(l => l.blockNumber>=query.fromBlock && l.blockNumber<=query.toBlock && l.address===query.address &&
         query.topics.every((t,i)=>t===null || (Array.isArray(t) ? t.includes(l.topics[i]) : t===l.topics[i])));
       return rpc.duplicates ? found.concat(found) : found;
