@@ -226,6 +226,10 @@ var GTPData = (function () {
       var rawAssociations = data[1];
       var rawActivity = data[2];
       _adapterMetrics = data[3] || _adapterMetrics;
+      if (window.DecentENS?.loadPublication) {
+        try { await window.DecentENS.loadPublication(); }
+        catch (error) { console.warn('[Canopy ENS] Publication snapshot unavailable; retaining existing project data.', error); }
+      }
 
       if (!Array.isArray(rawProjects)) throw new Error('[GTPData] adapter.getProjects() must return an array');
       if (!Array.isArray(rawAssociations)) throw new Error('[GTPData] adapter.getAssociations() must return an array');

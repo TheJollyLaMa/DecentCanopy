@@ -23,6 +23,7 @@
       <p class="details-muted">Planning notes below are dated source reviews, not live status. Public GitHub observations and current backlog links are shown separately in this panel; merged source does not establish deployment or financial readiness.</p>
       ${node.repoUrl ? `<p><a href="${e(node.repoUrl)}" target="_blank" rel="noopener noreferrer">Public source repository ↗</a></p>` : '<p>No public repository identity has been confirmed for this project. No source, activity or completion is invented.</p>'}
       <p class="details-desc">${e(node.description)}</p>
+      ${node.kind !== 'repository' ? root.DecentENS?.publishedSection(node, e) || '' : ''}
       ${d.repositoryProjects?.length > 1 ? `<section class="details-group"><h3>Separate project contexts (${d.repositoryProjects.length})</h3>${d.repositoryProjects.map(project => `<article><h4>${e(project.name)} · reviewed ${e(project.reviewedAt)}</h4><p>${e(project.currentState)}</p><p>Next: ${e(project.nextAction)}</p><button type="button" class="related-entity" data-related-node="agency-project:${e(project.id)}">Open this project context</button></article>`).join('')}</section>` : ''}
       ${d.updates?.length ? `<section class="agency-updates" aria-label="Reviewed project updates">${d.updates.map(update => `<article class="agency-update">
         <span class="agency-state" data-state="${e(update.state)}">${update.state === 'merged' ? 'MERGED SOURCE' : update.state === 'in-flight' ? 'OPEN PR / NOT MERGED' : 'PLANNED / NOT DELIVERED'}</span>

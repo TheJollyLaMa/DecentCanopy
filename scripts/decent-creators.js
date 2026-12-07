@@ -678,6 +678,7 @@
     });
     const firstCard = planned[0]?.officeProject.role === 'umbrella' ? plannedCards.shift() : '';
     const gallery = `<div class="creator-portfolio">
+      ${office ? window.DecentENS?.treeSection(lastGraph, e) || '' : ''}
       ${office ? `<section class="details-group" aria-labelledby="creator-office-title"><h3 id="creator-office-title">Planning Office</h3>
         <a class="creator-office-tile" href="${window.CanopyPlanningOffice.OFFICE}" target="_blank" rel="noopener noreferrer"><video muted playsinline preload="none" src="assets/creator-canopy/office-flight.mp4" poster="assets/creator-canopy/office-flight.webp" aria-hidden="true"></video><strong>Open the full interactive Planning Office ↗</strong></a></section>` : ''}
       <section class="details-group" aria-labelledby="creator-projects-title"><h3 id="creator-projects-title">Projects</h3>

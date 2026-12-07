@@ -84,6 +84,12 @@ export function canopyEntries(files, add) {
     add(cidOf(deployment.siteCid), { ...base, kind: 'project-site' });
     for (const { cid, key } of cidsIn(deployment.records || {})) add(cid, { ...base, kind: assetKind(key) });
   }
+  for (const [name, profile] of Object.entries(files.ensPublication?.profiles || {})) {
+    const records = profile.records, project = repoOf(records['com.github']);
+    const base = { title: name, app: appOf(project) || 'decentagency', project, source };
+    add(cidOf(records.contenthash), { ...base, kind: 'project-site' });
+    for (const key of ['avatar', 'header']) add(cidOf(records[key]), { ...base, kind: assetKind(key) });
+  }
   for (const entry of files.creators?.creators || []) {
     const record = entry.record || {}, base = { ...canopy, project: '', title: record.name };
     add(cidOf(entry.cid), { ...base, kind: 'creator-profile' });
@@ -257,9 +263,9 @@ const comparable = manifest => JSON.stringify({ ...manifest, generatedAt: null,
 export async function main({ fetchImpl = fetch } = {}) {
   let previous = null;
   try { previous = validateManifest(await read(OUTPUT)); } catch { /* first build or unreadable snapshot */ }
-  const [site, backup, agencyPins, ensDeployments, creators, supporterDnfts, repositoryActivity] = await Promise.all([
+  const [site, backup, agencyPins, ensDeployments, creators, supporterDnfts, repositoryActivity, ensPublication] = await Promise.all([
     'ipfs-site.json', 'data/ipfs-backup.json', 'data/agency-pins.json', 'data/ens-project-deployments.json',
-    'data/decent-creators.json', 'data/supporter-dnfts.json', 'data/repository-activity.json'].map(optional));
+    'data/decent-creators.json', 'data/supporter-dnfts.json', 'data/repository-activity.json', 'data/ens-publication.json'].map(optional));
   const branchRegistry = await read(BRANCHES), branches = validateBranches(branchRegistry);
   const attemptedAt = new Date().toISOString(), sources = {}, programs = {};
   for (const branch of branches.filter(item => item.id !== 'decentcanopy' && item.program === 'live' && item.manifestUrl)) {
@@ -296,7 +302,7 @@ export async function main({ fetchImpl = fetch } = {}) {
     sources['dnft-registry'] = { status: 'stale', attemptedAt, tokens: registry.tokens.length, error: error.message.slice(0, 200) };
   }
   sources.decentcanopy = { status: 'ok', attemptedAt };
-  const manifest = buildManifest({ files: { site, backup, agencyPins, ensDeployments, creators, supporterDnfts, repositoryActivity },
+  const manifest = buildManifest({ files: { site, backup, agencyPins, ensDeployments, creators, supporterDnfts, repositoryActivity, ensPublication },
     registry, branches: branchRegistry, programs, sources });
   if (previous && comparable(previous) === comparable(manifest)) {
     console.log(`Canopy pin manifest unchanged (${manifest.entryCount} entries)`);

@@ -1,0 +1,16 @@
+Display previews of the user-approved ENS publication verified at Ethereum
+mainnet block 26575293 on 2026-12-07 UTC. These WebP previews do not replace the
+original IPFS artwork, signed creator records or Supporter NFT metadata.
+
+data/ens-publication.json records each original URI, original-byte SHA-256,
+preview-byte SHA-256 and the publication transaction hashes. The original
+approved artwork folder is:
+ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i
+
+DecentHead, DecentMarket and the Calendar avatar retain the earlier approved
+IPFS originals recorded in that file. Previews use cwebp quality 84, 320px wide
+avatars and 960px wide banners.
+
+TheJollyLaMa's separate avatar/banner cache was read from the existing ENS
+profile via euc.li on the recorded observation date. It is not part of the
+Agency transaction batch and does not change that creator's signed profile.

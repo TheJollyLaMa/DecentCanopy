@@ -5,6 +5,7 @@
     [CANOPY]: 'decentcanopy.decentagency.eth',
     'decent-project:0x807061df657a7697c04045da7d16d941861caabc:bb15e18e-41de-4f79-9479-9ebcc3e5e467': 'thegreenteaparty.thejollylama.eth',
     'decent-project:0x807061df657a7697c04045da7d16d941861caabc:cd695985-650e-472e-8f3b-64cbb9a7f682': 'decentbusking.decentagency.eth',
+    'decent-project:0x807061df657a7697c04045da7d16d941861caabc:b5053fb2-dfa8-4716-a53f-d7c8376daf6b': 'bignuten.decentagency.eth',
   };
   const GREEN_TEA = 'thegreenteaparty.thejollylama.eth';
   const FAMILY = [
@@ -18,6 +19,80 @@
   const WEEK = 7 * 24 * 60 * 60 * 1000;
   const cache = new Map(), pending = new Map();
   const artCache = new Map(), artPending = new Map();
+  let publication = typeof module !== 'undefined' && module.exports ? require('../data/ens-publication.json') : null;
+  let publicationRequest;
+  function validatePublication(value) {
+    if (value?.format !== 'decentcanopy-ens-publication' || value.version !== 1 || value.chainId !== 1 ||
+        !Number.isSafeInteger(value.verifiedBlock) || !Number.isFinite(Date.parse(value.verifiedAt)) ||
+        !value.profiles || !Array.isArray(value.projects)) throw new Error('Invalid ENS publication snapshot.');
+    for (const [name, profile] of Object.entries(value.profiles)) {
+      if (!validName(name) || !profile.records || !profile.artwork) throw new Error('Invalid published ENS profile.');
+      for (const art of Object.values(profile.artwork)) {
+        if (!/^assets\/ens-projects\/[a-z0-9-]+\.webp$/.test(art.local) || !/^[a-f0-9]{64}$/.test(art.previewSha256))
+          throw new Error('Invalid ENS artwork preview.');
+      }
+    }
+    const names = new Set();
+    for (const project of value.projects) {
+      if (!/^[a-z0-9-]+$/.test(project.id) || !Array.isArray(project.names) || !project.names.length)
+        throw new Error('Invalid ENS project association.');
+      for (const name of project.names) {
+        if (!Object.hasOwn(value.profiles, name) || names.has(name)) throw new Error('Ambiguous ENS project association.');
+        names.add(name);
+      }
+    }
+    return value;
+  }
+  async function loadPublication(fetchImpl = fetch) {
+    if (publication) return publication;
+    publicationRequest ||= (async () => {
+      const response = await fetchImpl('data/ens-publication.json', { signal: AbortSignal.timeout(15000) });
+      if (!response.ok) throw new Error(`ENS publication snapshot unavailable (${response.status}).`);
+      publication = validatePublication(await response.json());
+      return publication;
+    })().catch(error => { publicationRequest = null; throw error; });
+    return publicationRequest;
+  }
+  const publishedProject = id => id === 'decent-agency' && publication
+    ? { id, names: [publication.parent] } : publication?.projects.find(project => project.id === id);
+  const publishedProfile = name => publication?.profiles[name];
+  function publishedSection(node, escape, graph = { projects: [] }) {
+    const entry = publishedProject(node.officeProject?.id || node.agencyDetails?.id);
+    if (!entry) return '';
+    const primary = entry.names[0], profile = publishedProfile(primary), r = profile.records;
+    const link = (url, label) => `<a href="${escape(url)}" target="_blank" rel="noopener noreferrer">${escape(label)} ↗</a>`;
+    const https = (url, label) => { try { return link(records.publicArtwork(url), label); } catch { return ''; } };
+    const rows = [];
+    if (r.description) rows.push(`<p>${escape(r.description)}</p>`);
+    if (r.url) rows.push(https(r.url, 'Website · GitHub Pages'));
+    if (r['com.github']) rows.push(https(`https://github.com/${r['com.github']}`, 'Repository'));
+    if (r.contenthash) {
+      rows.push(link(`https://${primary}.limo/`, 'ENS / IPFS website'));
+      rows.push(`<p>Published contenthash <code>${escape(r.contenthash)}</code></p>`);
+    }
+    if (r.supporter) rows.push(`<p>Supporter on Base <code>${escape(r.supporter)}</code></p>`);
+    if (r['addr(Base)']) rows.push(`<p>Base address ${link(`https://basescan.org/address/${r['addr(Base)']}`, r['addr(Base)'])}</p>`);
+    return `<section class="ens-publication"><h4>Published ENS identity</h4>
+      <p>${entry.names.map(name => link(`https://explorer.ens.domains/${name}`, name)).join(' ')}</p>
+      <small>Verified ${escape(publication.verifiedAt.slice(0,10))} · Ethereum block ${publication.verifiedBlock}. Dated readback, not a live synchronization.</small>
+      ${rows.join('')}<p>${link(`https://explorer.ens.domains/${primary}/records`, 'Manage records in ENS Explorer')} ·
+      ${link('https://explorer.ens.domains/decentagency.eth/subnames', 'Browse the ENS tree')}</p>
+      <small>ENS address records route payments; they do not change the creator signature or mint authority.</small>
+      ${family(primary, graph, escape)}</section>`;
+  }
+  function treeSection(graph, escape) {
+    if (!publication) return '<p role="status">Published ENS tree snapshot unavailable.</p>';
+    const nodes = new Map((graph.projects || []).filter(node => node.officeProject).map(node => [node.officeProject.id, node]));
+    return `<details class="creator-ens-tree"><summary>ENS project family · ${publication.projects.reduce((n,p) => n + p.names.length, 0)} published subnames</summary>
+      <p><a href="https://explorer.ens.domains/decentagency.eth/subnames" target="_blank" rel="noopener noreferrer">Browse all subnames in ENS Explorer ↗</a></p>
+      <small>Published readback ${escape(publication.verifiedAt.slice(0,10))}. Namespace associations, not signed creator ownership.</small>
+      <div class="creator-ens-grid">${publication.projects.flatMap(project => project.names.map(name => {
+        const avatar = publishedProfile(name)?.artwork.avatar?.local, node = nodes.get(project.id);
+        return `<div>${avatar ? `<img src="${escape(avatar)}" alt="" loading="lazy">` : ''}
+          <a href="https://explorer.ens.domains/${escape(name)}" target="_blank" rel="noopener noreferrer">${escape(name.split('.')[0])} ↗</a>
+          ${node ? `<button type="button" class="toolbar-btn" data-creator-view="${escape(node.id)}">Project</button>` : ''}</div>`;
+      })).join('')}</div></details>`;
+  }
   function nameFor(wallet, project, node) {
     if (project.ens && NAME.test(project.ens)) return project.ens;
     const publishedName = PUBLISHED_NAMES[`decent-project:${wallet}:${project.key}`];
@@ -56,10 +131,11 @@
   function namedProjects(graph) {
     const nodes = new Map();
     for (const node of graph.projects || []) {
-      if (!node.creatorProjectKey || !node.creatorRecord) continue;
-      const project = node.creatorRecord.projects.find(p => p.key === node.creatorProjectKey);
-      const name = nameFor(node.creatorRecord.wallet, project, node);
-      if (name) nodes.set(name, nodes.has(name) ? null : node);
+      if (node.kind === 'repository') continue;
+      const project = node.creatorRecord?.projects?.find(p => p.key === node.creatorProjectKey);
+      const name = project ? nameFor(node.creatorRecord.wallet, project, node) : validName(node.officeProject?.ens || node.agencyDetails?.ens);
+      for (const ens of new Set([name, ...(node.officeProject?.ensNames || [])].filter(validName)))
+        nodes.set(ens, nodes.has(ens) ? null : node);
     }
     return nodes;
   }
@@ -77,7 +153,7 @@
       const node = nodes.get(ens);
       return node
         ? `<button type="button" class="toolbar-btn" data-creator-view="${escape(node.id)}">${escape(label)}</button>`
-        : `<a href="https://app.ens.domains/${escape(ens)}" target="_blank" rel="noopener noreferrer">${escape(label)} ↗</a>`;
+        : `<a href="https://explorer.ens.domains/${escape(ens)}" target="_blank" rel="noopener noreferrer">${escape(label)} ↗</a>`;
     };
     return `<div class="project-ens-family"><h4>ENS project family</h4>
       ${parentNode || isGreenTeaChild ? `<p>Under ${entry(parent, parentNode?.name || 'The Green Tea Party')}</p>` : ''}
@@ -259,8 +335,8 @@
         await navigator.clipboard.writeText(uri);
         message.textContent = 'Copied. Paste into Website / Contenthash in ENS Manager and approve with the ENS owner wallet. This button does not update ENS.';
         const link = document.createElement('a');
-        link.href = `https://app.ens.domains/${value.name}?tab=records`;
-        link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = 'Open ENS Manager ↗';
+        link.href = `https://explorer.ens.domains/${value.name}/records`;
+        link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = 'Open ENS Explorer ↗';
         link.setAttribute('data-ens-manager', '');
         container.querySelector('[data-ens-manager]')?.remove();
         container.appendChild(link);
@@ -296,8 +372,8 @@
       if (section.isConnected) {
         notice(section, `ENS profile unavailable: ${error.message}. Saved project artwork is unchanged.`, true);
         const link = document.createElement('a');
-        link.href = `https://app.ens.domains/${section.dataset.projectEns}?tab=records`;
-        link.textContent = 'View records in ENS Manager ↗'; link.target = '_blank'; link.rel = 'noopener noreferrer';
+        link.href = `https://explorer.ens.domains/${section.dataset.projectEns}/records`;
+        link.textContent = 'View records in ENS Explorer ↗'; link.target = '_blank'; link.rel = 'noopener noreferrer';
         section.querySelector('[data-ens-controls]').appendChild(link);
       }
     }
@@ -309,7 +385,8 @@
       hydrate(section);
     });
   }
-  const api = { validName, nameFor, imageUrl, contentUri, due, reviewDue, section, readProfile, readArtwork, artworkProfile, latestCanopy, decodeIpfsContenthash, decorateGraph, mount };
+  const api = { validName, nameFor, imageUrl, contentUri, due, reviewDue, section, readProfile, readArtwork, artworkProfile, latestCanopy, decodeIpfsContenthash, decorateGraph, mount,
+    loadPublication, validatePublication, publishedProject, publishedProfile, publishedSection, treeSection, get publication() { return publication; } };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.DecentENS = api;
 }(typeof globalThis !== 'undefined' ? globalThis : this));

@@ -10,6 +10,7 @@ const publications = new Map(Object.entries({
   '0e78af11-6bb7-4907-aeb4-23f6ce3ed0e6': 'decent-canopy', 'cd695985-650e-472e-8f3b-64cbb9a7f682': 'decent-busking',
   'bb15e18e-41de-4f79-9479-9ebcc3e5e467': 'green-tea-party', 'b5053fb2-dfa8-4716-a53f-d7c8376daf6b': 'big-nuten',
   '28377fac-88b3-46a0-8d04-5939caf3868e': 'artfi', 'd7b0625b-6c51-4e32-acfc-9fb8491e1b01': 'green-tea-hut',
+  '606f2aed-eb5b-40bb-841f-1abadca8f811': 'qart-code',
 }));
 const emblemCatalog = new Map(Object.entries({
   'thejollylama/decenthead': 'head', 'thejollylama/decentmarket': 'market', 'a-decent-agency/decentjukebox': 'decent-jukebox',
@@ -28,8 +29,17 @@ const ghURL = repo => repo ? `https://github.com/${repo}` : '';
 const latest = dates => dates.filter(validDate).sort((a,b) => Date.parse(b) - Date.parse(a))[0] || null;
 const compareDates = (a,b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt);
 
-export function catalog(agency, { snapshot, mode }) {
+export function catalog(agency, { snapshot, mode }, publication) {
   const entries = new Map(agency.projects.map(p => [p.id, { ...p, repo: repository(p.repo), curated: true }]));
+  for (const project of publication?.projects || []) {
+    const primary = publication.profiles[project.names[0]];
+    const existing = entries.get(project.id);
+    entries.set(project.id, { ...existing, id: project.id, name: existing?.name || project.name,
+      ens: project.names[0], ensNames: project.names, website: primary.records.url || '',
+      repo: existing?.repo || repository(primary.records['com.github'] || ''),
+      purpose: existing?.purpose || primary.records.description || 'Published ENS identity; other project metadata is not yet declared.',
+      ensPublication: primary });
+  }
   for (const emblem of canopySupporters) {
     const id = emblemCatalog.get(emblem.project);
     if (!id) continue;
@@ -72,7 +82,8 @@ export function catalog(agency, { snapshot, mode }) {
       (p.portfolio ? 'A portfolio entry in the public Office export.' : 'Listed in the Agency planning catalog.');
     return { id: p.id, name: p.id === 'decent-agency' ? 'A Decent Agency' : p.name,
       summary, repoURL, url, ens: p.ens || (p.id === 'dmtv' && p.emblem ? 'dmtv.decentagency.eth' : ''),
-      sourceURL: p.portfolio ? SOURCES.board : site ? site : p.curated ? AGENCY_MAP : repoURL,
+      ensNames: p.ensNames || [], website: p.website || '', ensPublication: p.ensPublication,
+      sourceURL: p.portfolio ? SOURCES.board : site ? site : p.curated ? AGENCY_MAP : p.ensPublication ? `https://explorer.ens.domains/${p.ens}` : repoURL,
       updatedAt: latest([p.reviewedAt || (p.curated && agency.reviewedAt), p.portfolio?.updatedAt, ...Array.from(tasks.values(), t => t.updatedAt)])
         || (p.emblem ? '2026-12-05T18:24:56.879Z' : null),
       tasks: [...tasks.values()].sort(compareDates), status: p.portfolio?.status || (external ? 'Planning reference' : 'Project inventory'),
@@ -86,8 +97,8 @@ export function catalog(agency, { snapshot, mode }) {
   });
 }
 
-export function officeOverlay(graph, agency, feed) {
-  const rows = catalog(agency, feed), byId = new Map(rows.map(p => [p.id, p]));
+export function officeOverlay(graph, agency, feed, publication) {
+  const rows = catalog(agency, feed, publication), byId = new Map(rows.map(p => [p.id, p]));
   const reserved = new Set(graph.projects.filter(n => n.kind === 'project' && n.creatorRecord?.wallet === JOLLY &&
     n.id === `decent-project:${JOLLY}:${n.creatorProjectKey}`).map(n => publications.get(n.creatorProjectKey)).filter(Boolean));
   const merged = new Map(), projects = graph.projects.map(n => {
@@ -136,7 +147,7 @@ if (typeof window !== 'undefined') {
     emblemFor, signedCatalogId,
     async overlay(graph) {
       const [agency, feed] = await Promise.all([getJSON('data/agency-map.json'), read()]);
-      return officeOverlay(graph, agency, feed);
+      return officeOverlay(graph, agency, feed, window.DecentENS?.publication);
     },
   };
   document.addEventListener('click', e => {
