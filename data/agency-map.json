@@ -163,8 +163,10 @@
     },
     {
       "id": "decent-canopy",
-      "reviewedAt": "2026-11-05",
+      "reviewedAt": "2026-12-07",
       "updates": [
+        {"state": "merged", "label": "Public GitHub linking, source adapter and onboarding accepted", "detail": "The December 7 closeout verified public-only GitHub browsing, the provider-neutral schema, qualified Busking fund/payroll views and participation/integration documentation. Issues #11, #14, #16 and #17 are completed. Source-reported payroll is not independent receipt verification; unavailable balances and unresolved weekly reconciliation remain withheld.", "evidence": [{"label": "Public GitHub connector closeout", "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/11"}, {"label": "Reference adapter closeout", "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/14"}, {"label": "Schema and integration guide", "url": "https://github.com/TheJollyLaMa/DecentCanopy/blob/9fa42973c28148e60e310f41e85880b3940b9a5d/wiki/Public-Sources.md"}]},
+        {"state": "merged", "label": "Campaign pinners and published ENS project family", "detail": "The community pinner rollout in #79 is complete under the approved campaign model: #89 retired the old $0.10 weekly pool. PR #100 publishes dated ENS artwork and records for 38 subnames and 13 Supporter identities. These readbacks are not live synchronization, permission to mint, or independent proof of holdings.", "evidence": [{"label": "Pinner rollout closeout and scope change", "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/79"}, {"label": "ENS identity and creator-panel refresh", "url": "https://github.com/TheJollyLaMa/DecentCanopy/pull/100"}]},
         {"state": "merged", "label": "v0.1.0 Supporter token 79 / listing 9 verified", "detail": "1,000 editions minted and stocked at 10 USDC on Base. Shared Head verification at block 53547424 checked the exact frozen metadata, mint quantity, 12 confirmations, active listing and escrow stock; 1,000 were available then, not a live promise. Agency ENS alias serves dated public build 3527348; existing decentcanopy.eth is unchanged. Post-mint Pages support links do not automatically repoint either ENS snapshot.", "evidence": [{"label": "Published v0.1.0 preview", "url": "https://github.com/TheJollyLaMa/DecentCanopy/releases/tag/v0.1.0"}, {"label": "Verified Canopy mint and listing evidence", "url": "https://github.com/TheJollyLaMa/DecentCanopy/releases/download/v0.1.0/supporter-minted.json"}, {"label": "Support Canopy via listing 9", "url": "https://thejollylama.github.io/DecentHead/supporter/buy.html?chainId=8453&escrow=0x31b07b83e99A9bdF379bf40225b8A80d3804C89d&listingId=9&priceUSDC=10000000"}, {"label": "Verified ENS site, artwork and transaction evidence", "url": "https://github.com/TheJollyLaMa/DecentCanopy/blob/main/data/ens-project-deployments.json"}]}
       ],
       "name": "DecentCanopy",
@@ -172,16 +174,20 @@
       "focus": "now",
       "repo": "TheJollyLaMa/DecentCanopy",
       "purpose": "Make projects, repositories, creators, funding relationships, and useful next steps understandable.",
-      "currentState": "The Agency map and self-declared public GitHub repository linking shipped in PR #23. A real signed repository-bearing creator record was published. PR #26 added public-only IPFS provider controls and exact-byte recovery; PR #27 added mocked creator lifecycle regression coverage (158 tests). Canopy v0.1.0 Supporter token 79 is minted and escrowed in listing 9 at 10 USDC; public mint/stock evidence is independently verified. Public repository activity and latest releases have a separate scheduled snapshot; capabilities remain curated. GitHub account verification and generic fund adapters remain open.",
-      "nextAction": "Use external DecentHead listing 9 checkout to recheck live stock and price. Support purchases do not certify roadmap completion or return. The Agency ENS alias is a dated pre-mint public snapshot; repoint only after reviewing a new public build. Continue the non-maintainer creator and fund journey under #17/#14 separately.",
-      "reviewNote": "Public IPFS and creator regression delivery reconciled 2026-10-22. Mocked signatures/relay receipts are not real visitor acceptance; personal provider writes remain operator-dependent.",
+      "currentState": "Public-only GitHub OAuth browsing and signed repository links are delivered, with no durable wallet/GitHub ownership proof or private-repository access. The provider-neutral schema, qualified Busking fund/payroll adapter and onboarding guides passed their bounded acceptance review; #11/#14/#16/#17 are completed. Creator trees and native Supporter cards shipped in #95; the community pinner rollout uses campaign rewards rather than the retired legacy weekly pool. PR #100 refreshes project and creator ENS artwork from a dated published readback. Supporter token 79 remains the recorded Canopy edition; its original mint/listing observation below is historical, not current stock.",
+      "nextAction": "Continue the broader non-maintainer forms and evidence-graph work in #12/#13, independent receipt verification and weekly reconciliation. Use the current Supporter buyer to recheck active listing, price and stock. ENS snapshots require separately reviewed and signed contenthash updates; Pages and live worker services remain independent.",
+      "reviewNote": "December 7 closeout uses public merged source, targeted tests and issue evidence. No private local repository state is published, and source or namespace observations do not establish complete visitor acceptance or ownership.",
       "offers": [
         {
           "id": "public-discovery",
           "label": "Signed public project/repository discovery",
           "state": "code-observed",
-          "detail": "Canonical creator records and a separate curated graph connect projects to repositories with explicit self-report boundaries. No GitHub identity verification or automatic repository enrollment.",
+          "detail": "Canonical signed creator records connect projects and public repositories with self-report boundaries. Optional public-only GitHub OAuth browsing does not publish a durable wallet/GitHub ownership proof or request repository write permissions.",
           "evidence": [
+            {
+              "label": "Public-only OAuth and repository chooser",
+              "url": "https://github.com/TheJollyLaMa/DecentCanopy/pull/35"
+            },
             {
               "label": "Shipped creator-record implementation",
               "url": "https://github.com/TheJollyLaMa/DecentCanopy/blob/58623bdfd7eaadbf3714a8a1b5c40aa44b4b7088/scripts/creator-records.js"
@@ -207,34 +213,50 @@
               "url": "https://github.com/TheJollyLaMa/DecentCanopy/blob/58623bdfd7eaadbf3714a8a1b5c40aa44b4b7088/scripts/data-adapter/agency-adapter.js"
             }
           ]
+        },
+        {
+          "id": "public-source-schema",
+          "label": "Provider-neutral public evidence adapter and onboarding",
+          "state": "code-observed",
+          "detail": "Versioned six-kind records, exact asset units, distinct provenance and stale/partial/unavailable states. Busking is the first bounded reference adapter; executable non-Busking examples and participation guides support reuse without copying creator authority.",
+          "evidence": [
+            {
+              "label": "Pinned schema, adapter guide and examples",
+              "url": "https://github.com/TheJollyLaMa/DecentCanopy/blob/9fa42973c28148e60e310f41e85880b3940b9a5d/wiki/Public-Sources.md"
+            },
+            {
+              "label": "Onboarding documentation closeout",
+              "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/16"
+            }
+          ]
         }
       ],
       "needs": [
         {
           "id": "public-fund-evidence",
-          "label": "Validated external fund and payout evidence",
+          "label": "Independent receipts and reconciled weekly evidence",
           "state": "issue-reported",
-          "detail": "Exercise a provider-neutral schema with real external data; distinguish exact units, unavailable history, source verification, and incomplete indexing.",
+          "detail": "The bounded schema/reference adapter is delivered. Stronger independent receipt verification and reconciled weekly amounts remain separate from upstream source-reported payroll and withheld balances.",
           "evidence": [
             {
-              "label": "Busking adapter requirements #14",
+              "label": "Completed adapter and explicit verification limits #14",
               "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/14"
             },
             {
-              "label": "Shared schema #17",
-              "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/17"
+              "label": "Remaining evidence-graph acceptance #13",
+              "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/13"
             }
           ]
         },
         {
           "id": "integration-onboarding",
-          "label": "Reusable integration and provenance guidance",
+          "label": "Non-maintainer form and integration acceptance",
           "state": "issue-reported",
-          "detail": "A repeatable onboarding path for other projects must explain participation, public-data boundaries, and evidence interpretation.",
+          "detail": "Onboarding and provenance guides are delivered under #16. Broader shared project/fund/evidence forms and real independent-creator acceptance remain under #12; documentation alone does not complete that journey.",
           "evidence": [
             {
-              "label": "Integration onboarding #16",
-              "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/16"
+              "label": "Remaining creator/steward forms #12",
+              "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/12"
             }
           ]
         },
@@ -301,6 +323,7 @@
       "id": "decent-busking",
       "reviewedAt": "2026-11-03",
       "updates": [
+        {"state": "merged", "label": "Checkpoint mirror phase 1 completed", "detail": "The December 7 closeout of #497 confirms the stable auto-starting operator mirror and merged community-pinner design with owner decisions. Later multi-mirror fan-out and K-of-N required-save policy remain future phases, not delivered by this closure.", "evidence": [{"label": "Phase-1 closeout", "url": "https://github.com/TheJollyLaMa/DecentBusking/issues/497"}, {"label": "Merged pinner design", "url": "https://github.com/TheJollyLaMa/DecentBusking/pull/498"}]},
         {"state": "merged", "label": "Runtime and payroll clarity", "detail": "PRs #307/#308 fix expired advertising impressions and name payroll recipients; source changes are not new payment receipts.", "evidence": [{"label": "Scheduler fix", "url": "https://github.com/TheJollyLaMa/DecentBusking/pull/307"}, {"label": "Recipient names", "url": "https://github.com/TheJollyLaMa/DecentBusking/pull/308"}]},
         {"state": "in-flight", "label": "Promotions and checkout explanations", "detail": "PRs #302/#306 remain open. No campaign activation is inferred.", "evidence": [{"label": "Promotions PR", "url": "https://github.com/TheJollyLaMa/DecentBusking/pull/302"}, {"label": "Checkout explanation PR", "url": "https://github.com/TheJollyLaMa/DecentBusking/pull/306"}]},
         {"state": "planned", "label": "Operating costs and voting boundaries", "detail": "RPC invoice/workload reconciliation and walletless comments versus verified prize votes remain open.", "evidence": [{"label": "RPC cost investigation", "url": "https://github.com/TheJollyLaMa/DecentBusking/issues/305"}, {"label": "Comments and votes", "url": "https://github.com/TheJollyLaMa/DecentBusking/issues/304"}]}
