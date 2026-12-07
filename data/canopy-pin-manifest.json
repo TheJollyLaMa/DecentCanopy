@@ -2,23 +2,23 @@
   "schema": "decentcanopy/pin-manifest/v1",
   "schemaVersion": 1,
   "chainId": 8453,
-  "generatedAt": "2026-12-07T12:45:36.578Z",
+  "generatedAt": "2026-12-07T18:44:31.892Z",
   "entryCount": 184,
   "sources": {
     "decentbusking": {
       "status": "ok",
-      "attemptedAt": "2026-12-07T12:45:25.553Z",
+      "attemptedAt": "2026-12-07T18:44:23.897Z",
       "entries": 342
     },
     "dnft-registry": {
       "status": "ok",
-      "attemptedAt": "2026-12-07T12:45:25.553Z",
+      "attemptedAt": "2026-12-07T18:44:23.897Z",
       "tokens": 83,
       "unresolved": 0
     },
     "decentcanopy": {
       "status": "ok",
-      "attemptedAt": "2026-12-07T12:45:25.553Z"
+      "attemptedAt": "2026-12-07T18:44:23.897Z"
     }
   },
   "apps": {
@@ -3537,24 +3537,6 @@
       ]
     },
     {
-      "cid": "bafybeic6l374de7dscvkmb2mchz2idduavynl74gt6xfg5bxxqtuptfyru",
-      "kinds": [
-        "canopy-database"
-      ],
-      "titles": [
-        "DecentCanopy data backup"
-      ],
-      "apps": [
-        "decentcanopy"
-      ],
-      "projects": [
-        "thejollylama/decentcanopy"
-      ],
-      "sources": [
-        "decentcanopy"
-      ]
-    },
-    {
       "cid": "bafybeicggyf5c4stxhqs5ahyujge6im4jn2mg2oqxsnxvutqjne67vzwby",
       "kinds": [
         "dnft-image",
@@ -3905,6 +3887,24 @@
       ]
     },
     {
+      "cid": "bafybeifizphts6itqoxbffildktys2z4zzcnboqz2c3g4yzmgcboivuvgy",
+      "kinds": [
+        "site"
+      ],
+      "titles": [
+        "DecentCanopy site"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [
+        "thejollylama/decentcanopy"
+      ],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
       "cid": "bafybeifj3o26zsw6lidchygkr4ygybobfcpe5ydl5om23wx3o5ymnhm6wy",
       "kinds": [
         "project-site"
@@ -4082,12 +4082,12 @@
       ]
     },
     {
-      "cid": "bafybeigsc6m445myt77k6tt4ptlnjmbqm2f35qnrizp4rb2nc2ekpk3hve",
+      "cid": "bafybeigs5hsgm4mc6gjllofjkahf3uznaicjdkf6l5umq4scmoidhqi2tq",
       "kinds": [
-        "site"
+        "canopy-database"
       ],
       "titles": [
-        "DecentCanopy site"
+        "DecentCanopy data backup"
       ],
       "apps": [
         "decentcanopy"
