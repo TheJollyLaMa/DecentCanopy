@@ -48,9 +48,10 @@ test('Head and Market cards render the completed proof and explicit open boundar
   assert.ok(project('head').offers.some(item => item.id === 'supporter-release-announcer'));
   assert.ok(project('market').needs.some(item => item.id === 'decentmarket-creator-minting'));
   assert.ok(project('head').needs.some(item => item.id === 'multilingual-host-adapter'));
-  assert.match(project('decent-canopy').currentState, /PR #26.*PR #27/);
-  assert.match(project('decent-canopy').nextAction, /listing 9 checkout/);
-  assert.match(project('decent-canopy').currentState, /mint\/stock evidence is independently verified/);
+  for (const number of [26, 27]) assert.ok(project('decent-canopy').offers.some(offer =>
+    offer.evidence.some(source => source.url.endsWith(`/pull/${number}`))));
+  assert.match(project('decent-canopy').nextAction, /current Supporter buyer.*active listing/);
+  assert.match(project('decent-canopy').currentState, /historical, not current stock/);
   assert.match(project('artfi').currentState, /not a rename or migration/);
   for (const id of ['head', 'market']) assert.ok(project(id).evidence.some(item => item.url.includes('/supporter/buy.html?')));
 });
