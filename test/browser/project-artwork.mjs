@@ -152,32 +152,54 @@ try {
     const urls = await Promise.all(emblems.map(async n=>{const s=CanopyProjectArt.get(n);await s.ready;return s.avatar;}));
     const byId = async id=>{const s=CanopyProjectArt.get(GTPData.getProjectById(id));await s.ready;return [s.avatar,s.badge.label];};
     const {projectEmblem} = await import('./scripts/canopy-emblems.mjs');
-    const faces = await Promise.all(['75','74'].map(async tokenId=>{
+    await Promise.all(['75','74'].map(async tokenId=>{
       const n = emblems.find(n=>n.officeProject.edition.tokenId===tokenId), url = CanopyProjectArt.get(n).avatar;
       const emblem = projectEmblem(n.officeProject.edition), tree = document.querySelector(`.grove-mark[title="Review ${emblem.name} Supporter on Base"] img`);
-      if (url!==emblem.icon || !tree?.src.endsWith(url)) throw Error('Tree, edition emblem and map must share the DBusker portrait.');
+      if (url!==emblem.icon || !tree?.src.endsWith(url)) throw Error('Tree, edition emblem and map must share the approved ENS portrait.');
       const img = new Image(); img.src=url; await img.decode();
-      const c=document.createElement('canvas'); c.width=img.naturalWidth;c.height=img.naturalHeight;
-      const g=c.getContext('2d');g.drawImage(img,0,0);
-      return g.getImageData(0,0,c.width,c.height);
     }));
-    let cornerChanges=0, outsideChanges=0;
-    if (faces[0].width!==faces[1].width || faces[0].height!==faces[1].height) throw Error('Radio should retain the DBusker face at its original resolution.');
-    for(let i=0;i<faces[0].data.length;i+=4) {
-      if(faces[0].data[i]===faces[1].data[i] && faces[0].data[i+1]===faces[1].data[i+1] && faces[0].data[i+2]===faces[1].data[i+2]) continue;
-      const x=i/4%faces[0].width,y=Math.floor(i/4/faces[0].width);
-      if(x>faces[0].width*.6 && y>faces[0].height*.6) cornerChanges++; else outsideChanges++;
-    }
     return {urls, agency:await byId('office-project:decent-agency'), bean:await byId('office-project:bean'),
-      router:await byId('office-project:decent-settlements-router'), subscription:await byId('office-project:subscriptions'),cornerChanges,outsideChanges};
+      router:await byId('office-project:decent-settlements-router'), subscription:await byId('office-project:subscriptions')};
   });
   assert.equal(seen.urls.length,13); assert.equal(new Set(seen.urls.filter(Boolean)).size,13);
-  assert.equal(seen.outsideChanges,0); assert.ok(seen.cornerChanges>0,'radio has its small signal badge, not a replacement face');
   assert.ok(seen.urls.every(u=>!u.includes('secret-pyramid')));
   assert.match(seen.agency[0],/secret-pyramid/); assert.equal(seen.bean[0],''); assert.match(seen.bean[1],/generated initials/);
-  assert.equal(seen.router[0],''); assert.match(seen.subscription[0],/project-art\/subscriptions.webp/);
+  assert.equal(seen.router[0],''); assert.match(seen.subscription[0],/ens-projects\/decentsubscriptions-avatar.webp/);
   await page.goto(entityURL(`decent-creator:${wallet}`),{waitUntil:'domcontentloaded'});
   await page.waitForFunction(([id,url])=>[...document.querySelectorAll('img[data-art-for]')].some(i=>i.dataset.artFor===id && !i.hidden && i.src===url && i.naturalWidth>0),[id,overrides[0]]);
+  await page.goto(entityURL('decent-creator:0x807061df657a7697c04045da7d16d941861caabc'),{waitUntil:'domcontentloaded'});
+  await page.locator('.creator-ens-tree summary').click();
+  assert.equal(await page.locator('.creator-ens-grid > div').count(),38);
+  assert.equal(await page.locator('.creator-ens-tree > p a').getAttribute('href'),'https://explorer.ens.domains/decentagency.eth/subnames');
+  const coverage = await page.evaluate(async () => {
+    const nodes=GTPData.getProjects(), result=[];
+    for (const project of DecentENS.publication.projects) {
+      const node=nodes.find(n=>n.officeProject?.id===project.id), state=CanopyProjectArt.get(node);
+      await state.ready;
+      result.push({id:project.id,avatar:state.avatar,banner:state.banner,
+        mintable:!!node.creatorCid,records:CanopyProjectPanel.render(node,{projects:nodes,associations:[]}).includes('Published ENS identity')});
+    }
+    return result;
+  });
+  assert.equal(coverage.length,31);
+  assert.ok(coverage.every(row=>row.avatar.startsWith('assets/ens-projects/') && row.banner.startsWith('assets/ens-projects/') && row.records));
+  assert.ok(coverage.filter(row=>['dreach','decent-wills','the-rabbit-hole'].includes(row.id)).every(row=>!row.mintable));
+  const editedWebsite = await page.evaluate(() => {
+    const node = structuredClone(GTPData.getProjects().find(n => n.creatorRecord && n.officeProject?.id === 'decent-canopy'));
+    node.creatorRecord.projects.find(p => p.key === node.creatorProjectKey).website = 'https://creator.example/new-site';
+    const panel = document.createElement('div');
+    panel.innerHTML = CanopyProjectPanel.render(node, {projects:[], associations:[]});
+    return panel.querySelector('[aria-label="Open project website"]').href;
+  });
+  assert.equal(editedWebsite, 'https://creator.example/new-site', 'dated ENS records must not override a new signed website');
+  await page.setViewportSize({width:320,height:740});
+  assert.ok(await panel.evaluate(p=>p.scrollWidth<=p.clientWidth+1),'creator ENS tree fits a 320px panel');
+  await page.locator('.creator-ens-grid [data-creator-view="office-project:dreach"]').click();
+  await panel.getByRole('heading',{name:'DReach',exact:true}).waitFor();
+  await panel.locator('[data-project-leaf=ens] summary').click();
+  assert.match(await panel.locator('.ens-publication').innerText(),/dreach\.decentagency\.eth/);
+  assert.doesNotMatch(await panel.locator('.ens-publication').innerText(),/ENS \/ IPFS website|Published contenthash/);
+  assert.ok(await panel.evaluate(p=>p.scrollWidth<=p.clientWidth+1),'project ENS records fit a 320px panel');
   assert.deepEqual(errors,[]);
-  console.log(`Project panel/canvas/gallery, 13 distinct emblems, ENS header aliases, focused sign/publish/reload, drafts, visitor and unsafe media: passed (${readers.length} external canonical readers checked).`);
+  console.log(`Project panel/canvas/gallery, 31 published identities, 38 subnames, 13 distinct emblems, 320px panels, ENS header aliases, focused sign/publish/reload, drafts, visitor and unsafe media: passed (${readers.length} external canonical readers checked).`);
 } finally { await browser.close(); }

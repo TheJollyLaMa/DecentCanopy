@@ -98,3 +98,18 @@ test('a Busking outage keeps the last split instead of moving its CIDs into Cano
   const legacy = { entries: [{ cid: cid('j'), sources: ['decentbusking', 'decentcanopy'], kinds: ['album'] }, { cid: cid('a'), sources: ['decentcanopy'] }] };
   assert.deepEqual(lastKnownProgram(legacy, 'decentbusking').entries.map(entry => entry.cid), [cid('j')]);
 });
+
+test('published ENS readbacks add current sites and art without dropping older pins or taking Busking rewards', () => {
+  const programs = { decentbusking: { entries: [{ cid: cid('j'), kinds: ['audio'] }] } };
+  const before = buildManifest({ files, registry: { tokens: [] }, branches, programs, sources: {} });
+  const ensPublication = { profiles: { 'test.decentagency.eth': { records: {
+    contenthash: `ipfs://${cid('q')}`, avatar: `ipfs://${cid('r')}/avatar.png`,
+    header: `ipfs://${cid('r')}/header.png`, 'com.github': 'TheJollyLaMa/DecentCanopy',
+  } } } };
+  const after = buildManifest({ files: { ...files, ensPublication }, registry: { tokens: [] }, branches, programs, sources: {} });
+  const byCid = new Map(after.entries.map(entry => [entry.cid, entry]));
+  for (const entry of before.entries) assert.ok(byCid.has(entry.cid), entry.cid);
+  assert.deepEqual(byCid.get(cid('r')).kinds, ['ens-avatar', 'ens-banner']);
+  assert.deepEqual(byCid.get(cid('q')).kinds, ['project-site']);
+  assert.deepEqual(after.branches.find(branch => branch.id === 'decentbusking'), before.branches.find(branch => branch.id === 'decentbusking'));
+});

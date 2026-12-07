@@ -59,7 +59,8 @@
     const connections = (graph.associations || []).filter(a => (a.source === node.id || a.target === node.id) && !['contract-link','creator-associated'].includes(a.type))
       .map(a => ({a, other:graph.projects?.find(n => n.id === (a.source === node.id ? a.target : a.source))}))
       .filter(x => x.other && !/^(?:artizen-|curated-)/.test(x.other.id));
-    const ens = p && root.DecentENS?.section(r.wallet, p, own, e, graph);
+    const publishedEns = root.DecentENS?.publishedSection(node, e, graph) || '';
+    const ens = publishedEns + (p ? root.DecentENS?.section(r.wallet, p, own, e, graph) || '' : '');
     const ensName = own && root.DecentENS?.nameFor(r.wallet,p);
     const reminder = ensName ? '<span class="project-review-badge" data-ens-review-badge hidden>Weekly check due</span>' : '';
     return `<article class="decent-project-panel">${title}${launch}

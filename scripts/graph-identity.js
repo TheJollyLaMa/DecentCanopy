@@ -29,8 +29,8 @@
     }
     async function resolve(node, info, state, locked) {
       if (node.kind === 'creator' && node.creatorCid && !node.creatorDraft && node.creatorRecord?.wallet && primaryName) {
-        try { state.name = await primaryName(node.creatorRecord.wallet); }
-        catch (error) { state.name = ''; warn('[Canopy identity] Primary ENS unavailable.', error); }
+        try { state.name = await primaryName(node.creatorRecord.wallet) || info.name; }
+        catch (error) { state.name = info.name; warn('[Canopy identity] Primary ENS unavailable.', error); }
       }
       const names = node.kind === 'creator' ? [state.name] : info.names || [];
       for (const name of names) {
@@ -79,7 +79,10 @@
         state.initial = Promise.all(['avatar','banner'].map(async slot => {
           locked[slot] = await trySlot(state, slot, info.explicit[slot]);
           if (!locked[slot]) await trySlot(state, slot, info.fallbacks[slot]);
-        })).then(() => repaint());
+        })).then(() => {
+          if (info.creatorSnapshot && state.source.startsWith('ENS portrait snapshot')) state.ensAvatar = true;
+          repaint();
+        });
         state.ready = state.initial.then(() => new Promise(done => {
           jobs[priority ? 'unshift' : 'push']({ node, state, info, locked, done }); drain();
         }));

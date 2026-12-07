@@ -1,0 +1,1135 @@
+{
+  "format": "decentcanopy-ens-publication",
+  "version": 1,
+  "chainId": 1,
+  "verifiedAt": "2026-12-07T02:19:11.204Z",
+  "verifiedBlock": 26575293,
+  "parent": "decentagency.eth",
+  "owner": "0xcAeEd8422fB5682C298B7F0971906d446fFd4e7a",
+  "transactions": [
+    "0x3dc6f2e6db2d769db226522c65f02d25c9b898f2a18515191bd9777e58068a62",
+    "0xf9b0b68b1c618c8619b48937831237617a28a28bc4914262bd6dc3d2b8d72cb9",
+    "0xe2aa0bbff4343aaa4ac16575bf73a821b1c2edb205a86a39e2d0f1f9bd4c821c",
+    "0x4e5eb5bf2868eea4ea107ca014493518a00909d143349cc96fa1011e9958908a",
+    "0xc91cf0d88bca3ea7891043f8dd8cf97d6193cfb646ff4243330452989cccac28",
+    "0xd0d8d6297ce21821962750c0b845e27c207f9b6579b75aba9681ac666b8eba80",
+    "0xe15fa5ef67e87ea0d5065b2189437f6f5577a5f1c326247892b69856e6b45087",
+    "0xcb20368f0452ddd64685f9452930436c9b5ce39a73164cb45179795b1078fb7a",
+    "0x834bd509c8f0467eeedc54eb9dd7b3158e88eebe8073cfa9288a172e064c3914",
+    "0x6e5195d01be8c08c976ce425dc04030ba192b64ff967444bf9eda95c506df4f4",
+    "0x33cff2b233873a3f74cfd6b2a00c9b1ba06a5a8010e46af75e733fe191a9e703",
+    "0x3aeb3a8e5ae241ab88486d9d93e96d671cc52a3f67795b22f7db383030c30673",
+    "0xc204d7a1dc264cf9876e1ab63a7f239ee96c821f9220b04ade6b5615f6dcc9cc",
+    "0x2d8ef7f94be20b3feac50229c3291dbef532f644ea4041ddd43c56e546e52c27",
+    "0xc3f92efd4ae5fd8c956cc818abda166fc1602b37884a15c1f44cba60f0524704",
+    "0xcf790732bddee0160577535e224cfa84378a984e0bf19505e988be7a5ab569fc",
+    "0x6c1026b096fb2c97267d806acc3ba347b173e7d87d60ad56832bc79e2b0c1e3f",
+    "0x4ba9699922a2caa32cc20daa82bd978779b144981d23d90db9a39e7c733f236e",
+    "0x4f88a7a2758d746aa0f64b43f44904e54d7d4e797840a95bf3553626b3023cd7",
+    "0x450b7e04b7f7b4a3216a2d1754ad65e139ec1656d90ee57607a7f6e901752a5c",
+    "0xdb608b135c8fbb24ec5f9efc29eaa7743d5ad62c38ec6dd75919bf8c8a96d2f9",
+    "0x2ccbd6c483eede8e6561dd04fa67632975db11d2833d32dc59f935d9979bd63d",
+    "0x61ce37e945c6abdfff92b366fed3222df16c1a4bcaa3134b3fd13b4f0d3b7c99",
+    "0x87fa28906929c9b279b500c988bd138af0fd48e54337f7d8ea369ea6da24f525",
+    "0x1178b8039f15d4122c101135cd1823a6d674ab3dde0f472c33de0eaf10ad78a7",
+    "0xa69612ccd3352aaaf099527c0bb00cdfe66650ea7137a2fe18905358828cf0c7",
+    "0xa5a7101597848fd630f3163a8ed712b46f3d5f757608962fba94053fa88d96c9",
+    "0x4ef12840101987c2c1fb4aa45e31dec18488fb1139f782f59cc7c0c94ff054be",
+    "0x329f7e728e4e9dbb96099e30dc77c18db64dd7e5b6f259fb515cb045da4cd7ab"
+  ],
+  "profiles": {
+    "decentagency.eth": {
+      "records": {
+        "addr(ETH)": "0xcAeEd8422fB5682C298B7F0971906d446fFd4e7a",
+        "addr(Base)": "0xcaeed8422fb5682c298b7f0971906d446ffd4e7a"
+      },
+      "artwork": {}
+    },
+    "bnute.decentagency.eth": {
+      "records": {
+        "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/bnute-avatar.png",
+        "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/bnute-header.png"
+      },
+      "artwork": {
+        "avatar": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/bnute-avatar.png",
+          "local": "assets/ens-projects/bnute-avatar.webp",
+          "sourceSha256": "8b76a6770171cf8ebadf64b43ea66118ebd99c2b9fa4a5ccbf978e2fc5b0eceb",
+          "previewSha256": "bae94b3e14e5c8720217efa5a1ea971f8898aef72d41658de43ea45310363b61"
+        },
+        "header": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/bnute-header.png",
+          "local": "assets/ens-projects/bnute-header.webp",
+          "sourceSha256": "1292b5cf7728c45049201414d0a65d1afcb3ca536349c9dd2b72595c002ab11d",
+          "previewSha256": "949f3c2b50e1ac1f81fb7c8003599e7dc52043aef402c8bc59e1f3ded126e13e"
+        }
+      }
+    },
+    "decentlending.decentagency.eth": {
+      "records": {
+        "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentlending-avatar.png",
+        "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentlending-header.png"
+      },
+      "artwork": {
+        "avatar": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentlending-avatar.png",
+          "local": "assets/ens-projects/decentlending-avatar.webp",
+          "sourceSha256": "73b75afbe5d83669c9b6b716de650844b6ba5142c4d4bc8cef86c11ac74e9277",
+          "previewSha256": "d7440c9f297bd1b22f80b48f052f966500eb5a4d98118b7011ab61e41bf66928"
+        },
+        "header": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentlending-header.png",
+          "local": "assets/ens-projects/decentlending-header.webp",
+          "sourceSha256": "b9638e919a549655da02501a7ed4762580e721319392b4960a688510b25b7333",
+          "previewSha256": "7a49f511f86988db571ab1dd518d34cb4f0af2ac9f62406079c6ed4d87d87a94"
+        }
+      }
+    },
+    "dlend.decentagency.eth": {
+      "records": {
+        "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/dlend-avatar.png",
+        "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/dlend-header.png"
+      },
+      "artwork": {
+        "avatar": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/dlend-avatar.png",
+          "local": "assets/ens-projects/dlend-avatar.webp",
+          "sourceSha256": "e9aab8e179bc734192efccddfeb0e789b08975e16fc966f4db653657fa0e54b7",
+          "previewSha256": "6708628379b026f797099a3bd3848fff453d003fbadc25751fbac6b8fc51085c"
+        },
+        "header": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/dlend-header.png",
+          "local": "assets/ens-projects/dlend-header.webp",
+          "sourceSha256": "1a6dd5594b86a97028cfb33309a573922b2b9f6de51d686e18cec7b9846c652e",
+          "previewSha256": "dd6f0fd5fa2a2ea3b16bf7f9f9efc32eef3099d64735993ace14e62f20863c1c"
+        }
+      }
+    },
+    "decentmusictelevision.decentagency.eth": {
+      "records": {
+        "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentmusictelevision-avatar.png",
+        "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentmusictelevision-header.png"
+      },
+      "artwork": {
+        "avatar": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentmusictelevision-avatar.png",
+          "local": "assets/ens-projects/decentmusictelevision-avatar.webp",
+          "sourceSha256": "072906597625807778fa16d871a536d7ff0b9d0f572a24a7617fb7b53a3c3282",
+          "previewSha256": "e0cc38975bd3cc8eed69a1a1ac085dc960d7bfa6237644911f2a4a646b52b0e3"
+        },
+        "header": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentmusictelevision-header.png",
+          "local": "assets/ens-projects/decentmusictelevision-header.webp",
+          "sourceSha256": "9973d3d661acdc225d00c29f6fd7125491015966ab31ae2044bde013157a895a",
+          "previewSha256": "85d64b6b9e915389e3a47b0181806e0c54e2dd1db2239628b30c3d28778a11f1"
+        }
+      }
+    },
+    "decentwills.decentagency.eth": {
+      "records": {
+        "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentwills-avatar.png",
+        "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentwills-header.png"
+      },
+      "artwork": {
+        "avatar": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentwills-avatar.png",
+          "local": "assets/ens-projects/decentwills-avatar.webp",
+          "sourceSha256": "5f81f9e41d74f0b399d1fb1263013b9381a2ce0147acaede9c082e3ee230b3f9",
+          "previewSha256": "2c253ba0a758cdf86d790189dc66d1c54b69804f5eb03aeb5072d785f621de7f"
+        },
+        "header": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentwills-header.png",
+          "local": "assets/ens-projects/decentwills-header.webp",
+          "sourceSha256": "9ca5b8f4a10cb6dd9506a801fa1f76992dce5d985aa0e8d4955b48ed4a90aad7",
+          "previewSha256": "c199ff8f6cd30a1feb7c72e0bfee406c6cd49a080982a078816280137d61f19d"
+        }
+      }
+    },
+    "dwills.decentagency.eth": {
+      "records": {
+        "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/dwills-avatar.png",
+        "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/dwills-header.png"
+      },
+      "artwork": {
+        "avatar": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/dwills-avatar.png",
+          "local": "assets/ens-projects/dwills-avatar.webp",
+          "sourceSha256": "ed96ed2fc1a3cda2f0716e24294946b74fa49618a121504fa999f55b937383ed",
+          "previewSha256": "b1a0a6ba65aa868b0310b3f5d28427a1c2f97d553fb6888e26681dd23476a245"
+        },
+        "header": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/dwills-header.png",
+          "local": "assets/ens-projects/dwills-header.webp",
+          "sourceSha256": "9de5e72138b90e5cd6114053bc3fd584a0794cd8992532bd6779eb3799cc0b4f",
+          "previewSha256": "536bf77d17ae0d4642220f3c766b4a21b068ffdb16c8ec8139d9e6a4d6cc7c77"
+        }
+      }
+    },
+    "dcal.decentagency.eth": {
+      "records": {
+        "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/dcal-avatar.png",
+        "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/dcal-header.png"
+      },
+      "artwork": {
+        "avatar": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/dcal-avatar.png",
+          "local": "assets/ens-projects/dcal-avatar.webp",
+          "sourceSha256": "a9cfd48d68720264df7d19f58a238a35b8096d75314f8c1485d1a75158e1857d",
+          "previewSha256": "2887d9703f5e5bede861324269cd5ca5a79199f4b2165385bec8641c92a39727"
+        },
+        "header": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/dcal-header.png",
+          "local": "assets/ens-projects/dcal-header.webp",
+          "sourceSha256": "c8e73eb0ccab4dd2cf6e9040f7d5364c3d25c8b132940930131f2f05e4cd26f1",
+          "previewSha256": "36e4160015bb221339f7e56a8cc02134ed41cd095d57bdfc9c19d47768f81f9f"
+        }
+      }
+    },
+    "decentcanvas.decentagency.eth": {
+      "records": {
+        "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentcanvas-avatar.png",
+        "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentcanvas-header.png"
+      },
+      "artwork": {
+        "avatar": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentcanvas-avatar.png",
+          "local": "assets/ens-projects/decentcanvas-avatar.webp",
+          "sourceSha256": "4f96a241877afbe046b46ed9c7816a1d7d32f7c0b8bdc79b059f344b4da5e839",
+          "previewSha256": "327c4c2f8f3d7fed52c390df93e9e75d4e8367481dfe90c428af62a0d3c600bb"
+        },
+        "header": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentcanvas-header.png",
+          "local": "assets/ens-projects/decentcanvas-header.webp",
+          "sourceSha256": "b838f679051f4e9acfee36d8d75ea1c192ac71d2a0803a998cc740a155ed73c5",
+          "previewSha256": "f2ebf3af6e029e2ecd0cf8e9911be080cf75ad8822cbc72832a092ba7e915afa"
+        }
+      }
+    },
+    "decentfoot.decentagency.eth": {
+      "records": {
+        "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentfoot-avatar.png",
+        "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentfoot-header.png"
+      },
+      "artwork": {
+        "avatar": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentfoot-avatar.png",
+          "local": "assets/ens-projects/decentfoot-avatar.webp",
+          "sourceSha256": "07b10028ef96dec5ae100ef4cf6d417cb14e6fa439372a529c392a07e4b10169",
+          "previewSha256": "dca9b993c399852b65a192b4a43245708ae0a28402b3b0d760dfbaedf2ae1692"
+        },
+        "header": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentfoot-header.png",
+          "local": "assets/ens-projects/decentfoot-header.webp",
+          "sourceSha256": "9c50f0db1d9c0427a318cf868d68a4d6b4c24c6e6b7f58810c4b1af8e6cfc6eb",
+          "previewSha256": "6d9d4056c3cadec3d0f7ce00661682c92ec2a013785b28f457a85a96a31bbcdf"
+        }
+      }
+    },
+    "decentcodecamp.decentagency.eth": {
+      "records": {
+        "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentcodecamp-avatar.png",
+        "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentcodecamp-header.png"
+      },
+      "artwork": {
+        "avatar": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentcodecamp-avatar.png",
+          "local": "assets/ens-projects/decentcodecamp-avatar.webp",
+          "sourceSha256": "91c3f336707e5fcab9f2f6859138e10ca783328abcf567e2e02534caa78d412a",
+          "previewSha256": "4fe44f358d1e540468ce7d3c45498310f9414fc92c0e90cc04dcb59230b48b0b"
+        },
+        "header": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentcodecamp-header.png",
+          "local": "assets/ens-projects/decentcodecamp-header.webp",
+          "sourceSha256": "d9dc550f9cd7900f2ac0aa038d6ea86f3182eaffb832724b90abbc6d8b812eca",
+          "previewSha256": "8c5b3a0fdecfc70a0ab292deb7f94eeb1c4f022b15caff93d55ec89ed5f7406e"
+        }
+      }
+    },
+    "decentsmarthome.decentagency.eth": {
+      "records": {
+        "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentsmarthome-avatar.png",
+        "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentsmarthome-header.png"
+      },
+      "artwork": {
+        "avatar": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentsmarthome-avatar.png",
+          "local": "assets/ens-projects/decentsmarthome-avatar.webp",
+          "sourceSha256": "6d446ff8f5a9c21150e3ffe545eef542ed8551ee531ef3f270abb4faaee04ffd",
+          "previewSha256": "36e770e941135a72b000e85043fee707cf8cebdc9784deddd1251509c597ea4a"
+        },
+        "header": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentsmarthome-header.png",
+          "local": "assets/ens-projects/decentsmarthome-header.webp",
+          "sourceSha256": "5d456a40b9ddb3694003f79b03abd4e6eb37d9a9981a78321dbbc748d2a1a6de",
+          "previewSha256": "b150260cdffddc57f2be31548319f928b60ecd2f0810b12916ca65e3948026ba"
+        }
+      }
+    },
+    "jollysimsiddhi.decentagency.eth": {
+      "records": {
+        "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/jollysimsiddhi-avatar.png",
+        "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/jollysimsiddhi-header.png"
+      },
+      "artwork": {
+        "avatar": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/jollysimsiddhi-avatar.png",
+          "local": "assets/ens-projects/jollysimsiddhi-avatar.webp",
+          "sourceSha256": "a380cd33302abb317546d7dc33064e70fb7f1fca924d80057202dc52bee33a01",
+          "previewSha256": "ab55ade29e8095d169b0d1ec6fb7ceb5a8a219e6df65c840f9867eb540c2d3f4"
+        },
+        "header": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/jollysimsiddhi-header.png",
+          "local": "assets/ens-projects/jollysimsiddhi-header.webp",
+          "sourceSha256": "a172d744bc7d1ed9dbe54125b65f8d25aca1b0cb58bca623f733ef99166053e3",
+          "previewSha256": "d01111f486744a678a8a8cb1498badce6ed145dff2489cd557ea9032911ea1b4"
+        }
+      }
+    },
+    "decentairdrop.decentagency.eth": {
+      "records": {
+        "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentairdrop-avatar.png",
+        "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentairdrop-header.png"
+      },
+      "artwork": {
+        "avatar": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentairdrop-avatar.png",
+          "local": "assets/ens-projects/decentairdrop-avatar.webp",
+          "sourceSha256": "7805f9da923bbbb5aa76fff440a0e1697b92e0b6da89097b822698016aa22729",
+          "previewSha256": "f33b3b8358bc90b2422830930fa7bcb1cc8a525c6445eb1040b662efc20fff5e"
+        },
+        "header": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentairdrop-header.png",
+          "local": "assets/ens-projects/decentairdrop-header.webp",
+          "sourceSha256": "47a96332d8ce66561c834afce42cb6256239f7b00228663d1a2ab46bf172c7dc",
+          "previewSha256": "d37a8723719f14464a52e4f1a7852b73f73a65c27f521e53b8865a32dea734ee"
+        }
+      }
+    },
+    "decentescrow.decentagency.eth": {
+      "records": {
+        "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentescrow-avatar.png",
+        "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentescrow-header.png"
+      },
+      "artwork": {
+        "avatar": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentescrow-avatar.png",
+          "local": "assets/ens-projects/decentescrow-avatar.webp",
+          "sourceSha256": "8d99d7aab481fdef797e425871878eda181b7cd4b397775deac7814715ba967a",
+          "previewSha256": "df405e4bc17d031e0eb282f2b47e321aeabaee7977a8e373c2f47014e15ae2bc"
+        },
+        "header": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentescrow-header.png",
+          "local": "assets/ens-projects/decentescrow-header.webp",
+          "sourceSha256": "ea2d7ff93f5f0f647d7e180390499b584f859fbf8aef0041bb4bdd86b09d9f97",
+          "previewSha256": "c07c31f195db89f8bc13e301051ea258b5ebcd491f56d62100394a7ff03e9128"
+        }
+      }
+    },
+    "decentinvoice.decentagency.eth": {
+      "records": {
+        "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentinvoice-avatar.png",
+        "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentinvoice-header.png"
+      },
+      "artwork": {
+        "avatar": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentinvoice-avatar.png",
+          "local": "assets/ens-projects/decentinvoice-avatar.webp",
+          "sourceSha256": "eee2984b7f973423e852d280a3fb572e2b74e0b1ab0448bab7a4a89ffacb5319",
+          "previewSha256": "155829557bbda0e1270d0c77a6393b9eb9962852e1ed9138db8041135f6009d6"
+        },
+        "header": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentinvoice-header.png",
+          "local": "assets/ens-projects/decentinvoice-header.webp",
+          "sourceSha256": "5b60c6e31419ca218b31dd68548bb214cd759c1653b517b160b1d8b38beba977",
+          "previewSha256": "211d397cfe8f888d5a8a2ae645d72efba9c1a7b108fc42f9181c5ea6208e8899"
+        }
+      }
+    },
+    "decentsubscriptions.decentagency.eth": {
+      "records": {
+        "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentsubscriptions-avatar.png",
+        "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentsubscriptions-header.png"
+      },
+      "artwork": {
+        "avatar": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentsubscriptions-avatar.png",
+          "local": "assets/ens-projects/decentsubscriptions-avatar.webp",
+          "sourceSha256": "edc61e92cbf879e46b92ce3e66206742a83a7a7bc89354d7a8cf8f0d47013c13",
+          "previewSha256": "adb30ff7eadfa5c11d12652e7b074cd757eadf2c8233caea9198eda95ce32e09"
+        },
+        "header": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentsubscriptions-header.png",
+          "local": "assets/ens-projects/decentsubscriptions-header.webp",
+          "sourceSha256": "bd54b0e8b3b92040828b9ef46bd94ce3cd9e877b614128f56ec080ac3b71c257",
+          "previewSha256": "df5d7e72c2177bbe2296db5e01a96c04c3e3a55fd230127c44c6396db39700f2"
+        }
+      }
+    },
+    "umbrellaacademy.decentagency.eth": {
+      "records": {
+        "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/umbrellaacademy-avatar.png",
+        "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/umbrellaacademy-header.png"
+      },
+      "artwork": {
+        "avatar": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/umbrellaacademy-avatar.png",
+          "local": "assets/ens-projects/umbrellaacademy-avatar.webp",
+          "sourceSha256": "1b31a9d01ca93279f1f9d1be56f14a41ec864da01a902281d0eb2297458edbc8",
+          "previewSha256": "83abf1dec077dac1f25e797f3315e42cf2fabb2cb4e10fa68303cb2898ba0063"
+        },
+        "header": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/umbrellaacademy-header.png",
+          "local": "assets/ens-projects/umbrellaacademy-header.webp",
+          "sourceSha256": "9ebae652867b169dc7130c8643e944316881e5c62df86877bdcbd2b2a93ce8a1",
+          "previewSha256": "17248dad19409223354f2056b6d24508c0b0b4f15835ee3c75835280583b000e"
+        }
+      }
+    },
+    "decentnda.decentagency.eth": {
+      "records": {
+        "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentnda-avatar.png",
+        "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentnda-header.png"
+      },
+      "artwork": {
+        "avatar": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentnda-avatar.png",
+          "local": "assets/ens-projects/decentnda-avatar.webp",
+          "sourceSha256": "eadbf12bbc34b265c687bf457e1ce630aa3c1d3811835ee1ea5fd849ee5465ad",
+          "previewSha256": "fc1bf7f0406bebc3fb1d4a8581e8118db8afd084a3a0b23d163414a45477065e"
+        },
+        "header": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentnda-header.png",
+          "local": "assets/ens-projects/decentnda-header.webp",
+          "sourceSha256": "1aac1e7aa75f15bebe13cb24fea5813b103ac85b637c64e977bff83953b82f04",
+          "previewSha256": "0c99f274de7b6e749efd85d7a6e27192404a30caf20af98608a381bf52c9f987"
+        }
+      }
+    },
+    "dnda.decentagency.eth": {
+      "records": {
+        "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/dnda-avatar.png",
+        "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/dnda-header.png"
+      },
+      "artwork": {
+        "avatar": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/dnda-avatar.png",
+          "local": "assets/ens-projects/dnda-avatar.webp",
+          "sourceSha256": "dd6446460d52f43a9a2cc9ebd95a1ded7692e2a1c85a86640fb0012e0b80d73b",
+          "previewSha256": "67c1778e63fcd46ea527222d8d2ed084056eb98d97d64d8da6f666298e9446ff"
+        },
+        "header": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/dnda-header.png",
+          "local": "assets/ens-projects/dnda-header.webp",
+          "sourceSha256": "28599d05de8a0f92a5f91a431fd2e4d21ef465ccef3e8edeb20b143b8f06d2be",
+          "previewSha256": "ec1a9eb6a6e76df3d2b0571d0810746a47c0e49e27b0575ba32a11df507e1c3a"
+        }
+      }
+    },
+    "decentlanguage.decentagency.eth": {
+      "records": {
+        "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentlanguage-avatar.png",
+        "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentlanguage-header.png"
+      },
+      "artwork": {
+        "avatar": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentlanguage-avatar.png",
+          "local": "assets/ens-projects/decentlanguage-avatar.webp",
+          "sourceSha256": "f7e4f095aa31f7040d5b74d0ff77e120bf81b281273312fa9ea4f9c8f90bb7dd",
+          "previewSha256": "6842e11a278cee0461548126d16cfa249c946f29ef8f4dbab4486dc4cdf7b5cf"
+        },
+        "header": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentlanguage-header.png",
+          "local": "assets/ens-projects/decentlanguage-header.webp",
+          "sourceSha256": "2e93a1afe05427ea89dd0c9acd4217c18ddb3bf9cd51bfc60548dc90b6496ac7",
+          "previewSha256": "79961036b86a83f0d095584f64e2fe42e2778c034f9121b22de2ed39ab5bed11"
+        }
+      }
+    },
+    "dlang.decentagency.eth": {
+      "records": {
+        "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/dlang-avatar.png",
+        "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/dlang-header.png"
+      },
+      "artwork": {
+        "avatar": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/dlang-avatar.png",
+          "local": "assets/ens-projects/dlang-avatar.webp",
+          "sourceSha256": "79b1230e8c076407d4b0bbddf6d8c1d54bedcfefd2fc274d35d740fa46855b35",
+          "previewSha256": "2ef61908afd135adaf89c86ee63c58c17b5c20a77c4ee4df55bd71fd937439a8"
+        },
+        "header": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/dlang-header.png",
+          "local": "assets/ens-projects/dlang-header.webp",
+          "sourceSha256": "30c0ee2dc7fe88d3032910e8442e35cab0d461e31c515cfcbe3086516efc4133",
+          "previewSha256": "b40bc80ee27146fd76ea7d217908e8b12eb1c31318b8fef8530ec9dc1ef0d9ef"
+        }
+      }
+    },
+    "the-rabbit-hole.decentagency.eth": {
+      "records": {
+        "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/the-rabbit-hole-avatar.png",
+        "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/the-rabbit-hole-header.png",
+        "url": "https://thejollylama.github.io/DecentCanopy/rabbit-hole/"
+      },
+      "artwork": {
+        "avatar": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/the-rabbit-hole-avatar.png",
+          "local": "assets/ens-projects/the-rabbit-hole-avatar.webp",
+          "sourceSha256": "efab5f5d6d54fd9a916f77248b7287d4d8296424214bf5554c14adf37ceacfc3",
+          "previewSha256": "618b0574ab959e539fe50adc9ce37ecaba5b4bf08e89bb2959226db5d63f8fe5"
+        },
+        "header": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/the-rabbit-hole-header.png",
+          "local": "assets/ens-projects/the-rabbit-hole-header.webp",
+          "sourceSha256": "8d400fd40d524c0c3a13eb8a69f0c29844a519f6b1266bed632dd507eb19ca0e",
+          "previewSha256": "788ab66c6b0ffc83d7c14d330dafb625c792ede3e1c1722f20543fa4525f8d5e"
+        }
+      }
+    },
+    "qartcode.decentagency.eth": {
+      "records": {
+        "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/qartcode-avatar.png",
+        "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/qartcode-header.png"
+      },
+      "artwork": {
+        "avatar": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/qartcode-avatar.png",
+          "local": "assets/ens-projects/qartcode-avatar.webp",
+          "sourceSha256": "0ccfd1c07c55a50226db451e944aa664904a0628746bb53e6b88e122b71f9a8a",
+          "previewSha256": "3bea24cf16afec9d82293e7cd7b49d44dbc6c02da2843df49370ad75e3e18a12"
+        },
+        "header": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/qartcode-header.png",
+          "local": "assets/ens-projects/qartcode-header.webp",
+          "sourceSha256": "a0debaeb03ea4185d353ad8c69d3fb94c094d00a8043ab85f28280aff9278ee7",
+          "previewSha256": "7630882a130fccd8fdbedd0757cd493f268b689066b3891b72e6314eb7f52f13"
+        }
+      }
+    },
+    "decentoutreach.decentagency.eth": {
+      "records": {
+        "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentoutreach-avatar.png",
+        "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentoutreach-header.png"
+      },
+      "artwork": {
+        "avatar": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentoutreach-avatar.png",
+          "local": "assets/ens-projects/decentoutreach-avatar.webp",
+          "sourceSha256": "f135403effa7a141b3ef2b7b660360a1189470bf9b618d12cda4d07f37e775ce",
+          "previewSha256": "61b2217fe0fad155538c9edaeda17d947467751848f944f696747c1e2f28bc4f"
+        },
+        "header": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentoutreach-header.png",
+          "local": "assets/ens-projects/decentoutreach-header.webp",
+          "sourceSha256": "0c6bc669fc5b80ee308e541b5f90dc85b470573164a55fd0ef1d6ebf00eb8060",
+          "previewSha256": "239f580d2622cb7e49337ffdfe5bcea29b1474f2395b611b0b184a16dc7d0792"
+        }
+      }
+    },
+    "dreach.decentagency.eth": {
+      "records": {
+        "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/dreach-avatar.png",
+        "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/dreach-header.png"
+      },
+      "artwork": {
+        "avatar": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/dreach-avatar.png",
+          "local": "assets/ens-projects/dreach-avatar.webp",
+          "sourceSha256": "15252bc5e69f57e5c09ddd23cf029d1954080f8e3b1660e9cf6ffac29e365160",
+          "previewSha256": "128784c56fdcba47a1343c9494e7b2442ed0325ad60db0ad21f8d0077392e3a4"
+        },
+        "header": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/dreach-header.png",
+          "local": "assets/ens-projects/dreach-header.webp",
+          "sourceSha256": "fb85cb0adf731bd010cccdb5e1e86be9e474522324bdfb3d34b0e0fe308413bc",
+          "previewSha256": "44b4ffe652dd8f1c928a07408e7fdc7160f28d0611f867561ef0cec9d76d455f"
+        }
+      }
+    },
+    "decenthead.decentagency.eth": {
+      "records": {
+        "url": "https://thejollylama.github.io/DecentHead/",
+        "com.github": "TheJollyLaMa/DecentHead",
+        "supporter": "eip155:8453/erc1155:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b/70",
+        "avatar": "ipfs://bafybeie6yd4kiyr7amfkmoop56xtc6wuz46hwizv6wkkvoaw3fqcdkk5xm/img/ens/head-avatar.png",
+        "header": "ipfs://bafybeie6yd4kiyr7amfkmoop56xtc6wuz46hwizv6wkkvoaw3fqcdkk5xm/img/ens/head-header.png",
+        "description": "DecentHead — foundational web3 header: IPFS on the left, your story in the center, your wallet on the right.",
+        "contenthash": "ipfs://bafybeibkawwnjxv3m24jvomwk6g62w6aqswz6j434imdcb7p3dgrhxgu5m",
+        "addr(Base)": "0xcaeed8422fb5682c298b7f0971906d446ffd4e7a"
+      },
+      "artwork": {
+        "avatar": {
+          "uri": "ipfs://bafybeie6yd4kiyr7amfkmoop56xtc6wuz46hwizv6wkkvoaw3fqcdkk5xm/img/ens/head-avatar.png",
+          "local": "assets/ens-projects/decenthead-avatar.webp",
+          "sourceSha256": "01678be5f2e467d9bd39a34df9a566ee65d5fdfd8d314c486616774af08e458b",
+          "previewSha256": "a9dd11e7f7b51f380cfc426845c13686351c0455ce42ade0cc9d4a3e4927bcd5"
+        },
+        "header": {
+          "uri": "ipfs://bafybeie6yd4kiyr7amfkmoop56xtc6wuz46hwizv6wkkvoaw3fqcdkk5xm/img/ens/head-header.png",
+          "local": "assets/ens-projects/decenthead-header.webp",
+          "sourceSha256": "319c29bb14893ebea69e48ae77603992f4dfb2ceefdfde5fb3ba4b8fc5026915",
+          "previewSha256": "23b6b253ecd83c889fa93d17a909d97a2cb449d6e48d0a3580eebea63e8b5e36"
+        }
+      }
+    },
+    "decentmarket.decentagency.eth": {
+      "records": {
+        "url": "https://thejollylama.github.io/DecentMarket/",
+        "com.github": "TheJollyLaMa/DecentMarket",
+        "supporter": "eip155:8453/erc1155:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b/71",
+        "avatar": "ipfs://bafybeieu4ypnyluhjokrpjyjcr6rcguwokvawsgrq7qqcaa264vc2qqt34/img/ens/market-avatar.png",
+        "header": "ipfs://bafybeieu4ypnyluhjokrpjyjcr6rcguwokvawsgrq7qqcaa264vc2qqt34/img/ens/market-header.png",
+        "description": "Decent Market — Supporter DNFT market and studio for DecentAgency projects. Another Decent Frankenstein.",
+        "contenthash": "ipfs://bafybeihmfyce2oi32rthqcysf4xawezklasibhkvqh2ym5iack6bq6pofq",
+        "addr(Base)": "0xcaeed8422fb5682c298b7f0971906d446ffd4e7a"
+      },
+      "artwork": {
+        "avatar": {
+          "uri": "ipfs://bafybeieu4ypnyluhjokrpjyjcr6rcguwokvawsgrq7qqcaa264vc2qqt34/img/ens/market-avatar.png",
+          "local": "assets/ens-projects/decentmarket-avatar.webp",
+          "sourceSha256": "9c8f1a44d13c38e52e6ebf1063c1afd5b746031ab2c79ed77ca999c4d93ec0f5",
+          "previewSha256": "9f932915a1795b674d8c254d98f26c9900626c475e8e52d9121a0fbe3f294c1b"
+        },
+        "header": {
+          "uri": "ipfs://bafybeieu4ypnyluhjokrpjyjcr6rcguwokvawsgrq7qqcaa264vc2qqt34/img/ens/market-header.png",
+          "local": "assets/ens-projects/decentmarket-header.webp",
+          "sourceSha256": "44ee9af151294091bb238a8e9c1be4a5bc74957898d8beeb32710bb2c18dd40a",
+          "previewSha256": "e858fca9406795fadc27fe860ea7df7034b8413c51eb9f4b86212c5a041740c0"
+        }
+      }
+    },
+    "djuke.decentagency.eth": {
+      "records": {
+        "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/djuke-avatar.png",
+        "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/djuke-header.png",
+        "url": "https://a-decent-agency.github.io/DecentJukebox/",
+        "com.github": "A-Decent-Agency/DecentJukebox",
+        "supporter": "eip155:8453/erc1155:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b/72",
+        "description": "DJuke — the embeddable DecentJukebox widget: queue and play community music in any Decent host.",
+        "contenthash": "ipfs://bafybeib232uzp4ignp3lspd5x5yyivta6yun7dukj7obxoq5mtq2p5cpdq",
+        "addr(Base)": "0xcaeed8422fb5682c298b7f0971906d446ffd4e7a"
+      },
+      "artwork": {
+        "avatar": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/djuke-avatar.png",
+          "local": "assets/ens-projects/djuke-avatar.webp",
+          "sourceSha256": "713cc2b64ea742ea82b8e999372a7f4d5143e5be961a82c9240a60175698e35b",
+          "previewSha256": "47b83a1ef73e9f729f491f0c0f161be40beec3c68be3565dde465ba1c498a268"
+        },
+        "header": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/djuke-header.png",
+          "local": "assets/ens-projects/djuke-header.webp",
+          "sourceSha256": "3bf0c2376316a594369b7a273548348f64efe0d39133c7dd30256e4838b7bd3c",
+          "previewSha256": "ed187beb56674db6c1d4c58876f15d21cf877db7167f2e90efe65d3682b6a8bb"
+        }
+      }
+    },
+    "dvert.decentagency.eth": {
+      "records": {
+        "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/dvert-avatar.png",
+        "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/dvert-header.png",
+        "url": "https://a-decent-agency.github.io/DVert/",
+        "com.github": "A-Decent-Agency/DVert",
+        "supporter": "eip155:8453/erc1155:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b/73",
+        "description": "DVert — the cloneable Decent advertising widget: a DecentHead-session embed with a paid queue and campaign controls.",
+        "contenthash": "ipfs://bafybeigkno4sgku6ldk5h4ke6yac6qeerzm744d7cmy7jnmg4oboeybnjy",
+        "addr(Base)": "0xcaeed8422fb5682c298b7f0971906d446ffd4e7a"
+      },
+      "artwork": {
+        "avatar": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/dvert-avatar.png",
+          "local": "assets/ens-projects/dvert-avatar.webp",
+          "sourceSha256": "c51b25a988eebc4718dc6f252e436c612791a949d4ebfc05cf203bde6cd26222",
+          "previewSha256": "be54d1cf6d892d3079cec362044cf377b2b0c5bba1abde461f3a3821964f3efe"
+        },
+        "header": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/dvert-header.png",
+          "local": "assets/ens-projects/dvert-header.webp",
+          "sourceSha256": "d9273dae00a59e08b293a0c445240dd69daa5dfcb916e2eee92691b2d5f93fd9",
+          "previewSha256": "26f48cffe8b9054370409592c479fbb6f5386f0e698b29e6482773a31bf0a9db"
+        }
+      }
+    },
+    "dbusk.decentagency.eth": {
+      "records": {
+        "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/dbusk-avatar.png",
+        "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/dbusk-header.png",
+        "url": "https://a-decent-agency.github.io/DBuskRadio/",
+        "com.github": "A-Decent-Agency/DBuskRadio",
+        "supporter": "eip155:8453/erc1155:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b/74",
+        "description": "DBusk — the cloneable DBusk radio widget: streaming, now-playing and community voting for Decent hosts.",
+        "contenthash": "ipfs://bafybeifnwuuf7yrorvip6bvislcgchsxbdpq7svlnnfoxsamhy64432wpq",
+        "addr(Base)": "0xcaeed8422fb5682c298b7f0971906d446ffd4e7a"
+      },
+      "artwork": {
+        "avatar": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/dbusk-avatar.png",
+          "local": "assets/ens-projects/dbusk-avatar.webp",
+          "sourceSha256": "1951d2398e13f32550c434f6b253984666f0875458715a1b5704d20bf36d4fc6",
+          "previewSha256": "05fa11a1f880ebcb1aa68d846e2aebd19fe2ab2625bca97d89820dd6734476c4"
+        },
+        "header": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/dbusk-header.png",
+          "local": "assets/ens-projects/dbusk-header.webp",
+          "sourceSha256": "5ac6cfc37b1c326373092ba6acadfe7368ff7633234346e23096e4865fe81c77",
+          "previewSha256": "59b335170fbe3f33620f73b1716dae1c52ff559058d9736a229079e126e1f6e2"
+        }
+      }
+    },
+    "decentbusking.decentagency.eth": {
+      "records": {
+        "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentbusking-avatar.png",
+        "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentbusking-header.png",
+        "url": "https://thejollylama.github.io/DecentBusking/",
+        "com.github": "TheJollyLaMa/DecentBusking",
+        "supporter": "eip155:8453/erc1155:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b/75",
+        "description": "DecentBusking — the Web3 digital town square: mint audio NFTs, tip artists, tune in to community radio and fly through space, on Base.",
+        "contenthash": "ipfs://bafybeielwfnbxm3mc73lvaote6mmwyf6r5ch4j7mwn3wnkehwd5jrvgp4e",
+        "addr(Base)": "0xcaeed8422fb5682c298b7f0971906d446ffd4e7a"
+      },
+      "artwork": {
+        "avatar": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentbusking-avatar.png",
+          "local": "assets/ens-projects/decentbusking-avatar.webp",
+          "sourceSha256": "9aab2363cb73f5df78fd3905d0e0d604f5f51b2a8cd3e7d0bdcff7585b491ff2",
+          "previewSha256": "d2e4506c6412db5ec3d896cc9a336e4332b989ac73417da6725e1df790aabced"
+        },
+        "header": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentbusking-header.png",
+          "local": "assets/ens-projects/decentbusking-header.webp",
+          "sourceSha256": "1f126c9e0d26804410bcbf08259b77708e434517f8291b6cb2cf462197419aae",
+          "previewSha256": "4d2b8bd0e55ac654fadfe748a1d76be19103b056812a71ed17fb2bd1f86562ff"
+        }
+      }
+    },
+    "bignuten.decentagency.eth": {
+      "records": {
+        "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/bignuten-avatar.png",
+        "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/bignuten-header.png",
+        "url": "https://thejollylama.github.io/BigNuten_Vanilla/",
+        "com.github": "TheJollyLaMa/BigNuten_Vanilla",
+        "supporter": "eip155:8453/erc1155:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b/76",
+        "description": "BigNuten — a decent way to track your biological progress: private body and wellness logs, stored on IPFS, with Supporter rewards on Base.",
+        "contenthash": "ipfs://bafybeifsfaku4aexppe5twgr6th6fa73tfm5bofbo4naaudvt7giq74fem",
+        "addr(Base)": "0xcaeed8422fb5682c298b7f0971906d446ffd4e7a"
+      },
+      "artwork": {
+        "avatar": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/bignuten-avatar.png",
+          "local": "assets/ens-projects/bignuten-avatar.webp",
+          "sourceSha256": "1a94a08fb70b2920daa1106cc83079466b3d979e9b1890e87052af73754afbfa",
+          "previewSha256": "bae94b3e14e5c8720217efa5a1ea971f8898aef72d41658de43ea45310363b61"
+        },
+        "header": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/bignuten-header.png",
+          "local": "assets/ens-projects/bignuten-header.webp",
+          "sourceSha256": "004ee65c44ed4d8f2c74323bd5a5d68dac7a233ab5b078e308836393f07f1183",
+          "previewSha256": "518250634edf00d13cb230f8e7685f1e1b8029e91f9a6260ece565122758a08b"
+        }
+      }
+    },
+    "decentcalendar.decentagency.eth": {
+      "records": {
+        "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentcalendar-header.png",
+        "url": "https://thejollylama.github.io/DecentCalendar/",
+        "com.github": "TheJollyLaMa/DecentCalendar",
+        "supporter": "eip155:8453/erc1155:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b/77",
+        "avatar": "ipfs://bafybeicish7wmiwukbleu6qgtcljcjjosjtuzufhkq64l5uxbcdb2m7ylm/avatar.png",
+        "description": "Time and knowledge exchange; small-value booking beta.",
+        "contenthash": "ipfs://bafybeih7kul5fzb37pht6e3ejkjigabuuxwhyvztfsazksxdnphwd7kevq",
+        "addr(Base)": "0xcaeed8422fb5682c298b7f0971906d446ffd4e7a"
+      },
+      "artwork": {
+        "avatar": {
+          "uri": "ipfs://bafybeicish7wmiwukbleu6qgtcljcjjosjtuzufhkq64l5uxbcdb2m7ylm/avatar.png",
+          "local": "assets/ens-projects/decentcalendar-avatar.webp",
+          "sourceSha256": "e9dbc6577c574349ef3130373ddc96688dc5745286ae38d4dba4a6754e3c4ffa",
+          "previewSha256": "bc74d07f6b96f00e9e823721fdf32483d29d69bbc0a1758b62897354473ebdf0"
+        },
+        "header": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentcalendar-header.png",
+          "local": "assets/ens-projects/decentcalendar-header.webp",
+          "sourceSha256": "ceecd55d5e5f2a49b5695e6debf0e02029bd2f1982fa59fc37d18dcfb4af72c5",
+          "previewSha256": "b102140bd5e068f9c101d5d1c71f0dd5577fb7a17571080d47661b249fa85a61"
+        }
+      }
+    },
+    "decentpilgrimages.decentagency.eth": {
+      "records": {
+        "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentpilgrimages-avatar.png",
+        "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentpilgrimages-header.png",
+        "url": "https://thejollylama.github.io/DecentPilgrimages/",
+        "com.github": "TheJollyLaMa/DecentPilgrimages",
+        "supporter": "eip155:8453/erc1155:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b/78",
+        "description": "Your trail. Your agency. Sponsored-journey preview.",
+        "contenthash": "ipfs://bafybeic3vrp3y6vjkh2475ycs7kw7o7ge4hxnrjyffxfpbucpvp4ekbanm",
+        "addr(Base)": "0xcaeed8422fb5682c298b7f0971906d446ffd4e7a"
+      },
+      "artwork": {
+        "avatar": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentpilgrimages-avatar.png",
+          "local": "assets/ens-projects/decentpilgrimages-avatar.webp",
+          "sourceSha256": "c2b62bddc78193c5da0377932248a4ad6afbea918363d2d316e9cdcf81d909f9",
+          "previewSha256": "3071ab613753bb65099717128ca264a68e1c50ad814f6188c033aa398333ad8e"
+        },
+        "header": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentpilgrimages-header.png",
+          "local": "assets/ens-projects/decentpilgrimages-header.webp",
+          "sourceSha256": "84af293a3694dde15acc7d398b107383cc4c1da8cc4f046b3cc59c0d128ab639",
+          "previewSha256": "f15e6f9f71ce40e2f6e7eac5469a9297e73ef1bc6bb7f98084d7f5242f89edf0"
+        }
+      }
+    },
+    "decentcanopy.decentagency.eth": {
+      "records": {
+        "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentcanopy-avatar.png",
+        "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentcanopy-header.png",
+        "url": "https://thejollylama.github.io/DecentCanopy/",
+        "com.github": "TheJollyLaMa/DecentCanopy",
+        "supporter": "eip155:8453/erc1155:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b/79",
+        "description": "A Decent Agency's living map of creators, projects, repos and Supporter tokens on Base, woven together by code and public ledgers.",
+        "contenthash": "ipfs://bafybeihyn6acc4wzkw5bnuqk7car5ypkstmix4iw2qwxdyxxembxt5ihxm",
+        "addr(Base)": "0xcaeed8422fb5682c298b7f0971906d446ffd4e7a",
+        "addr(ETH)": "0xcAeEd8422fB5682C298B7F0971906d446fFd4e7a"
+      },
+      "artwork": {
+        "avatar": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentcanopy-avatar.png",
+          "local": "assets/ens-projects/decentcanopy-avatar.webp",
+          "sourceSha256": "b371c904abc57bcd7761b3c89d43d491d49f7b24dc9eb5937c133973fa10ec3a",
+          "previewSha256": "5bee7d5179803c54aabad507e8ab7b87940a753170000b94c1c4424eebfc5dca"
+        },
+        "header": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentcanopy-header.png",
+          "local": "assets/ens-projects/decentcanopy-header.webp",
+          "sourceSha256": "f14c4a338e78067dce419d87e834d988dce534684276ae6206368e0a7a83a9ff",
+          "previewSha256": "8aaa29f68b70d2d39433e819f2f3bd7f26d89378509613aefbbffe0a7cfab47e"
+        }
+      }
+    },
+    "voyager.decentagency.eth": {
+      "records": {
+        "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/voyager-avatar.png",
+        "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/voyager-header.png",
+        "url": "https://thejollylama.github.io/DecentVoyager/",
+        "com.github": "TheJollyLaMa/DecentVoyager",
+        "supporter": "eip155:8453/erc1155:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b/80",
+        "description": "DecentVoyager: Galactic Gauntlet — a Web3 space shooter with Mandelblum battles, Base DNFTs and co-op/versus arenas.",
+        "contenthash": "ipfs://bafybeif5cua7utcpnodvvleaut36y2ulbqpiqqivpp4n33pru27mi3nnwa",
+        "addr(Base)": "0xcaeed8422fb5682c298b7f0971906d446ffd4e7a"
+      },
+      "artwork": {
+        "avatar": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/voyager-avatar.png",
+          "local": "assets/ens-projects/voyager-avatar.webp",
+          "sourceSha256": "5789a728d7760defee05713a33effce58087afae7b9692509cb31342f8ec5296",
+          "previewSha256": "c7d3bb7e05096e9f181693de1f23679eebc8958a90d59d2b2121ef58bc0c4819"
+        },
+        "header": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/voyager-header.png",
+          "local": "assets/ens-projects/voyager-header.webp",
+          "sourceSha256": "2e53f96ee400b5273a6ddba6d6ee67d984e6939f59f92a912ecfb36ab1bb95b9",
+          "previewSha256": "47b996a359b120e1720a5c234d49030d53f1f74b45873a1290fde33800620d86"
+        }
+      }
+    },
+    "dhearse.decentagency.eth": {
+      "records": {
+        "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/dhearse-avatar.png",
+        "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/dhearse-header.png",
+        "url": "https://a-decent-agency.github.io/DHearse/",
+        "com.github": "A-Decent-Agency/DHearse",
+        "supporter": "eip155:8453/erc1155:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b/81",
+        "description": "Dhearse — your private rehearsal room: a customizable, audio-only rehearsal widget for Decent apps.",
+        "contenthash": "ipfs://bafybeic37raad26vz74ztgirm5jb6obh5tvy5ue4lvtkoosidje5hajo4e",
+        "addr(Base)": "0xcaeed8422fb5682c298b7f0971906d446ffd4e7a"
+      },
+      "artwork": {
+        "avatar": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/dhearse-avatar.png",
+          "local": "assets/ens-projects/dhearse-avatar.webp",
+          "sourceSha256": "59d7acdc2aeb32e890bc72da51bf862c1ec4a368cc2c10ac2e5f80802c1e4852",
+          "previewSha256": "63a19fd40ea59266d4a83bc6bf6768f344c5d41bcb36adbab27d404b592306c5"
+        },
+        "header": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/dhearse-header.png",
+          "local": "assets/ens-projects/dhearse-header.webp",
+          "sourceSha256": "a2d5684a93038f8e14902951077e396506407bdd45fbac93776e62720d060ca0",
+          "previewSha256": "895bdb70790c3bebcc73d8a1df23783b617ed026020aed8a8f5a8b4070a5df22"
+        }
+      }
+    },
+    "dmtv.decentagency.eth": {
+      "records": {
+        "avatar": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/dmtv-avatar.png",
+        "header": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/dmtv-header.png",
+        "url": "https://a-decent-agency.github.io/DMTv/",
+        "com.github": "A-Decent-Agency/DMTv",
+        "supporter": "eip155:8453/erc1155:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b/82",
+        "description": "DMTv — music videos from DecentBusking's community radio, on any page. The embeddable Decent Music TeleVision widget.",
+        "contenthash": "ipfs://bafybeifhrue7jp3ewcqfvvjr5w6aap7l7ycoudbeee2tmgqpph2v43zmki",
+        "addr(Base)": "0xcaeed8422fb5682c298b7f0971906d446ffd4e7a"
+      },
+      "artwork": {
+        "avatar": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/dmtv-avatar.png",
+          "local": "assets/ens-projects/dmtv-avatar.webp",
+          "sourceSha256": "4de98a110e025e661db6f793a7da9e4cd4cb7c407c60348133b0a638c3b1d1c4",
+          "previewSha256": "542b696762dbd9691293738496d2f00338b8cf2eceeddc4b5074ebd78ed8084e"
+        },
+        "header": {
+          "uri": "ipfs://bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/dmtv-header.png",
+          "local": "assets/ens-projects/dmtv-header.webp",
+          "sourceSha256": "48b3ed73a69cb4cc4781cc9908bbc060c22dd57e4cdaaea7bde61977a55534c2",
+          "previewSha256": "4179010a1316ec683e217511e17e4b24fec24e1429621ab755e6956ca08d1038"
+        }
+      }
+    }
+  },
+  "creators": {
+    "0x807061df657a7697c04045da7d16d941861caabc": {
+      "name": "thejollylama.eth",
+      "observedAt": "2026-12-07T03:33:43.303Z",
+      "artwork": {
+        "avatar": {
+          "uri": "https://euc.li/thejollylama.eth",
+          "local": "assets/ens-projects/thejollylama-avatar.webp",
+          "sourceSha256": "4be681e69b928fd26c3b8c38d0dba148b72ecba2480d7c9f6d6f0e84754023b3",
+          "previewSha256": "b730916df80ae6e97473848a9e09f64e029337c6814887be9b0ab22db25f184b"
+        },
+        "header": {
+          "uri": "https://euc.li/thejollylama.eth/h",
+          "local": "assets/ens-projects/thejollylama-header.webp",
+          "sourceSha256": "4c50c8e5e50497f7ca155db85139dea31f624d66dba382fb512d8a4082eca284",
+          "previewSha256": "93583d672bccbe2f93b32d1980bdc554c916f12fc96f4bdbf82e12136f53f840"
+        }
+      }
+    }
+  },
+  "projects": [
+    {
+      "id": "head",
+      "name": "DecentHead",
+      "names": [
+        "decenthead.decentagency.eth"
+      ]
+    },
+    {
+      "id": "market",
+      "name": "DecentMarket",
+      "names": [
+        "decentmarket.decentagency.eth"
+      ]
+    },
+    {
+      "id": "decent-jukebox",
+      "name": "DJuke",
+      "names": [
+        "djuke.decentagency.eth"
+      ]
+    },
+    {
+      "id": "dvert",
+      "name": "DVert",
+      "names": [
+        "dvert.decentagency.eth"
+      ]
+    },
+    {
+      "id": "dbusk-radio",
+      "name": "DBusk",
+      "names": [
+        "dbusk.decentagency.eth"
+      ]
+    },
+    {
+      "id": "decent-busking",
+      "name": "DecentBusking",
+      "names": [
+        "decentbusking.decentagency.eth"
+      ]
+    },
+    {
+      "id": "big-nuten",
+      "name": "BigNuten",
+      "names": [
+        "bignuten.decentagency.eth",
+        "bnute.decentagency.eth"
+      ]
+    },
+    {
+      "id": "calendar",
+      "name": "DecentCalendar",
+      "names": [
+        "decentcalendar.decentagency.eth",
+        "dcal.decentagency.eth"
+      ]
+    },
+    {
+      "id": "pilgrimages",
+      "name": "DecentPilgrimages",
+      "names": [
+        "decentpilgrimages.decentagency.eth"
+      ]
+    },
+    {
+      "id": "decent-canopy",
+      "name": "DecentCanopy",
+      "names": [
+        "decentcanopy.decentagency.eth"
+      ]
+    },
+    {
+      "id": "asteroid",
+      "name": "Decent Voyager",
+      "names": [
+        "voyager.decentagency.eth"
+      ]
+    },
+    {
+      "id": "dhearse",
+      "name": "DHearse",
+      "names": [
+        "dhearse.decentagency.eth"
+      ]
+    },
+    {
+      "id": "dmtv",
+      "name": "DMTv",
+      "names": [
+        "dmtv.decentagency.eth",
+        "decentmusictelevision.decentagency.eth"
+      ]
+    },
+    {
+      "id": "artfi",
+      "name": "DecentLending / DLend",
+      "names": [
+        "decentlending.decentagency.eth",
+        "dlend.decentagency.eth"
+      ]
+    },
+    {
+      "id": "decent-wills",
+      "name": "DecentWills",
+      "names": [
+        "decentwills.decentagency.eth",
+        "dwills.decentagency.eth"
+      ]
+    },
+    {
+      "id": "canvas",
+      "name": "DecentCanvas",
+      "names": [
+        "decentcanvas.decentagency.eth"
+      ]
+    },
+    {
+      "id": "footer",
+      "name": "DecentFooter",
+      "names": [
+        "decentfoot.decentagency.eth"
+      ]
+    },
+    {
+      "id": "code-camp",
+      "name": "DecentCodeCamp",
+      "names": [
+        "decentcodecamp.decentagency.eth"
+      ]
+    },
+    {
+      "id": "arduino-smarthome",
+      "name": "DecentSmartHome",
+      "names": [
+        "decentsmarthome.decentagency.eth"
+      ]
+    },
+    {
+      "id": "jolly-sim-siddhi",
+      "name": "JollySimSiddhi",
+      "names": [
+        "jollysimsiddhi.decentagency.eth"
+      ]
+    },
+    {
+      "id": "airdrop",
+      "name": "DecentAirdrop",
+      "names": [
+        "decentairdrop.decentagency.eth"
+      ]
+    },
+    {
+      "id": "escrow",
+      "name": "DecentEscrow",
+      "names": [
+        "decentescrow.decentagency.eth"
+      ]
+    },
+    {
+      "id": "invoice",
+      "name": "DecentInvoice",
+      "names": [
+        "decentinvoice.decentagency.eth"
+      ]
+    },
+    {
+      "id": "subscriptions",
+      "name": "DecentSubscriptions",
+      "names": [
+        "decentsubscriptions.decentagency.eth"
+      ]
+    },
+    {
+      "id": "umbrella-academy",
+      "name": "Umbrella Academy",
+      "names": [
+        "umbrellaacademy.decentagency.eth"
+      ]
+    },
+    {
+      "id": "nda",
+      "name": "DecentNDA",
+      "names": [
+        "decentnda.decentagency.eth",
+        "dnda.decentagency.eth"
+      ]
+    },
+    {
+      "id": "dlang",
+      "name": "DecentLanguage",
+      "names": [
+        "decentlanguage.decentagency.eth",
+        "dlang.decentagency.eth"
+      ]
+    },
+    {
+      "id": "the-rabbit-hole",
+      "name": "The Rabbit Hole",
+      "names": [
+        "the-rabbit-hole.decentagency.eth"
+      ]
+    },
+    {
+      "id": "qart-code",
+      "name": "qArt-code",
+      "names": [
+        "qartcode.decentagency.eth"
+      ]
+    },
+    {
+      "id": "decent-outreach",
+      "name": "DecentOutReach",
+      "names": [
+        "decentoutreach.decentagency.eth"
+      ]
+    },
+    {
+      "id": "dreach",
+      "name": "DReach",
+      "names": [
+        "dreach.decentagency.eth"
+      ]
+    }
+  ]
+}

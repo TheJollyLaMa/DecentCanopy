@@ -16,6 +16,43 @@ The October 10 capture contains 3,251 distinct projects, including all 3,116 fro
 
 The community `PINATA_JWT` belongs in GitHub Actions secrets. It is never committed or supplied to the browser. A CID identifies content; it does not guarantee someone will keep serving it.
 
+### ENS publication and site snapshots
+
+[The published ENS readback](../data/ens-publication.json) records the December 7,
+2026 UTC publication, not a live ENS index. Project panels, creator project cards,
+map blips and the Supporter tree reuse its approved artwork previews. The creator
+panel also links the published subnames. Explicit new signed project artwork still
+takes priority; signed profiles and immutable token metadata are not rewritten.
+The existing manifest builder includes the published original site/art CIDs in
+addition to historical deployment evidence, without changing the Busking split.
+
+Use [ENS Explorer's subnames view](https://explorer.ens.domains/decentagency.eth/subnames)
+for the tree, and a name's `/records` page for v1 record management. The newer ENS
+App profile is not the tree or the v1 editor; upgrading a name is not necessary
+just to access those controls.
+
+The Pages website URL and ENS contenthash are separate records. A new Pages
+deployment does not change ENS. A pinned site CID fixes all bundled bytes,
+including `data/repository-activity.json`, at that build's date. Republishing
+activity produces a new snapshot; the old CID never updates itself. Pages can
+show the newer build while ENS deliberately retains a protected older build.
+Updating ENS to a newer build requires a separate owner signature.
+
+This freshness limit is not a pause in pinning rewards. Enrollment, node approval,
+availability checks and campaign settlement remain on the existing worker and Base
+contracts, not inside the bundled activity JSON. No additional Render service is
+needed to preserve those live functions. A future live activity feed could improve
+freshness, but must retain its timestamps and an explicit unavailable state.
+
+Pinning the site recursively holds its bundled files; it does not automatically
+pin separate CIDs mentioned inside JSON. Rewarded nodes must keep the current
+manifest's roots pinned, remain reachable and meet the campaign's checks. Pinata
+holding a root does not prove an individual pinner holds it. Stage and verify new
+roots on participating nodes before expanding a live manifest; never remove
+existing pins or reset enrollments during an artwork/website refresh. Browser-local
+drafts, preferences and Kubo origin permission are separate on Pages and an ENS
+gateway; continuing on Pages preserves the existing browser context.
+
 ## Verify or recover the backup
 
 1. Open the 📡 Pinner Canopy (the header IPFS orb) and choose 🧰 on the 🌳 hub card. To pin every Canopy record and earn, stay in the [Pinner Canopy](#canopy-pinner-network) instead.

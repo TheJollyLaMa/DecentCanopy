@@ -5,12 +5,14 @@
   const JOLLY = '0x807061df657a7697c04045da7d16d941861caabc';
   const QART = `decent-project:${JOLLY}:606f2aed-eb5b-40bb-841f-1abadca8f811`;
   const donorIds = new Set('planning-office artfi green-tea-party green-tea-hut subscriptions dlang escrow invoice jolly-sim-siddhi arduino-smarthome ucann jolly-sandbox airdrop nda umbrella-academy'.split(' '));
-  // The original portfolio used these three URLs before its reviewed project
+  // The original portfolio used these URLs before its reviewed project
   // marks existed. Match the *exact* product and URL; never infer by name/owner.
   const priorIcons = {
     'decent-canopy': 'https://thejollylama.github.io/DecentCanopy/assets/favicon.png',
     'decent-busking': 'https://thejollylama.github.io/DecentBusking/img/DBusker_in_Town_Square.jpeg',
     'big-nuten': 'https://thejollylama.github.io/BigNuten_Vanilla/img/BigNuten.png',
+    'artfi': 'https://euc.li/artfi.thejollylama.eth',
+    'qart-code': 'https://euc.li/qart-code.thejollylama.eth',
   };
   const bundled = /^assets\/(?:[\w-]+\/)*[\w-]+\.(?:webp|png|jpg|jpeg|svg)$/i;
   function safe(value, local = false) {
@@ -40,19 +42,26 @@
       const url = safe(value, local);
       if (url) (bag[slot] ||= []).push({url, source});
     };
+    const published = ens?.publishedProject?.(id);
     if (node.kind !== 'repository') {
       const declared = p && ens?.nameFor?.(record.wallet,p,node), reviewed = ens?.validName?.(node.officeProject?.ens || node.agencyDetails?.ens || node.ens);
       info.name = declared || reviewed || '';
       // Do not override a signer's declared name. Otherwise a second exact,
       // documented name may have a media record missing from the primary one.
-      info.names = p?.ens ? [info.name] : [...new Set([info.name, reviewed,
+      info.names = p?.ens ? [info.name] : [...new Set([info.name, reviewed, ...(published?.names || []),
         id === 'decent-canopy' && 'decentcanopy.decentagency.eth'].filter(Boolean))];
     }
     const emblem = root.CanopyOfficeProjects?.emblemFor?.(id);
-    const historic = p && emblem && priorIcons[id] === p.image;
+    const historic = p && priorIcons[id] === p.image;
     if (p) {
       if (!historic) add(explicit, 'avatar', p.image, node.creatorDraft ? 'Local project avatar' : 'Published project avatar');
       add(explicit, 'banner', records.projectBanner(record, p.key), node.creatorDraft ? 'Local project banner' : 'Published project banner');
+    }
+    const approved = published && (!p?.ens || historic || published.names.includes(p.ens)) && ens.publishedProfile(published.names[0]);
+    if (approved) {
+      const source = `Published ENS artwork · ${published.names[0]} · ${ens.publication.verifiedAt.slice(0,10)}`;
+      add(explicit, 'avatar', approved.artwork.avatar?.local, source, true);
+      add(explicit, 'banner', approved.artwork.header?.local, source, true);
     }
     if (id === 'decent-agency') add(explicit,'avatar','assets/creator-canopy/secret-pyramid.webp','A Decent Agency · Secret Pyramid',true);
     else if (emblem) add(explicit, 'avatar', emblem, 'Curated project emblem', true);
@@ -66,6 +75,14 @@
     }
     if (historic) add(fallbacks,'avatar',p.image,'Earlier published project artwork');
     if (!id && !p && node.kind !== 'repository') add(fallbacks,'avatar',node.image,node.imageSource || 'Published artwork');
+    const creator = node.kind === 'creator' && node.id === `decent-creator:${record?.wallet}` &&
+      node.creatorCid && !node.creatorDraft && ens?.publication?.creators?.[record.wallet];
+    if (creator) {
+      info.name = creator.name;
+      info.creatorSnapshot = true;
+      add(fallbacks, 'avatar', creator.artwork.avatar.local, `ENS portrait snapshot · ${creator.observedAt.slice(0,10)}`, true);
+      add(fallbacks, 'banner', creator.artwork.header.local, `ENS banner snapshot · ${creator.observedAt.slice(0,10)}`, true);
+    }
     return info;
   }
   let resolver;

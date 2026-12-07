@@ -48,7 +48,7 @@ test('ENS namespace family adds parent-child links across creators without chang
 });
 test('known Green Tea children link to ENS when no signed project blips exist', () => {
   const section = ENS.section(wallet, { key: 'bb15e18e-41de-4f79-9479-9ebcc3e5e467' }, false, value => value);
-  assert.match(section, /https:\/\/app\.ens\.domains\/green-tea-party-kiln-001\.thegreenteaparty\.thejollylama\.eth/);
+  assert.match(section, /https:\/\/explorer\.ens\.domains\/green-tea-party-kiln-001\.thegreenteaparty\.thejollylama\.eth/);
   assert.match(section, /Green Tea Hut #1/);
   assert.doesNotMatch(section, /data-creator-view=/);
 });
@@ -157,4 +157,49 @@ test('new ENS-bearing records round-trip through wallet signing and canonical ve
   const signature = await signer.signMessage(message);
   assert.deepEqual(Records.verify({ message, signature }, verifyMessage), record);
   assert.throws(() => Records.verify({ message: message.replace('my-canopy.eth', 'evil.eth'), signature }, verifyMessage), /authorize/);
+});
+
+test('published ENS records cover signed and planning projects without treating aliases as new owners', () => {
+  const snapshot = require('../data/ens-publication.json');
+  assert.equal(ENS.validatePublication(snapshot), snapshot);
+  const escape = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  const html = ENS.publishedSection({ officeProject: { id: 'big-nuten' } }, escape);
+  assert.match(html, /bignuten\.decentagency\.eth/);
+  assert.match(html, /bnute\.decentagency\.eth/);
+  assert.match(html, /https:\/\/thejollylama\.github\.io\/BigNuten_Vanilla\//);
+  assert.match(html, /https:\/\/explorer\.ens\.domains\/bignuten\.decentagency\.eth\/records/);
+  assert.match(html, /Published contenthash/);
+  assert.match(html, /Base address/);
+  assert.match(html, /not a live synchronization/);
+  assert.doesNotMatch(ENS.publishedSection({ officeProject: { id: 'dreach' } }, escape), /ENS \/ IPFS website|Published contenthash/);
+  const duplicate = structuredClone(snapshot);
+  duplicate.projects[1].names.push(duplicate.projects[0].names[0]);
+  assert.throws(() => ENS.validatePublication(duplicate), /Ambiguous/);
+});
+
+test('approved artwork travels with both hosts and keeps explicit project art ahead of reviewed defaults', async () => {
+  const fs = require('node:fs'), path = require('node:path'), { createHash } = require('node:crypto');
+  const Art = require('../scripts/project-art');
+  const { officeOverlay } = await import('../scripts/office-projects.mjs');
+  const snapshot = ENS.publication, index = require('../data/decent-creators.json');
+  const graph = officeOverlay(Records.apply({ projects: [], associations: [] }, index.creators),
+    require('../data/agency-map.json'), { mode:'unavailable', snapshot:null }, snapshot);
+  const paths = new Set(require('../scripts/siteFiles').listSiteFiles());
+  for (const profile of [...Object.values(snapshot.profiles), ...Object.values(snapshot.creators)]) {
+    for (const art of Object.values(profile.artwork)) {
+      assert.ok(paths.has(art.local));
+      const bytes = fs.readFileSync(path.join(__dirname, '..', art.local));
+      assert.equal(createHash('sha256').update(bytes).digest('hex'), art.previewSha256);
+    }
+  }
+  for (const project of snapshot.projects) {
+    const node = graph.projects.find(n => n.officeProject?.id === project.id);
+    assert.ok(node, project.id);
+    const info = Art.describe(node, ENS);
+    assert.equal(info.explicit.avatar[0].url, snapshot.profiles[project.names[0]].artwork.avatar.local, project.id);
+    assert.equal(info.explicit.banner[0].url, snapshot.profiles[project.names[0]].artwork.header.local, project.id);
+  }
+  const node = structuredClone(graph.projects.find(n => n.creatorProjectKey === canopy.key));
+  node.creatorRecord.projects.find(p => p.key === canopy.key).image = 'https://example.org/custom.png';
+  assert.equal(Art.describe(node, ENS).explicit.avatar[0].url, 'https://example.org/custom.png');
 });
