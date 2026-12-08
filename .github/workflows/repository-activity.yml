@@ -42,7 +42,21 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email 'github-actions[bot]@users.noreply.github.com'
-          git add data/repository-activity.json
+          # Timestamp-only refreshes are kept only as a heartbeat (browsers mark rows stale after 60 minutes);
+          # committing them every run redeployed and re-pinned the whole site four times an hour.
+          if ! node -e '
+            const fs = require("fs"), { execSync } = require("child_process");
+            const FILE = "data/repository-activity.json", TIMES = new Set(["generatedAt", "attemptedAt", "checkedAt", "windowStart"]);
+            const strip = v => JSON.stringify(v, (k, x) => TIMES.has(k) ? undefined : x);
+            let prev; try { prev = JSON.parse(execSync(`git show HEAD:${FILE}`, { encoding: "utf8" })); } catch { process.exit(1); }
+            const next = JSON.parse(fs.readFileSync(FILE, "utf8"));
+            const age = Date.now() - Date.parse(prev.generatedAt);
+            process.exit(strip(prev) === strip(next) && age < 30 * 60 * 1000 ? 0 : 1);
+          '; then
+            git add data/repository-activity.json
+          else
+            echo 'Repository activity only changed timestamps and the snapshot is fresh; not committing it.'
+          fi
           if [ -d assets/supporter-releases ]; then git add assets/supporter-releases; fi
           if git diff --cached --quiet; then exit 0; fi
           git commit -m 'data: refresh public repository activity' -m 'Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>'
