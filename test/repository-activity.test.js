@@ -73,6 +73,18 @@ test('collector uses only public read APIs, preserves no token, handles releases
   assert.ok(calls.every(call => call.options.redirect === 'error'));
 });
 
+test('workflow snapshot commits do not count as repository activity', async () => {
+  const { collect } = await import('../scripts/build-repository-activity.mjs');
+  const bot = { ...commit(), sha: 'b'.repeat(40), author: { login: 'github-actions[bot]' } };
+  const result = await collect(repo, { now: () => now, fetchImpl: async url => {
+    if (url.endsWith(`/repos/${repo}`)) return response(info);
+    if (url.includes('/commits?')) return response([bot, { ...commit(), author: { login: 'Copilot' } }]);
+    return response(null, 404);
+  } });
+  assert.equal(result.commits7d, 1);
+  assert.equal(result.latestCommit.sha, 'a'.repeat(40));
+});
+
 test('private/renamed/not-found/rate-limited repositories never publish fetched private metadata', async () => {
   const { collect } = await import('../scripts/build-repository-activity.mjs');
   for (const value of [{ ...info, private: true, name: 'private-name' }, { ...info, full_name: 'other/renamed' }, 404, 403, 429]) {

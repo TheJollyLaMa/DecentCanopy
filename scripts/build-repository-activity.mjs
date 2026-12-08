@@ -96,10 +96,12 @@ export async function collect(repo, { fetchImpl = fetch, now = () => new Date(),
         for (const commit of commits) {
           if (!Number.isFinite(Date.parse(commit.commit?.committer?.date))) throw new Error('Invalid commit timestamp.');
         }
-        row.commits7d = commits.filter(c => Date.parse(c.commit.committer.date) >= Date.parse(row.windowStart) &&
+        // Workflow snapshot commits are not project work; counting them made every refresh look like new activity.
+        const work = commits.filter(c => c.author?.login !== 'github-actions[bot]');
+        row.commits7d = work.filter(c => Date.parse(c.commit.committer.date) >= Date.parse(row.windowStart) &&
           Date.parse(c.commit.committer.date) <= now().getTime()).length;
         row.capped = commits.length === 100;
-        if (commits[0]) row.latestCommit = { sha: commits[0].sha, date: commits[0].commit.committer.date, url: commits[0].html_url };
+        if (work[0]) row.latestCommit = { sha: work[0].sha, date: work[0].commit.committer.date, url: work[0].html_url };
         for (const commit of commits) reference('commit', commit.html_url, commit.commit.committer.date,
           `Commit ${commit.sha.slice(0, 7)}`, commit.commit.message || '');
         if (catalog.length) row.referencesCapped = row.capped;
