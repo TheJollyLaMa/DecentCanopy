@@ -2,23 +2,23 @@
   "schema": "decentcanopy/pin-manifest/v1",
   "schemaVersion": 1,
   "chainId": 8453,
-  "generatedAt": "2026-12-08T06:48:08.746Z",
+  "generatedAt": "2026-12-08T12:45:18.123Z",
   "entryCount": 184,
   "sources": {
     "decentbusking": {
       "status": "ok",
-      "attemptedAt": "2026-12-08T06:48:00.782Z",
+      "attemptedAt": "2026-12-08T12:45:11.019Z",
       "entries": 342
     },
     "dnft-registry": {
       "status": "ok",
-      "attemptedAt": "2026-12-08T06:48:00.782Z",
+      "attemptedAt": "2026-12-08T12:45:11.019Z",
       "tokens": 83,
       "unresolved": 0
     },
     "decentcanopy": {
       "status": "ok",
-      "attemptedAt": "2026-12-08T06:48:00.782Z"
+      "attemptedAt": "2026-12-08T12:45:11.019Z"
     }
   },
   "apps": {
@@ -81,8 +81,8 @@
       "entryCount": 342,
       "kinds": {
         "audio": 324,
-        "playlist-checkpoint": 1,
-        "album": 17
+        "album": 17,
+        "playlist-checkpoint": 1
       },
       "sharedApps": {
         "decentmarket": 62
@@ -4206,7 +4206,7 @@
       ]
     },
     {
-      "cid": "bafybeihvtremiorp747ibgwh5b66a7lhhinxasibbe5kbvco2tofl5ucxi",
+      "cid": "bafybeihrruwue7ik7yl5pa3ubdcq37gdqogyvvyp27kjdhjz5ofvcp2x6y",
       "kinds": [
         "site"
       ],
