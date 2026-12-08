@@ -10,16 +10,50 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  deployments: read
 concurrency:
   group: canopy-pages
   cancel-in-progress: false
 jobs:
-  deploy:
+  plan:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    outputs:
+      deploy: ${{ steps.changed.outputs.deploy }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      # Scheduled refreshes often finish without changing the website; skip redeploying identical files.
+      - name: Compare main with the live Pages deployment
+        id: changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" != workflow_run ]; then echo deploy=true >> "$GITHUB_OUTPUT"; exit 0; fi
+          live=""
+          for id in $(gh api "repos/$REPO/deployments?environment=github-pages&per_page=20" -q '.[].id'); do
+            if [ "$(gh api "repos/$REPO/deployments/$id/statuses" -q '.[0].state')" = success ]; then
+              live=$(gh api "repos/$REPO/deployments/$id" -q .sha); break
+            fi
+          done
+          paths=$(node -e "console.log(require('./scripts/siteFiles').SITE_ENTRIES.join('\n'))")
+          if [ -n "$live" ] && git cat-file -e "$live^{commit}" 2>/dev/null \
+            && git diff --quiet "$live" HEAD -- $paths ':!data/canopy-pin-manifest.json'; then
+            echo "Website files are unchanged since live deployment $live; skipping."
+            echo deploy=false >> "$GITHUB_OUTPUT"
+          else
+            echo deploy=true >> "$GITHUB_OUTPUT"
+          fi
+  deploy:
+    needs: plan
+    if: needs.plan.outputs.deploy == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.retry.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,4 +66,13 @@ jobs:
           path: _site
       - name: Deploy
         id: deploy
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      # GitHub Pages intermittently reports a just-uploaded artifact as missing or asks to try again later.
+      - name: Wait before retrying deploy
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 30
+      - name: Retry deploy
+        id: retry
+        if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v4
