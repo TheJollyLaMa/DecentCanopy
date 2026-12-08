@@ -2,27 +2,27 @@
   "schema": "decentcanopy/pin-manifest/v1",
   "schemaVersion": 1,
   "chainId": 8453,
-  "generatedAt": "2026-12-08T12:45:18.123Z",
-  "entryCount": 184,
+  "generatedAt": "2026-12-08T18:44:10.814Z",
+  "entryCount": 185,
   "sources": {
     "decentbusking": {
       "status": "ok",
-      "attemptedAt": "2026-12-08T12:45:11.019Z",
+      "attemptedAt": "2026-12-08T18:44:04.184Z",
       "entries": 342
     },
     "dnft-registry": {
       "status": "ok",
-      "attemptedAt": "2026-12-08T12:45:11.019Z",
-      "tokens": 83,
+      "attemptedAt": "2026-12-08T18:44:04.184Z",
+      "tokens": 84,
       "unresolved": 0
     },
     "decentcanopy": {
       "status": "ok",
-      "attemptedAt": "2026-12-08T12:45:11.019Z"
+      "attemptedAt": "2026-12-08T18:44:04.184Z"
     }
   },
   "apps": {
-    "decentmarket": 147,
+    "decentmarket": 148,
     "decentcanopy": 15,
     "decentjukebox": 2,
     "decenthead": 2,
@@ -48,9 +48,9 @@
       "program": "live",
       "fund": "dcanopy-pinners",
       "holds": "Canopy records, creators, Supporter DNFTs, DecentMarket and project sites",
-      "entryCount": 184,
+      "entryCount": 185,
       "apps": {
-        "decentmarket": 147,
+        "decentmarket": 148,
         "decentcanopy": 15,
         "decentjukebox": 2,
         "decenthead": 2,
@@ -2094,6 +2094,15 @@
         ],
         "tokenId": "82",
         "kind": 0
+      },
+      {
+        "metadataCid": "bafkreiettfjly3krd6tnq6wutcr6c3eegtkfuaoozkuqwc3kc24u66gh7u",
+        "name": "Decent OutReach brainstorm 2026-12-08 · session Supporter",
+        "project": "",
+        "status": "resolved",
+        "cids": [],
+        "tokenId": "83",
+        "kind": 0
       }
     ]
   },
@@ -3041,6 +3050,23 @@
       ]
     },
     {
+      "cid": "bafkreiettfjly3krd6tnq6wutcr6c3eegtkfuaoozkuqwc3kc24u66gh7u",
+      "kinds": [
+        "dnft-metadata"
+      ],
+      "titles": [
+        "Decent OutReach brainstorm 2026-12-08 · session Supporter"
+      ],
+      "apps": [
+        "decentmarket"
+      ],
+      "projects": [],
+      "sources": [
+        "decentcanopy",
+        "dnft-registry"
+      ]
+    },
+    {
       "cid": "bafkreif6um6vxu4uwwbjwci2fyiyhsu5dpyhqy4dwtozgk3qavfavsho64",
       "kinds": [
         "dnft-metadata"
@@ -3704,6 +3730,24 @@
       ]
     },
     {
+      "cid": "bafybeidssz4475txmet5yf24tnprytf7ip5o5lhjk6do636nlo57lpossy",
+      "kinds": [
+        "site"
+      ],
+      "titles": [
+        "DecentCanopy site"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [
+        "thejollylama/decentcanopy"
+      ],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
       "cid": "bafybeidwl2lauhzriokkdpyp24kmo4ro6p5u75s63f7vcttch7ns5gotzq",
       "kinds": [
         "project-site"
@@ -3997,6 +4041,24 @@
       ]
     },
     {
+      "cid": "bafybeig3o7ktlahjczi72og3etebuhbef4myq2icgeymyi35kv6nkznoii",
+      "kinds": [
+        "canopy-database"
+      ],
+      "titles": [
+        "DecentCanopy data backup"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [
+        "thejollylama/decentcanopy"
+      ],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
       "cid": "bafybeig3ttjl47f2fk4pbpg5aoooyqzpxaxzteq6fp3awofk4nzahhvvzy",
       "kinds": [
         "project-site"
@@ -4058,24 +4120,6 @@
       ],
       "projects": [
         "a-decent-agency/dvert"
-      ],
-      "sources": [
-        "decentcanopy"
-      ]
-    },
-    {
-      "cid": "bafybeigs5hsgm4mc6gjllofjkahf3uznaicjdkf6l5umq4scmoidhqi2tq",
-      "kinds": [
-        "canopy-database"
-      ],
-      "titles": [
-        "DecentCanopy data backup"
-      ],
-      "apps": [
-        "decentcanopy"
-      ],
-      "projects": [
-        "thejollylama/decentcanopy"
       ],
       "sources": [
         "decentcanopy"
@@ -4203,24 +4247,6 @@
       "projects": [],
       "sources": [
         "dnft-registry"
-      ]
-    },
-    {
-      "cid": "bafybeihrruwue7ik7yl5pa3ubdcq37gdqogyvvyp27kjdhjz5ofvcp2x6y",
-      "kinds": [
-        "site"
-      ],
-      "titles": [
-        "DecentCanopy site"
-      ],
-      "apps": [
-        "decentcanopy"
-      ],
-      "projects": [
-        "thejollylama/decentcanopy"
-      ],
-      "sources": [
-        "decentcanopy"
       ]
     },
     {
