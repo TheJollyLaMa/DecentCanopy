@@ -2,27 +2,27 @@
   "schema": "decentcanopy/pin-manifest/v1",
   "schemaVersion": 1,
   "chainId": 8453,
-  "generatedAt": "2026-12-09T00:53:57.754Z",
-  "entryCount": 186,
+  "generatedAt": "2026-12-09T06:55:51.487Z",
+  "entryCount": 191,
   "sources": {
     "decentbusking": {
       "status": "ok",
-      "attemptedAt": "2026-12-09T00:53:49.108Z",
+      "attemptedAt": "2026-12-09T06:55:44.561Z",
       "entries": 342
     },
     "dnft-registry": {
       "status": "ok",
-      "attemptedAt": "2026-12-09T00:53:49.108Z",
+      "attemptedAt": "2026-12-09T06:55:44.561Z",
       "tokens": 85,
       "unresolved": 0
     },
     "decentcanopy": {
       "status": "ok",
-      "attemptedAt": "2026-12-09T00:53:49.108Z"
+      "attemptedAt": "2026-12-09T06:55:44.561Z"
     }
   },
   "apps": {
-    "decentmarket": 149,
+    "decentmarket": 154,
     "decentcanopy": 15,
     "decentjukebox": 2,
     "decenthead": 2,
@@ -48,9 +48,9 @@
       "program": "live",
       "fund": "dcanopy-pinners",
       "holds": "Canopy records, creators, Supporter DNFTs, DecentMarket and project sites",
-      "entryCount": 186,
+      "entryCount": 191,
       "apps": {
-        "decentmarket": 149,
+        "decentmarket": 154,
         "decentcanopy": 15,
         "decentjukebox": 2,
         "decenthead": 2,
@@ -2261,6 +2261,22 @@
       ]
     },
     {
+      "cid": "bafkreiaoxs262oeloihgwcyo2wvdabwyp37w7fbzl4n46yj42dmkbqfx6u",
+      "kinds": [
+        "dnft-image"
+      ],
+      "titles": [
+        "Decent Supporter · OutReach Brainstorm 2026-12-06"
+      ],
+      "apps": [
+        "decentmarket"
+      ],
+      "projects": [],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
       "cid": "bafkreiaqultnppwobikf2ay456eumslldryxm6xslak7feri7kq6xcdu5a",
       "kinds": [
         "dnft-metadata"
@@ -3081,6 +3097,7 @@
         "dnft-metadata"
       ],
       "titles": [
+        "Decent Supporter · OutReach Brainstorm 2026-12-06",
         "Decent OutReach brainstorm 2026-12-08 · session Supporter"
       ],
       "apps": [
@@ -3441,6 +3458,22 @@
       ]
     },
     {
+      "cid": "bafybeiak2iozustfv4y4pmis5hihgz3e3edhjq5imk52vnjgij754macf4",
+      "kinds": [
+        "dnft-image"
+      ],
+      "titles": [
+        "Decent Supporter · OutReach Brainstorm 2026-12-06"
+      ],
+      "apps": [
+        "decentmarket"
+      ],
+      "projects": [],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
       "cid": "bafybeiapgtx7mm3d2rmlnxk23irwa6wlmgm7rka7vmtuppenxabc4lscge",
       "kinds": [
         "project-site"
@@ -3510,6 +3543,22 @@
       "projects": [
         "thejollylama/decenthead"
       ],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
+      "cid": "bafybeibkr63g34jbuqhmygttavvc4lpbuspbis2op43hm2pwnwfwa6j6sa",
+      "kinds": [
+        "dnft-image"
+      ],
+      "titles": [
+        "Decent Supporter · OutReach Brainstorm 2026-12-06"
+      ],
+      "apps": [
+        "decentmarket"
+      ],
+      "projects": [],
       "sources": [
         "decentcanopy"
       ]
@@ -3796,24 +3845,6 @@
       ]
     },
     {
-      "cid": "bafybeieeg4to6fpyagi2zblpe2arcedknprtz7uzv5aiknhu6kucrdsnfy",
-      "kinds": [
-        "site"
-      ],
-      "titles": [
-        "DecentCanopy site"
-      ],
-      "apps": [
-        "decentcanopy"
-      ],
-      "projects": [
-        "thejollylama/decentcanopy"
-      ],
-      "sources": [
-        "decentcanopy"
-      ]
-    },
-    {
       "cid": "bafybeiej23xtrwxroy3ku3itnxnihkbkwlhasfsivw4j4krlh5mft7hg6a",
       "kinds": [
         "agency-site"
@@ -3976,6 +4007,24 @@
       ]
     },
     {
+      "cid": "bafybeifmjildmlxqe32kjmaqavcq73kvdf7zn2ahai3ef3mcidwx4juudu",
+      "kinds": [
+        "site"
+      ],
+      "titles": [
+        "DecentCanopy site"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [
+        "thejollylama/decentcanopy"
+      ],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
       "cid": "bafybeifnksx4xrfxgve3bc5lhknrqzpatfvggmarr22hqu4weu3zblc75i",
       "kinds": [
         "project-site"
@@ -4134,6 +4183,22 @@
       ]
     },
     {
+      "cid": "bafybeiggc2rz4xwczlgbvk5iuajcymma4wqbojjaxl67frn36iawjym7ae",
+      "kinds": [
+        "dnft-image"
+      ],
+      "titles": [
+        "Decent Supporter · OutReach Brainstorm 2026-12-06"
+      ],
+      "apps": [
+        "decentmarket"
+      ],
+      "projects": [],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
       "cid": "bafybeigkno4sgku6ldk5h4ke6yac6qeerzm744d7cmy7jnmg4oboeybnjy",
       "kinds": [
         "project-site"
@@ -4147,6 +4212,22 @@
       "projects": [
         "a-decent-agency/dvert"
       ],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
+      "cid": "bafybeigshqrj65kfvibn2juyc6bt7xmlogkrqp3k5c2444ov4nggezxzr4",
+      "kinds": [
+        "dnft-image"
+      ],
+      "titles": [
+        "Decent Supporter · OutReach Brainstorm 2026-12-06"
+      ],
+      "apps": [
+        "decentmarket"
+      ],
+      "projects": [],
       "sources": [
         "decentcanopy"
       ]
