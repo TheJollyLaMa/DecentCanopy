@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-08T18:26:47.556Z",
+  "generatedAt": "2026-12-09T00:42:22.199Z",
   "chains": {
     "10": {
       "status": "partial",
@@ -29,13 +29,15 @@
         "Token 0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:8: metadata or contract reads unavailable",
         "Token 0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:9: metadata or contract reads unavailable"
       ],
-      "attemptedAt": "2026-12-08T18:25:49.095Z"
+      "attemptedAt": "2026-12-09T00:41:19.702Z"
     },
     "8453": {
       "status": "partial",
-      "registered": 84,
-      "listings": 27,
+      "registered": 85,
+      "listings": 28,
       "issues": [
+        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:31: metadata or contract reads unavailable",
+        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:32: metadata or contract reads unavailable",
         "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:33: metadata or contract reads unavailable",
         "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:34: metadata or contract reads unavailable",
         "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:35: metadata or contract reads unavailable",
@@ -49,7 +51,6 @@
         "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:43: metadata or contract reads unavailable",
         "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:44: metadata or contract reads unavailable",
         "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:45: metadata or contract reads unavailable",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:46: metadata or contract reads unavailable",
         "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:47: metadata or contract reads unavailable",
         "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:48: metadata or contract reads unavailable",
         "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:49: metadata or contract reads unavailable",
@@ -57,7 +58,6 @@
         "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:51: metadata or contract reads unavailable",
         "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:52: metadata or contract reads unavailable",
         "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:53: metadata or contract reads unavailable",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:54: metadata or contract reads unavailable",
         "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:55: metadata or contract reads unavailable",
         "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:56: metadata or contract reads unavailable",
         "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:57: metadata or contract reads unavailable",
@@ -82,13 +82,11 @@
         "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:76: metadata unavailable; previous metadata used",
         "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:77: metadata unavailable; previous metadata used",
         "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:78: metadata unavailable; previous metadata used",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:79: metadata unavailable; previous metadata used",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:80: metadata unavailable; previous metadata used",
         "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:81: metadata unavailable; previous metadata used",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:82: metadata unavailable; previous metadata used",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:83: metadata unavailable; on-chain listing note used"
+        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:83: metadata unavailable; previous metadata used",
+        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:84: metadata unavailable; on-chain listing note used"
       ],
-      "attemptedAt": "2026-12-08T18:26:47.555Z"
+      "attemptedAt": "2026-12-09T00:42:22.199Z"
     }
   },
   "tokens": [
@@ -126,7 +124,7 @@
         }
       ],
       "properties": {},
-      "observedAt": "2026-12-08T18:24:33.084Z",
+      "observedAt": "2026-12-09T00:40:05.060Z",
       "id": "10:0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:0",
       "creatorGithub": []
     },
@@ -167,7 +165,7 @@
         }
       ],
       "properties": {},
-      "observedAt": "2026-12-08T18:24:33.261Z",
+      "observedAt": "2026-12-09T00:40:05.052Z",
       "id": "10:0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:1",
       "creatorGithub": []
     },
@@ -205,7 +203,7 @@
         }
       ],
       "properties": {},
-      "observedAt": "2026-12-08T18:25:36.735Z",
+      "observedAt": "2026-12-09T00:41:07.423Z",
       "id": "10:0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:18",
       "creatorGithub": []
     },
@@ -243,7 +241,7 @@
         }
       ],
       "properties": {},
-      "observedAt": "2026-12-08T18:24:45.769Z",
+      "observedAt": "2026-12-09T00:40:17.399Z",
       "id": "10:0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:3",
       "creatorGithub": []
     },
@@ -284,7 +282,7 @@
         }
       ],
       "properties": {},
-      "observedAt": "2026-12-08T18:24:46.008Z",
+      "observedAt": "2026-12-09T00:40:17.733Z",
       "id": "10:0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:4",
       "creatorGithub": []
     },
@@ -325,7 +323,7 @@
         }
       ],
       "properties": {},
-      "observedAt": "2026-12-08T18:24:46.140Z",
+      "observedAt": "2026-12-09T00:40:17.830Z",
       "id": "10:0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:5",
       "creatorGithub": []
     },
@@ -396,7 +394,7 @@
           "artifact_cid": "ipfs://QmZwzHyuSABPNnkdhWBSVqMaGDvbJwLB1aCaZkVQjguzE6"
         }
       },
-      "observedAt": "2026-12-08T18:26:45.222Z",
+      "observedAt": "2026-12-09T00:42:12.978Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:70",
       "creatorGithub": []
     },
@@ -466,7 +464,7 @@
           "artifact_cid": "ipfs://QmWJxsqnidQZ4hR2NtsvgnLe7jgE7wC9EmXNw7R6a7HqoG"
         }
       },
-      "observedAt": "2026-12-08T18:26:45.281Z",
+      "observedAt": "2026-12-09T00:42:13.019Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:71",
       "creatorGithub": []
     },
@@ -529,7 +527,7 @@
         "site_cid": "bafybeigsij2lmbgkuctllu6xdrb6w4hk5cmrbih2pxl4fzrj45s45eandm",
         "ens_name": "djuke.decentagency.eth"
       },
-      "observedAt": "2026-12-08T18:26:45.969Z",
+      "observedAt": "2026-12-09T00:42:15.421Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:72",
       "creatorGithub": []
     },
@@ -592,7 +590,7 @@
         "site_cid": "bafybeig3ttjl47f2fk4pbpg5aoooyqzpxaxzteq6fp3awofk4nzahhvvzy",
         "ens_name": "dvert.decentagency.eth"
       },
-      "observedAt": "2026-12-08T18:26:45.756Z",
+      "observedAt": "2026-12-09T00:42:13.965Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:73",
       "creatorGithub": []
     },
@@ -655,7 +653,7 @@
         "site_cid": "bafybeiapgtx7mm3d2rmlnxk23irwa6wlmgm7rka7vmtuppenxabc4lscge",
         "ens_name": "dbusk.decentagency.eth"
       },
-      "observedAt": "2026-12-08T18:26:45.769Z",
+      "observedAt": "2026-12-09T00:42:14.105Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:74",
       "creatorGithub": []
     },
@@ -742,7 +740,7 @@
         "site_cid": "bafybeichwabguwq5amum7lxokuqvuro6kiulhz5lotpgplnetdffidzxvy",
         "ens_name": "decentbusking.decentagency.eth"
       },
-      "observedAt": "2026-12-08T18:26:46.120Z",
+      "observedAt": "2026-12-09T00:42:14.231Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:75",
       "creatorGithub": []
     },
@@ -817,7 +815,7 @@
         "site_cid": "bafybeieokd6tbhjaehhtpbiz5mzn7yq7ifq2vmgho6cfqw2j57rmnr33ou",
         "ens_name": "bignuten.decentagency.eth"
       },
-      "observedAt": "2026-12-08T18:26:46.137Z",
+      "observedAt": "2026-12-09T00:42:14.357Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:76",
       "creatorGithub": []
     },
@@ -914,7 +912,7 @@
         },
         "site_cid": "bafybeigu4i6ovdf5drmb7eyqhopnaureofxinokwn45pp7qiuwus4loucq"
       },
-      "observedAt": "2026-12-08T18:26:46.347Z",
+      "observedAt": "2026-12-09T00:42:14.524Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:77",
       "creatorGithub": []
     },
@@ -987,12 +985,12 @@
         },
         "site_cid": "bafybeidwl2lauhzriokkdpyp24kmo4ro6p5u75s63f7vcttch7ns5gotzq"
       },
-      "observedAt": "2026-12-08T18:26:47.169Z",
+      "observedAt": "2026-12-09T00:42:15.466Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:78",
       "creatorGithub": []
     },
     {
-      "metadataStatus": "stale",
+      "metadataStatus": "ok",
       "chainId": 8453,
       "contract": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
       "tokenId": "79",
@@ -1072,12 +1070,12 @@
         },
         "site_cid": "bafybeifj3o26zsw6lidchygkr4ygybobfcpe5ydl5om23wx3o5ymnhm6wy"
       },
-      "observedAt": "2026-12-08T18:26:46.886Z",
+      "observedAt": "2026-12-09T00:42:19.622Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:79",
       "creatorGithub": []
     },
     {
-      "metadataStatus": "stale",
+      "metadataStatus": "ok",
       "chainId": 8453,
       "contract": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
       "tokenId": "80",
@@ -1154,7 +1152,7 @@
           "artifact_cid": "ipfs://QmY2BdbKmqLYnvRHupFRRR4fZFeY6WAtQFfnmBS1PyEqaq"
         }
       },
-      "observedAt": "2026-12-08T18:26:47.107Z",
+      "observedAt": "2026-12-09T00:42:22.199Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:80",
       "creatorGithub": []
     },
@@ -1217,12 +1215,12 @@
         "site_cid": "bafybeibg25gr546vjschobyka5lvvf5mrdins4o3x7lgsdejzngbowgjci",
         "ens_name": "dhearse.decentagency.eth"
       },
-      "observedAt": "2026-12-08T18:26:47.246Z",
+      "observedAt": "2026-12-09T00:42:17.006Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:81",
       "creatorGithub": []
     },
     {
-      "metadataStatus": "stale",
+      "metadataStatus": "ok",
       "chainId": 8453,
       "contract": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
       "tokenId": "82",
@@ -1280,12 +1278,12 @@
         "site_cid": "bafybeifhrue7jp3ewcqfvvjr5w6aap7l7ycoudbeee2tmgqpph2v43zmki",
         "ens_name": "dmtv.decentagency.eth"
       },
-      "observedAt": "2026-12-08T18:26:47.473Z",
+      "observedAt": "2026-12-09T00:42:20.839Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:82",
       "creatorGithub": []
     },
     {
-      "metadataStatus": "unavailable",
+      "metadataStatus": "stale",
       "chainId": 8453,
       "contract": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
       "tokenId": "83",
@@ -1312,8 +1310,40 @@
         }
       ],
       "properties": {},
-      "observedAt": "2026-12-08T18:26:47.555Z",
+      "observedAt": "2026-12-09T00:42:19.757Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:83",
+      "creatorGithub": []
+    },
+    {
+      "metadataStatus": "unavailable",
+      "chainId": 8453,
+      "contract": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
+      "tokenId": "84",
+      "name": "Decent OutReach brainstorm 2026-12-08 · session Supporter",
+      "description": "Name from on-chain escrow listing note; token metadata unavailable.",
+      "image": "",
+      "metadataUri": "https://ipfs.io/ipfs/bafkreidiiouirprodpupulsgh44scd43lnczfbdqizh25zc27xp5vs6tqu",
+      "creator": "0x807061DF657A7697c04045dA7d16D941861cAABc",
+      "totalMinted": "22",
+      "maxSupply": "22",
+      "projects": [],
+      "listings": [
+        {
+          "id": "27",
+          "active": true,
+          "available": "10",
+          "priceETH": "0",
+          "ethPrice": "0.0",
+          "priceToken": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "priceAmount": "22000000",
+          "currency": "USDC",
+          "price": "22.0",
+          "note": "Decent OutReach brainstorm 2026-12-08 · session Supporter"
+        }
+      ],
+      "properties": {},
+      "observedAt": "2026-12-09T00:42:19.905Z",
+      "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:84",
       "creatorGithub": []
     }
   ],
@@ -1385,7 +1415,8 @@
       "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:80",
       "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:81",
       "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:82",
-      "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:83"
+      "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:83",
+      "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:84"
     ]
   }
 }
