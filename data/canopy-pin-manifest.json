@@ -2,27 +2,27 @@
   "schema": "decentcanopy/pin-manifest/v1",
   "schemaVersion": 1,
   "chainId": 8453,
-  "generatedAt": "2026-12-08T18:44:10.814Z",
-  "entryCount": 185,
+  "generatedAt": "2026-12-09T00:53:57.754Z",
+  "entryCount": 186,
   "sources": {
     "decentbusking": {
       "status": "ok",
-      "attemptedAt": "2026-12-08T18:44:04.184Z",
+      "attemptedAt": "2026-12-09T00:53:49.108Z",
       "entries": 342
     },
     "dnft-registry": {
       "status": "ok",
-      "attemptedAt": "2026-12-08T18:44:04.184Z",
-      "tokens": 84,
+      "attemptedAt": "2026-12-09T00:53:49.108Z",
+      "tokens": 85,
       "unresolved": 0
     },
     "decentcanopy": {
       "status": "ok",
-      "attemptedAt": "2026-12-08T18:44:04.184Z"
+      "attemptedAt": "2026-12-09T00:53:49.108Z"
     }
   },
   "apps": {
-    "decentmarket": 148,
+    "decentmarket": 149,
     "decentcanopy": 15,
     "decentjukebox": 2,
     "decenthead": 2,
@@ -48,9 +48,9 @@
       "program": "live",
       "fund": "dcanopy-pinners",
       "holds": "Canopy records, creators, Supporter DNFTs, DecentMarket and project sites",
-      "entryCount": 185,
+      "entryCount": 186,
       "apps": {
-        "decentmarket": 148,
+        "decentmarket": 149,
         "decentcanopy": 15,
         "decentjukebox": 2,
         "decenthead": 2,
@@ -2103,6 +2103,15 @@
         "cids": [],
         "tokenId": "83",
         "kind": 0
+      },
+      {
+        "metadataCid": "bafkreidiiouirprodpupulsgh44scd43lnczfbdqizh25zc27xp5vs6tqu",
+        "name": "Decent OutReach brainstorm 2026-12-08 · session Supporter",
+        "project": "",
+        "status": "resolved",
+        "cids": [],
+        "tokenId": "84",
+        "kind": 0
       }
     ]
   },
@@ -2754,6 +2763,23 @@
       ],
       "projects": [],
       "sources": [
+        "dnft-registry"
+      ]
+    },
+    {
+      "cid": "bafkreidiiouirprodpupulsgh44scd43lnczfbdqizh25zc27xp5vs6tqu",
+      "kinds": [
+        "dnft-metadata"
+      ],
+      "titles": [
+        "Decent OutReach brainstorm 2026-12-08 · session Supporter"
+      ],
+      "apps": [
+        "decentmarket"
+      ],
+      "projects": [],
+      "sources": [
+        "decentcanopy",
         "dnft-registry"
       ]
     },
@@ -3730,24 +3756,6 @@
       ]
     },
     {
-      "cid": "bafybeidssz4475txmet5yf24tnprytf7ip5o5lhjk6do636nlo57lpossy",
-      "kinds": [
-        "site"
-      ],
-      "titles": [
-        "DecentCanopy site"
-      ],
-      "apps": [
-        "decentcanopy"
-      ],
-      "projects": [
-        "thejollylama/decentcanopy"
-      ],
-      "sources": [
-        "decentcanopy"
-      ]
-    },
-    {
       "cid": "bafybeidwl2lauhzriokkdpyp24kmo4ro6p5u75s63f7vcttch7ns5gotzq",
       "kinds": [
         "project-site"
@@ -3782,6 +3790,24 @@
       ],
       "projects": [
         "thejollylama/decenthead"
+      ],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
+      "cid": "bafybeieeg4to6fpyagi2zblpe2arcedknprtz7uzv5aiknhu6kucrdsnfy",
+      "kinds": [
+        "site"
+      ],
+      "titles": [
+        "DecentCanopy site"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [
+        "thejollylama/decentcanopy"
       ],
       "sources": [
         "decentcanopy"
