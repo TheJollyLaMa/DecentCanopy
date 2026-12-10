@@ -415,6 +415,16 @@ test('an optional .eth name gift rides on the #79 basket and is owed only to its
   assert.deepEqual(ensGiftRows([c, plain]).map(r => [r.award.wallet, r.award.ensName.status]), [[A, 'declined'], [B, 'owed']]);
   const card = ensGiftCardHtml(c, ensGiftFor(c, B), { esc });
   assert.match(card, /data-cc-ens-choose/); assert.match(card, /data-cc-ens-decline/);
+  assert.match(card, /data-cc-ens-quote role="status" aria-live="polite"><\/p>/);
+  assert.doesNotMatch(card, /5\+ characters · 1 year · up to/);
+  assert.match(card, /href="https:\/\/ens\.domains\/"/);
+  assert.match(card, /href="https:\/\/app\.ens\.domains\/"/);
+  assert.match(card, /data-cc-ens-video-src="https:\/\/www\.youtube-nocookie\.com\/embed\/U3c9ASm_ESk"/);
+  assert.match(card, /data-cc-ens-video-src="https:\/\/www\.youtube-nocookie\.com\/embed\/e806JE3va0k\?start=65"/);
+  assert.doesNotMatch(card, /<iframe[^>]*\ssrc=/, 'videos load only after opening the info panel');
+  const forYouCard = ensGiftCardHtml(c, ensGiftFor(c, B), { esc, infoScope: 'for-you' });
+  assert.notEqual(card.match(/aria-controls="([^"]+)"/)[1], forYouCard.match(/aria-controls="([^"]+)"/)[1],
+    'campaign and For You panels do not share IDs');
   assert.doesNotMatch(ensGiftCardHtml(c, ensGiftFor(c, A), { esc }), /data-cc-ens-choose/);
 });
 

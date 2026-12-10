@@ -367,7 +367,7 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
     <span class="fp-state">${mark}</span>${tip}${body ? `<div class="fp-step-body">${body}</div>` : ''}</li>`;
   const ensBlock = (c, me) => {
     const award = ensGiftReady(state?.features) ? ensGiftFor(c, me) : null;
-    return award ? ensGiftCardHtml(c, award, { esc, tip: tipSlot }) : '';
+    return award ? ensGiftCardHtml(c, award, { esc }) : '';
   };
   const stateOf = (done, current) => done ? 'done' : current ? 'current' : 'todo';
   const marks = { done: '✓', current: '➜', waiting: '⏳', todo: '' };
@@ -587,7 +587,7 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
     forYou.querySelector('[data-for-you-who]').innerHTML = me ? person(me) : '👛 Connect a Base wallet to see your gifts';
     if (forYou.open) {
       forYou.querySelector('[data-for-you-cards]').innerHTML = !me ? '' : gifts.length
-        ? gifts.map(g => ensGiftCardHtml(g.campaign, g.award, { esc, tip: tipSlot })).join('') : '<p class="for-you-empty">🌙 All caught up</p>';
+        ? gifts.map(g => ensGiftCardHtml(g.campaign, g.award, { esc, infoScope: 'for-you' })).join('') : '<p class="for-you-empty">🌙 All caught up</p>';
       hydrateTips(forYou);
       if (me && gifts.some(g => !seen.has(ensGiftKey(g)))) {
         seen = new Set([...seen, ...gifts.map(ensGiftKey)]);
@@ -839,6 +839,9 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
     if (!panel) return;
     panel.hidden = !panel.hidden;
     info.setAttribute('aria-expanded', String(!panel.hidden));
+    if (!panel.hidden) for (const video of panel.querySelectorAll('[data-cc-ens-video-src]')) {
+      if (!video.hasAttribute('src')) video.src = video.dataset.ccEnsVideoSrc;
+    }
   });
 
   function openDialog(campaignId = '') {

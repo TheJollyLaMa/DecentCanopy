@@ -169,6 +169,11 @@
 .cc-ens-links { display: flex; flex-wrap: wrap; gap: 14px; }
 .cc-ens a { color: #7ff3e6; font-weight: 600; text-decoration: none; border-bottom: 1px solid #7ff3e666; }
 .cc-ens a:hover, .cc-ens a:focus-visible { color: #f2d17b; border-color: #f2d17b; }
+.cc-ens-about[hidden] { display: none; }
+.cc-ens-videos { display: grid; gap: 16px; margin: 16px 0; }
+.cc-ens-videos figure { margin: 0; min-width: 0; }
+.cc-ens-videos iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 10px; background: #04101c; }
+.cc-ens-videos figcaption { margin-top: 8px; font-size: .85rem; }
 .cc-badge[data-status="delivered"] { color: #7ff3e6; }
 .cc-badge[data-status="declined"] { color: #cfe3cf; }
 .cc-badge[data-status="chosen"], .cc-badge[data-status="owed"] { color: #f2d17b; }
