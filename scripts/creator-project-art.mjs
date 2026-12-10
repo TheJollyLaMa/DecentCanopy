@@ -56,9 +56,14 @@ export async function pinPublicBlob(blob, filename, label, fetchImpl = fetch) {
       : 'Keep this card open. Check that IPFS Desktop is running and allows this Canopy origin, then retry. No wallet transaction was requested.';
     throw new Error(`Could not confirm the ${label} pin on your IPFS Desktop node: ${error.message} ${hint}`);
   }
+  return verifyPublicPin(blob, cid, label, fetchImpl);
+}
+
+export async function verifyPublicPin(blob, cid, label, fetchImpl = fetch) {
+  if (!/^(?:baf[a-z2-7]{20,100}|Qm[1-9A-HJ-NP-Za-km-z]{44})$/.test(cid)) throw new Error('Paste the IPFS file CID, not a folder or URL.');
   const url = `${COMMUNITY_CAR_GATEWAY}/ipfs/${cid}`;
   try {
-    const response = await request(url, { cache: 'no-store' });
+    const response = await fetchImpl(url, { cache: 'no-store', credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(30000) });
     if (!response.ok || Number(response.headers.get('content-length')) > blob.size) throw new Error();
     const reader = response.body.getReader(), expected = new Uint8Array(await blob.arrayBuffer());
     let offset = 0;
@@ -72,7 +77,8 @@ export async function pinPublicBlob(blob, filename, label, fetchImpl = fetch) {
     }
     if (offset !== expected.length) throw new Error();
   } catch {
-    throw new Error(`Pinned on your node: ${cid}. The public gateway hasn’t returned the matching ${label} yet. No URL was filled in. Keep your node online and retry.`);
+    const hint = label === 'artwork' ? 'No URL was filled in.' : 'No mint was prepared.';
+    throw new Error(`The public gateway hasn’t returned the matching ${label} at ${cid}. ${hint} Check the file CID, keep it pinned and retry.`);
   }
   return url;
 }

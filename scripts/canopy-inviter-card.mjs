@@ -251,7 +251,7 @@ export function mountInviterCard({ doc = document, invite, campaigns }) {
     skip.hidden = !canCloseAsk;
     confirm.textContent = me ? '👽 That’s them' : wallet?.address ? '⛓️ Switch to Base' : '👛 Connect on Base';
     confirm.disabled = busy || !state || closed || (!!me && (!chosen || !!problem || split && !$('[data-split-accept] input').checked));
-    status.textContent = busy ? '✍️ …' : lastError || problem;
+    status.textContent = busy ? '✍️ Joining… Open your wallet if the signature prompt does not appear.' : lastError || problem;
   }
 
   function step(item, mark, icon, content, tip) {

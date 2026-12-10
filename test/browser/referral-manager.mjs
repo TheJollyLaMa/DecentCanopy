@@ -15,10 +15,10 @@ const old = { id: 'initial', title: 'Original offer', template: 'supporter-refer
   budgetUnits: '30000000000000', paidUnits: '0', version: 1, status: 'published', maxAwards: 1, remainingAwards: 1,
   terms: 'Original terms for the referrer.', startsAt: date(-1), endsAt: date(2), claimDeadline: date(9) };
 const legacy = structuredClone(old), features = { campaignManagement: 'campaign-management-v1', supporterReferral: old.qualificationVersion };
-const offers = [old], commands = [], calls = [], errors = [];
-let revision = 1, balance = 0n, actual = 0n, stock = 1n;
+const offers = [old], members = [], commands = [], calls = [], errors = [];
+let revision = 1, balance = 0n, actual = 0n, stock = 1n, holdSignature;
 const snapshot = signed => ({ routerAddress: SETTLEMENT_ROUTER, viewerWallet: signed ? a : null, features, revision,
-  campaigns: offers.filter(c => signed || c.status !== 'draft'), members: [], claims: [], inviters: [] });
+  campaigns: offers.filter(c => signed || c.status !== 'draft'), members, claims: [], inviters: [] });
 const router = new Interface(ROUTER_FUND_ABI), nft = new Interface(['function supportsInterface(bytes4) view returns(bool)', 'function balanceOf(address,uint256) view returns(uint256)']);
 const site = await readFile(new URL('index.html', root), 'utf8');
 function panel(tag, key) {
@@ -45,6 +45,7 @@ try {
       return `0x${actual.toString(16)}`;
     }
     if (method === 'personal_sign') {
+      if (holdSignature) await holdSignature;
       assert.equal(params[1].toLowerCase(), a);
       assert.match(Buffer.from(getBytes(params[0])).toString(), /^DecentCanopy Promotions authorization v1\n/);
       return owner.signMessage(getBytes(params[0]));
@@ -77,7 +78,11 @@ try {
   await ctx.route('**/*', async route => {
     const u = new URL(route.request().url()), path = u.pathname.slice(1);
     const json = v => route.fulfill({ json: v });
-    if (u.origin === 'https://mainnet.base.org') { // The existing public Fund Us balance tiles; never forward RPC.
+    if (u.origin === 'https://ethereum-rpc.publicnode.com') {
+      const {id,method}=route.request().postDataJSON(); assert.equal(method,'eth_call');
+      return json({jsonrpc:'2.0',id,result:'0x'});
+    }
+    if (u.origin === 'https://mainnet.base.org' || u.origin === 'https://base-rpc.publicnode.com') {
       const { id, method, params } = route.request().postDataJSON();
       assert.equal(method, 'eth_call');
       const { name } = router.parseTransaction(params[0]);
@@ -107,6 +112,9 @@ try {
         } else if (cmd.action === 'rename-campaign') {
           assert.deepEqual([cmd.campaignId, cmd.title], ['successor', 'Seed Referral Campaign']);
           offers[1].title = cmd.title;
+        } else if (cmd.action === 'join') {
+          assert.equal(cmd.campaignId,'initial'); assert.equal(cmd.termsVersion,old.version);
+          assert.equal(cmd.acceptTerms,true);
         } else throw Error(`Unexpected signed action: ${cmd.action}`);
         revision++;
       }
@@ -116,7 +124,9 @@ try {
     if (u.origin !== home) { errors.push(`Unexpected network: ${u.origin}`); return route.abort(); }
     if (!path) return route.fulfill({ contentType:'text/html', body:html });
     if (path === 'community-rewards.json') return json({ firstProject: { serviceUrl: service } });
-    if (path === 'payroll-assets.json') return json({ routerAddress: SETTLEMENT_ROUTER, chainId:8453 });
+    if (path === 'data/decent-creators.json') return json({creators:[{record:{wallet:a,name:'Returning creator',projects:[
+      {key:'first',name:'Original project'},{key:'second',name:'Later project'}]}}]});
+    if (path === 'payroll-assets.json') return json({ routerAddress: SETTLEMENT_ROUTER, chainId:8453, rpcUrl:'https://base-rpc.publicnode.com' });
     if (path === 'contributor-accounts.json') return json({ contributors:[{ role:'owner', walletAddress:a }] });
     if (path === 'fixture-ethers.js') return route.fulfill({ contentType:'text/javascript', body: await readFile(new URL('relay/node_modules/ethers/dist/ethers.umd.min.js',root)) });
     if (/^scripts\/(?:[a-z0-9-]+\/)*[a-z0-9-]+\.m?js$/.test(path) || path === 'styles/canopy-campaigns.css')
@@ -199,7 +209,30 @@ try {
   assert.deepEqual(await page.evaluate(() => window.walletEvents), []); // The same account re-announced does not clear the wallet.
   await button('Payouts').click();
   await page.getByText('No claims recorded for this offer.').first().waitFor();
+  await page.evaluate(()=>dispatchEvent(new CustomEvent('decentcanopy:canopy-campaign-open',{detail:{campaignId:'initial'}})));
+  const dialog=page.locator('#canopy-campaign-dialog'), initial=dialog.locator('[data-cc-campaign="initial"]');
+  const terms=initial.getByRole('checkbox');
+  await terms.check();await dialog.getByRole('button',{name:'Refresh campaigns'}).click();
+  await page.waitForFunction(()=>!document.querySelector('#canopy-campaign-dialog header').inert);
+  assert.ok(await terms.isChecked());
+  old.version++;old.terms+=' Revised.';
+  await dialog.getByRole('button',{name:'Refresh campaigns'}).click();
+  await page.waitForFunction(()=>!document.querySelector('[data-cc-campaign="initial"] [data-cc-terms]').checked);
+  await terms.check();
+  let release;holdSignature=new Promise(resolve=>{release=resolve;});
+  await initial.locator('[data-cc-join]').click();
+  await dialog.getByRole('status').filter({hasText:'Waiting for your wallet'}).waitFor();
+  assert.ok(!commands.includes('join'));release();
+  await dialog.getByRole('status').filter({hasText:'Joined'}).waitFor();
+  assert.equal(commands.filter(cmd=>cmd==='join').length,1);
+  members.push({campaignId:'successor',wallet:a,referrer:b,joinedAt:date(-1)});
+  await dialog.getByRole('button',{name:'Refresh campaigns'}).click();
+  const resumed=dialog.locator('[data-cc-campaign="successor"]');
+  await resumed.getByText('Joined through your referrer').waitFor();
+  assert.equal(await resumed.locator('[data-cc-join]').count(),0);
+  assert.deepEqual(await resumed.locator('[data-creator-studio]').evaluateAll(nodes=>nodes.map(n=>n.dataset.projectKey)),['first']);
+  assert.match(await resumed.innerText(),/Mint before .+ E[DS]T · Claim by .+ E[DS]T/);
   assert.ok(!calls.some(m => m === 'eth_sendTransaction' || m === 'eth_signTransaction'));
   assert.deepEqual(errors, []);
-  console.log('Passed: legacy terms, gated split preview, signed successor, exact ETH and #79 coverage, real Fund Us panel, expansion, rename through a re-announced wallet, two referrers, DCal and Payroll at 360px. No network or real transactions.');
+  console.log('Passed: referral management, coverage, expansion, rename, consent across refresh, changed terms and pending wallet signature at 360px. Offline fixtures only.');
 } finally { await browser.close(); }
