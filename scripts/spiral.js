@@ -252,7 +252,7 @@
       changed: id => {
         if (selectedNode?.id === id && detailsPanel.classList.contains('open')) {
           if (isProjectPanel(selectedNode)) window.CanopyProjectArt.mount(detailsContentEl, selectedNode);
-          else if (!['contract','repository'].includes(selectedNode.kind)) graphIdentity.mount(detailsContentEl, selectedNode);
+          else if (selectedNode.linkedIdentity || !['contract','repository'].includes(selectedNode.kind)) graphIdentity.mount(detailsContentEl, selectedNode);
         }
         scheduleRender();
       }
@@ -1531,7 +1531,6 @@
       const alpha = isDimmed ? 0.16 : 1;
       const lodScale = lod === 'far' ? 0.9 : 1;
       const visSize = (isHovered || isSelected ? node.size * 1.28 : node.size) * lodScale;
-      if (syncContractMarks && node.kind === 'contract') contractPlaces.push({id:node.id,...worldToScreen(node.x,node.y),size:visSize*zoom*1.95,alpha});
       if (syncSaleOrbits && node.kind === 'creator' && node.creatorRecord && !isDimmed) {
         const { x, y } = worldToScreen(node.x, node.y);
         if (x >= 0 && x <= cw() && y >= 0 && y <= ch()) salePlaces.push({ node, x, y, radius: visSize * zoom, hovered: isHovered });
@@ -1554,8 +1553,9 @@
       }
 
       const projectMark = !!(node.creatorProjectKey || node.officeProject || node.id.startsWith('agency-project:'));
-      const identity = projectMark || (!['contract','repository'].includes(node.kind) && (visSize * zoom >= 10 || isSelected || isHovered)) ? graphIdentity?.get(node) : null;
+      const identity = projectMark || node.linkedIdentity || (!['contract','repository'].includes(node.kind) && (visSize * zoom >= 10 || isSelected || isHovered)) ? graphIdentity?.get(node) : null;
       const avatar = identity?.image, mark = !avatar && projectMark && identity?.badge;
+      if (syncContractMarks && node.kind === 'contract' && !avatar) contractPlaces.push({id:node.id,...worldToScreen(node.x,node.y),size:visSize*zoom*1.95,alpha});
       ctx.beginPath();
       if (avatar || mark) ctx.arc(node.x, node.y, visSize, 0, Math.PI * 2);
       else traceNodeShape(node, visSize);
@@ -2537,6 +2537,7 @@
         <h3>Repositories documenting this contract</h3>${ui.section(node,graph,'repo-contract')}
         <h3>Creator receipts</h3><div data-ledger-receipts>${ui.receipts(node,graph)}</div>
         <small>A project link is not control of this contract. Router permissions are not GitHub access.</small></article>`;
+      if (node.linkedIdentity) graphIdentity?.mount(detailsContentEl,node);
       detailsPanel.classList.add('open'); detailsPanel.setAttribute('aria-hidden','false'); return;
     }
     if (node.kind === 'repository' && node.github && !node.agencyDetails) {

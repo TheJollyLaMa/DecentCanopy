@@ -13,6 +13,7 @@ const { requestIdFor } = require('../scripts/communityRewards');
 const CreatorRecords = require('../scripts/creator-records');
 const { createGitHubOAuth } = require('./github-oauth');
 const ledger = require('./ledger-threads');
+const { editionPublisher } = require('./supporter-editions');
 
 const MAX_BODY_BYTES = 40 * 1024;
 const MAX_CLOCK_SKEW_MS = 10 * 60 * 1000;
@@ -36,6 +37,7 @@ function originMatches(origin, allowed) {
 
 function createRelay({
   token,
+  editionPinToken,
   repository,
   allowedOrigins = [],
   verifyMessage,
@@ -61,13 +63,14 @@ function createRelay({
     });
   }
 
-  async function repoJson(file) {
-    const response = await github(`/repos/${repository}/contents/${file}?ref=main`, { headers: { Accept: 'application/vnd.github.raw+json' } });
+  async function repoJson(file, ref = 'main') {
+    const response = await github(`/repos/${repository}/contents/${file}?ref=${encodeURIComponent(ref)}`, { headers: { Accept: 'application/vnd.github.raw+json' }, signal: AbortSignal.timeout(15000) });
     if (!response.ok) throw new Error(`GitHub contents ${file} returned ${response.status}`);
     return response.json();
   }
   const ledgerThreads = ledger.reader({provider:ledgerProvider,store:ledgerStore,verifyMessage,now,
     loadIndex:() => repoJson('data/decent-creators.json')});
+  const saveEdition = editionPublisher({ token:editionPinToken, fetchImpl, repoJson, verifyMessage, now, limited });
 
   function limited(key, limit) {
     const time = now();
@@ -155,7 +158,7 @@ function createRelay({
         const result = await publicationStatus(publication[1]);
         return send(result.status, result.body);
       }
-      if (req.method === 'POST' && url.pathname === '/requests') {
+      if (req.method === 'POST' && ['/requests','/supporter-editions'].includes(url.pathname)) {
         if (!origin) return send(403, { error: 'Origin header required.' });
         if (!String(req.headers['content-type'] || '').startsWith('application/json')) return send(415, { error: 'Send JSON.' });
         const raw = await readBody(req);
@@ -166,7 +169,7 @@ function createRelay({
           return send(400, { error: 'Invalid JSON.' });
         }
         const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
-        const result = await submit(body, ip);
+        const result = url.pathname === '/supporter-editions' ? await saveEdition(body, origin, ip) : await submit(body, ip);
         return send(result.status, result.body);
       }
       return send(404, { error: 'Not found.' });
@@ -209,6 +212,7 @@ if (require.main === module) {
   }
   const relay = createRelay({
     token,
+    editionPinToken: process.env.CANOPY_EDITION_PIN_JWT,
     repository: process.env.GITHUB_REPOSITORY || 'TheJollyLaMa/DecentCanopy',
     allowedOrigins: [
       ...String(process.env.ALLOWED_ORIGINS || 'https://thejollylama.github.io').split(',').map(origin => origin.trim()).filter(Boolean),

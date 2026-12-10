@@ -36,7 +36,10 @@
   const published = n => !n.creatorDraft && R.CID.test(n.creatorCid || '') && !!n.creatorRecord;
   const provenance = (kind,label,url) => ({kind,label,url});
   function project(graph, inventory) {
-    const nodes = new Map(graph.projects.map(n => [n.id,n])), links = new Map(), other = [];
+    const nodes = new Map(graph.projects.map(n => {
+      if (n.contract && n.linkedIdentity) { const {linkedIdentity,...base} = n; return [n.id,base]; }
+      return [n.id,n];
+    })), links = new Map(), other = [];
     const cards = new Map(inventory?.projects.map(p=>[p.id,p]));
     const catalogNodes = new Map();
     function link(source,target,type,ev,note) {
@@ -101,6 +104,19 @@
       if (nodes.get(source)?.github) link(source,cid(l.address),'repo-contract',ev,'Repository documents this address; not proof of ownership or a payment.');
     }
     const publicTargets = new Set([...links.values()].filter(e=>e.evidence.some(p=>p.kind!=='draft')).map(e=>e.target));
+    const parents = new Map();
+    for (const edge of links.values()) if (edge.type === 'contract-link')
+      parents.set(edge.target, parents.has(edge.target) ? null : nodes.get(edge.source));
+    for (const [id,parent] of parents) {
+      if (!parent || !published(parent) && !parent.creatorDraft) continue;
+      const record = parent.creatorRecord, p = record?.projects?.find(p => p.key === parent.creatorProjectKey);
+      if (!p) continue;
+      const creator = R.creatorIdentity(record);
+      if (!p.ens && !creator.ens) continue;
+      const linkedIdentity = p.ens ? {ens:p.ens,avatar:p.image,header:R.projectBanner(record,p.key),website:p.website,label:p.name} :
+        {ens:creator.ens,avatar:record.avatar,header:creator.header,website:record.website,label:record.name};
+      nodes.set(id,{...nodes.get(id),linkedIdentity});
+    }
     return {...graph,projects:[...nodes.values()].map(n=>['contract','repository'].includes(n.kind) && !publicTargets.has(n.id) ?
       {...n,creatorDraft:true} : n),associations:[...other,...links.values()]};
   }

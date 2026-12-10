@@ -16,6 +16,8 @@ services:
         sync: false
       - key: GITHUB_TOKEN
         sync: false
+      - key: CANOPY_EDITION_PIN_JWT
+        sync: false
       - key: GITHUB_REPOSITORY
         value: TheJollyLaMa/DecentCanopy
       - key: GITHUB_OAUTH_CLIENT_ID

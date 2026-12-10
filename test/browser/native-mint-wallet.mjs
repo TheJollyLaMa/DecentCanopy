@@ -26,7 +26,7 @@ export async function installWallet({owner, key}) {
     destroy() {}, async getNetwork() {return {chainId:BigInt(s.chain)};},
     async getCode() {return s.badCode?'0x00':'0x6000';},
     async getFeeData(){return {maxFeePerGas:20n,maxPriorityFeePerGas:1n};},async getBalance(){return 1000000n;},
-    async estimateGas(){return 100n;}, async getTransactionCount(){return s.txs.length;},
+    async estimateGas(){if(s.noQuote) throw Error('Base fee estimate unavailable');return 100n;}, async getTransactionCount(){return s.txs.length;},
     async getTransaction(h){const row=byHash(h);return row && {...row.tx,value:0n};},
     async getTransactionReceipt(h){const row=byHash(h);return row && {hash:h,from:owner,to:row.tx.to,blockNumber:100+row.tx.nonce,
       blockHash,status:1,logs:s.badReceipt===h ? [] : row.logs};},
@@ -41,7 +41,7 @@ export async function installWallet({owner, key}) {
         supportsInterface:[true],balanceOf:[s.stock],productCreator:[owner],productProject:[project],safeTransferFrom:[]};
       return a.encodeFunctionResult(name,values[name]);
     },
-    async getSigner(){return {sendTransaction:async tx=>{
+    async getSigner(){return {signMessage:message=>window.ethereum.request({method:'personal_sign',params:[E.hexlify(E.toUtf8Bytes(message)),owner]}),sendTransaction:async tx=>{
       if(s.reject){s.reject=false;throw Object.assign(Error('User rejected the confirmation'),{code:'ACTION_REJECTED',reason:'rejected'});}
       const {name,args}=at(tx.to).parseTransaction(tx), hash=E.id(`${name}:${tx.nonce}`), logs=[];
       if(tx.nonce!==s.txs.length || tx.value!==0n || tx.chainId!==8453) throw Error('Wrong fixture transaction');

@@ -69,11 +69,23 @@
 .canopy-mint-cards summary { font-size:.88rem; color:#c5e1b1; cursor:pointer; }
 .canopy-mint-cards details label { margin-top:.55rem; }
 .canopy-mint-cards .mint-check { display:flex; align-items:center; }
+.mint-royalty { display:flex; align-items:end; gap:.5rem; }
+.mint-royalty label { flex:1; }
+.canopy-mint-cards .mint-info { flex:none; width:2.5rem; height:2.5rem; border-radius:50%; border:1px solid #c9a95a; background:transparent; color:#f2d17b; font-size:1rem; cursor:pointer; }
+.canopy-mint-cards .mint-info[aria-expanded="true"] { background:#f2d17b29; }
+.mint-info-text { display:grid; gap:.35rem; margin:.5rem 0 0; padding:.6rem .75rem; list-style:none; border-radius:.8rem; background:#ffffff0d; color:#d6ead1; font-size:.84rem; line-height:1.42; }
 .canopy-mint-cards a { color:#b5f1ca; text-underline-offset:.2em; }
 .canopy-mint-cards :is(button,a,input,textarea,select,summary):focus-visible { outline:2px solid #f1dc97; outline-offset:2px; }
-.mint-art { position:relative; display:grid; place-items:center; height:5.8rem; overflow:hidden; background:linear-gradient(100deg,#102c25a6,#143423c4),url('../assets/creator-canopy/canopy-art.webp') center 40%/cover; border-radius:.8rem; color:#f2d99f; font-size:2rem; }
-.mint-art img { position:absolute; height:78%; max-width:78%; object-fit:contain; border-radius:.45rem; background:#152e25; }
-.mint-quantities { display:grid; gap:.5rem; grid-template-columns:repeat(3,minmax(0,1fr)); }
+[data-art-proofs] { display:grid; grid-auto-columns:minmax(0,1fr); grid-auto-flow:column; gap:.6rem; }
+.mint-proof { margin:0; }
+.mint-proof figcaption { margin-bottom:.3rem; font-size:.8rem; color:#d5e9c9; }
+.mint-art { position:relative; display:grid; place-items:center; height:7rem; overflow:hidden; background:#0d2019; border:1px solid #536e59; border-radius:.8rem; color:#dae8d2; text-align:center; font-size:.85rem; padding:.45rem; }
+.mint-art img { position:absolute; width:100%; height:100%; object-fit:contain; background:#0d2019; }
+.canopy-mint-cards .mint-hint { color:#c7dcc2; font-size:.85rem; }
+.canopy-mint-cards section[aria-label="Collectible artwork"] { display:grid; gap:.45rem; justify-items:start; }
+.canopy-mint-cards section[aria-label="Collectible artwork"] [data-art-proofs] { width:100%; }
+.canopy-mint-cards .mint-actions { flex-wrap:wrap; }
+.mint-quantities { display:grid; gap:.5rem; grid-template-columns:repeat(2,minmax(0,1fr)); }
 .mint-balance,.mint-receipts { padding:.65rem .8rem; border-radius:.7rem; background:#233e2c; color:#e3f0c8; font-size:.92rem; }
 .mint-next,.mint-quiet { cursor:pointer; border:1px solid #8cb392; border-radius:1.5rem; padding:.6rem .95rem; min-height:42px; font:650 .9rem/1.3 system-ui; }
 .mint-next { color:#102c1e; background:#cde8ac; }.mint-quiet { color:#daebd2; background:#1c3529; border-color:#526e58; }

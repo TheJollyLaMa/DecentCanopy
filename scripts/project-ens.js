@@ -240,12 +240,24 @@
     if (lastError) throw lastError;
     return '';
   }
-  async function readArtwork(name, provider) {
+  async function readArtwork(name, provider, identity = false) {
     if (!NAME.test(name)) throw new Error('Invalid ENS name.');
     const resolver = await provider.getResolver(name);
     if (!resolver) throw new Error('This ENS name has no resolver.');
-    const results = await Promise.allSettled(['avatar', 'header'].map(async field => {
+    const fields = identity ? ['avatar','header','website','display','description'] : ['avatar','header'];
+    const results = await Promise.allSettled(fields.map(async field => {
       if (field === 'header') return bannerFrom(resolver);
+      if (field === 'website') {
+        const url = await resolver.getText('url');
+        if (url) return records.publicArtwork(url.trim());
+        const hash = resolver.getContentHash && await readContenthash(resolver);
+        return hash?.startsWith('ipfs://') && CID.test(hash.slice(7)) ? `https://${name}.limo/` : '';
+      }
+      if (field === 'display' || field === 'description') {
+        const text = (await resolver.getText(field) || (field === 'display' && (await resolver.getText('name') || name.split('.')[0])) || '').trim();
+        if (text.length > (field === 'display' ? 100 : 1200)) throw new Error('Text is too long for this field.');
+        return text;
+      }
       const raw = await resolver.getText(field);
       const resolved = field === 'avatar' && raw?.startsWith('eip155:') ? await resolver.getAvatar() : raw;
       if (raw && !resolved) throw new Error('ENS NFT avatar could not be verified or resolved.');
@@ -253,27 +265,61 @@
     }));
     const value = { name, avatar: '', header: '', notices: [] };
     results.forEach((result, i) => {
-      const field = i === 0 ? 'avatar' : 'header';
+      const field = fields[i];
       if (result.status === 'fulfilled') value[field] = result.value;
       else value.notices.push(`ENS ${field} unavailable: ${result.reason.message}`);
     });
     return value;
   }
-  function artworkProfile(name) {
-    const saved = artCache.get(name);
+  function artworkProfile(name, identity = false) {
+    const key = identity ? `identity:${name}` : name, saved = artCache.get(key);
     if (saved && Date.now() - saved.at < 5 * 60 * 1000) return Promise.resolve(saved.value);
-    if (artPending.has(name)) return artPending.get(name);
+    if (artPending.has(key)) return artPending.get(key);
     const request = new root.ethers.FetchRequest('https://ethereum-rpc.publicnode.com');
     request.timeout = 15000;
     const provider = new root.ethers.JsonRpcProvider(request, 1, { staticNetwork: true });
-    const promise = readArtwork(name, provider).then(value => {
+    const promise = readArtwork(name, provider, identity).then(value => {
       if (artCache.size >= 100) artCache.delete(artCache.keys().next().value);
-      artCache.set(name, { at: Date.now(), value });
+      artCache.set(key, { at: Date.now(), value });
       return value;
-    }).finally(() => { artPending.delete(name); provider.destroy(); });
-    artPending.set(name, promise);
+    }).finally(() => { artPending.delete(key); provider.destroy(); });
+    artPending.set(key, promise);
     return promise;
   }
+  const formReads = new WeakMap();
+  function bindIdentity(input, fields, status, changed = () => {}) {
+    const filled = new Map();
+    const prior = artCache.get(`identity:${input.value.trim().toLowerCase()}`)?.value;
+    for (const [key,el] of Object.entries(fields)) if (el.value && el.value === prior?.[key]) filled.set(el,el.value);
+    if (fields.header?.type === 'hidden' && fields.header.value) filled.set(fields.header,fields.header.value);
+    let revision = 0, previousName = input.value.trim().toLowerCase();
+    const run = () => {
+      const request = ++revision, name = input.value.trim().toLowerCase();
+      if (previousName !== name) {
+        for (const [el, value] of filled) if (el.value === value) el.value = '';
+        filled.clear(); changed(); previousName = name;
+      }
+      input.setCustomValidity(name && !validName(name) ? 'Enter a name ending in .eth, without a URL.' : '');
+      status.textContent = !name ? '' : !validName(name) ? input.validationMessage : 'Reading public ENS records…';
+      if (!validName(name)) { formReads.delete(input); return; }
+      const current = () => input.isConnected && input.oninput === run && request === revision && input.closest('dialog')?.open;
+      const reading = api.artworkProfile(name,true).then(profile => {
+        if (!current()) return;
+        const imported = [];
+        for (const [key, el] of Object.entries(fields)) {
+          const value = profile[key];
+          if (el.value || !value) continue;
+          el.value = value; filled.set(el,value); imported.push(key === 'header' ? 'banner' : key);
+        }
+        changed();
+        status.textContent = [imported.length ? `From ${name}: ${imported.join(', ')}.` : 'No additional ENS fields to fill.', ...(profile.notices || [])].join(' ');
+      }, error => { if (current()) status.textContent = `ENS unavailable: ${error.message} Enter details manually or re-enter the name to retry.`; });
+      formReads.set(input,reading);
+    };
+    input.oninput = run;
+    input.setCustomValidity(''); status.textContent = ''; formReads.delete(input);
+  }
+  const pendingIdentity = input => formReads.get(input);
   async function latestCanopy(fetchImpl = fetch, now = Date.now()) {
     const response = await fetchImpl(`https://raw.githubusercontent.com/TheJollyLaMa/DecentCanopy/main/ipfs-site.json?t=${now}`, {
       cache: 'no-store', signal: AbortSignal.timeout(15000),
@@ -385,7 +431,7 @@
       hydrate(section);
     });
   }
-  const api = { validName, nameFor, imageUrl, contentUri, due, reviewDue, section, readProfile, readArtwork, artworkProfile, latestCanopy, decodeIpfsContenthash, decorateGraph, mount,
+  const api = { validName, nameFor, imageUrl, contentUri, due, reviewDue, section, readProfile, readArtwork, artworkProfile, bindIdentity, pendingIdentity, latestCanopy, decodeIpfsContenthash, decorateGraph, mount,
     loadPublication, validatePublication, publishedProject, publishedProfile, publishedSection, treeSection, get publication() { return publication; } };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.DecentENS = api;

@@ -1,4 +1,5 @@
 import { CanopyIPFS, validateManifest } from './canopy-ipfs.mjs';
+import { rememberCanopyNode } from './canopy-local-node.mjs';
 
 const byId = id => document.getElementById(id);
 const service = new CanopyIPFS();
@@ -59,6 +60,7 @@ async function action(kind) {
     signal.throwIfAborted();
     if (kind === 'pin') {
       const message = await service.pin(published, { consent: optedIn, signal });
+      rememberCanopyNode(localStorage);
       if (current === generation) status.textContent = message;
     } else {
       const { bytes } = await service.retrieve(published, { signal });

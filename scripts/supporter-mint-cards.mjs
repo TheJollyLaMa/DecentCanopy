@@ -1,15 +1,17 @@
-import { currentProject, editionFields, journalKey, lockSeries, mintConfig, mintPlan, mintWallet, offerUnits, prepareSeries, restoreSeries, reviewSeries } from './supporter-mint-session.mjs';
+import { artwork, currentProject, editionFields, journalKey, lockSeries, mintConfig, mintPlan, mintWallet, offerUnits, prepareSeries, restoreSeries, reviewSeries, royaltyBps, savedEditionDraft, checkSavedEdition } from './supporter-mint-session.mjs';
+import { prepareAndUpload, walletSigner, UPLOAD_STAGES } from './creator-image-upload.mjs';
 import { parseRecipients } from './vendor/market/edition-airdrop.mjs';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const action = (key,label,light=false) => `<button type="button" data-mint-action="${key}" class="${light?'mint-quiet':'mint-next'}">${esc(label)}</button>`;
 const field = (key,title,v,extra='') => `<label>${esc(title)}<input data-field="${key}" value="${esc(v)}" ${extra}></label>`;
 const unitField = (key,title,v) => field(key,title,v,'inputmode="numeric" maxlength="20"');
+const royaltyInfo = ['💸 Your cut each time a collector resells on Decent Market: 5% of a 20 USDC resale is 1 USDC.',
+  '🔒 Set at mint for this series. Your own sales don’t pay it.',
+  '⚖️ Higher earns you more per resale; lower leaves resellers more. Other markets may not pay it.'];
 const receipt = (hash,label) => `<a href="https://basescan.org/tx/${esc(hash)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`;
 const short = a => `${a.slice(0,6)}…${a.slice(-4)}`;
 const campaignId = s => /^[\w-]{1,128}$/.test(s || '') ? s : '';
-const picture = uri => /^ipfs:\/\/(?:baf[a-z2-7]{20,100}|Qm[1-9A-HJ-NP-Za-km-z]{44})$/.test(uri || '') ?
-  `https://ipfs.io/ipfs/${uri.slice(7)}` : /^https:\/\//.test(uri || '') ? uri : '';
 const dialog = document.createElement('dialog');
 dialog.className = 'canopy-mint-cards'; dialog.id = 'canopy-mint-cards'; dialog.setAttribute('aria-labelledby','mint-card-title');
 dialog.innerHTML = `<div class="mint-ribbon"><small data-mint-crumb></small><button type="button" data-mint-close aria-label="Close Supporter mint">✕</button></div>
@@ -26,23 +28,43 @@ function identity(s) {
   if (w?.address?.toLowerCase() !== s.owner || w.chainId !== 8453) throw Error('Connect the project creator’s wallet on Base in the Canopy header. No transaction was requested.');
 }
 function remember(s) { for(const el of body.querySelectorAll('[data-field]')) s.d[el.dataset.field]=el.type==='checkbox'?el.checked:el.value; }
-function cover(s) {
-  const src=picture(s.d.image);
-  return `<div class="mint-art"><span aria-hidden="true">✦</span>${src?`<img src="${esc(src)}" alt="" referrerpolicy="no-referrer">`:''}</div>`;
+function artProof(value,label) {
+  let url='', hint='No artwork selected';
+  if(value?.trim()) {
+    try { url=artwork(value.trim()).replace(/^ipfs:\/\//,'https://ipfs.io/ipfs/'); hint='Loading preview…'; }
+    catch(error) { hint=error.message; }
+  }
+  return `<figure class="mint-proof"><figcaption>${label}</figcaption><div class="mint-art"><span>${esc(hint)}</span>${url ? `<img src="${esc(url)}" alt="${label}" referrerpolicy="no-referrer">` : ''}</div></figure>`;
+}
+function proofs(d) {
+  return artProof(d.image,'Token front')+(d.back?.trim()?artProof(d.back,'Token back'):'');
+}
+const pickArt = (key,label) => `<button type="button" class="mint-quiet" data-mint-pick="${key}">📷 ${label}</button><input type="file" data-mint-file="${key}" accept="image/png,image/jpeg,image/webp" hidden>`;
+function watchPreviews() {
+  for(const img of body.querySelectorAll('.mint-art img')) {
+    const note=img.previousElementSibling;
+    const update=()=>{img.hidden=!img.naturalWidth; note.hidden=!img.hidden; if(img.hidden) note.textContent='Preview unavailable. Check this image before minting.';};
+    img.onload=img.onerror=update;
+    if(img.complete) update();
+  }
 }
 function titleCard(s) {
   const d=s.d;
-  return cover(s)+field('name','Edition name',d.name,'maxlength="120"')+
+  return `<section aria-label="Collectible artwork"><strong>Collectible artwork</strong><div data-art-proofs>${proofs(d)}</div><p class="mint-hint">${s.project.image?'Keep your project cover or choose a different file.':'Choose the front collectors will see.'} Uploading is public and does not change your project.</p>`+
+    pickArt('image','Upload front artwork')+`</section>`+field('name','Edition name',d.name,'maxlength="120"')+
     `<label>What will this edition support?<textarea data-field="description" maxlength="1200" rows="2">${esc(d.description)}</textarea></label>`+
-    `<details${!d.image?' open':''}><summary>Collectible artwork</summary>${field('image','Front image · public URL or IPFS',d.image,'maxlength="2048"')}${field('back','Back image · optional',d.back,'maxlength="2048"')}</details>`+
+    `<details><summary>Artwork links &amp; optional back</summary>${field('image','Front image · HTTPS or IPFS',d.image,'maxlength="2048"')}${pickArt('back','Upload optional back')}${field('back','Back image · HTTPS or IPFS',d.back,'maxlength="2048"')}</details>`+
     action('plan','Next · editions');
 }
 function planCard(s) {
   const d=s.d;
-  return `<div class="mint-quantities">${unitField('amount','Mint in total',d.amount)}${unitField('list','For sale',d.list)}${unitField('drop','For airdrop',d.drop)}</div>
+  const donationHint="(we think you'll be a hit and want in on the action!)";
+  return `<div class="mint-quantities">${unitField('amount','Mint in total',d.amount)}${unitField('list','For sale',d.list)}</div>
     <p class="mint-balance" data-mint-balance></p><div data-mint-price>${field('price','Price per edition · Base USDC',d.price,'inputmode="decimal" maxlength="68"')}</div>
-    <details><summary>Royalty &amp; optional Agency gift</summary><label>Creator royalty<select data-field="royalty">${[0,250,500].map(n=>`<option value="${n}"${Number(d.royalty)===n?' selected':''}>${n/100}%</option>`).join('')}</select></label>
-    <label class="mint-check"><input type="checkbox" data-field="give"${d.give?' checked':''}> Give 1 in every 10 minted editions to the Agency</label></details>
+    ${s.referral?'<p class="mint-hint">Selling is optional for this referral.</p>':''}
+    <details><summary>Royalty &amp; optional Agency gift</summary><div class="mint-royalty">${field('royalty','Creator royalty · 0.00–5.00%',d.royalty,'inputmode="decimal" maxlength="12" placeholder="5.00 (default)"')}<button type="button" class="mint-info" aria-label="How royalties work" aria-expanded="false" aria-controls="mint-royalty-info">ⓘ</button></div>
+    <ul id="mint-royalty-info" class="mint-info-text" hidden>${royaltyInfo.map(t=>`<li>${t}</li>`).join('')}</ul>
+    <label class="mint-check" title="${donationHint}"><input type="checkbox" data-field="give" aria-description="${donationHint}"${d.give?' checked':''}> Donate 1 in every 10 minted editions to the Agency <span aria-hidden="true">ⓘ</span></label></details>
     <div class="mint-actions">${action('art','← Artwork',true)}${action('review','Next · review')}</div>`;
 }
 function updatePlan(s) {
@@ -53,12 +75,14 @@ function updatePlan(s) {
     line.textContent=`${plan.keep} stay in your wallet${gift?` · ${gift} to the Agency`:''}.`;
   } catch(error) { line.textContent=error.message; }
 }
-function reviewCard(s) {
+function reviewProof(s) {
   const d=s.d,p=mintPlan(d);
-  return `<strong>${esc(d.name)}</strong><p>${esc(d.description)}</p><div class="mint-balance">Mint ${d.amount} · Keep ${p.keep} · List ${p.list} · Airdrop ${p.airdrop}</div>
-    <p>${d.list!=='0'?`${esc(d.price)} USDC each · 10% primary sale fee. `:''}${Number(d.royalty)/100}% creator royalty.${d.give?` Agency gift: ${BigInt(d.amount)/10n} editions.`:''}</p>
-    <p>Pin the reviewed edition details publicly. Neither option mints or charges your wallet.</p>
-    <div class="mint-actions">${action('plan','← Editions',true)}${action('pin','Pin with IPFS Desktop')}${action('external','Use a pinning service instead',true)}</div>`;
+  return `<div data-art-proofs>${proofs(d)}</div><strong>${esc(d.name)}</strong><p>${esc(d.description)}</p><div class="mint-balance">Mint ${d.amount} · Keep ${p.keep} · List ${p.list}${p.airdrop!=='0'?` · Gift ${p.airdrop}`:''}</div>
+    <p>${d.list!=='0'?`${esc(d.price)} USDC each · 10% primary sale fee. `:''}${(royaltyBps(d.royalty)/100).toFixed(2)}% creator royalty.${d.give?` Agency gift: ${BigInt(d.amount)/10n} editions.`:''}</p>`;
+}
+function reviewCard(s) {
+  return reviewProof(s)+`<p class="mint-hint">Save this edition publicly. Later project edits won’t change it. Nothing mints until you confirm in your wallet.</p>
+    <div class="mint-actions">${action('art','Edit edition',true)}${action('save','Save & continue')}</div>`;
 }
 const unsent = j => !j.pending && !j.lastRevertedHash && Object.keys(j.completed).length===0;
 function transactionCard(s) {
@@ -94,9 +118,9 @@ function transactionCard(s) {
     step==='list'?`Move ${terms.listQuantity} of #${j.tokenId} into Market escrow for ${ethers.formatUnits(terms.unitPrice,6)} USDC each. Primary sale fee: 10%.`:
     `Send ${row.quantity} of #${j.tokenId} to ${row.address}. This gift cannot be undone.`;
   const label=dropping?'Confirm gift':{mint:'Confirm mint',approve:'Confirm operator approval',list:'Confirm listing'}[step];
-  title.textContent=dropping?'Give a Supporter edition':{mint:'Mint your series',approve:'Approve the Market',list:'List your editions'}[step];
-  result+=`<p>${esc(summary)}</p>`;
-  if (step==='mint') result+=`<details><summary>Published metadata &amp; project</summary><p>${esc(m.projectId)}</p><p>${esc(m.metadataURI)}</p></details>`;
+  title.textContent=dropping?'Give a Supporter edition':{mint:'Review & mint',approve:'Approve the Market',list:'List your editions'}[step];
+  if(step==='mint') result+=(s.hasProof?reviewProof(s):`<p>${esc(summary)}</p>`)+`<strong>Edition saved · not minted</strong><details><summary>Mint details</summary>${s.hasProof?`<p>${esc(summary)}</p>`:''}<p>${esc(m.projectId)}</p><p>${esc(m.metadataURI)}</p></details>`;
+  else result+=`<p>${esc(summary)}</p>`;
   if(client.quote && client.quote.step===step && Date.now()<client.quote.expires) {
     const q=client.quote;
     result+=`<p class="mint-balance">Base · execution gas cap ${ethers.formatEther(q.gasLimit*q.maxFeePerGas)} ETH. Network data fees are additional.</p>`+
@@ -112,25 +136,18 @@ function paint(s) {
   crumb.textContent=`${s.project.name}  /  Supporter series`;
   if(s.stage==='art') { title.textContent='Design your edition'; body.innerHTML=titleCard(s); }
   else if(s.stage==='plan') { title.textContent='Divide the editions'; body.innerHTML=planCard(s); updatePlan(s); }
-  else if(s.stage==='review') { title.textContent='Review your series'; body.innerHTML=reviewCard(s); }
-  else if(s.stage==='external') {
-    title.textContent='Pin your edition file';
-    body.innerHTML=`<p>① Download the reviewed file. ② You or your steward can upload it unchanged to a public IPFS pinning service as a single file, not a folder. Keep this card open.</p>
-      ${action('download','Download supporter.json',true)}${field('fileCid','③ Paste the file CID',s.d.fileCid,'maxlength="104"')}
-      <p>Canopy checks the public bytes against your edition before preparing the mint.</p>
-      <div class="mint-actions">${action('review','← Review',true)}${action('verify-pin','Verify file & prepare mint')}</div>`;
-  }
+  else if(s.stage==='review') { title.textContent='Review & mint'; body.innerHTML=reviewCard(s); }
   else if(s.stage==='wallet') { body.innerHTML=transactionCard(s); }
   else if(s.stage==='recipients') {
     title.textContent='Edit recipients';body.innerHTML=`<p>Keep already-confirmed rows unchanged.</p><label>Address and quantity<textarea data-field="rows" rows="4">${esc(s.d.rows)}</textarea></label>`+action('set-drop','Save recipient plan')+action('wallet','Back',true);
   } else if(s.stage==='archive') {
     title.textContent='Start another series?'; body.innerHTML='<p>The previous receipts stay saved. This starts a different series for the same project.</p>'+action('new','Archive receipts & start again')+action('wallet','Keep this series',true);
   } else if(s.stage==='revise') {
-    title.textContent='Change the draft?'; body.innerHTML='<p>No transaction was sent. The old IPFS file stays public; pin your revised details before minting.</p>'+action('revise-confirm','Return to design')+action('wallet','Keep this draft',true);
+    title.textContent='Change the draft?'; body.innerHTML='<p>No transaction was sent. The old file stays public. Save your changes before minting.</p>'+action('revise-confirm','Return to design')+action('wallet','Keep this draft',true);
   } else if(s.stage==='restore') {
     title.textContent='Resume your series'; body.innerHTML='<p>Your saved progress must be checked against Base before you can continue.</p>'+action('restore','Check saved series');
   } else { title.textContent='Supporter series unavailable';body.innerHTML='<p>Close this card and reopen it from the project after connecting its creator’s wallet.</p>'; }
-  const img=body.querySelector('.mint-art img'); if(img) img.onerror=()=>img.remove();
+  watchPreviews();
 }
 async function setup(s) {
   identity(s); s.w ||= mintWallet(s.owner); s.c ||= await mintConfig(); await s.w.check();
@@ -162,7 +179,7 @@ async function openMint(owner,key,campaign='',trigger=document.activeElement) {
     s.project=p; s.campaign=campaignId(campaign?.firstProject);
     s.referral=campaignId((typeof campaign==='string' && campaign) || window.canopyReferralForStudio?.(owner));
     s.d={name:`${p.name} Supporter`,description:p.description||'',image:p.image||'',back:'',amount:'10',list:'1',drop:'0',
-      price:'10',royalty:'500',give:false,rows:'',hash:''};
+      price:'10',royalty:'',give:false,rows:'',hash:''};
     if(localStorage.getItem(journalKey(owner,key))) stage(s,'restore'); else stage(s,'art');
   });
 }
@@ -185,27 +202,31 @@ async function act(s,key) {
   if(key==='restore') {
     s.client=await locked(()=>restoreSeries(s.owner,s.key,s.w,s.c)); if(!s.client) throw Error('No saved series at this origin.');
     if(s.client.manifest.proposedUnitPrice) s.d.price=ethers.formatUnits(s.client.manifest.proposedUnitPrice,6);
-  } else if(key==='pin' || key==='external') {
+    if(!s.client.session.pending && s.client.nextStep()==='mint') {
+      const saved=savedEditionDraft(s.client.manifest);
+      if(saved) Object.assign(s.d,saved);
+      s.hasProof=Boolean(saved) && await checkSavedEdition(s.client.manifest)
+        .catch(error=>{ console.warn('[Supporter edition] Saved copy not confirmed yet:',error.message); return false; });
+    }
+  } else if(key==='save') {
     status.textContent='Checking your published project and steward approval…';
     await locked(async()=>{
-      const review=await reviewSeries(s.owner,s.key,s.d,s.referral?{referralCampaignId:s.referral}:{},s.w,s.c,s.campaign);
-      if(key==='external') { s.review=review; s.d.fileCid=''; }
-      else s.client=await prepareSeries(review,s.w,s.c);
+      const review=await reviewSeries(s.owner,s.key,s.d,s.referral?{referralCampaignId:s.referral}:{},s.w,s.c,s.campaign,s.pinCache);
+      s.client=await prepareSeries(review,s.w,s.c,s.pinCache||={},message=>{status.textContent=message;});
     });
-    if(key==='external') return stage(s,'external');
-  } else if(key==='download') {
-    const url=URL.createObjectURL(s.review.blob), link=document.createElement('a');
-    link.href=url; link.download='supporter.json'; link.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
-    status.textContent='Upload this file unchanged, then paste its file CID below.'; return;
-  } else if(key==='verify-pin') {
-    status.textContent='Verifying the public file and project…';
-    s.client=await locked(()=>prepareSeries(s.review,s.w,s.c,s.d.fileCid.trim()));
+    s.hasProof=true;
   } else {
     const client=s.client,m=client.manifest,j=client.session;
     if(key==='set-list') await locked(()=>client.prepareListing(m.plan.list,offerUnits(s.d.price.trim())));
     else if(key==='edit-drop') { s.d.rows=j.recipients.map(r=>`${r.address} ${r.quantity}`).join('\n');return stage(s,'recipients'); }
     else if(key==='set-drop') await locked(()=>client.prepareRecipients(parseRecipients(s.d.rows)));
-    else if(key==='quote') await client.quoteNext();
+    else if(key==='quote') {
+      if(client.nextStep()==='mint' && !s.hasProof && m.version===4) {
+        status.textContent='Checking your saved edition on public IPFS…';
+        await checkSavedEdition(m); s.hasProof=Boolean(savedEditionDraft(m));
+      }
+      await client.quoteNext();
+    }
     else if(key==='reconcile') {
       await locked(async()=>{await client.verifyProgress(); await client.reconcile(j.pending.hash || s.d.hash.trim());});
     } else if(key==='send') {
@@ -228,13 +249,56 @@ async function act(s,key) {
         }
         localStorage.removeItem(k);
       });
-      s.client=null; return stage(s,'art');
+      // Gifting is paused for new drafts; only already-saved series can finish reserved gifts.
+      s.client=null; s.pinCache=null; s.hasProof=false; s.d.drop='0'; return stage(s,'art');
     }
   }
   stage(s,'wallet');
+  if((key==='save'||key==='restore') && (s.hasProof || s.client.manifest.version!==4) && !s.client.session.pending && s.client.nextStep()==='mint') {
+    status.textContent='Checking the Base network fee…';
+    await s.client.quoteNext();
+    status.textContent=''; paint(s);
+  }
 }
-body.addEventListener('input',()=>{ if(state?.stage==='plan') {remember(state);updatePlan(state);} });
+let previewTimer;
+function refreshProofs(s) {
+  if(state!==s || s.stage!=='art') return;
+  const box=at('[data-art-proofs]');
+  remember(s); box.innerHTML=proofs(s.d); watchPreviews();
+}
+body.addEventListener('input',event=>{
+  if(state?.stage==='plan') {remember(state);updatePlan(state);}
+  else if(state?.stage==='art' && ['image','back'].includes(event.target.dataset.field)) {
+    clearTimeout(previewTimer); previewTimer=setTimeout(refreshProofs,350,state);
+  }
+});
+body.addEventListener('change',event=>{
+  const el=event.target, s=state;
+  if(!s || s.stage!=='art') return;
+  if(['image','back'].includes(el.dataset.field)) {
+    clearTimeout(previewTimer); refreshProofs(s);
+  }
+  const key=el.dataset.mintFile, file=el.files?.[0];
+  if(!key || !file) return;
+  el.value='';
+  void guarded(s,async()=>{
+    remember(s); identity(s);
+    s.w ||= mintWallet(s.owner);
+    await s.w.check();
+    const signer=walletSigner(window.ethereum,s.owner);
+    const {url}=await prepareAndUpload(file,{address:s.owner,name:`supporter-${key==='image'?'front':'back'}`,
+      signer:{async signMessage(message){await s.w.check(); return signer.signMessage(message);}},
+      onStage:stage=>{if(state===s && stage!=='done') status.textContent=UPLOAD_STAGES[stage];}});
+    await s.w.check(); if(state!==s) return;
+    s.d[key]=url; paint(s); status.textContent='Uploaded to public IPFS and selected for this edition. Nothing has been minted.';
+  });
+});
+body.addEventListener('cancel',event=>{if(event.target.matches('[data-mint-file]')) event.stopPropagation();});
 body.addEventListener('click',event=>{
+  const info=event.target.closest('.mint-info');
+  if(info) {const box=at(`#${info.getAttribute('aria-controls')}`);box.hidden=!box.hidden;info.setAttribute('aria-expanded',String(!box.hidden));return;}
+  const pick=event.target.closest('[data-mint-pick]')?.dataset.mintPick;
+  if(pick && !state?.busy) {at(`[data-mint-file="${pick}"]`).click();return;}
   const key=event.target.closest('[data-mint-action]')?.dataset.mintAction;
   if(key) void guarded(state,()=>act(state,key));
 });

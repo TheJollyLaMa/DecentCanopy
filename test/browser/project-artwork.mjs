@@ -15,6 +15,7 @@ const home = new URL(process.env.CANOPY_URL || 'http://127.0.0.1:41873/DecentCan
 assert.equal(home.hostname,'127.0.0.1');
 const base = new URL('../../',import.meta.url), path = file => fileURLToPath(new URL(file,base));
 const user = Wallet.createRandom(), wallet = user.address.toLowerCase(), key = 'field', id = R.projectId(wallet,key);
+const newcomer = Wallet.createRandom(), newcomerAddress = newcomer.address.toLowerCase();
 const origin = 'https://art.fixture.test', signerArt = `${origin}/person`, overrides = [`${origin}/owner-avatar`,`${origin}/owner-banner`];
 const project = { key, name:'Field recordings', status:'active', ens:'field.fixture.eth', repositories:['https://github.com/fixture/shared'] };
 const sibling = { key:'sibling', name:'Shared source, different project', status:'active', repositories:project.repositories };
@@ -38,7 +39,7 @@ const entityURL = value => { const u = new URL(home); u.search = new URLSearchPa
 const browser = await chromium.launch();
 try {
   const ctx = await browser.newContext({viewport:{width:1320,height:850}});
-  await ctx.exposeFunction('signFixture',hex=>{signatures++; return user.signMessage(getBytes(hex));});
+  await ctx.exposeFunction('signFixture',(hex,address)=>{signatures++; return (address===newcomerAddress?newcomer:user).signMessage(getBytes(hex));});
   await ctx.addInitScript(({wallet,record})=>{
     localStorage.setItem('decentcanopy-tour-v1','done');
     if (!sessionStorage.getItem('seeded')) {
@@ -50,7 +51,7 @@ try {
     window.ethereum = {on(k,fn){(events[k] ||= []).push(fn);},removeListener(){},request:async ({method,params})=>{
       if(method==='eth_accounts'||method==='eth_requestAccounts') return accounts;
       if(method==='eth_chainId') return '0x2105';
-      if(method==='personal_sign' && accounts[0]===wallet && params[1]===wallet) return window.signFixture(params[0]);
+      if(method==='personal_sign' && accounts[0]===params[1]) return window.signFixture(params[0],params[1]);
       throw new Error(`No real wallet action allowed: ${method}`);
     }};
     const draw = CanvasRenderingContext2D.prototype.drawImage;
@@ -79,11 +80,12 @@ try {
       const original = await route.fetch();
       return route.fulfill({response:original,body:await original.text()+`
       const lookups = window.projectFixtureLookups = [];
-      DecentENS.artworkProfile = name => {
-        lookups.push(name); return DecentENS.readArtwork(name,{getResolver:async () => ({getText:async k => {
+      DecentENS.artworkProfile = (name,identity=false) => {
+        if(!identity) lookups.push(name); return DecentENS.readArtwork(name,{getResolver:async () => ({getText:async k => {
+          if(['artist.eth','release.eth'].includes(name))return ({display:name.split('.')[0],description:'Fixture bio',url:'${origin}/'+name,avatar:'${origin}/'+name+'/avatar',header:'${origin}/'+name+'/banner'})[k]||'';
           if(name!=='field.fixture.eth') return '';
-          return k==='avatar'?'${origin}/ens-avatar':k==='com.twitter.header'?'${origin}/ens-banner':'';
-        }})});
+          return k==='avatar'?'${origin}/ens-avatar':k==='com.twitter.header'?'${origin}/ens-banner':k==='url'?'${origin}/field':'';
+        }})},identity);
       };`});
     }
     return route.continue();
@@ -142,6 +144,7 @@ try {
   await ledgers.locator('summary').click(); assert.match(await ledgers.innerText(),/No Base contracts linked/);
   assert.equal(await page.evaluate(key=>CanopyWeave.currentGraph().associations.some(a=>a.source===key && a.type==='contract-link'),id),false);
   assert.equal(await page.evaluate(()=>window.projectFixtureLookups.includes('field.fixture.eth')),false,'complete explicit artwork needs no ENS request');
+  assert.equal(await panel.getByRole('link',{name:'Open project website'}).getAttribute('href'),origin+'/field');
   assert.equal(await page.evaluate(w=>JSON.parse(localStorage.getItem('decentcanopy-creator-drafts-v1'))[w].bio,wallet),'Unpublished draft bio.');
   assert.equal((await state(R.projectId(wallet,'sibling'))).avatar,'','repository siblings do not inherit art');
   await page.evaluate(()=>window.switchFixture([])); await pencil.waitFor({state:'detached'});
@@ -200,6 +203,52 @@ try {
   assert.match(await panel.locator('.ens-publication').innerText(),/dreach\.decentagency\.eth/);
   assert.doesNotMatch(await panel.locator('.ens-publication').innerText(),/ENS \/ IPFS website|Published contenthash/);
   assert.ok(await panel.evaluate(p=>p.scrollWidth<=p.clientWidth+1),'project ENS records fit a 320px panel');
+  await page.evaluate(address=>window.switchFixture([address]),newcomerAddress);
+  await page.waitForFunction(address=>window.decentCanopyWallet?.address?.toLowerCase()===address,newcomerAddress);
+  await page.evaluate(()=>window.CanopyProjectStart.open());
+  const wizard=page.locator('.creator-start[open]');
+  await wizard.locator('[data-project-ens-name]').fill('Release.ETH');
+  await wizard.getByRole('button',{name:'Start my project'}).click();
+  await wizard.getByRole('button',{name:'Preview my project'}).click();
+  assert.equal(await wizard.locator('.start-frame img').getAttribute('src'),origin+'/release.eth/avatar');
+  assert.equal(await wizard.locator('[data-proof-banner]').getAttribute('src'),origin+'/release.eth/banner');
+  assert.equal(await wizard.locator('[data-proof-website]').getAttribute('href'),origin+'/release.eth');
+  await wizard.locator('[data-continue]').click();
+  await editor.locator('#creator-name').fill('My chosen name');
+  await editor.locator('#creator-ens-name').fill('artist.eth');
+  await editor.locator('#creator-ens-status').filter({hasText:'From artist.eth'}).waitFor();
+  assert.equal(await editor.locator('#creator-name').inputValue(),'My chosen name');
+  const newKey=await editor.locator('#creator-projects fieldset').getAttribute('data-key');
+  const ledgerAddress='0x'+'91'.repeat(20);
+  await editor.locator('#creator-show-full').click();
+  await editor.locator('.creator-project-editor > summary').click();
+  await editor.locator('[data-field=ledgers]').fill(ledgerAddress+' | Release ledger');
+  await editor.locator('#creator-public-consent').check();await editor.locator('#creator-publish').click();
+  await page.locator('#creator-publishing-dialog[data-state=success]').waitFor();
+  assert.equal(signatures,3,'ENS onboarding requires only the normal publication signature');
+  assert.equal(published.record.wallet,newcomerAddress);
+  assert.deepEqual(R.creatorIdentity(published.record),{ens:'artist.eth',header:origin+'/artist.eth/banner'});
+  const newProject=published.record.projects[0];
+  assert.deepEqual(R.projectLedgers(published.record,newKey),[{chainId:8453,address:ledgerAddress,label:'Release ledger'}]);
+  assert.equal(newProject.ens,'release.eth');assert.equal(newProject.image,origin+'/release.eth/avatar');
+  assert.equal(R.projectBanner(published.record,newKey),origin+'/release.eth/banner');
+  await page.goto(entityURL(`decent-creator:${newcomerAddress}`),{waitUntil:'domcontentloaded'});
+  await panel.locator('.creator-portraits img.creator-ens-banner').waitFor();
+  assert.equal(await panel.locator('.creator-signed-portrait').getAttribute('src'),origin+'/artist.eth/avatar');
+  assert.equal(await panel.getByRole('link',{name:'Open creator website'}).getAttribute('href'),origin+'/artist.eth');
+  await page.goto(entityURL(R.projectId(newcomerAddress,newKey)),{waitUntil:'domcontentloaded'});
+  await panel.locator('[data-project-avatar]:visible').waitFor();
+  assert.equal(await panel.locator('[data-project-banner]').getAttribute('src'),origin+'/release.eth/banner');
+  assert.equal(await panel.getByRole('link',{name:'Open project website'}).getAttribute('href'),origin+'/release.eth');
+  await page.goto(entityURL(`evm-contract:8453:${ledgerAddress}`),{waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>window.CanopyWeave?.currentGraph);
+  const contract=await page.evaluate(id=>window.CanopyWeave.currentGraph().projects.find(n=>n.id===id),`evm-contract:8453:${ledgerAddress}`);
+  assert.equal(contract?.linkedIdentity?.ens,'release.eth',JSON.stringify({contract:contract?.contract,identity:contract?.linkedIdentity,panel:await page.locator('#details-panel').innerText()}));
+  await panel.locator('.map-identity-banner').waitFor();
+  assert.equal(await panel.locator('.map-identity-avatar').getAttribute('src'),origin+'/release.eth/avatar');
+  assert.equal(await panel.getByRole('link',{name:'Linked profile website'}).getAttribute('href'),origin+'/release.eth');
+  assert.match(await panel.innerText(),/Not proof of contract ownership/);
+  assert.equal(await page.locator(`[data-contract-mark="evm-contract:8453:${ledgerAddress}"]`).count(),0);
   assert.deepEqual(errors,[]);
   console.log(`Project panel/canvas/gallery, 31 published identities, 38 subnames, 13 distinct emblems, 320px panels, ENS header aliases, focused sign/publish/reload, drafts, visitor and unsafe media: passed (${readers.length} external canonical readers checked).`);
 } finally { await browser.close(); }

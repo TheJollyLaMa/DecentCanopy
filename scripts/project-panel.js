@@ -38,7 +38,7 @@
       <span class="project-kicker">${p ? node.creatorDraft ? 'Local draft' : `By ${e(r.name)}` : 'Planning Office'}</span>
       ${own ? `<button class="project-art-edit" type="button" data-creator-wallet="${e(r.wallet)}" data-creator-project-edit="${e(p.key)}" data-edit-project-art aria-label="Edit project avatar and banner" title="Edit project avatar and banner">✎</button>` : ''}
       </div><div class="creator-tool-row project-tools" role="group" aria-label="Project actions">
-      ${people}${website ? tool('', 'Open project website', '◎', website) : missing('Website','◎')}
+      ${people}${website ? tool('', 'Open project website', '◎', website) : `<span data-project-website-fallback>${missing('Website','◎')}</span>`}
       ${repo ? tool('', 'Open project repository', '&lt;/&gt;', repo) : missing('Repository','&lt;/&gt;')}
       ${officeUrl ? tool('', 'Open project planning source', '⌂', officeUrl) : ''}
       ${own ? tool(`data-creator-wallet="${e(r.wallet)}" data-creator-project-edit="${e(p.key)}"`, 'Edit this project', '✎') : ''}
@@ -80,6 +80,14 @@
     const panel = container.querySelector('.decent-project-panel');
     if (!panel || panel.dataset.ready) return;
     panel.dataset.ready = 'true';
+    const site = panel.querySelector('[data-project-website-fallback]');
+    const project = node.creatorRecord?.projects.find(p => p.key === node.creatorProjectKey);
+    if (site && project?.ens) {
+      root.DecentENS.artworkProfile(project.ens,true).then(profile => {
+        if (site.isConnected && https(profile.website)) site.innerHTML = tool('', 'Open project website', '◎', profile.website);
+        else if (profile.notices?.length) site.title = profile.notices.join(' ');
+      }, error => { site.title = `ENS website unavailable: ${error.message}`; });
+    }
     for (const img of panel.querySelectorAll('.project-hero img,.project-creator-face img')) img.addEventListener('error', () => { img.hidden = true; });
     panel.querySelector('[data-project-share]')?.addEventListener('click', () => document.getElementById('share-details-view').click());
     const offers = panel.querySelector('[data-project-edition-offers]');
