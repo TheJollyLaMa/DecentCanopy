@@ -93,6 +93,8 @@ Under **Payroll → 🪪 .eth name gifts**:
 
 **✨ For You.** Recipients find their gifts at the top of the right (creator) ankh menu. A new or changed gift glows the ankh, adds a count and shows a one-time **🎁 A gift is waiting for you ✨** ping. Opening For You marks it seen. The count stays until they pick a name or decline.
 
+The gift card's **ⓘ** opens ENS homepage/dashboard links, two introductory videos and guidance on ownership, primary names and renewal. Videos load only when the information panel is opened; the second starts at 1:05. Each has a YouTube link if the embed is unavailable. Name-length and price checks still apply when choosing a name, without a technical limits line on the unopened card.
+
 The recipient's wallet owns the name and its address record. Registration names their wallet as the owner, so there is nothing to transfer from `decentagency.eth`. They set it as their primary name and renew it at app.ens.domains (there is a 90-day grace period). Payouts stay on Base; mainnet is used only for this gift.
 
 In the admin workspace's **📌 🤝 Pinner & referral campaigns** section, pause, close or archive offers, then review claims with their evidence (verified days, or the referred creator and their Supporter mint). Wallets do not prove unique people, so check that a referral is a genuinely new creator before approving. Payment follows the First Project steps above. Pinner bonuses use the worker's `pinner-bonus` awards. See [IPFS & community pinning](IPFS-and-Pinning.md#-campaigns) for the participant view.

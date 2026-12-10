@@ -78,7 +78,7 @@ export const ENS_GIFT_TIP = [
   '🌳 DecentCanopy never holds or controls your name',
 ];
 
-export function ensGiftCardHtml(campaign, award, { esc, tip = () => '' }) {
+export function ensGiftCardHtml(campaign, award, { esc, infoScope = 'campaign' }) {
   const ens = award.ensName, status = ens.status, [icon, label] = ENS_STATUS[status] || ['🪪', status];
   const rejected = status === 'owed' ? (ens.history || []).filter(h => h.action === 'rejected').at(-1) : null;
   let body = '';
@@ -88,7 +88,7 @@ export function ensGiftCardHtml(campaign, award, { esc, tip = () => '' }) {
         <span class="cc-ens-tld">.eth</span><button type="button" class="fp-icon-btn" data-cc-ens-check aria-label="Check the name and price">🔎</button></div>
       <div class="cc-row"><button type="button" class="toolbar-btn" data-cc-ens-choose>✍️ ${status === 'chosen' ? 'Change name' : 'Choose'}</button>
         <button type="button" class="toolbar-btn cc-ens-decline" data-cc-ens-decline>🙅 No thanks</button></div>
-      <p class="cc-meta" data-cc-ens-quote role="status" aria-live="polite">${status === 'chosen' ? `👀 ${esc(ens.name)} · waiting for the steward` : `${esc(ens.minLength || ENS_GIFT_MIN_LENGTH)}+ characters · 1 year · up to ${esc(ensGiftEthText(ens.capUnits))}`}</p>
+      <p class="cc-meta" data-cc-ens-quote role="status" aria-live="polite">${status === 'chosen' ? `👀 ${esc(ens.name)} · waiting for the steward` : ''}</p>
       ${rejected ? `<p class="cc-warn">↻ Pick another name · ${esc(rejected.reason)}</p>` : ''}`;
   } else if (REGISTERING.includes(status)) {
     body = `<p class="cc-meta">⏳ <strong>${esc(ens.name)}</strong> · the steward is registering it · nothing for you to sign</p>`;
@@ -100,9 +100,25 @@ export function ensGiftCardHtml(campaign, award, { esc, tip = () => '' }) {
   } else if (status === 'declined') body = '<p class="cc-meta">🙅 Declined · no name will be registered</p>';
   const heading = award.source === 'direct' ? 'A .eth name, gifted to you' : award.source === 'grant' ? 'A .eth name, from the steward' : 'A .eth name, on us';
   const from = award.source === 'direct' ? (award.note ? `<p class="cc-ens-note">💌 ${esc(award.note)}</p>` : '') : campaign ? `<p class="cc-meta">🤝 ${esc(campaign.title)}</p>` : '';
+  const infoId = `cc-ens-about-${encodeURIComponent(infoScope)}-${encodeURIComponent(campaign?.id || award.id)}-${award.wallet}`;
+  const videos = [['U3c9ASm_ESk', 'ENS introduction 1', ''], ['e806JE3va0k', 'ENS introduction 2', '?start=65']];
+  const about = `<div id="${esc(infoId)}" class="fp-info cc-ens-about" hidden>
+    <nav class="cc-ens-links" aria-label="ENS resources">
+      <a href="https://ens.domains/" target="_blank" rel="noopener noreferrer">🪪 ENS homepage ↗</a>
+      <a href="https://app.ens.domains/" target="_blank" rel="noopener noreferrer">⭐ ENS dashboard ↗</a>
+    </nav>
+    <p>🪪 Your name, your wallet · set your primary name, add your profile and keep your name renewed in the ENS dashboard.</p>
+    <div class="cc-ens-videos">${videos.map(([id, title, start]) => `<figure>
+      <iframe data-cc-ens-video-src="https://www.youtube-nocookie.com/embed/${id}${start}" title="${title}" loading="lazy"
+        referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+      <figcaption><a href="https://www.youtube.com/watch?v=${id}${start ? '&amp;t=65s' : ''}" target="_blank" rel="noopener noreferrer">▶ ${title} · watch on YouTube ↗</a></figcaption>
+    </figure>`).join('')}</div>
+    ${ENS_GIFT_TIP.map(line => `<p>${esc(line)}</p>`).join('')}
+  </div>`;
   return `<section class="cc-ens" data-cc-ens="${esc(campaign?.id || '')}" data-cc-ens-gift="${esc(award.id)}" data-status="${esc(status)}">
     <header class="cc-ens-head"><span class="cc-ens-icon" aria-hidden="true">🪪</span><strong>${heading}</strong>
-      <span class="cc-badge" data-status="${esc(status)}">${icon} ${esc(label)}</span>${tip(ENS_GIFT_TIP, 'About the .eth name gift')}</header>${from}${body}</section>`;
+      <span class="cc-badge" data-status="${esc(status)}">${icon} ${esc(label)}</span>
+      <button type="button" class="fp-icon-btn" data-cc-info aria-controls="${esc(infoId)}" aria-expanded="false" aria-label="About the .eth name gift">ⓘ</button></header>${about}${from}${body}</section>`;
 }
 
 export function ensAdminHtml(rows, { esc, person, isOwner, heading = true }) {
