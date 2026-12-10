@@ -16,6 +16,12 @@ Search proportionately: inspect the likely donors first, broaden when necessary,
 
 ## Reuse decision and delivery evidence
 
+### Creator and project image uploads
+
+Canopy needs file uploads that survive signed publication, not tab-local previews. [PR #104](https://github.com/TheJollyLaMa/DecentCanopy/pull/104) reuses [Busking's `createBrowserIpfsUploader` at f5e22c7](https://github.com/TheJollyLaMa/DecentBusking/blob/f5e22c7442e0c6795671e419c52d9f796ae155fd/js/ipfs-upload.js) unchanged, with its Apache-2.0 notice, rather than adding another upload backend. [The Canopy adapter](../scripts/creator-image-upload.mjs) prepares the image and returns a public HTTPS gateway URL compatible with the existing signed schema. The existing worker's `submission-upload-url` endpoint remains responsible for origin-bound, expiring wallet authorization and rate limits. Its signature still names DecentBusking; uploads are public before profile publication and depend on the shared worker and Pinata. This does not change the Supporter mint metadata path.
+
+Receiving-app checks cover authorization and explicit errors in `node --test test/creator-project-start.test.mjs test/creator-publishing-ui.test.js test/decent-creators.test.js`. The [project-artwork browser rehearsal](Project-artwork.md) additionally selects avatar/project files through the actual editor, runs the real relay/publisher with in-memory pinning, and checks the signed URLs and displayed artwork after reload. These are isolated tests, not proof that a particular creator has republished their images.
+
 ### Two-recipient Canopy referrals
 
 The Canopy [referral manager](../scripts/canopy-referral-manager.mjs) adapts [Busking’s live campaign manager](https://github.com/TheJollyLaMa/DecentBusking/blob/7aa778063e424fd9b944e7692e876b51c7f62033/js/campaign-management.mjs): separate a top-up from an amendment and keep the accepted per-person prizes intact. Busking’s musician conversion and gift recipients are **not** Canopy's publishing and mint criteria. The receiving app uses [the worker’s same split terms](../scripts/vendor/busking/canopy-referral-split.mjs), Canopy’s existing Fund Us receipt checks, and its separately journaled [settlement flow](../scripts/first-project-settlement.mjs). A deployment must advertise the new feature before this editor will sign a split offer. [Steward walkthrough](Admin-Playbook.md#pinner-and-referral-campaigns).

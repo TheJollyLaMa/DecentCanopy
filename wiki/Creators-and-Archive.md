@@ -14,12 +14,14 @@ The archived project and fund dataset is frozen by [the archive manifest](../dat
 
 **Start a project** in the Canopy menu, or choose **Start my project** after joining through a referral. Name it, describe it, preview it and review the native creator editor. A name, artwork, or purchase does not create a public project. Your panel uses the same signed creator records and sidepanel as other creators; it grants no administrative permissions.
 
-The illustrated canopy’s project emblems open the DecentMarket buyer *without* leaving your draft; inspecting an edition doesn’t request a signature. Your image stays separate from the tree. Artwork may be a public HTTPS URL, or a locally prepared PNG/JPEG/WebP. **Pin publicly with my IPFS Desktop** explicitly sends the prepared bytes to your own loopback Kubo API, checks the pin, and checks that the public gateway returns those exact bytes. This requires a reachable, origin-authorized node. If unavailable, download and host the prepared image, paste your public HTTPS URL, or explicitly continue without it. Local files are not uploaded when selected and aren’t silently included in the public record. Pinning is separate from signing.
+The illustrated canopy’s project emblems open the DecentMarket buyer *without* leaving your draft; inspecting an edition doesn’t request a signature. Your image stays separate from the tree. Choose a PNG/JPEG/WebP (up to 8 MB and 120 megapixels); Canopy prepares a preview at most 1200 pixels on its longest side. Selection alone does not upload it. **Create my panel** uploads the prepared image to public IPFS through the shared Busking service, asks for a free wallet signature, and carries its HTTPS gateway URL into the creator editor. The signature currently says **DecentBusking artist media upload authorization**. No gas or IPFS Desktop is needed for this hosted image upload. The image is public once uploaded, even if you do not subsequently publish the profile.
+
+An upload failure keeps the draft and shows the error; retry or explicitly choose **Publish without this image instead**. You can still paste a public HTTPS URL. Under **Public artwork & IPFS**, **Pin publicly with my IPFS Desktop** remains an optional alternative: it sends the prepared bytes to your loopback Kubo API, checks the pin, and checks that the public gateway returns those exact bytes. This requires an origin-authorized node. Image uploading and signing/publishing the creator record are separate steps; the Supporter mint's metadata-pinning requirements are unchanged.
 
 After confirmed signed publication, **Open my creator panel** loads the native map sidepanel (the public index may take time to refresh). Use **Add a project** there to append another without replacing earlier projects or publishing unrelated draft changes. The mint button opens Canopy cards for that exact signing wallet and stable project key; use it for the first or a later series. A local draft offers publication, never a mint shortcut. Steward authorization and Base mint confirmation happen separately.
 
 1. Connect an EVM wallet in the header and select **My creator**.
-2. Add your name, bio, HTTPS website/avatar and optional city/country label. Add your projects and their planning/active/paused/completed status.
+2. Add your name, bio, HTTPS website and optional city/country label. **Upload avatar** accepts an image file, requests the free upload signature and fills the image link with a preview. Wait for the upload confirmation, then sign and publish the profile to save that link publicly. A public HTTPS avatar URL still works. Add your projects and their planning/active/paused/completed status.
 3. Add funding sources with exploring/applied/pledged/received/ended stages. Optional amounts require a currency; no receipt is inferred. If the source is a **Decent fund** on the canopy, choose it to draw a line to that fund's blip. Add the payment chain and transaction hash to let anyone check the payment on the public ledger.
 4. Link **related Decent projects**, whether yours or another wallet's, to connect your project to theirs.
 5. Add a progress update or milestone. Legacy historical references are preserved when revising older signatures but aren’t offered as active project data.
@@ -58,8 +60,10 @@ edits start open. Collapsing a card does not remove its fields from drafts or pu
 Names, progress and repository counts update as you edit. Browser-invalid fields reopen
 their project card so they can be corrected.
 
-**Project avatar** and **Project banner** accept public HTTPS image URLs. Use the pencil
-on your project, edit either field and sign/publish. Leaving a field blank restores
+**Upload project avatar** and **Upload project banner** accept image files using the same
+hosted upload as the creator avatar; public HTTPS links also work. Use the pencil
+on your project, upload or edit either field and sign/publish. Uploading alone does not update
+the signed project. Leaving a field blank restores
 automatic project-specific artwork. The canvas, panel and portfolio thumbnails use the
 same [project artwork resolver](Project-artwork.md); no GitHub owner portrait is substituted.
 

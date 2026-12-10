@@ -81,6 +81,13 @@ commit's js/pinner-rewards-ui.mjs, js/pinner-network-view.mjs,
 js/fund-contribution.mjs and css/styles.css pinner and Fund Us layers.
 Licensed under Apache-2.0; see LICENSE.
 
+ipfs-upload.mjs reuses js/ipfs-upload.js unchanged from
+TheJollyLaMa/DecentBusking at f5e22c7442e0c6795671e419c52d9f796ae155fd.
+Canopy's creator-image-upload.mjs adapts it for public creator/project images
+using the existing wallet-authorized submission-upload-url endpoint.
+Copyright 2026 The Jolly LaMa and A Decent Agency contributors.
+Licensed under Apache-2.0; see LICENSE.
+
 campaign-rules.mjs adapts the campaign amount, New York day and terms rules of
 TheJollyLaMa/DecentBusking js/promotions.mjs and js/payroll-week.mjs, and
 promotion-payout.mjs reuses js/promotion-payout.mjs unchanged, both at commit

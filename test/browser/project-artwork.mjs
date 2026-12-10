@@ -10,6 +10,7 @@ const { ROUTER } = require('../../scripts/ledger-weave');
 const { createRelay } = require('../../relay/server');
 const { publishCreator } = require('../../scripts/publishCreator');
 const { Wallet, getBytes, verifyMessage } = require('../../relay/node_modules/ethers');
+const { buildUploadAuthorizationMessage } = await import('../../scripts/vendor/busking/ipfs-upload.mjs');
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const home = new URL(process.env.CANOPY_URL || 'http://127.0.0.1:41873/DecentCanopy/');
 assert.equal(home.hostname,'127.0.0.1');
@@ -24,13 +25,15 @@ const record = R.validate(R.setProjectLedgers({format:'decentcanopy-creator',ver
 const message = R.message(record), cid = 'bafy' + 'a'.repeat(50);
 const index = JSON.parse(await readFile(path('data/decent-creators.json')));
 index.creators.push({record,message,signature: await user.signMessage(message),cid,publishedAt:record.updatedAt});
-let published, signatures = 0;
+let published, signatures = 0, uploadSignatures = 0, publications = 0;
+const uploadedImages = new Map();
+let uploadAuthorization;
 const readers = (process.env.CANOPY_DOWNLEVEL_VALIDATORS || '').split(',').filter(Boolean).map(p => require(p));
 const relay = createRelay({token:'in-memory-fixture', repository:'fixture/canopy', verifyMessage, fetchImpl:async (url,opts) => {
   if (url.includes('/contents/data/decent-creators.json')) return Response.json(index);
   assert.ok(url.endsWith('/dispatches'));
   const envelope = JSON.parse(opts.body).client_payload;
-  published = await publishCreator({envelope,index,verifyMessage,pin:async () => 'bafy'+(published?'c':'b').repeat(50)});
+  published = await publishCreator({envelope,index,verifyMessage,pin:async () => 'bafy'+String.fromCharCode(98+publications++).repeat(50)});
   for (const reader of readers) assert.deepEqual(reader.verify(published,verifyMessage),published.record);
   return new Response(null,{status:204});
 }});
@@ -38,7 +41,11 @@ const entityURL = value => { const u = new URL(home); u.search = new URLSearchPa
 const browser = await chromium.launch();
 try {
   const ctx = await browser.newContext({viewport:{width:1320,height:850}});
-  await ctx.exposeFunction('signFixture',hex=>{signatures++; return user.signMessage(getBytes(hex));});
+  await ctx.exposeFunction('signFixture',hex=>{
+    if (Buffer.from(getBytes(hex)).toString('utf8').startsWith('DecentBusking artist media upload authorization')) uploadSignatures++;
+    else signatures++;
+    return user.signMessage(getBytes(hex));
+  });
   await ctx.addInitScript(({wallet,record})=>{
     localStorage.setItem('decentcanopy-tour-v1','done');
     if (!sessionStorage.getItem('seeded')) {
@@ -64,6 +71,27 @@ try {
     const u = new URL(route.request().url());
     if(u.hostname==='cdn.jsdelivr.net' && u.pathname.endsWith('/ethers.umd.min.js'))
       return route.fulfill({path:path('relay/node_modules/ethers/dist/ethers.umd.min.js'),contentType:'text/javascript'});
+    if(u.href==='https://decentbusking.onrender.com/api/ipfs/submission-upload-url') {
+      uploadAuthorization = route.request().postDataJSON();
+      assert.equal(uploadAuthorization.address,wallet);
+      assert.equal(uploadAuthorization.origin,home.origin);
+      assert.equal(uploadAuthorization.purpose,'submission');
+      assert.equal(verifyMessage(buildUploadAuthorizationMessage(uploadAuthorization),uploadAuthorization.signature).toLowerCase(),wallet);
+      return route.fulfill({json:{url:'https://upload.fixture.test/image'}});
+    }
+    if(u.href==='https://upload.fixture.test/image') {
+      const request=route.request(), form=await new Request(u.href,{
+        method:'POST',headers:request.headers(),body:request.postDataBuffer()
+      }).formData(), file=form.get('file');
+      assert.equal(form.get('network'),'public');
+      assert.equal(file.size,uploadAuthorization.size);
+      assert.equal(file.type,uploadAuthorization.type);
+      const cid='bafkrei'+String.fromCharCode(103+uploadedImages.size).repeat(52);
+      uploadedImages.set(cid,{body:Buffer.from(await file.arrayBuffer()),contentType:file.type});
+      return route.fulfill({json:{data:{cid}}});
+    }
+    if(u.hostname==='gateway.pinata.cloud' && uploadedImages.has(u.pathname.split('/').pop()))
+      return route.fulfill(uploadedImages.get(u.pathname.split('/').pop()));
     if(u.origin===origin) return route.fulfill({path:path('assets/decentcanopy-ens-favicon.png'),contentType:'image/png'});
     if(u.origin!==home.origin) return route.abort();
     if(u.pathname.endsWith('/fixture-relay/requests')) {
@@ -200,6 +228,38 @@ try {
   assert.match(await panel.locator('.ens-publication').innerText(),/dreach\.decentagency\.eth/);
   assert.doesNotMatch(await panel.locator('.ens-publication').innerText(),/ENS \/ IPFS website|Published contenthash/);
   assert.ok(await panel.evaluate(p=>p.scrollWidth<=p.clientWidth+1),'project ENS records fit a 320px panel');
+  // Exercise actual file pickers, then the real relay/publisher against in-memory IPFS.
+  await page.evaluate(()=>localStorage.removeItem('decentcanopy-creator-drafts-v1'));
+  await page.goto(entityURL(id),{waitUntil:'domcontentloaded'});
+  await page.evaluate(()=>DecentCreators.openEditor());
+  await editor.locator('#creator-form:not([hidden])').waitFor();
+  await selected.locator('.creator-project-editor > summary').click();
+  async function upload(picker) {
+    const chooser=page.waitForEvent('filechooser');
+    await picker.locator('[data-image-upload]').click();
+    await (await chooser).setFiles(path('assets/decentcanopy-ens-favicon.png'));
+    await page.waitForFunction(()=>!document.querySelector('[data-image-picker][data-state="busy"]'));
+    assert.equal(await picker.getAttribute('data-state'),'done',await picker.locator('[data-image-status]').textContent());
+    await picker.locator('[data-image-preview]').waitFor({state:'visible'});
+    return picker.locator('input[type="url"]').inputValue();
+  }
+  const uploadedAvatar=await upload(editor.locator('[data-image-picker][data-shape="avatar"]'));
+  const uploadedProject=await upload(selected.locator('[data-image-picker][data-shape="square"]'));
+  const previous=published.cid, publicationSignatures=signatures;
+  await editor.locator('#creator-public-consent').check(); await editor.locator('#creator-publish').click();
+  await page.locator('#creator-publishing-dialog[data-state=success]').waitFor();
+  assert.equal(uploadSignatures,2); assert.equal(signatures,publicationSignatures+1);
+  assert.equal(published.record.previousCid,previous); assert.equal(published.record.revision,4);
+  assert.equal(published.record.avatar,uploadedAvatar); assert.equal(published.record.projects[0].image,uploadedProject);
+  assert.equal(published.record.projects[0].key,key); assert.deepEqual(published.record.projects[1],record.projects[1]);
+  await page.reload({waitUntil:'domcontentloaded'});
+  await faces(uploadedProject,overrides[1]);
+  await page.evaluate(()=>DecentCreators.openEditor());
+  await editor.locator('#creator-form:not([hidden])').waitFor();
+  assert.equal(await editor.locator('#creator-avatar').inputValue(),uploadedAvatar);
+  assert.equal(await selected.locator('[data-field=image]').inputValue(),uploadedProject);
+  assert.equal(await selected.locator('[data-field=banner]').inputValue(),overrides[1]);
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('decentcanopy-creator-drafts-v1')).previewWallet),undefined);
   assert.deepEqual(errors,[]);
-  console.log(`Project panel/canvas/gallery, 31 published identities, 38 subnames, 13 distinct emblems, 320px panels, ENS header aliases, focused sign/publish/reload, drafts, visitor and unsafe media: passed (${readers.length} external canonical readers checked).`);
+  console.log(`Project panel/canvas/gallery, 31 published identities, 38 subnames, 13 distinct emblems, 320px panels, ENS header aliases, focused sign/publish/reload, hosted avatar/project uploads persisted after reload, drafts, visitor and unsafe media: passed (${readers.length} external canonical readers checked).`);
 } finally { await browser.close(); }
