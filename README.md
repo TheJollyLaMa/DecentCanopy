@@ -490,6 +490,15 @@ npx serve .
 
 Then visit `http://localhost:3000` (or the port shown by `serve`).
 
+**Tests:**
+
+```sh
+npm ci --prefix relay            # the relay's dependency, which some tests import
+node test/run-affected.mjs       # tests affected by your changes vs origin/main
+```
+
+The runner follows imports and test files that read sources by path. `--list` shows what would run and why, `--full` runs every test file (about 4 s), and `node test/run-affected.mjs <files…>` treats the named files as the change. Failing files are rerun once on their own (tests that then pass are listed as flaky) and once on the merge base; only failures that do not also happen there exit non-zero. Pull requests run the same selection in the **Tests** workflow. `test/run-affected.mjs` is an identical copy of [DecentBusking's](https://github.com/TheJollyLaMa/DecentBusking/blob/main/test/run-affected.mjs); update it there first. The import graph cannot see contracts with other repositories (for example the modules in `scripts/vendor/busking/`), so run the affected tests in both repositories when those change. Browser rehearsals under `test/browser/` are run separately with Playwright.
+
 **Modes:**
 
 | Mode | URL | Data source |
