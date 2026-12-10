@@ -40,16 +40,20 @@
   <link rel="stylesheet" href="styles/supporter-dnfts.css" />
     <link rel="stylesheet" href="styles/canopy-dcal.css" />
     <link rel="stylesheet" href="styles/canopy-pinners.css" />
-    <link rel="stylesheet" href="styles/canopy-campaigns.css?v=20261206-split-referrals" />
+    <link rel="stylesheet" href="styles/canopy-campaigns.css?v=20261211-ens-gifts" />
     <link rel="stylesheet" href="styles/canopy-inviter.css" />
     <link rel="stylesheet" href="styles/creator-start.css?v=20261210-ens-identity" />
     <script type="importmap">
       {"imports":{
         "./scripts/first-project-campaigns.mjs":"./scripts/first-project-campaigns.mjs?v=20261206-wallet-reannounce",
-        "./scripts/canopy-campaigns.mjs":"./scripts/canopy-campaigns.mjs?v=20261210-referral-pilot",
+        "./scripts/canopy-campaigns.mjs":"./scripts/canopy-campaigns.mjs?v=20261211-ens-gifts",
         "./scripts/creator-project-art.mjs":"./scripts/creator-project-art.mjs?v=20261210-art-panels",
         "./scripts/supporter-mint-session.mjs":"./scripts/supporter-mint-session.mjs?v=20261210-art-panels",
-        "./scripts/canopy-referral-manager.mjs":"./scripts/canopy-referral-manager.mjs?v=20261206-wallet-reannounce"
+        "./scripts/canopy-referral-manager.mjs":"./scripts/canopy-referral-manager.mjs?v=20261211-ens-gifts",
+        "./scripts/canopy-referral-plan.mjs":"./scripts/canopy-referral-plan.mjs?v=20261211-ens-gifts",
+        "./scripts/canopy-ens-gift.mjs":"./scripts/canopy-ens-gift.mjs?v=20261211-ens-gifts",
+        "./scripts/vendor/busking/canopy-referral-split.mjs":"./scripts/vendor/busking/canopy-referral-split.mjs?v=20261211-ens-gifts",
+        "./scripts/vendor/busking/ens-name-gift.mjs":"./scripts/vendor/busking/ens-name-gift.mjs?v=20261211-ens-gifts"
       }}
     </script>
   </head>
@@ -909,6 +913,7 @@
           <button type="button" class="toolbar-btn" data-cc-load data-cc-admin-only disabled>↻ Refresh claims</button>
           <p data-cc-payroll-status class="fp-status" role="status" aria-live="polite"></p>
           <div class="cc-cards" data-cc-claims></div>
+          <div class="cc-cards cc-ens-admin" data-cc-ens-gifts></div>
         </section>
         <section id="first-project-payroll" aria-labelledby="first-project-payroll-title">
           <h4 id="first-project-payroll-title">✦ First Project rewards <button type="button" class="fp-icon-btn" data-fp-info aria-controls="fp-info-settlement" aria-expanded="false" aria-label="How campaign settlement works">ⓘ</button></h4>
@@ -1185,6 +1190,6 @@
     <script type="module" src="scripts/project-supporter-sales.mjs"></script>
     <script type="module" src="scripts/canopy-pinners.mjs?v=20261206-agency-subname"></script>
     <script type="module" src="scripts/canopy-fund-us.mjs?v=20261206-wallet-reannounce"></script>
-    <script type="module" src="scripts/canopy-campaigns.mjs?v=20261210-referral-pilot"></script>
+    <script type="module" src="scripts/canopy-campaigns.mjs?v=20261211-ens-gifts"></script>
   </body>
 </html>

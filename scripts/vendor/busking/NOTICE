@@ -111,3 +111,12 @@ js/campaign-management.mjs and js/referral-campaign-editor.mjs at 7aa7780:
 it keeps the original offer and uses Canopy's own funding and mint criteria.
 Copyright 2026 The Jolly LaMa and A Decent Agency contributors.
 Licensed under Apache-2.0; see LICENSE.
+
+ens-name-gift.mjs is the unchanged shared ENS gift module from DecentBusking
+js/ens-name-gift.mjs (introduced at c3622bc), extended with the Canopy ENS gift
+worker. scripts/canopy-ens-gift.mjs adapts DecentBusking js/profile-inbox.mjs
+(recipient name chooser) and js/referral-campaign-editor.mjs (steward approve,
+register and recovery) at c3622bc: Canopy recipients may decline, awards live
+on the campaign, and each Canopy record waits for the wallet to return to Base.
+Copyright 2026 The Jolly LaMa and A Decent Agency contributors.
+Licensed under Apache-2.0; see LICENSE.

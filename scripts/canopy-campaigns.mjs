@@ -15,6 +15,8 @@ import { renderCampaignPayrollTrail } from './campaign-payroll.mjs';
 import { assertSplitTerms, canRefer, exactEth, isSplitReferral, referralPrizes, splitReady } from './canopy-referral-plan.mjs';
 import { openReferralManager } from './canopy-referral-manager.mjs';
 import { CANOPY_REFERRAL_SPLIT } from './vendor/busking/canopy-referral-split.mjs';
+import { ENS_GIFT_ID, checkEnsGiftName, ensAdminHtml, ensGiftCardHtml, ensGiftEthText, ensGiftFor, ensGiftReady, ensGiftRows,
+  registerEnsGift } from './canopy-ens-gift.mjs';
 
 export const INVITE_KEY = 'decentcanopy:canopy-referral';
 export const PHASES = Object.freeze({ draft: '📝 Draft', upcoming: '🌅 Opens soon', open: '🟢 Open', paused: '⏸ Paused',
@@ -358,6 +360,10 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
   const step = (state, icon, label, mark, body = '', tip = '') => `<li class="fp-step" data-state="${state}"${state === 'current' ? ' aria-current="step"' : ''}>
     ${icon.startsWith('<') ? icon : `<span class="fp-step-icon" aria-hidden="true">${icon}</span>`}<span class="fp-step-label">${label}</span>
     <span class="fp-state">${mark}</span>${tip}${body ? `<div class="fp-step-body">${body}</div>` : ''}</li>`;
+  const ensBlock = (c, me) => {
+    const award = ensGiftReady(state?.features) ? ensGiftFor(c, me) : null;
+    return award ? ensGiftCardHtml(c, award, { esc, tip: tipSlot }) : '';
+  };
   const stateOf = (done, current) => done ? 'done' : current ? 'current' : 'todo';
   const marks = { done: '✓', current: '➜', waiting: '⏳', todo: '' };
   const header = (c, phase, tipLines) => `<header class="cc-card-head">
@@ -382,7 +388,7 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
         ${step(stateOf(p.enrolled, published && !p.enrolled), '📡', 'Approved IPFS node', p.enrolled ? '✓ enrolled' : published ? '➜' : '', '<button type="button" class="toolbar-btn" data-canopy-pinners-open>📡 Pinner Canopy</button>')}
         ${step(stateOf(p.need > 0 && p.done >= p.need, p.enrolled && p.done < p.need), '📅', 'Verified days', `${p.signed ? `${p.done}/${p.need}` : `?/${p.need}`}`, progress)}
         ${step(stateOf(!!p.claim, p.canClaim), '🎁', 'Reward', p.claim ? '' : p.eligible ? '➜' : '', claimed || '<span class="fp-muted">⏳ after your days</span>')}
-      </ol>${p.claim ? `<p class="cc-claim-line">${claimBadge(p.claim)} ${esc(campaignMoney(p.claim.amountUnits, c.asset))}</p>` : ''}`;
+      </ol>${p.claim ? `<p class="cc-claim-line">${claimBadge(p.claim)} ${esc(campaignMoney(p.claim.amountUnits, c.asset))}</p>` : ''}${ensBlock(c, me)}`;
     } else body = '<p class="fp-muted">👛 Connect on Base to see your node and days</p>';
     return `<article class="cc-card" data-cc-campaign="${esc(c.id)}" data-template="pinner">${header(c, phase, PINNER_STEPS(c.qualifyingDays))}
       ${chipList(c)}<p class="cc-meta">📅 ${esc(c.qualifyingDays)} day${Number(c.qualifyingDays) === 1 ? '' : 's'} · 🎯 ${esc(left)}/${esc(c.maxAwards)} left · ⏳ ${esc(day(c.endsAt))}</p>${body}</article>`;
@@ -426,7 +432,7 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
           <button type="button" class="fp-icon-btn" data-cc-claim-referral="${esc(c.id)}" data-cc-subject="${esc(item.wallet)}" aria-label="Submit their mint">🧾</button>` : '<span class="fp-muted">⏳</span>'}</li>`).join('');
       body = `${referee}${link ? `<div class="cc-row cc-link"><label class="fp-compact">🔗<span class="sr-only">My referral link</span><input readonly value="${esc(link)}" data-cc-link></label>
         <button type="button" class="fp-icon-btn" data-cc-copy aria-label="Copy my referral link">📋</button></div>` : ''}
-        <p class="cc-meta">🤝 ${r.referred.length} referred · 🎁 ${r.earned} earned</p>${referred ? `<ul class="cc-referred-list">${referred}</ul>` : ''}`;
+        <p class="cc-meta">🤝 ${r.referred.length} referred · 🎁 ${r.earned} earned</p>${referred ? `<ul class="cc-referred-list">${referred}</ul>` : ''}${ensBlock(c, me)}`;
     }
     return `<article class="cc-card" data-cc-campaign="${esc(c.id)}" data-template="supporter-referral">${header(c, phase, REFERRAL_STEPS)}
       ${chipList(c)}<p class="cc-meta">🎯 ${esc(left)}/${esc(c.maxAwards)} left · Mint before ${esc(deadline(c.endsAt))} · Claim by ${esc(deadline(c.claimDeadline))}</p>${body}</article>`;
@@ -555,6 +561,8 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
         ${rewardRows(claim, isOwner)}
       </article>`;
     }).join('') || '<p class="fp-muted">🌱 No Canopy pinner or referral claims yet.</p>';
+    const ensRoot = payroll.querySelector('[data-cc-ens-gifts]');
+    if (ensRoot) ensRoot.innerHTML = ensGiftReady(state?.features) ? ensAdminHtml(ensGiftRows(offers), { esc, person, isOwner }) : '';
   }
   function render() {
     renderDialog();
@@ -654,6 +662,29 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
         else if (button.dataset.rewardAction === 'release') await releaseFirstProjectReward(options);
       } finally { render(); }
     });
+    if (button.dataset.ensAction) void guard(async () => {
+      requireAdmin();
+      const [campaignId, recipient] = button.closest('[data-cc-ens-admin]').dataset.ccEnsAdmin.split('|');
+      const ensAction = button.dataset.ensAction, base = { campaignId, giftId: ENS_GIFT_ID, wallet: recipient };
+      if (ensAction === 'register') {
+        const done = await registerEnsGift({ win, campaignId, wallet: recipient, refresh, command, signer: wallet, notice });
+        if (done) { await refresh(); notice('✅ Registered on Ethereum · the recipient owns it now.'); }
+      } else if (ensAction === 'reject') {
+        const reason = win.prompt('Why should they pick another name? They will see this.')?.trim();
+        if (!reason) return;
+        await fresh({ action: 'reject-ens-name', ...base, reason });
+        notice('↻ Sent back · they can pick another name.');
+      } else if (ensAction === 'reset') {
+        if (!win.confirm('Reset this ENS commit? The worker allows it only when mainnet shows no commit was sent, or the commit expired.')) return;
+        await fresh({ action: 'reset-ens-commit', ...base });
+        notice('↺ Reset · press 🪪 Register to start again.');
+      } else {
+        const txHash = lower(button.closest('[data-cc-ens-admin]').querySelector('[data-ens-hash]')?.value.trim());
+        if (!TX.test(txHash)) throw new Error('Paste the Ethereum transaction hash (0x + 64 hex)');
+        await fresh({ action: ensAction === 'commit' ? 'record-ens-commit' : 'record-ens-registration', ...base, txHash });
+        notice(ensAction === 'commit' ? '✓ Commit recorded · press 🪪 Resume to register.' : '✅ Registration verified.');
+      }
+    });
     if (button.dataset.claimAction) void guard(async () => {
       requireAdmin();
       const row = button.closest('[data-claim]'), claim = state.claims.find(c => c.id === row.dataset.claim);
@@ -715,6 +746,26 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
         ...(button.dataset.ccSubject ? { subjectWallet: button.dataset.ccSubject } : {}) });
       if (pendingMint?.mintTxHash === mintTxHash) pendingMint = null;
       notice('🧾 Mint submitted · a steward reviews it before payment.');
+    });
+    if (button.matches('[data-cc-ens-check], [data-cc-ens-choose], [data-cc-ens-decline]')) void guard(async () => {
+      const box = button.closest('[data-cc-ens]'), out = box.querySelector('[data-cc-ens-quote]');
+      const campaign = canopyCampaigns(state).find(c => c.id === box.dataset.ccEns), award = ensGiftFor(campaign, viewer());
+      if (!award || !['owed', 'chosen'].includes(award.ensName.status)) throw new Error('No .eth gift to answer for this wallet; ↻ refresh');
+      if (button.matches('[data-cc-ens-decline]')) {
+        if (!win.confirm('Decline your .eth name gift? This is final; no name will be registered for you.')) return;
+        await fresh({ action: 'decline-ens-name', campaignId: campaign.id, giftId: award.id });
+        notice('🙅 Declined · thanks for letting us know.');
+        return;
+      }
+      let pick;
+      try { pick = await checkEnsGiftName(box.querySelector('[data-cc-ens-label]').value, award.ensName, { ethers: win.ethers }); }
+      catch (error) { out.textContent = `⚠️ ${error.shortMessage || error.message}`; return; }
+      if (button.matches('[data-cc-ens-check]')) {
+        out.textContent = `✓ ${pick.name} is free · ${ensGiftEthText(pick.priceWei)} a year · covered`;
+        return;
+      }
+      await fresh({ action: 'choose-ens-name', campaignId: campaign.id, giftId: award.id, label: pick.label });
+      notice(`✍️ ${pick.name} chosen · a steward registers it for you.`);
     });
   });
   for (const root of [admin, dialog, payroll]) root.addEventListener('click', event => {

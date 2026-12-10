@@ -1,5 +1,5 @@
 // Canopy adaptation of DecentBusking's campaign-management.mjs (7aa7780; vendor/busking/NOTICE).
-import { CANOPY_REFERRAL_GIFT, CANOPY_REFERRAL_SPLIT, supporterReferralSplitTerms, splitGiftCopies } from './vendor/busking/canopy-referral-split.mjs';
+import { CANOPY_REFERRAL_GIFT, CANOPY_REFERRAL_SPLIT, canopyEnsGiftConfig, supporterReferralSplitTerms, splitGiftCopies } from './vendor/busking/canopy-referral-split.mjs';
 import { CAMPAIGN_ASSETS, campaignRewardAmounts, promotionMoney } from './vendor/busking/campaign-rules.mjs';
 
 export const REFERRAL_FUND = 'dcanopy-referral';
@@ -22,7 +22,7 @@ export function referrerWallets(input) {
   return wallets;
 }
 
-export function splitReferralPayload({ title, rewardUnits, creatorRewardUnits, maxAwards, startsAt, endsAt, claimDeadline, curatedReferrers, referrerGift = false }) {
+export function splitReferralPayload({ title, rewardUnits, creatorRewardUnits, maxAwards, startsAt, endsAt, claimDeadline, curatedReferrers, referrerGift = false, ensNameGift = null }) {
   if (!title?.trim() || title.trim().length > 100) throw new Error('Enter a title of 1–100 characters.');
   if (![startsAt, endsAt, claimDeadline].every(v => typeof v === 'string' && v.endsWith('Z') && Number.isFinite(Date.parse(v))) ||
       Date.parse(startsAt) >= Date.parse(endsAt) || Date.parse(endsAt) > Date.parse(claimDeadline)) {
@@ -30,10 +30,13 @@ export function splitReferralPayload({ title, rewardUnits, creatorRewardUnits, m
   }
   const referrer = campaignRewardAmounts(rewardUnits, maxAwards, 'eth');
   const creator = campaignRewardAmounts(creatorRewardUnits, maxAwards, 'eth');
+  const ens = ensNameGift ? canopyEnsGiftConfig(ensNameGift) : null;
+  if (ensNameGift && !ens) throw new Error('Set a .eth name cap above 0 ETH.');
   const c = { application: 'decentcanopy', template: 'supporter-referral', qualificationVersion: CANOPY_REFERRAL_SPLIT,
     title: title.trim(), fund: REFERRAL_FUND, asset: 'eth', ...referrer, creatorRewardUnits: creator.rewardUnits,
     creatorBudgetUnits: creator.budgetUnits, maxAwards, curatedReferrers: referrerWallets(curatedReferrers),
     startsAt, endsAt, claimDeadline, extraRewards: [], supporterRewards: [{ ...CANOPY_GIFT }], ...(referrerGift ? { referrerGift: true } : {}),
+    ...(ens ? { ensNameGift: ens } : {}),
     criteria: 'Join through your recorded inviter before publishing your first Canopy creator profile and project. Mint its first approved Supporter edition on Base inside the offer window; both participants are reviewed.' };
   return { ...c, terms: supporterReferralSplitTerms(c) };
 }
@@ -47,7 +50,8 @@ export function assertSplitTerms(c) {
 export function referralPrizes(c) {
   if (isSplitReferral(c)) {
     assertSplitTerms(c);
-    return [`Referrer: ${exactEth(c.rewardUnits)}${c.referrerGift ? ' + 1 DecentCanopy #79' : ''}`, `New creator: ${exactEth(c.creatorRewardUnits)} + 1 DecentCanopy #79`];
+    const ens = c.ensNameGift ? ' + 🪪 .eth name' : '';
+    return [`Referrer: ${exactEth(c.rewardUnits)}${c.referrerGift ? ` + 1 DecentCanopy #79${ens}` : ''}`, `New creator: ${exactEth(c.creatorRewardUnits)} + 1 DecentCanopy #79${ens}`];
   }
   const parts = [{ asset: c.asset, rewardUnits: c.rewardUnits }, ...(c.extraRewards || [])]
     .map(x => promotionMoney(x.rewardUnits, CAMPAIGN_ASSETS[x.asset]));
