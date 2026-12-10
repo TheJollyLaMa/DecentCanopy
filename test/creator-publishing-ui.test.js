@@ -385,8 +385,8 @@ test('project editor disclosures preserve fieldsets and default saved projects t
   assert.match(source, /aria-label="Project identity"/);
   assert.match(source, /aria-label="Website and identity artwork"/);
   assert.match(source, /aria-label="Progress and connections"/);
-  assert.match(source, /field\('image', 'Project avatar URL \(HTTPS\)'/);
-  assert.match(source, /field\('banner', 'Project banner URL \(HTTPS\)'/);
+  assert.match(source, /imageField\('image', '…or paste an image link \(HTTPS\)', value\.image, 'Upload project avatar'\)/);
+  assert.match(source, /imageField\('banner', '…or paste a banner link \(HTTPS\)', value\.banner, 'Upload project banner', 'banner'\)/);
   assert.doesNotMatch(source, /Load ENS \/ repository artwork/);
 });
 

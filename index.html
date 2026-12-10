@@ -34,7 +34,7 @@
     <link rel="stylesheet" href="styles/participation.css" />
     <link rel="stylesheet" href="styles/onboarding.css" />
     <link rel="stylesheet" href="styles/creator-grove.css" />
-    <link rel="stylesheet" href="styles/creators.css" />
+    <link rel="stylesheet" href="styles/creators.css?v=20261210-image-upload" />
     <link rel="stylesheet" href="styles/project-panel.css?v=20261207-ens-publication" />
     <link rel="stylesheet" href="styles/first-project.css" />
   <link rel="stylesheet" href="styles/supporter-dnfts.css" />
@@ -317,7 +317,11 @@
         <label>Display name <input id="creator-name" required maxlength="100" /></label>
         <label>About you <textarea id="creator-bio" rows="3" maxlength="1200"></textarea></label>
         <label data-start-extra>Website (HTTPS) <input id="creator-website" type="url" /></label>
-        <label>Avatar URL (HTTPS) <input id="creator-avatar" type="url" /></label>
+        <div class="creator-image-picker" data-image-picker data-shape="avatar"><span class="creator-image-thumb" aria-hidden="true"><img data-image-preview alt="" referrerpolicy="no-referrer" hidden /><span>👤</span></span>
+          <div class="creator-image-controls"><button type="button" class="creator-image-upload" data-image-upload>📷 Upload avatar</button>
+            <input type="file" accept="image/png,image/jpeg,image/webp" data-image-file hidden />
+            <label>…or paste an image link (HTTPS) <input id="creator-avatar" type="url" placeholder="https://…" /></label>
+            <small data-image-status role="status" aria-live="polite"></small></div></div>
         <label data-start-extra>Optional location label <input id="creator-location" maxlength="120" /></label>
         <label data-start-extra>Location precision <select id="creator-location-precision"><option value="city">City</option><option value="country">Country</option></select></label>
         <label data-start-extra class="reward-check"><input id="creator-location-consent" type="checkbox" /> Include this location publicly. Label-only locations appear in the globe list, not at guessed coordinates.</label>
@@ -1160,8 +1164,8 @@
     <script src="scripts/ledger-proof.js"></script>
     <script src="scripts/project-panel.js?v=20261207-ens-publication"></script>
     <script type="module" src="scripts/supporter-mint-cards.mjs"></script>
-    <script src="scripts/decent-creators.js?v=20261207-ens-publication"></script>
-    <script type="module" src="scripts/creator-project-start.mjs?v=20261205-project-start"></script>
+    <script src="scripts/decent-creators.js?v=20261210-image-upload"></script>
+    <script type="module" src="scripts/creator-project-start.mjs?v=20261210-image-upload"></script>
     <script src="scripts/onboarding.js"></script>
     <script src="scripts/share-view.js"></script>
     <script src="scripts/spiral.js"></script>
