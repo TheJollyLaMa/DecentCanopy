@@ -13,7 +13,8 @@ import { inviteChoices, inviterCardMode, inviteePath, canCloseInviter, inviterIn
 import { canopyPayrollClaims, canopyPayrollActions } from '../scripts/campaign-payroll.mjs';
 import { CANOPY_GIFT, splitReferralPayload, splitCoverage, referralPrizes } from '../scripts/canopy-referral-plan.mjs';
 import { campaignRewards, rewardSupported } from '../scripts/first-project-settlement.mjs';
-import { checkEnsGiftName, ensGiftCardHtml, ensGiftFor, ensGiftRows, registerEnsGift } from '../scripts/canopy-ens-gift.mjs';
+import { CANOPY_DIRECT_ENS_GIFT, CANOPY_ENS_GIFT, checkEnsGiftName, ensAdminHtml, ensGiftCardHtml, ensGiftFor, ensGiftKey, ensGiftRows,
+  myEnsGifts, registerEnsGift } from '../scripts/canopy-ens-gift.mjs';
 import { ethers } from '../relay/node_modules/ethers/lib.esm/index.js';
 
 const A = '0x' + 'a1'.repeat(20), B = '0x' + 'b2'.repeat(20), C = '0x' + 'c3'.repeat(20), D = '0x' + 'd4'.repeat(20);
@@ -456,4 +457,35 @@ test('registering a chosen .eth name approves it once, then runs mainnet steps t
   assert.equal(await go('approved'), null);
   assert.deepEqual([sent, ran], [[], []], 'a price over the cap or a cancelled confirm signs nothing');
   await assert.rejects(go('delivered'), /nothing to register/);
+});
+
+test('direct .eth gifts reach For You and the steward section, and register without a campaign', async () => {
+  const direct = (status, over = {}) => ({ id: 'ens-0123456789abcdef', wallet: B, application: 'decentcanopy', source: 'direct', note: 'Welcome <3',
+    ensName: { ...ensGift, status, label: 'eightweight', name: 'eightweight.eth' }, ...over });
+  const campaign = { ...splitOffer({ ensNameGift: ensGift }), supporterToken: { eligibleWallets: [B] }, ensGiftAwards: [] };
+  const features = { canopyEnsGift: CANOPY_ENS_GIFT, canopyDirectEnsGift: CANOPY_DIRECT_ENS_GIFT };
+  const state = { features, ensGifts: [direct('owed'), direct('owed', { id: 'ens-fedcba9876543210', wallet: C })] };
+  const mine = myEnsGifts(state, [campaign], B.toUpperCase().replace('0X', '0x'));
+  assert.deepEqual(mine.map(r => [r.campaign?.id ?? null, r.award.id]), [[campaign.id, 'ens-name'], [null, 'ens-0123456789abcdef']]);
+  assert.deepEqual(myEnsGifts({ ...state, features: { canopyEnsGift: CANOPY_ENS_GIFT } }, [campaign], B).length, 1, 'direct gifts wait for the worker flag');
+  assert.notEqual(ensGiftKey(mine[1]), ensGiftKey({ ...mine[1], award: direct('chosen') }), 'a status change announces again');
+  const card = ensGiftCardHtml(null, mine[1].award, { esc });
+  assert.match(card, /data-cc-ens=""/); assert.match(card, /data-cc-ens-gift="ens-0123456789abcdef"/); assert.match(card, /💌 Welcome &#60;3/);
+  const rows = html => [...html.matchAll(/data-cc-ens-admin="([^"]*)"/g)].map(m => m[1]);
+  const admin = status => ensAdminHtml(ensGiftRows([], [direct(status)]), { esc, person: w => w, isOwner: true, heading: false });
+  assert.deepEqual(rows(admin('owed')), [`|${B}|ens-0123456789abcdef`]);
+  assert.doesNotMatch(admin('owed'), /cc-ens-title/);
+  for (const status of ['owed', 'chosen', 'approved']) assert.match(admin(status), /data-ens-action="cancel"/);
+  for (const status of ['prepared', 'committed', 'delivered']) assert.doesNotMatch(admin(status), /data-ens-action="cancel"/);
+  assert.doesNotMatch(ensAdminHtml(ensGiftRows([campaign]), { esc, person: w => w, isOwner: true }), /data-ens-action="cancel"/);
+
+  const win = { decentCanopyWallet: { address: A, chainId: 8453 }, ethers, setTimeout, ethereum: {}, localStorage: memory(), confirm: () => true };
+  const sent = [], ran = [];
+  const snapshot = status => ({ campaigns: [], ensGifts: [direct(status)] });
+  await registerEnsGift({ win, wallet: B, giftId: 'ens-0123456789abcdef', refresh: async () => snapshot('chosen'),
+    command: async c => { sent.push(c); return snapshot('approved'); }, signer: async () => ({ address: A }), notice: () => {},
+    run: async input => { ran.push([input.campaign, input.award.ensName.status]); return 'done'; },
+    quote: async () => ({ available: true, baseWei: 10n ** 15n, premiumWei: 0n }) });
+  assert.deepEqual(sent, [{ action: 'approve-ens-name', giftId: 'ens-0123456789abcdef', wallet: B }]);
+  assert.deepEqual(ran, [[null, 'approved']]);
 });

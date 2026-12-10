@@ -27,7 +27,7 @@ Need: a Canopy offer can gift each #79 recipient a one-year `.eth` name, which t
 - campaign-level `ensGiftAwards`, so the gift is not tied to a referral claim;
 - a wait for the wallet to return to Base before each signed record.
 
-The shared worker adds the matching `grant-ens-name` and `decline-ens-name` commands. Receiving-app tests: the Node tests in `test/canopy-campaigns.test.mjs` and the 360px browser flow in `test/browser/referral-manager.mjs` (check, choose, send back, decline, grant, opt-in). [Steward steps](Admin-Playbook.md#pinner-and-referral-campaigns).
+The shared worker adds the matching `grant-ens-name` and `decline-ens-name` commands. Gifts outside a campaign extend the same worker and helper (DecentBusking [PR #627](https://github.com/TheJollyLaMa/DecentBusking/pull/627) at `22d9eb7`: top-level `ensGifts`, `cancel-ens-gift`, campaign-free journal) rather than adding a second registrar. The ✨ For You dialog adapts the title, empty state and `sparkle()` from Busking's `js/profile-inbox.mjs`; it reuses the campaign gift card and answer handler. Receiving-app tests: the Node tests in `test/canopy-campaigns.test.mjs` and the 360px browser flow in `test/browser/referral-manager.mjs` (check, choose, send back, decline, grant, opt-in). [Steward steps](Admin-Playbook.md#pinner-and-referral-campaigns).
 
 ### Creator connections without GitHub activity
 
