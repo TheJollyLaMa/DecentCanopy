@@ -1,5 +1,5 @@
 import { loadPublishedCreator } from './published-creator.mjs';
-import { pinPublicBlob } from './creator-project-art.mjs';
+import { pinPublicBlob, verifyPublicPin } from './creator-project-art.mjs';
 import { CreatorSupporter, creatorJournalKey, creatorProjectId, CREATOR_MINTER_ABI, checkCreatorContracts, checkCreatorCode } from './vendor/market/creator-supporter.mjs';
 import { distribution } from './vendor/market/edition-airdrop.mjs';
 
@@ -68,7 +68,7 @@ export async function restoreSeries(owner,key,w,c) {
   await checkCreatorCode(m,w.provider,c.runtimeHashes); await client.verifyProgress(); await w.check();
   return client;
 }
-export async function prepareSeries(owner,key,draft,referral,w,c,firstProjectCampaign='') {
+export async function reviewSeries(owner,key,draft,referral,w,c,firstProjectCampaign='') {
   const art = editionFields(draft), plan = mintPlan(draft), id = creatorProjectId(owner,key);
   if (localStorage.getItem(journalKey(owner,key))) throw Error('This project already has a saved series. Close and reopen it to resume.');
   await w.check();
@@ -84,7 +84,18 @@ export async function prepareSeries(owner,key,draft,referral,w,c,firstProjectCam
     attributes:[{trait_type:'supply',value:m.amount},{trait_type:'chain',value:'Base'},{trait_type:'royalty_bps',value:m.royaltyBps}],
     properties:{chain:'Base',supply:m.amount,royalty_bps:m.royaltyBps,...(art.back_image ? {back_image:art.back_image} : {}),
       decentProjectId:id,creator:owner,canopyProfileCid:profileCid,canopySourceRevision:revision}};
-  const pinned = await pinPublicBlob(new Blob([JSON.stringify(metadata)],{type:'application/json'}),'supporter.json','edition metadata');
+  return { manifest:m, profileCid, blob:new Blob([JSON.stringify(metadata)],{type:'application/json'}) };
+}
+export async function prepareSeries(review,w,c,fileCid) {
+  const { manifest:m, profileCid, blob } = review, { creator:owner, projectKey:key } = m;
+  await w.check();
+  if (fileCid !== undefined) {
+    if ((await currentProject(owner,key)).cid !== profileCid) throw Error('Your published profile changed. Review the edition again and pin the new file.');
+    await checkCreatorCode(m,w.provider,c.runtimeHashes);
+    await checkCreatorContracts(m,w.provider);
+  }
+  const pinned = fileCid === undefined ? await pinPublicBlob(blob,'supporter.json','edition metadata')
+    : await verifyPublicPin(blob,fileCid,'edition metadata');
   const root = new URL(pinned).pathname.split('/').pop();
   if (!cid.test(root)) throw Error('No verified IPFS metadata CID returned. No mint was prepared.');
   m.metadataURI = `ipfs://${root}`;

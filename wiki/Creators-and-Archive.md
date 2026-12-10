@@ -200,9 +200,13 @@ Creators can start a project from their own sidepanel and publish a signed profi
 revision. **Mint a new Supporter series** opens cards in Canopy for exactly that
 wallet and project key; newcomers use the same cards. Choose collectible art and
 edition details, divide the quantity between keep/list/airdrop, and review the
-price and royalty. **Pin details & prepare mint** checks the current publication
-and steward approval, then pins metadata with local IPFS Desktop and verifies its
-public bytes. This step is not a mint. Review the gas estimate before confirming
+price and royalty. After the publication and steward checks, choose **Pin with IPFS
+Desktop** or **Use a pinning service instead**. For the latter, download
+`supporter.json` and keep the card open. You or your steward can pin that exact
+file with a public IPFS service; do not edit it or wrap it in a folder. Paste
+the file CID into Canopy. Both paths verify the public bytes against your
+reviewed edition before preparing the mint. No pinning credentials go through
+Canopy. This step is not a mint. Review the gas estimate before confirming
 each wallet action. The Market operator approval covers the whole collection;
 listing moves only the reviewed quantity into escrow. Each airdrop is a separate
 ERC-1155 transfer, not a sale. No external mint Studio or new contract is required.
@@ -218,6 +222,15 @@ project bindings in pages, independently of sale status. The creator sale orbit
 is deliberately separate: only available listings are buyable. A seller's
 approval and listing each require explicit wallet action; minting is not a sale.
 The creator and project blips themselves still come from signed publications.
+
+**Returning to a Supporter referral:** Open the original campaign with the same
+Base wallet. An existing join and signed first project count; don't start over.
+You may edit the same project's images, but don't replace it or move it from
+first place. Ask the steward to approve that project. Mint its first Supporter
+series **before the campaign's mint cutoff**; a listing or airdrop is not required.
+After two Base confirmations, you or your recorded referrer can submit the mint
+transaction in the campaign before its separate claim deadline. The steward
+reviews the claim and settles each offered reward; submitting is not payment.
 
 Supporter discovery refreshes separately, approximately every six hours, using public
 registry/escrow reads on Base and Optimism. Snapshot prices and stock are dated observations,

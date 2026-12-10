@@ -78,7 +78,19 @@ try{
     window.canopyReferralForStudio=()=>campaign;
     await window.CanopySupporterMint.open(owner,key,{firstProject});
   },{owner,key,firstProject,campaign});
-  await design();await click('pin');await action('quote').waitFor();
+  await design();const pinsBefore=await page.evaluate(()=>window.pins);
+  await click('external');
+  const download=page.waitForEvent('download');await click('download');
+  const file=await download;assert.equal(file.suggestedFilename(),'supporter.json');
+  const bytes=await readFile(await file.path(),'utf8');
+  assert.equal(JSON.parse(bytes).properties.creator,owner);
+  await field('fileCid').fill(cid);
+  await change({approved:false});await click('verify-pin');await status(/steward must approve/);
+  await change({approved:true,mismatch:true});await click('verify-pin');await status(/matching edition metadata/);
+  assert.equal(await read(),null);assert.deepEqual(await txs(),[]);
+  await page.evaluate(bytes=>{window.pinned=bytes;},bytes);await change({mismatch:false});
+  await click('verify-pin');await action('quote').waitFor();
+  assert.equal(await page.evaluate(()=>window.pins),pinsBefore);
   const metadata=await page.evaluate(()=>JSON.parse(window.pinned));
   assert.equal(metadata.properties.decentProjectId,`decent-project:${owner}:${key}`);assert.equal(metadata.image,'https://art.example/front.webp');
   assert.equal(metadata.properties.back_image,'https://art.example/back.webp');assert.equal(metadata.properties.supply,'10');
@@ -110,5 +122,5 @@ try{
   await arrival.getByRole('button',{name:'Return to my series'}).click();await click('restore');
   await click('archive');await click('new');await card.getByRole('heading',{name:'Design your edition'}).waitFor();assert.equal(await read(),null);
   assert.equal(await page.evaluate(k=>Object.keys(localStorage).filter(n=>n.startsWith(k+':archive:')).length,journal),1);
-  assert.deepEqual(errors,[]);console.log('PASS: native design, safety gates, IPFS retry, draft revision, rejection, two-confirmation mint & arrival, approval, listing, airdrop, reload recovery and next series. Offline fixtures only.');
+  assert.deepEqual(errors,[]);console.log('PASS: native design, safety gates, local pin, external file pin with byte verification, two-confirmation mint, referral receipt and reload recovery. Offline fixtures only.');
 }finally{await browser.close();}

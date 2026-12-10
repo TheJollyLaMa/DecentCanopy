@@ -1,4 +1,4 @@
-import { currentProject, editionFields, journalKey, lockSeries, mintConfig, mintPlan, mintWallet, offerUnits, prepareSeries, restoreSeries } from './supporter-mint-session.mjs';
+import { currentProject, editionFields, journalKey, lockSeries, mintConfig, mintPlan, mintWallet, offerUnits, prepareSeries, restoreSeries, reviewSeries } from './supporter-mint-session.mjs';
 import { parseRecipients } from './vendor/market/edition-airdrop.mjs';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -57,8 +57,8 @@ function reviewCard(s) {
   const d=s.d,p=mintPlan(d);
   return `<strong>${esc(d.name)}</strong><p>${esc(d.description)}</p><div class="mint-balance">Mint ${d.amount} · Keep ${p.keep} · List ${p.list} · Airdrop ${p.airdrop}</div>
     <p>${d.list!=='0'?`${esc(d.price)} USDC each · 10% primary sale fee. `:''}${Number(d.royalty)/100}% creator royalty.${d.give?` Agency gift: ${BigInt(d.amount)/10n} editions.`:''}</p>
-    <p>The next step pins these edition details publicly with IPFS Desktop. It does not mint or charge your wallet.</p>
-    <div class="mint-actions">${action('plan','← Editions',true)}${action('pin','Pin details & prepare mint')}</div>`;
+    <p>Pin the reviewed edition details publicly. Neither option mints or charges your wallet.</p>
+    <div class="mint-actions">${action('plan','← Editions',true)}${action('pin','Pin with IPFS Desktop')}${action('external','Use a pinning service instead',true)}</div>`;
 }
 const unsent = j => !j.pending && !j.lastRevertedHash && Object.keys(j.completed).length===0;
 function transactionCard(s) {
@@ -113,6 +113,13 @@ function paint(s) {
   if(s.stage==='art') { title.textContent='Design your edition'; body.innerHTML=titleCard(s); }
   else if(s.stage==='plan') { title.textContent='Divide the editions'; body.innerHTML=planCard(s); updatePlan(s); }
   else if(s.stage==='review') { title.textContent='Review your series'; body.innerHTML=reviewCard(s); }
+  else if(s.stage==='external') {
+    title.textContent='Pin your edition file';
+    body.innerHTML=`<p>① Download the reviewed file. ② You or your steward can upload it unchanged to a public IPFS pinning service as a single file, not a folder. Keep this card open.</p>
+      ${action('download','Download supporter.json',true)}${field('fileCid','③ Paste the file CID',s.d.fileCid,'maxlength="104"')}
+      <p>Canopy checks the public bytes against your edition before preparing the mint.</p>
+      <div class="mint-actions">${action('review','← Review',true)}${action('verify-pin','Verify file & prepare mint')}</div>`;
+  }
   else if(s.stage==='wallet') { body.innerHTML=transactionCard(s); }
   else if(s.stage==='recipients') {
     title.textContent='Edit recipients';body.innerHTML=`<p>Keep already-confirmed rows unchanged.</p><label>Address and quantity<textarea data-field="rows" rows="4">${esc(s.d.rows)}</textarea></label>`+action('set-drop','Save recipient plan')+action('wallet','Back',true);
@@ -141,6 +148,7 @@ async function guarded(s,fn) {
 }
 async function openMint(owner,key,campaign='',trigger=document.activeElement) {
   if(dialog.open) return;
+  state?.w?.provider.destroy();
   owner=String(owner || '').toLowerCase();
   const id=`decent-project:${owner}:${key}`;
   const s={owner,key,project:{name:'Project'},stage:'blocked',trigger,d:{},busy:false}; state=s;
@@ -177,9 +185,21 @@ async function act(s,key) {
   if(key==='restore') {
     s.client=await locked(()=>restoreSeries(s.owner,s.key,s.w,s.c)); if(!s.client) throw Error('No saved series at this origin.');
     if(s.client.manifest.proposedUnitPrice) s.d.price=ethers.formatUnits(s.client.manifest.proposedUnitPrice,6);
-  } else if(key==='pin') {
-    status.textContent='Checking approval, then pinning the reviewed metadata…';
-    s.client=await locked(()=>prepareSeries(s.owner,s.key,s.d,s.referral?{referralCampaignId:s.referral}:{},s.w,s.c,s.campaign));
+  } else if(key==='pin' || key==='external') {
+    status.textContent='Checking your published project and steward approval…';
+    await locked(async()=>{
+      const review=await reviewSeries(s.owner,s.key,s.d,s.referral?{referralCampaignId:s.referral}:{},s.w,s.c,s.campaign);
+      if(key==='external') { s.review=review; s.d.fileCid=''; }
+      else s.client=await prepareSeries(review,s.w,s.c);
+    });
+    if(key==='external') return stage(s,'external');
+  } else if(key==='download') {
+    const url=URL.createObjectURL(s.review.blob), link=document.createElement('a');
+    link.href=url; link.download='supporter.json'; link.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+    status.textContent='Upload this file unchanged, then paste its file CID below.'; return;
+  } else if(key==='verify-pin') {
+    status.textContent='Verifying the public file and project…';
+    s.client=await locked(()=>prepareSeries(s.review,s.w,s.c,s.d.fileCid.trim()));
   } else {
     const client=s.client,m=client.manifest,j=client.session;
     if(key==='set-list') await locked(()=>client.prepareListing(m.plan.list,offerUnits(s.d.price.trim())));
@@ -220,7 +240,7 @@ body.addEventListener('click',event=>{
 });
 dialog.addEventListener('cancel',event=>{ if(state?.busy) event.preventDefault(); });
 at('[data-mint-close]').onclick=()=>{if(!state?.busy) dialog.close();};
-dialog.addEventListener('close',()=>{const s=state; state=null; if(s?.w) s.w.provider.destroy(); if(s?.trigger?.isConnected) s.trigger.focus({preventScroll:true});});
+dialog.addEventListener('close',()=>{if(dialog.open) return; const s=state; state=null; if(s?.w) s.w.provider.destroy(); if(s?.trigger?.isConnected) s.trigger.focus({preventScroll:true});});
 document.addEventListener('click',event=>{
   const b=event.target.closest('button[data-creator-studio]');
   if(b) void openMint(b.dataset.creatorWallet,b.dataset.projectKey,b.dataset.campaign,b);
