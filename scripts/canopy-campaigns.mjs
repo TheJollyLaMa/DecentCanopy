@@ -10,13 +10,13 @@ import { REWARD_ASSETS, campaignRewards, readPaymentJournal, rewardJournal, rewa
 import { CANOPY_CAMPAIGN_KINDS, CAMPAIGN_ASSETS, isCanopyCampaign, referralLink, parseReferralParams,
   claimPaymentReference, campaignMoney, isEnsName } from './canopy-campaign-rules.mjs';
 import { openCanopyCampaignEditor } from './canopy-campaign-editor.mjs';
-import { BASE_RPC, FUND_ASSET_ORDER, readCanopyFunds, formatFundUnits } from './canopy-funds.mjs';
+import { BASE_RPC, FUND_ASSET_ORDER, contributionUnits, readCanopyFunds, formatFundUnits } from './canopy-funds.mjs';
 import { renderCampaignPayrollTrail } from './campaign-payroll.mjs';
 import { assertSplitTerms, canRefer, exactEth, isSplitReferral, referralPrizes, splitReady } from './canopy-referral-plan.mjs';
 import { openReferralManager } from './canopy-referral-manager.mjs';
 import { CANOPY_REFERRAL_SPLIT } from './vendor/busking/canopy-referral-split.mjs';
-import { ENS_GIFT_ID, checkEnsGiftName, ensAdminHtml, ensGiftCardHtml, ensGiftEthText, ensGiftFor, ensGiftReady, ensGiftRows,
-  registerEnsGift } from './canopy-ens-gift.mjs';
+import { ENS_GIFT_DEFAULT_CAP_ETH, ENS_GIFT_ID, ENS_GIFT_MIN_LENGTH, checkEnsGiftName, directGiftReady, ensAdminHtml, ensGiftCardHtml,
+  ensGiftEthText, ensGiftFor, ensGiftKey, ensGiftNeedsAnswer, ensGiftReady, ensGiftRows, myEnsGifts, registerEnsGift } from './canopy-ens-gift.mjs';
 
 export const INVITE_KEY = 'decentcanopy:canopy-referral';
 export const PHASES = Object.freeze({ draft: '📝 Draft', upcoming: '🌅 Opens soon', open: '🟢 Open', paused: '⏸ Paused',
@@ -158,9 +158,14 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
   let creatorIndex = null, funds = null, fundsError = '', fundProvider = null, focusId = '', pendingMint = null, bannerFor = '';
   const externalBusy = new Set();
   const payroll = doc.getElementById('canopy-pinner-payroll');
+  // Optional: the steward's direct .eth gift section and the recipient's ✨ For You dialog.
+  const ensDirect = doc.getElementById('canopy-ens-gifts-admin'), forYou = doc.getElementById('canopy-for-you');
+  const stewardRoots = [admin, payroll, ensDirect].filter(Boolean);
   const adminStatus = admin.querySelector('[data-cc-status]'), status = dialog.querySelector('[data-cc-status]');
-  const payrollStatus = payroll.querySelector('[data-cc-payroll-status]');
-  const notice = message => { adminStatus.textContent = status.textContent = payrollStatus.textContent = message; };
+  const payrollStatus = payroll.querySelector('[data-cc-payroll-status]'), forYouStatus = forYou?.querySelector('[data-for-you-status]');
+  const statuses = [adminStatus, status, payrollStatus, ensDirect?.querySelector('[data-cc-ens-direct-status]'), forYouStatus].filter(Boolean);
+  const notice = message => { for (const node of statuses) node.textContent = message; };
+  const modals = [[dialog, status], [forYou, forYouStatus]].filter(([d]) => d);
   const json = async url => {
     const response = await win.fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(20000) });
     if (!response.ok) throw new Error(`Campaign source unavailable (HTTP ${response.status})`);
@@ -267,13 +272,13 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
     if (busy || externalBusy.size) throw new Error('Wait for the current campaign, funding or payroll step to finish');
     busy = true;
     announce(true);
-    for (const root of [admin, payroll]) { root.setAttribute('aria-busy', 'true'); root.inert = true; }
-    for (const child of dialog.children) if (child !== status) child.inert = true;
+    for (const root of stewardRoots) { root.setAttribute('aria-busy', 'true'); root.inert = true; }
+    for (const [modal, live] of modals) for (const child of modal.children) if (child !== live) child.inert = true;
     try { return await fn(); }
     finally {
       busy = false;
-      for (const root of [admin, payroll]) { root.removeAttribute('aria-busy'); root.inert = false; }
-      for (const child of dialog.children) if (child !== status) child.inert = false;
+      for (const root of stewardRoots) { root.removeAttribute('aria-busy'); root.inert = false; }
+      for (const [modal, live] of modals) for (const child of modal.children) if (child !== live) child.inert = false;
       announce(false);
     }
   }
@@ -508,7 +513,7 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
   const payKey = claim => `decentcanopy:campaign-payment:${claim.id}`;
   function renderAdmin() {
     const isOwner = isAdmin(), now = Date.now();
-    for (const root of [admin, payroll]) root.querySelectorAll('[data-cc-admin-only]').forEach(el => { el.disabled = !isOwner; });
+    for (const root of stewardRoots) root.querySelectorAll('[data-cc-admin-only]').forEach(el => { el.disabled = !isOwner; });
     admin.querySelector('[data-cc-funds]').innerHTML = fundChips(['dcanopy-pinners', 'dcanopy-referral']);
     const order = ['draft', 'published', 'paused', 'closed', 'archived'];
     const offers = canopyCampaigns(state).sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status) || Date.parse(b.startsAt) - Date.parse(a.startsAt));
@@ -563,12 +568,60 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
     }).join('') || '<p class="fp-muted">🌱 No Canopy pinner or referral claims yet.</p>';
     const ensRoot = payroll.querySelector('[data-cc-ens-gifts]');
     if (ensRoot) ensRoot.innerHTML = ensGiftReady(state?.features) ? ensAdminHtml(ensGiftRows(offers), { esc, person, isOwner }) : '';
+    const directRoot = ensDirect?.querySelector('[data-cc-ens-direct]');
+    if (directRoot) {
+      const ready = directGiftReady(state?.features);
+      ensDirect.querySelector('[data-cc-ens-direct-form] [type="submit"]').disabled = !isOwner || !ready;
+      directRoot.innerHTML = !state ? '' : !ready ? '<p class="fp-muted">⏳ The campaign service has not switched on direct .eth gifts yet.</p>'
+        : ensAdminHtml(ensGiftRows([], state.ensGifts), { esc, person, isOwner, heading: false }) || '<p class="fp-muted">🌱 No direct gifts yet.</p>';
+    }
+  }
+  // ✨ For You: the connected wallet's .eth gifts. New or changed gifts glow on the right ankh until the dialog is opened.
+  const seenKey = me => `decentcanopy:for-you-seen:${me}`;
+  const readSeen = me => { try { return new Set(JSON.parse(win.localStorage.getItem(seenKey(me)) || '[]')); } catch { return new Set(); } };
+  let sparkled = '';
+  function renderForYou() {
+    if (!forYou) return;
+    const me = viewer(), gifts = myEnsGifts(state, canopyCampaigns(state), me);
+    let seen = readSeen(me);
+    forYou.querySelector('[data-for-you-who]').innerHTML = me ? person(me) : '👛 Connect a Base wallet to see your gifts';
+    if (forYou.open) {
+      forYou.querySelector('[data-for-you-cards]').innerHTML = !me ? '' : gifts.length
+        ? gifts.map(g => ensGiftCardHtml(g.campaign, g.award, { esc, tip: tipSlot })).join('') : '<p class="for-you-empty">🌙 All caught up</p>';
+      hydrateTips(forYou);
+      if (me && gifts.some(g => !seen.has(ensGiftKey(g)))) {
+        seen = new Set([...seen, ...gifts.map(ensGiftKey)]);
+        try { win.localStorage.setItem(seenKey(me), JSON.stringify([...seen].slice(-200))); } catch {}
+      }
+    }
+    const unseen = gifts.filter(g => !seen.has(ensGiftKey(g))), count = new Set([...unseen, ...gifts.filter(ensGiftNeedsAnswer)]).size;
+    for (const badge of doc.querySelectorAll('[data-for-you-count]')) { badge.textContent = count ? String(count) : ''; badge.hidden = !count; }
+    const ankh = doc.querySelector('.ankh-right');
+    ankh?.toggleAttribute('data-for-you-new', unseen.length > 0);
+    for (const ping of doc.querySelectorAll('[data-for-you-ping]')) ping.hidden = !unseen.length;
+    const signature = unseen.map(ensGiftKey).join(',');
+    if (signature && signature !== sparkled && ankh) { sparkled = signature; sparkle(ankh); }
+  }
+  // Adapted from TheJollyLaMa/DecentBusking js/profile-inbox.mjs sparkle() (Apache-2.0).
+  function sparkle(target) {
+    const burst = doc.createElement('span');
+    burst.className = 'for-you-burst';
+    burst.setAttribute('aria-hidden', 'true');
+    for (let index = 0; index < 8; index += 1) {
+      const dot = doc.createElement('i');
+      dot.style.setProperty('--a', `${index * 45}deg`);
+      burst.append(dot);
+    }
+    target.append(burst);
+    win.setTimeout(() => burst.remove(), 900);
   }
   function render() {
     renderDialog();
     renderAdmin();
     hydrateTips(admin);
     hydrateTips(payroll);
+    if (ensDirect) hydrateTips(ensDirect);
+    renderForYou();
     renderCampaignPayrollTrail(doc, state, isAdmin());
     win.dispatchEvent(new win.CustomEvent('decentcanopy:canopy-campaigns', { detail: canopyCampaigns(state) }));
     win.dispatchEvent(new win.CustomEvent('decentcanopy:busking-campaigns', { detail: state?.campaigns || [] }));
@@ -622,7 +675,7 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
     }
     return openReferralManager({ api, doc, campaign, startsAt, payouts: goPayouts, people: [...names].map(([wallet, name]) => ({ wallet, name })) });
   }
-  for (const root of [admin, payroll]) root.addEventListener('click', event => {
+  for (const root of stewardRoots) root.addEventListener('click', event => {
     const button = event.target.closest('button');
     if (!button || button.disabled) return;
     if (button.dataset.ccNew) {
@@ -664,11 +717,17 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
     });
     if (button.dataset.ensAction) void guard(async () => {
       requireAdmin();
-      const [campaignId, recipient] = button.closest('[data-cc-ens-admin]').dataset.ccEnsAdmin.split('|');
-      const ensAction = button.dataset.ensAction, base = { campaignId, giftId: ENS_GIFT_ID, wallet: recipient };
+      // Campaign rows carry campaignId|wallet|ens-name; direct gifts leave campaignId empty and use their own gift id.
+      const [campaignId, recipient, giftId] = button.closest('[data-cc-ens-admin]').dataset.ccEnsAdmin.split('|');
+      const ensAction = button.dataset.ensAction;
+      const base = campaignId ? { campaignId, giftId: ENS_GIFT_ID, wallet: recipient } : { giftId, wallet: recipient };
       if (ensAction === 'register') {
-        const done = await registerEnsGift({ win, campaignId, wallet: recipient, refresh, command, signer: wallet, notice });
+        const done = await registerEnsGift({ win, campaignId, wallet: recipient, giftId, refresh, command, signer: wallet, notice });
         if (done) { await refresh(); notice('✅ Registered on Ethereum · the recipient owns it now.'); }
+      } else if (ensAction === 'cancel') {
+        if (!win.confirm('Cancel this .eth gift? Nothing has been registered yet; it leaves their ✨ For You.')) return;
+        await fresh({ action: 'cancel-ens-gift', ...base });
+        notice('✕ Gift cancelled.');
       } else if (ensAction === 'reject') {
         const reason = win.prompt('Why should they pick another name? They will see this.')?.trim();
         if (!reason) return;
@@ -712,6 +771,31 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
     });
   });
 
+  // A recipient checks, chooses or declines a .eth gift, from a campaign card or ✨ For You.
+  const ENS_ANSWER = '[data-cc-ens-check], [data-cc-ens-choose], [data-cc-ens-decline]';
+  const answerEns = button => void guard(async () => {
+    const box = button.closest('[data-cc-ens]'), out = box.querySelector('[data-cc-ens-quote]');
+    const campaignId = box.dataset.ccEns, campaign = campaignId ? canopyCampaigns(state).find(c => c.id === campaignId) : null;
+    const award = campaignId ? ensGiftFor(campaign, viewer())
+      : (state?.ensGifts || []).find(g => g.id === box.dataset.ccEnsGift && g.wallet === viewer()) || null;
+    const ref = campaign ? { campaignId: campaign.id } : {};
+    if (!award || !['owed', 'chosen'].includes(award.ensName.status)) throw new Error('No .eth gift to answer for this wallet; ↻ refresh');
+    if (button.matches('[data-cc-ens-decline]')) {
+      if (!win.confirm('Decline your .eth name gift? This is final; no name will be registered for you.')) return;
+      await fresh({ action: 'decline-ens-name', ...ref, giftId: award.id });
+      notice('🙅 Declined · thanks for letting us know.');
+      return;
+    }
+    let pick;
+    try { pick = await checkEnsGiftName(box.querySelector('[data-cc-ens-label]').value, award.ensName, { ethers: win.ethers }); }
+    catch (error) { out.textContent = `⚠️ ${error.shortMessage || error.message}`; return; }
+    if (button.matches('[data-cc-ens-check]')) {
+      out.textContent = `✓ ${pick.name} is free · ${ensGiftEthText(pick.priceWei)} a year · covered`;
+      return;
+    }
+    await fresh({ action: 'choose-ens-name', ...ref, giftId: award.id, label: pick.label });
+    notice(`✍️ ${pick.name} chosen · a steward registers it for you.`);
+  });
   dialog.addEventListener('click', event => {
     if (event.target === dialog) { dialog.close(); return; }
     if (event.target.closest('[data-creator-open]')) { dialog.close(); return; }
@@ -747,28 +831,9 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
       if (pendingMint?.mintTxHash === mintTxHash) pendingMint = null;
       notice('🧾 Mint submitted · a steward reviews it before payment.');
     });
-    if (button.matches('[data-cc-ens-check], [data-cc-ens-choose], [data-cc-ens-decline]')) void guard(async () => {
-      const box = button.closest('[data-cc-ens]'), out = box.querySelector('[data-cc-ens-quote]');
-      const campaign = canopyCampaigns(state).find(c => c.id === box.dataset.ccEns), award = ensGiftFor(campaign, viewer());
-      if (!award || !['owed', 'chosen'].includes(award.ensName.status)) throw new Error('No .eth gift to answer for this wallet; ↻ refresh');
-      if (button.matches('[data-cc-ens-decline]')) {
-        if (!win.confirm('Decline your .eth name gift? This is final; no name will be registered for you.')) return;
-        await fresh({ action: 'decline-ens-name', campaignId: campaign.id, giftId: award.id });
-        notice('🙅 Declined · thanks for letting us know.');
-        return;
-      }
-      let pick;
-      try { pick = await checkEnsGiftName(box.querySelector('[data-cc-ens-label]').value, award.ensName, { ethers: win.ethers }); }
-      catch (error) { out.textContent = `⚠️ ${error.shortMessage || error.message}`; return; }
-      if (button.matches('[data-cc-ens-check]')) {
-        out.textContent = `✓ ${pick.name} is free · ${ensGiftEthText(pick.priceWei)} a year · covered`;
-        return;
-      }
-      await fresh({ action: 'choose-ens-name', campaignId: campaign.id, giftId: award.id, label: pick.label });
-      notice(`✍️ ${pick.name} chosen · a steward registers it for you.`);
-    });
+    if (button.matches(ENS_ANSWER)) answerEns(button);
   });
-  for (const root of [admin, dialog, payroll]) root.addEventListener('click', event => {
+  for (const root of [...stewardRoots, ...modals.map(([d]) => d)]) root.addEventListener('click', event => {
     const info = event.target.closest('[data-cc-info]');
     const panel = info && doc.getElementById(info.getAttribute('aria-controls'));
     if (!panel) return;
@@ -793,6 +858,57 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
     openDialog(opener.dataset.campaignId || '');
   });
   win.addEventListener('decentcanopy:canopy-campaign-open', event => openDialog(event.detail?.campaignId || ''));
+  function openForYou() {
+    if (!forYou) return;
+    doc.dispatchEvent(new win.CustomEvent('decentcanopy:close-ankh-menus'));
+    if (!forYou.open) forYou.showModal();
+    renderForYou();
+    void guard(refresh);
+  }
+  doc.addEventListener('click', event => {
+    if (event.target.closest('[data-for-you-open]')) { event.preventDefault(); openForYou(); return; }
+    const jump = event.target.closest('[data-canopy-ens-gifts-open]');
+    if (!jump || !ensDirect) return;
+    event.preventDefault();
+    if (jump.getAttribute('aria-disabled') === 'true') return;
+    if (!doc.getElementById('payroll-panel')?.classList.contains('open')) doc.getElementById('admin-tree-button')?.click();
+    ensDirect.open = true;
+    ensDirect.scrollIntoView({ block: 'start' });
+  });
+  forYou?.addEventListener('click', event => {
+    if (event.target === forYou || event.target.closest('[data-for-you-close]')) { forYou.close(); return; }
+    const button = event.target.closest('button');
+    if (!button || button.disabled) return;
+    if (button.matches('[data-for-you-refresh]')) void guard(refresh);
+    if (button.matches(ENS_ANSWER)) answerEns(button);
+  });
+  // A steward gifts a .eth name to any wallet, outside a campaign. Registration later names them owner on Ethereum.
+  ensDirect?.querySelector('[data-cc-ens-direct-form]')?.addEventListener('submit', event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    void guard(async () => {
+      requireAdmin();
+      if (!directGiftReady(state?.features)) throw new Error('The campaign service has not switched on direct .eth gifts yet.');
+      const typed = form.elements.wallet.value.trim();
+      const found = /^0x[0-9a-fA-F]{40}$/.test(typed) ? typed : /\.eth$/i.test(typed) ? await ensWalletOf(win, typed).catch(() => null) : null;
+      const wallet = String(found || '').toLowerCase();
+      if (!/^0x[0-9a-f]{40}$/.test(wallet)) throw new Error('Enter their Base wallet (0x…) or a .eth name that points to it.');
+      if ((state?.ensGifts || []).some(g => g.wallet === wallet && !['delivered', 'declined'].includes(g.ensName.status))) {
+        throw new Error('This wallet already has an open .eth gift below.');
+      }
+      const capUnits = contributionUnits(form.elements.cap.value, 'eth').toString();
+      if (BigInt(capUnits) <= 0n) throw new Error('Set a max price above 0 ETH.');
+      const note = form.elements.note.value.trim();
+      const pick = form.elements.label.value.trim()
+        ? await checkEnsGiftName(form.elements.label.value, { capUnits, minLength: ENS_GIFT_MIN_LENGTH }, { ethers: win.ethers }) : null;
+      if (!win.confirm(`Gift ${pick ? pick.name : 'a .eth name they pick'} to ${typed === wallet ? wallet : `${typed} (${wallet})`}?\n` +
+        `One year, up to ${ensGiftEthText(capUnits)}${pick ? ` (now ${ensGiftEthText(pick.priceWei)})` : ''}, paid on Ethereum from your steward wallet when you press 🪪 Register.`)) return;
+      await fresh({ action: 'grant-ens-name', wallet, capUnits, ...(pick ? { label: pick.label } : {}), ...(note ? { note } : {}) });
+      form.reset();
+      form.elements.cap.value = ENS_GIFT_DEFAULT_CAP_ETH;
+      notice(pick ? `🪪 ${pick.name} approved · press 🪪 Register below. It shows in their ✨ For You.` : '🎁 Gift offered · they pick a name in ✨ For You.');
+    });
+  });
   // DCal drops and draft entries hand off to the signed editor; it funds and activates in one flow.
   win.addEventListener('decentcanopy:canopy-campaign-edit', event => {
     const { template, startsAt, campaignId } = event.detail || {};

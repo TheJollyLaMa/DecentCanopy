@@ -1,5 +1,5 @@
-// Optional one-year .eth name gifts on Canopy campaigns: each #79 recipient (or a steward-chosen participant) picks a
-// name or declines, and the steward registers it on Ethereum mainnet. Payouts stay on Base.
+// Optional one-year .eth name gifts on Canopy referral campaigns, or straight from the steward to any wallet: the
+// recipient picks a name or declines, and the steward registers it to them on Ethereum mainnet. Payouts stay on Base.
 // Adapts TheJollyLaMa/DecentBusking js/profile-inbox.mjs and js/referral-campaign-editor.mjs at c3622bc
 // (Apache-2.0; see scripts/vendor/busking/NOTICE).
 import { ENS_GRACE_PERIOD_DAYS, ensGiftEthText, normalizeEnsGiftLabel, quoteEnsGiftName,
@@ -9,7 +9,9 @@ export const CANOPY_ENS_GIFT = 'canopy-ens-gift-v1';
 export const ENS_GIFT_ID = 'ens-name';
 export const ENS_GIFT_MIN_LENGTH = 5;
 export const ENS_GIFT_DEFAULT_CAP_ETH = '0.01';
+export const CANOPY_DIRECT_ENS_GIFT = 'canopy-direct-ens-gift-v1';
 export const ensGiftReady = features => features?.canopyEnsGift === CANOPY_ENS_GIFT;
+export const directGiftReady = features => features?.canopyDirectEnsGift === CANOPY_DIRECT_ENS_GIFT;
 export { ensGiftEthText };
 const lower = value => String(value || '').toLowerCase();
 const TX = /^0x[0-9a-f]{64}$/i;
@@ -29,15 +31,29 @@ export function ensGiftFor(campaign, wallet) {
   return { id: ENS_GIFT_ID, wallet: me, source: 'basket', ensName: { ...campaign.ensNameGift, status: 'owed', history: [] } };
 }
 
-// Steward list: every recorded award plus #79 recipients who have not answered yet.
-export function ensGiftRows(campaigns) {
-  return (campaigns || []).flatMap(campaign => {
+// Steward list: every recorded award plus #79 recipients who have not answered yet. Direct gifts have no campaign.
+export function ensGiftRows(campaigns, direct = []) {
+  return [...(campaigns || []).flatMap(campaign => {
     const awards = campaign.ensGiftAwards || [];
     const waiting = campaign.ensNameGift ? (campaign.supporterToken?.eligibleWallets || [])
       .filter(w => !awards.some(a => a.wallet === w)).map(w => ensGiftFor(campaign, w)) : [];
     return [...awards, ...waiting].map(award => ({ campaign, award }));
-  });
+  }), ...(direct || []).map(award => ({ campaign: null, award }))];
 }
+
+// Every .eth gift waiting for or already given to this wallet: referral campaign awards, then steward gifts.
+export function myEnsGifts(state, campaigns, wallet) {
+  const me = lower(wallet);
+  if (!me) return [];
+  const fromCampaigns = ensGiftReady(state?.features) ? (campaigns || []).filter(c => c.status !== 'draft')
+    .map(campaign => ({ campaign, award: ensGiftFor(campaign, me) })).filter(row => row.award) : [];
+  const direct = directGiftReady(state?.features) ? (state?.ensGifts || []).filter(gift => gift.wallet === me)
+    .map(award => ({ campaign: null, award })) : [];
+  return [...fromCampaigns, ...direct];
+}
+// A gift is announced again whenever its status changes (offered, registering, yours).
+export const ensGiftKey = ({ campaign, award }) => `${campaign?.id || 'direct'}:${award.id}:${award.wallet}:${award.ensName.status}`;
+export const ensGiftNeedsAnswer = ({ award }) => award.ensName.status === 'owed';
 
 // ENSIP-15 label, availability, no premium and one-year price within the cap, read from the official controller.
 export async function checkEnsGiftName(input, ensName, { ethers, quote = quoteEnsGiftName } = {}) {
@@ -82,20 +98,24 @@ export function ensGiftCardHtml(campaign, award, { esc, tip = () => '' }) {
       <p class="cc-meta cc-ens-links"><a href="https://app.ens.domains/${encodeURIComponent(ens.name)}" target="_blank" rel="noopener noreferrer">⭐ Set as primary ↗</a>
         ${TX.test(ens.registerTxHash || '') ? `<a href="https://etherscan.io/tx/${esc(ens.registerTxHash)}" target="_blank" rel="noopener noreferrer">🧾 Receipt ↗</a>` : ''}</p>`;
   } else if (status === 'declined') body = '<p class="cc-meta">🙅 Declined · no name will be registered</p>';
-  return `<section class="cc-ens" data-cc-ens="${esc(campaign.id)}" data-status="${esc(status)}">
-    <header class="cc-ens-head"><span class="cc-ens-icon" aria-hidden="true">🪪</span><strong>${award.source === 'grant' ? 'A .eth name, from the steward' : 'A .eth name, on us'}</strong>
-      <span class="cc-badge" data-status="${esc(status)}">${icon} ${esc(label)}</span>${tip(ENS_GIFT_TIP, 'About the .eth name gift')}</header>${body}</section>`;
+  const heading = award.source === 'direct' ? 'A .eth name, gifted to you' : award.source === 'grant' ? 'A .eth name, from the steward' : 'A .eth name, on us';
+  const from = award.source === 'direct' ? (award.note ? `<p class="cc-ens-note">💌 ${esc(award.note)}</p>` : '') : campaign ? `<p class="cc-meta">🤝 ${esc(campaign.title)}</p>` : '';
+  return `<section class="cc-ens" data-cc-ens="${esc(campaign?.id || '')}" data-cc-ens-gift="${esc(award.id)}" data-status="${esc(status)}">
+    <header class="cc-ens-head"><span class="cc-ens-icon" aria-hidden="true">🪪</span><strong>${heading}</strong>
+      <span class="cc-badge" data-status="${esc(status)}">${icon} ${esc(label)}</span>${tip(ENS_GIFT_TIP, 'About the .eth name gift')}</header>${from}${body}</section>`;
 }
 
-export function ensAdminHtml(rows, { esc, person, isOwner }) {
+export function ensAdminHtml(rows, { esc, person, isOwner, heading = true }) {
   if (!rows.length) return '';
   const items = rows.map(({ campaign, award }) => {
     const ens = award.ensName, status = ens.status, [icon, label] = ENS_STATUS[status] || ['🪪', status];
-    const off = isOwner ? '' : 'disabled', panelId = `cc-ens-${encodeURIComponent(campaign.id)}-${award.wallet}`;
+    const off = isOwner ? '' : 'disabled', panelId = `cc-ens-${encodeURIComponent(campaign?.id || award.id)}-${award.wallet}`;
+    const cancel = !campaign && ['owed', 'chosen', 'approved'].includes(status)
+      ? `<button type="button" class="toolbar-btn" data-ens-action="cancel" ${off}>✕ Cancel gift</button>` : '';
     const recovery = ['prepared', 'committed'].includes(status);
     const actions = status === 'chosen' || REGISTERING.includes(status) ? `<div class="cc-row">
         <button type="button" class="toolbar-btn" data-ens-action="register" ${off}>🪪 ${status === 'chosen' ? 'Approve · register' : status === 'approved' ? 'Register' : 'Resume'}</button>
-        ${['chosen', 'approved'].includes(status) ? `<button type="button" class="toolbar-btn" data-ens-action="reject" ${off}>↻ Ask for another</button>` : ''}
+        ${['chosen', 'approved'].includes(status) ? `<button type="button" class="toolbar-btn" data-ens-action="reject" ${off}>↻ Ask for another</button>` : ''}${cancel}
         ${recovery ? `<button type="button" class="fp-icon-btn" data-cc-info aria-controls="${panelId}" aria-expanded="false" aria-label="Receipt and recovery for ${esc(ens.name)}">ⓘ</button>` : ''}</div>
       ${recovery ? `<div id="${panelId}" class="fp-info cc-recovery" hidden>
         <label class="fp-compact">🧾<span class="sr-only">Ethereum transaction hash</span><input data-ens-hash maxlength="66" placeholder="${status === 'prepared' ? 'commit' : 'register'} tx 0x…"></label>
@@ -103,15 +123,15 @@ export function ensAdminHtml(rows, { esc, person, isOwner }) {
         <button type="button" class="toolbar-btn" data-ens-action="reset" ${off}>↺ Reset unsent or expired commit</button></div>` : ''}` : '';
     const delivered = status === 'delivered' ? `<p class="cc-meta">✅ until ${esc(String(ens.expiresAt || '').slice(0, 10))}${TX.test(ens.registerTxHash || '')
       ? ` · <a href="https://etherscan.io/tx/${esc(ens.registerTxHash)}" target="_blank" rel="noopener noreferrer">Etherscan ↗</a>` : ''}</p>` : '';
-    return `<article class="cc-claim cc-ens-row" data-cc-ens-admin="${esc(campaign.id)}|${esc(award.wallet)}">
+    return `<article class="cc-claim cc-ens-row" data-cc-ens-admin="${esc(campaign?.id || '')}|${esc(award.wallet)}|${esc(award.id)}">
       <header class="cc-card-head"><span class="cc-kind" aria-hidden="true">🪪</span>${person(award.wallet)}
         <span class="cc-badge" data-status="${esc(status)}">${icon} ${esc(label)}</span>${ens.name ? `<span class="cc-amount">${esc(ens.name)}</span>` : ''}</header>
-      <p class="cc-meta">${esc(campaign.title)} · ${award.source === 'grant' ? '🎁 steward gift' : '✦ #79 gift'} · up to ${esc(ensGiftEthText(ens.capUnits))} · Ethereum</p>
-      ${actions}${delivered}${status === 'owed' ? '<p class="fp-muted">⏳ Waiting for their pick</p>' : ''}
+      <p class="cc-meta">${campaign ? `${esc(campaign.title)} · ${award.source === 'grant' ? '🎁 steward gift' : '✦ #79 gift'}` : `🎁 direct gift${award.note ? ` · 💌 ${esc(award.note)}` : ''}`} · up to ${esc(ensGiftEthText(ens.capUnits))} · Ethereum</p>
+      ${status === 'owed' ? `<div class="cc-row"><p class="fp-muted">⏳ Waiting for their pick</p>${cancel}</div>` : ''}${actions}${delivered}
     </article>`;
   }).join('');
-  return `<h4 class="cc-ens-title">🪪 .eth name gifts</h4>
-    <p class="payroll-description">Registered on Ethereum from your steward wallet: two transactions, about a minute apart. Base funds are untouched.</p>${items}`;
+  return heading ? `<h4 class="cc-ens-title">🪪 .eth name gifts</h4>
+    <p class="payroll-description">Registered on Ethereum from your steward wallet: two transactions, about a minute apart. Base funds are untouched.</p>${items}` : items;
 }
 
 // The header republishes the wallet after each chain switch; Canopy commands sign only on Base.
@@ -125,14 +145,16 @@ export async function waitForBase(win, address, timeoutMs = 60000) {
   }
 }
 
-const awardIn = (state, campaignId, wallet) => {
+// A campaign award by wallet, or (with no campaign) a direct gift by its own id.
+export const awardIn = (state, campaignId, wallet, giftId) => {
+  if (!campaignId) return { campaign: null, award: state?.ensGifts?.find(g => g.id === giftId && g.wallet === wallet) || null };
   const campaign = state?.campaigns?.find(c => c.id === campaignId);
   return { campaign, award: campaign?.ensGiftAwards?.find(a => a.wallet === wallet) || null };
 };
 
 // One steward action: approve a chosen name if needed, then commit, wait and register on mainnet.
-export async function registerEnsGift({ win, campaignId, wallet, refresh, command, signer, notice, run = runEnsGiftRegistration, quote = quoteEnsGiftName }) {
-  let { campaign, award } = awardIn(await refresh(), campaignId, wallet);
+export async function registerEnsGift({ win, campaignId, wallet, giftId, refresh, command, signer, notice, run = runEnsGiftRegistration, quote = quoteEnsGiftName }) {
+  let { campaign, award } = awardIn(await refresh(), campaignId, wallet, giftId);
   const ens = award?.ensName;
   if (!ens || !['chosen', ...REGISTERING].includes(ens.status)) throw new Error('This .eth gift has nothing to register; ↻ refresh');
   const pick = ['chosen', 'approved'].includes(ens.status) ? await checkEnsGiftName(ens.label, ens, { ethers: win.ethers, quote }) : null;
@@ -141,7 +163,8 @@ export async function registerEnsGift({ win, campaignId, wallet, refresh, comman
     `Your wallet switches to Ethereum for two transactions about a minute apart: commit, then register (${cost} + gas; excess refunded).\n` +
     'It returns to Base to record each step.')) return null;
   if (ens.status === 'chosen') {
-    ({ campaign, award } = awardIn(await command({ action: 'approve-ens-name', campaignId, giftId: award.id, wallet }), campaignId, wallet));
+    ({ campaign, award } = awardIn(await command({ action: 'approve-ens-name', ...(campaignId ? { campaignId } : {}), giftId: award.id, wallet }),
+      campaignId, wallet, giftId));
     if (award?.ensName?.status !== 'approved') throw new Error('Approval was not recorded; ↻ refresh');
   }
   const admin = await signer();

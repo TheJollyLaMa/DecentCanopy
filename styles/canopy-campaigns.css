@@ -175,4 +175,39 @@
 .cc-ens-title { margin: 18px 0 4px; }
 .cc-ens-row a { color: #7ff3e6; }
 .cc-manager .cc-manage-field[hidden], .cc-manager .cc-manage-check[hidden] { display: none; }
-@media (prefers-reduced-motion: reduce) { .cc-ens-icon { animation: none; } }
+/* Steward: direct .eth gifts outside a campaign */
+.cc-ens-direct-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin: 8px 0; }
+.cc-ens-direct-form label { display: grid; gap: 4px; flex: 1 1 170px; font-size: .85rem; color: #d5eee4; }
+.cc-ens-direct-form input { min-width: 0; padding: 7px 9px; border: 1px solid #7ff3e655; border-radius: 9px; color: #f8fafc; background: #04101c; font: inherit; }
+.cc-ens-direct-form input:focus-visible { outline: 2px solid #7ff3e6; outline-offset: 1px; }
+.cc-ens-direct-form input[name="label"] { text-transform: lowercase; }
+/* ✨ For You: badge on the right ankh, a one-time ping and the dialog */
+.for-you-count {
+  display: inline-grid; place-items: center; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px;
+  color: #04101c; background: #f2d17b; font: 800 11px/1 system-ui, sans-serif; box-shadow: 0 0 8px #f2d17b99;
+}
+.for-you-count[hidden] { display: none; }
+.ankh-grove > .for-you-count { position: absolute; left: -4px; bottom: -4px; z-index: 2; }
+.ankh-menu .for-you-count { margin-left: 6px; }
+.ankh-right[data-for-you-new] .ankh-coin { animation: ankh-energy 4s ease-in-out infinite, for-you-glow 1.4s ease-in-out infinite alternate; }
+@keyframes for-you-glow { to { border-color: #f2d17b; color: #fff7d6; } }
+.for-you-ping {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 55; padding: 7px 11px; border: 1px solid #f2d17b;
+  border-radius: 12px; color: #fff7d6; background: rgba(4, 10, 25, .94); font: 700 12px/1.2 system-ui, sans-serif;
+  white-space: nowrap; cursor: pointer; box-shadow: 0 0 14px #f2d17b55;
+}
+.for-you-ping:hover, .for-you-ping:focus-visible { outline: none; color: #04101c; background: #f2d17b; }
+.ankh-right:has(.ankh-grove[aria-expanded="true"]) .for-you-ping { display: none; }
+.for-you-ping[hidden] { display: none; }
+@media (max-width: 620px) { .for-you-ping { position: fixed; top: 86px; right: 8px; } }
+.for-you-burst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; z-index: 3; }
+.for-you-burst i {
+  position: absolute; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: #f2d17b; box-shadow: 0 0 6px #f2d17b;
+  animation: for-you-burst .9s ease-out forwards; transform: rotate(var(--a)) translateY(0);
+}
+@keyframes for-you-burst { to { transform: rotate(var(--a)) translateY(-34px); opacity: 0; } }
+.for-you-empty { margin: 28px 0; text-align: center; font-size: 1.05rem; color: #b9d7cf; }
+@media (prefers-reduced-motion: reduce) {
+  .cc-ens-icon, .for-you-burst i { animation: none; }
+  .ankh-right[data-for-you-new] .ankh-coin { animation: none; border-color: #f2d17b; }
+}

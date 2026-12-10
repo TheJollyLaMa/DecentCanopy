@@ -40,20 +40,20 @@
   <link rel="stylesheet" href="styles/supporter-dnfts.css" />
     <link rel="stylesheet" href="styles/canopy-dcal.css" />
     <link rel="stylesheet" href="styles/canopy-pinners.css" />
-    <link rel="stylesheet" href="styles/canopy-campaigns.css?v=20261211-ens-gifts" />
+    <link rel="stylesheet" href="styles/canopy-campaigns.css?v=20261212-for-you" />
     <link rel="stylesheet" href="styles/canopy-inviter.css" />
     <link rel="stylesheet" href="styles/creator-start.css?v=20261210-ens-identity" />
     <script type="importmap">
       {"imports":{
         "./scripts/first-project-campaigns.mjs":"./scripts/first-project-campaigns.mjs?v=20261206-wallet-reannounce",
-        "./scripts/canopy-campaigns.mjs":"./scripts/canopy-campaigns.mjs?v=20261211-ens-gifts",
+        "./scripts/canopy-campaigns.mjs":"./scripts/canopy-campaigns.mjs?v=20261212-for-you",
         "./scripts/creator-project-art.mjs":"./scripts/creator-project-art.mjs?v=20261210-art-panels",
         "./scripts/supporter-mint-session.mjs":"./scripts/supporter-mint-session.mjs?v=20261210-art-panels",
-        "./scripts/canopy-referral-manager.mjs":"./scripts/canopy-referral-manager.mjs?v=20261211-ens-gifts",
-        "./scripts/canopy-referral-plan.mjs":"./scripts/canopy-referral-plan.mjs?v=20261211-ens-gifts",
-        "./scripts/canopy-ens-gift.mjs":"./scripts/canopy-ens-gift.mjs?v=20261211-ens-gifts",
-        "./scripts/vendor/busking/canopy-referral-split.mjs":"./scripts/vendor/busking/canopy-referral-split.mjs?v=20261211-ens-gifts",
-        "./scripts/vendor/busking/ens-name-gift.mjs":"./scripts/vendor/busking/ens-name-gift.mjs?v=20261211-ens-gifts"
+        "./scripts/canopy-referral-manager.mjs":"./scripts/canopy-referral-manager.mjs?v=20261212-for-you",
+        "./scripts/canopy-referral-plan.mjs":"./scripts/canopy-referral-plan.mjs?v=20261212-for-you",
+        "./scripts/canopy-ens-gift.mjs":"./scripts/canopy-ens-gift.mjs?v=20261212-for-you",
+        "./scripts/vendor/busking/canopy-referral-split.mjs":"./scripts/vendor/busking/canopy-referral-split.mjs?v=20261212-for-you",
+        "./scripts/vendor/busking/ens-name-gift.mjs":"./scripts/vendor/busking/ens-name-gift.mjs?v=20261212-for-you"
       }}
     </script>
   </head>
@@ -84,6 +84,7 @@
           <ul id="ankh-menu-left" class="ankh-menu" role="menu" aria-label="Steward menu" hidden>
             <li role="none"><button type="button" role="menuitem" data-open-admin-dcal data-admin-gated="Schedule community events and promotional campaigns" aria-disabled="true">⚸ 🗓️ Admin DCal ⨘ 🜐</button></li>
             <li role="none"><button type="button" role="menuitem" data-ankh-proxy="admin-tree-button">🔑 Admin workspace</button></li>
+            <li role="none"><button type="button" role="menuitem" data-canopy-ens-gifts-open data-admin-gated="Gift a .eth name to any wallet" aria-disabled="true">🪪 .eth gifts</button></li>
           </ul>
         </div>
       </div>
@@ -129,8 +130,11 @@
             <span class="ankh-tree ankh-tree-b" aria-hidden="true">🌳</span>
             <span class="ankh-tree ankh-tree-c" aria-hidden="true">🌲</span>
             <span class="ankh-coin" aria-hidden="true">☥</span>
+            <span class="for-you-count" data-for-you-count hidden></span>
           </button>
+          <button type="button" class="for-you-ping" data-for-you-open data-for-you-ping hidden>🎁 A gift is waiting for you ✨</button>
           <ul id="ankh-menu-right" class="ankh-menu" role="menu" aria-label="Creator menu" hidden>
+            <li role="none"><button type="button" role="menuitem" data-for-you-open>✨ For You <span class="for-you-count" data-for-you-count hidden></span></button></li>
             <li role="none"><button type="button" role="menuitem" data-open-creator-dcal>☿🗓️ DCal ⨘ 🜐</button></li>
             <li role="none"><button type="button" role="menuitem" data-first-project-open>✦ First Project</button></li>
             <li role="none"><button type="button" role="menuitem" data-canopy-campaigns-open>🎁 Campaigns · 📌 🤝</button></li>
@@ -904,6 +908,25 @@
         </nav>
         <p class="payroll-description">Pinners earn through campaigns funded from dcanopy-pinners; approve nodes in the Pinner Canopy. First Project uses its own allocation and campaign journal above; it remains inactive until separately configured, funded and published.</p>
       </details>
+      <details id="canopy-ens-gifts-admin" class="admin-section" open>
+        <summary>🪪 .eth gifts</summary>
+        <h3>🎁 Gift a .eth name to anyone <button type="button" class="fp-icon-btn" data-cc-info aria-controls="cc-ens-direct-about" aria-expanded="false" aria-label="How .eth gifts work">ⓘ</button></h3>
+        <ol id="cc-ens-direct-about" class="fp-info" hidden>
+          <li>🎁 Gift → it appears in their ✨ For You.</li>
+          <li>✍️ They pick a name (or you pick it here) → ✅ you approve.</li>
+          <li>🪪 Register → two Ethereum signatures from your steward wallet; the ENS controller names them owner, so nothing needs transferring.</li>
+          <li>🤝 Referral gifts live in each campaign's ⚙️ Manage panel.</li>
+        </ol>
+        <form class="cc-ens-direct-form" data-cc-ens-direct-form>
+          <label>👛 Their wallet or name.eth <input name="wallet" required autocomplete="off" spellcheck="false" placeholder="0x… or name.eth"></label>
+          <label>🪪 Name (optional) <input name="label" autocomplete="off" spellcheck="false" placeholder="they pick"></label>
+          <label>Ξ Max price (ETH) <input name="cap" required inputmode="decimal" value="0.01"></label>
+          <label>💌 Note (optional) <input name="note" maxlength="280" placeholder="Welcome to the Canopy!"></label>
+          <button type="submit" class="toolbar-btn" data-cc-admin-only disabled>✍️ Sign gift</button>
+        </form>
+        <p class="fp-status" data-cc-ens-direct-status role="status" aria-live="polite"></p>
+        <div class="cc-cards cc-ens-admin" data-cc-ens-direct></div>
+      </details>
       <details id="canopy-campaign-payroll" class="admin-section" open>
         <summary>💰 Payroll</summary>
         <h3 id="canopy-campaign-payroll-title">Campaign payouts</h3>
@@ -1028,6 +1051,21 @@
       <p class="fp-results" data-participant-results aria-live="polite"></p>
     </dialog>
 
+    <dialog id="canopy-for-you" aria-labelledby="canopy-for-you-title" class="first-project-dialog fp-journey cc-journey for-you-dialog">
+      <header class="fp-banner">
+        <span class="fp-avatar" aria-hidden="true">✨</span>
+        <div class="fp-heading">
+          <h2 id="canopy-for-you-title">✨ For You</h2>
+          <p class="fp-who" data-for-you-who>👛 Connect a Base wallet to see your gifts</p>
+        </div>
+        <button type="button" class="fp-icon-btn" data-for-you-refresh aria-label="Refresh">↻</button>
+        <button type="button" class="fp-icon-btn" data-cc-info aria-controls="for-you-about" aria-expanded="false" aria-label="About For You">ⓘ</button>
+        <button type="button" class="fp-icon-btn" data-for-you-close aria-label="Close">✕</button>
+      </header>
+      <p id="for-you-about" class="fp-info" hidden>🎁 Gifts from A Decent Agency land here · 🪪 pick your .eth name → a steward registers it to your wallet.</p>
+      <p class="fp-status" data-for-you-status role="status" aria-live="polite"></p>
+      <div class="cc-cards" data-for-you-cards></div>
+    </dialog>
     <dialog id="canopy-campaign-dialog" aria-labelledby="canopy-campaign-title" class="first-project-dialog fp-journey cc-journey">
       <header class="fp-banner" data-cc-banner>
         <span class="fp-avatar" data-cc-avatar aria-hidden="true">🌱</span>
@@ -1190,6 +1228,6 @@
     <script type="module" src="scripts/project-supporter-sales.mjs"></script>
     <script type="module" src="scripts/canopy-pinners.mjs?v=20261206-agency-subname"></script>
     <script type="module" src="scripts/canopy-fund-us.mjs?v=20261206-wallet-reannounce"></script>
-    <script type="module" src="scripts/canopy-campaigns.mjs?v=20261211-ens-gifts"></script>
+    <script type="module" src="scripts/canopy-campaigns.mjs?v=20261212-for-you"></script>
   </body>
 </html>

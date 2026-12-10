@@ -92,11 +92,17 @@ export function openReferralManager({ api, doc = document, campaign = null, star
     const display = w => people.find(p => p.wallet === w)?.name || short(w);
     const awards = source.ensGiftAwards || [];
     for (const a of awards) row(`🪪 ${display(a.wallet)}`, `${(ENS_STATUS[a.ensName.status] || ['', a.ensName.status]).join(' ')}${a.ensName.name ? ` · ${a.ensName.name}` : ''}`);
-    const wallets = [...new Set([...(snapshot.members || []).filter(m => m.campaignId === source.id).map(m => m.wallet), ...(source.curatedReferrers || [])])]
+    // Referrers and the newcomers they brought (a member with a referrer, or a claim's subject) can each be gifted at any time.
+    const joined = (snapshot.members || []).filter(m => m.campaignId === source.id);
+    const claims = (snapshot.claims || []).filter(q => q.campaignId === source.id);
+    const newcomers = new Set([...joined.filter(m => m.referrer).map(m => m.wallet), ...claims.map(q => q.subjectWallet).filter(Boolean)]);
+    const wallets = [...new Set([...joined.map(m => m.wallet), ...(source.curatedReferrers || []), ...claims.map(q => q.wallet), ...newcomers])]
       .filter(w => !awards.some(a => a.wallet === w));
     if (!wallets.length) return;
     const wrap = el('label', 'cc-manage-field'), who = el('select');
-    for (const w of wallets) { const o = el('option', '', display(w)); o.value = w; who.append(o); }
+    for (const w of wallets) {
+      const o = el('option', '', `${display(w)} · ${newcomers.has(w) ? '🌱 newcomer' : '🔗 referrer'}`); o.value = w; who.append(o);
+    }
     wrap.append(el('span', '', '🪪 Gift a .eth name to'), who); body.append(wrap);
     const label = field('Name (blank: they pick)', ''); label.placeholder = 'yourname'; label.maxLength = 70; label.spellcheck = false;
     const capInput = field('Max price (ETH, on Ethereum)', ENS_GIFT_DEFAULT_CAP_ETH); capInput.inputMode = 'decimal';
