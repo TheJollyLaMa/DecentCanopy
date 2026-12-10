@@ -5,7 +5,8 @@
   const byId = id => document.getElementById(id);
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   let index = { creators: [] }, editingWallet = null, signed = null, generation = 0, lastGraph = { projects: [], associations: [] };
-  let publishing = false;
+  let publishing = false, uploads = 0;
+  const scriptUrl = document.currentScript?.src || '';
   let editingProjectKey = null, editingRecord = null, startingProject = null;
   let githubConnection = null, githubLogin = '', githubBusy = false;
   async function disconnectGitHub() {
@@ -224,6 +225,44 @@
     if (type === 'textarea') return `<label>${esc(label)}<textarea data-field="${name}" rows="3">${esc(value)}</textarea></label>`;
     return `<label>${esc(label)}<input data-field="${name}" type="${type}" value="${esc(value)}"${type === 'number' ? ' min="0" step="any"' : ''} /></label>`;
   }
+  function imageField(name, label, value, uploadLabel, shape = 'square') {
+    return `<div class="creator-image-picker" data-image-picker data-shape="${shape}"><span class="creator-image-thumb" aria-hidden="true">`
+      + `<img data-image-preview alt="" referrerpolicy="no-referrer" hidden><span>${shape === 'banner' ? '🏞️' : '🌱'}</span></span>`
+      + `<div class="creator-image-controls"><button type="button" class="creator-image-upload" data-image-upload>📷 ${esc(uploadLabel)}</button>`
+      + '<input type="file" accept="image/png,image/jpeg,image/webp" data-image-file hidden>'
+      + field(name, label, value, 'url') + '<small data-image-status role="status" aria-live="polite"></small></div></div>';
+  }
+  function imagePreview(picker) {
+    const value = picker.querySelector('input[type="url"]').value.trim(), img = picker.querySelector('[data-image-preview]');
+    let src = '';
+    try { if (DecentCreatorRecords.publicArtwork(value)) src = window.DecentCreatorImages?.imageUrl(value) || value; } catch { /* invalid links show the placeholder */ }
+    const showPlaceholder = () => { img.hidden = true; img.nextElementSibling.hidden = false; };
+    if (!src) { img.removeAttribute('src'); showPlaceholder(); return; }
+    img.onerror = showPlaceholder;
+    img.onload = () => { img.hidden = false; img.nextElementSibling.hidden = true; };
+    img.src = src;
+  }
+  async function uploadImage(input) {
+    const file = input.files?.[0], picker = input.closest('[data-image-picker]');
+    input.value = '';
+    if (!file || !picker) return;
+    const target = picker.querySelector('input[type="url"]'), note = picker.querySelector('[data-image-status]'), button = picker.querySelector('[data-image-upload]');
+    const selected = editingWallet, request = generation;
+    if (!selected || wallet() !== selected || !window.ethereum) { note.textContent = '🔌 Connect the wallet that signs this profile, then upload.'; return; }
+    uploads++; button.disabled = true; picker.dataset.state = 'busy';
+    try {
+      const { prepareAndUpload, walletSigner, UPLOAD_STAGES } = await import(new URL('creator-image-upload.mjs', scriptUrl || new URL('scripts/', document.baseURI)).href);
+      const { url } = await prepareAndUpload(file, { address: selected, signer: walletSigner(window.ethereum, selected),
+        name: target.id === 'creator-avatar' ? 'creator-avatar' : `project-${target.dataset.field}`, onStage: stage => { note.textContent = UPLOAD_STAGES[stage]; } });
+      if (generation !== request || wallet() !== selected || !target.isConnected) throw new Error('The wallet or editor changed during the upload.');
+      target.value = url;
+      target.dispatchEvent(new Event('input', { bubbles: true }));
+      picker.dataset.state = 'done';
+    } catch (error) {
+      note.textContent = `${error.message || 'Upload failed.'} The image link was not changed.`;
+      picker.dataset.state = 'error';
+    } finally { uploads--; button.disabled = false; }
+  }
   function projectOptions() {
     return [['', 'Whole creator journey'], ...[...byId('creator-projects').children].map(row => [row.dataset.key, row.querySelector('[data-field="name"]').value || 'Unnamed project'])];
   }
@@ -275,8 +314,8 @@
         + field('name', 'Project name', value.name) + field('description', 'What you are building', value.description, 'textarea')
         + '</section><section class="creator-editor-group" aria-label="Website and identity artwork"><h4>🌐 Website & identity</h4>'
         + field('website', 'Project website (HTTPS)', value.website, 'url')
-        + field('image', 'Project avatar URL (HTTPS)', value.image, 'url')
-        + field('banner', 'Project banner URL (HTTPS)', value.banner, 'url')
+        + imageField('image', '…or paste an image link (HTTPS)', value.image, 'Upload project avatar')
+        + imageField('banner', '…or paste a banner link (HTTPS)', value.banner, 'Upload project banner', 'banner')
         + field('ens', 'ENS name (optional, e.g. yourproject.eth)', value.ens)
         + '<p class="details-muted">Leave an image blank to use this project’s available artwork or ENS record. Changes are public only after you sign and publish.</p></section>'
         + '<section class="creator-github-section" aria-label="GitHub repositories"><h4>Connect your code</h4>'
@@ -323,6 +362,7 @@
     row.innerHTML = html + '<button type="button" class="toolbar-btn" data-remove-entry>Remove entry</button>'
       + (kind === 'projects' ? '</div></details>' : '');
     byId(`creator-${kind}`).appendChild(row);
+    row.querySelectorAll('[data-image-picker]').forEach(imagePreview);
     refreshRefs();
   }
   function updateProjectSummary(row) {
@@ -395,6 +435,11 @@
         .forEach(row => addRow(kind, kind === 'projects' ? { ...row, banner: DecentCreatorRecords.projectBanner(record, row.key), ledgers: DecentCreatorRecords.projectLedgers(record,row.key) } : row));
     });
     byId('creator-public-consent').checked = false;
+    byId('creator-form').querySelectorAll('[data-image-picker]').forEach(picker => {
+      picker.querySelector('[data-image-status]').textContent = '';
+      delete picker.dataset.state;
+      imagePreview(picker);
+    });
     signed = null;
   }
   function editorScope() {
@@ -499,6 +544,7 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   async function sign() {
+    if (uploads) throw new Error('Wait for your image upload to finish, then sign.');
     if (!byId('creator-public-consent').checked) throw new Error('Consent to public, permanently copyable IPFS publication before signing.');
     const record = collect();
     if (record.revision === 1 && !record.bio.trim()) throw new Error('Add a short bio so visitors know who is making the project.');
@@ -751,6 +797,8 @@
       });
     });
     form.addEventListener('click', event => {
+      const upload = event.target.closest('[data-image-upload]');
+      if (upload) { upload.closest('[data-image-picker]').querySelector('[data-image-file]').click(); return; }
       const connectGitHub = event.target.closest('[data-github-connect], [data-github-more]');
       if (connectGitHub) { githubRepositories(connectGitHub.closest('fieldset'), connectGitHub); return; }
       const disconnect = event.target.closest('[data-github-disconnect]');
@@ -808,12 +856,15 @@
     }
     form.addEventListener('input', event => {
       signed = null;
+      const picker = event.target.closest('[data-image-picker]');
+      if (picker && event.target.type === 'url') imagePreview(picker);
       if (event.target.closest('#creator-projects')) updateProjectSummary(event.target.closest('fieldset'));
       if (event.target.matches('[data-field="repositories"]')) invalidateRepositoryPreview(event.target.closest('fieldset'));
       if (event.target.closest('#creator-projects')) refreshProjects();
       if (event.target.matches('[data-field="name"]') && event.target.closest('#creator-projects, #creator-funds')) refreshRefs();
     });
     form.addEventListener('change', event => {
+      if (event.target.matches('[data-image-file]')) { void uploadImage(event.target); return; }
       signed = null;
       if (event.target.closest('#creator-projects')) updateProjectSummary(event.target.closest('fieldset'));
     });
@@ -821,6 +872,8 @@
       const disclosure = event.target.closest('.creator-project-editor');
       if (disclosure) disclosure.open = true;
     }, true);
+    // Closing a file picker fires a bubbling `cancel`; keep it away from the dialog's Esc handling.
+    form.addEventListener('cancel', event => { if (event.target.matches?.('[data-image-file]')) event.stopPropagation(); });
     async function action(button, fn, showPublication = false) {
       if (publishing) return;
       button.disabled = true;

@@ -20,7 +20,8 @@ export async function prepareImage(file) {
   try {
     const img = new Image(); img.src = original; await img.decode();
     const w = img.naturalWidth, h = img.naturalHeight;
-    if (!w || !h || w * h > 40e6) throw new Error('Choose an image of 40 megapixels or less.');
+    // The browser has already decoded the photo; drawing it into a ≤1200 px canvas is cheap, so 48–108 MP phone photos are fine.
+    if (!w || !h || w * h > 120e6) throw new Error('Choose an image of 120 megapixels or less.');
     const scale = Math.min(1, 1200 / Math.max(w, h));
     const canvas = document.createElement('canvas');
     canvas.width = Math.max(1, Math.round(w * scale)); canvas.height = Math.max(1, Math.round(h * scale));

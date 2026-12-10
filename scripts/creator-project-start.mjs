@@ -1,5 +1,6 @@
 import { canopySupporters } from './canopy-emblems.mjs';
 import { prepareImage, publicImage, pinPreparedImage } from './creator-project-art.mjs';
+import { UPLOAD_STAGES, uploadPublicImage, walletSigner } from './creator-image-upload.mjs';
 
 let active;
 export function open({ wallet = '', name = '', description = '', adding = false } = {}) {
@@ -29,7 +30,7 @@ export function open({ wallet = '', name = '', description = '', adding = false 
         <small data-art-status role="status"></small>
         <details class="start-host"><summary>Public artwork &amp; IPFS</summary>
           <label>Artwork URL (HTTPS, optional)<input data-url type="url" placeholder="https://…" maxlength="2048"></label>
-          <div data-prepared hidden><p>Your prepared image is only in this tab. Pinning makes it public, even if you don’t sign your project. Copies may persist. Keep your IPFS Desktop node online.</p>
+          <div data-prepared hidden><p>Your prepared image stays in this tab until you continue. Continuing uploads it to public IPFS (copies may persist). Prefer your own node? Pin it with IPFS Desktop instead.</p>
             <button type="button" class="toolbar-btn" data-pin>Pin publicly with my IPFS Desktop</button>
             <a data-download download="project-art.webp">Download prepared image</a>
             <button type="button" class="toolbar-btn" data-remove>Remove selected image</button></div>
@@ -43,8 +44,8 @@ export function open({ wallet = '', name = '', description = '', adding = false 
       <small>DecentCanopy · project preview</small>
       <article><div class="start-frame"><img alt="" hidden><span aria-hidden="true"></span></div><h2 data-title tabindex="-1"></h2><p data-description></p></article>
       <p>Still a draft. Sign to publish your creator panel and project. Minting an approved Supporter series is a separate step.</p>
-      <div data-art-gate hidden><p>The selected image has no public URL yet. Edit to pin it or supply your own HTTPS URL.</p>
-        <label><input type="checkbox" data-omit> Continue without publishing this image</label></div>
+      <div data-art-gate hidden><p>📤 Your image uploads to public IPFS when you continue: one free wallet signature, no gas.</p>
+        <label><input type="checkbox" data-omit> Publish without this image instead</label></div>
       <div class="participation-actions"><button type="button" class="toolbar-btn" data-edit>← Edit</button>
         <button type="button" class="inviter-confirm" data-continue>${adding ? 'Add to my panel' : 'Create my panel'} →</button></div>
       <p data-review-status role="status"></p>
@@ -121,6 +122,8 @@ export function open({ wallet = '', name = '', description = '', adding = false 
   film.querySelector('button').onclick = () => film.close();
   film.onclose = () => video.pause();
   $('[data-choose]').onclick = () => $('[data-file]').click();
+  // Closing the picker fires a bubbling `cancel`; it must not reach the card's Esc handler.
+  $('[data-file]').addEventListener('cancel', event => event.stopPropagation());
   $('[data-file]').onchange = async event => {
     const input = event.target, file = input.files?.[0]; input.value = '';
     if (!file || busy) return;
@@ -129,7 +132,7 @@ export function open({ wallet = '', name = '', description = '', adding = false 
       const prepared = await prepareImage(file);
       if (!dialog.open) return;
       release(); blob = prepared; fileUrl = URL.createObjectURL(blob); url.value = ''; artControls();
-      artStatus.textContent = 'Prepared for preview, not uploaded. Use Public artwork & IPFS to include it when signing.';
+      artStatus.textContent = '✅ Image ready. It uploads to public IPFS when you continue.';
     } catch (e) { artStatus.textContent = `${e.message} ${fileUrl ? 'Your previous image is unchanged.' : 'No image added.'}`; }
     finally { lock(false); }
   };
@@ -163,14 +166,29 @@ export function open({ wallet = '', name = '', description = '', adding = false 
   }
   story.onsubmit = e => { e.preventDefault(); preview(); };
   $('[data-edit]').onclick = () => show('story');
-  $('[data-continue]').onclick = () => {
+  $('[data-continue]').onclick = async () => {
+    if (busy) return;
     const note = $('[data-review-status]');
-    if (blob && !url.value && !$('[data-omit]').checked) {
-      note.textContent = 'Choose whether to publish without your selected image, or go back to add a public URL.';
-      $('[data-omit]').focus(); return;
-    }
     const current = window.decentCanopyWallet?.address?.toLowerCase();
     if (wallet && current !== wallet) { note.textContent = 'Switch back to the wallet that started this project before continuing.'; return; }
+    if (blob && !url.value && !$('[data-omit]').checked) {
+      if (!current || !window.ethereum) {
+        note.textContent = '🔌 Connect your wallet to upload your image, then press continue again.';
+        document.getElementById('wallet-connect-button')?.click(); return;
+      }
+      const preview = $('[data-step="preview"]'), uploading = blob;
+      busy = true; preview.querySelectorAll('button, input').forEach(node => { node.disabled = true; });
+      try {
+        const uploaded = await uploadPublicImage(blob, { address: current, signer: walletSigner(window.ethereum, current),
+          name: 'project-art', onStage: stage => { note.textContent = UPLOAD_STAGES[stage]; } });
+        if (!dialog.open || blob !== uploading) return;
+        url.value = uploaded;
+      } catch (error) {
+        note.textContent = `${error.message || 'Upload failed.'} Your draft is unchanged: try again, or tick “Publish without this image”.`;
+        return;
+      } finally { busy = false; preview.querySelectorAll('button, input').forEach(node => { node.disabled = false; }); }
+      if (window.decentCanopyWallet?.address?.toLowerCase() !== current) { note.textContent = 'Wallet changed during the upload. Switch back, then continue.'; return; }
+    }
     const start = { key, wallet: wallet || current, name: nameInput.value.trim(),
       description: desc.value.trim(), image: publicImage(url.value) };
     if (!window.DecentCreators?.openEditor) { note.textContent = 'The signed creator editor is unavailable. Your draft is still here.'; return; }
