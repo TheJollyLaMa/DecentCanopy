@@ -28,7 +28,7 @@
       return false;
     }
     async function resolve(node, info, state, locked) {
-      if (node.kind === 'creator' && node.creatorCid && !node.creatorDraft && node.creatorRecord?.wallet && primaryName) {
+      if (node.kind === 'creator' && !info.declaredCreator && node.creatorCid && !node.creatorDraft && node.creatorRecord?.wallet && primaryName) {
         try { state.name = await primaryName(node.creatorRecord.wallet) || info.name; }
         catch (error) { state.name = info.name; warn('[Canopy identity] Primary ENS unavailable.', error); }
       }
@@ -36,7 +36,8 @@
       for (const name of names) {
         if (!name || locked.avatar && locked.banner) break;
         try {
-          const art = await ens.artworkProfile(name);
+          const art = await ens.artworkProfile(name,!!(node.linkedIdentity || info.declaredCreator) && !state.website);
+          if (!state.website && art.website) state.website = projectArt.safe(art.website);
           for (const notice of art.notices || []) {
             state.notices.push(notice);
             warn('[Canopy identity]', name, notice);
@@ -71,7 +72,7 @@
       const {info,key} = descriptions.get(node);
       const saved = states.get(node.id);
       if (!saved || saved.key !== key || (saved.state.status === 'ready' && now() - saved.state.checkedAt >= 300000)) {
-        const state = { status: 'loading', name: info.name, avatar: '', banner: '', source: '', bannerSource: '', image: null, notices: [], checkedAt: 0,
+        const state = { status: 'loading', name: info.name, website:info.website || '', avatar: '', banner: '', source: '', bannerSource: '', image: null, notices: [], checkedAt: 0,
           badge: projectArt.badge(node) };
         states.set(node.id, { key, state });
         const locked = {};
@@ -110,6 +111,11 @@
         section.appendChild(img);
       };
       const portraits = container.querySelector('[data-creator-portraits]');
+      if (state.website && !node.creatorRecord?.website) {
+        const site = container.ownerDocument.createElement('a');
+        site.href = state.website; site.target = '_blank'; site.rel = 'noopener noreferrer'; site.className = 'toolbar-btn';
+        site.textContent = node.linkedIdentity ? 'Linked profile website ↗' : 'Website ↗'; section.appendChild(site);
+      }
       if (portraits) {
         section.className = 'creator-identity-art';
         if (state.banner) addImage(state.banner, 'creator-ens-banner', `${node.name} ENS banner`);
@@ -140,6 +146,7 @@
       caption.className = 'details-muted';
       caption.textContent = state.status === 'loading' ? 'Loading public identity artwork…'
         : [state.source || 'No available avatar; map shape retained.', ...state.notices,
+          node.linkedIdentity ? `Identity of linked profile: ${node.linkedIdentity.label}. Not proof of contract ownership.` :
           state.name ? 'Steward/creator-associated ENS name, not proof of ownership.' : ''].filter(Boolean).join(' ');
       section.appendChild(caption);
       container.prepend(section);

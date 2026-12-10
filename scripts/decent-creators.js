@@ -226,9 +226,10 @@
     return `<label>${esc(label)}<input data-field="${name}" type="${type}" value="${esc(value)}"${type === 'number' ? ' min="0" step="any"' : ''} /></label>`;
   }
   function imageField(name, label, value, uploadLabel, shape = 'square') {
+    const banner = shape === 'banner';
     return `<div class="creator-image-picker" data-image-picker data-shape="${shape}"><span class="creator-image-thumb" aria-hidden="true">`
       + `<img data-image-preview alt="" referrerpolicy="no-referrer" hidden><span>${shape === 'banner' ? '🏞️' : '🌱'}</span></span>`
-      + `<div class="creator-image-controls"><button type="button" class="creator-image-upload" data-image-upload>📷 ${esc(uploadLabel)}</button>`
+      + `<div class="creator-image-controls"><strong>${banner ? 'Project banner' : 'Project cover'}</strong><small>${banner ? 'Optional wide header. Not used on the token.' : 'Appears on your project and prefills the front of a new Supporter edition.'}</small><button type="button" class="creator-image-upload" data-image-upload>📷 ${esc(uploadLabel)}</button>`
       + '<input type="file" accept="image/png,image/jpeg,image/webp" data-image-file hidden>'
       + field(name, label, value, 'url') + '<small data-image-status role="status" aria-live="polite"></small></div></div>';
   }
@@ -313,11 +314,12 @@
         + '<p class="details-muted">Give this project a name and tell people what you are building.</p>'
         + field('name', 'Project name', value.name) + field('description', 'What you are building', value.description, 'textarea')
         + '</section><section class="creator-editor-group" aria-label="Website and identity artwork"><h4>🌐 Website & identity</h4>'
+        + field('ens', 'Project ENS (optional, e.g. yourproject.eth)', value.ens)
+        + '<small data-identity-status role="status"></small>'
         + field('website', 'Project website (HTTPS)', value.website, 'url')
-        + imageField('image', '…or paste an image link (HTTPS)', value.image, 'Upload project avatar')
+        + imageField('image', '…or paste an image link (HTTPS)', value.image, 'Upload project cover')
         + imageField('banner', '…or paste a banner link (HTTPS)', value.banner, 'Upload project banner', 'banner')
-        + field('ens', 'ENS name (optional, e.g. yourproject.eth)', value.ens)
-        + '<p class="details-muted">Leave an image blank to use this project’s available artwork or ENS record. Changes are public only after you sign and publish.</p></section>'
+        + '<p class="details-muted">ENS fills empty fields; no upload needed. Sign &amp; publish to save the cover, banner and website shown here.</p></section>'
         + '<section class="creator-github-section" aria-label="GitHub repositories"><h4>Connect your code</h4>'
         + '<p class="details-muted">Bring your public repositories into this project.</p>'
         + '<div class="participation-actions"><button type="button" class="toolbar-btn creator-github-connect" data-github-connect><img src="https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png" width="24" height="24" alt="" aria-hidden="true" referrerpolicy="no-referrer" /><span>Sign in with GitHub / choose repositories</span></button><button type="button" class="toolbar-btn" data-github-disconnect>Disconnect GitHub</button></div>'
@@ -363,6 +365,18 @@
       + (kind === 'projects' ? '</div></details>' : '');
     byId(`creator-${kind}`).appendChild(row);
     row.querySelectorAll('[data-image-picker]').forEach(imagePreview);
+    if (kind === 'projects') {
+      const get = name => row.querySelector(`[data-field="${name}"]`);
+      const input = get('ens');
+      window.DecentENS?.bindIdentity(input, {display:get('name'),description:get('description'),website:get('website'),avatar:get('image'),header:get('banner')},
+        row.querySelector('[data-identity-status]'), () => { signed = null; row.querySelectorAll('[data-image-picker]').forEach(imagePreview); updateProjectSummary(row); });
+      if (input.value && (!value.image || !value.banner || !value.website)) {
+        const disclosure = row.querySelector('.creator-project-editor');
+        disclosure?.addEventListener('toggle', () => {
+          if (disclosure.open && !row.disabled && input.value && !window.DecentENS?.pendingIdentity(input)) input.oninput?.();
+        });
+      }
+    }
     refreshRefs();
   }
   function updateProjectSummary(row) {
@@ -418,6 +432,7 @@
     };
     for (const [key, value] of banners) next = DecentCreatorRecords.setProjectBanner(next, key, value);
     for (const [key, value] of ledgers) next = DecentCreatorRecords.setProjectLedgers(next, key, value);
+    next = DecentCreatorRecords.setCreatorIdentity(next, editingRecord, byId('creator-ens-name').value, byId('creator-ens-banner').value);
     return DecentCreatorRecords.validate(next);
   }
   function fill(record) {
@@ -425,13 +440,28 @@
     byId('creator-bio').value = record?.bio || '';
     byId('creator-website').value = record?.website || '';
     byId('creator-avatar').value = record?.avatar || '';
+    const identity = DecentCreatorRecords.creatorIdentity(record);
+    byId('creator-ens-name').value = identity.ens;
+    byId('creator-ens-banner').value = identity.header;
+    function creatorPreview() {
+      const banner = byId('creator-ens-banner-preview'), source = byId('creator-ens-banner').value;
+      banner.hidden = !source;
+      if (source) banner.src = source; else banner.removeAttribute('src');
+      const picker = byId('creator-avatar').closest?.('[data-image-picker]');
+      if (picker) imagePreview(picker);
+      signed = null;
+    }
+    creatorPreview();
+    window.DecentENS?.bindIdentity(byId('creator-ens-name'),{display:byId('creator-name'),description:byId('creator-bio'),website:byId('creator-website'),
+      avatar:byId('creator-avatar'),header:byId('creator-ens-banner')},byId('creator-ens-status'),creatorPreview);
+    if (!editingProjectKey && identity.ens && (!record?.avatar || !identity.header || !record?.website)) byId('creator-ens-name').oninput?.();
     byId('creator-location').value = record?.location?.label || '';
     byId('creator-location-consent').checked = Boolean(record?.location);
     byId('creator-location-precision').value = record?.location?.precision || 'city';
     byId('creator-rabbit-hole').checked = record?.rabbitHole === true;
     ['projects', 'funds', 'funding', 'journey'].forEach(kind => {
       byId(`creator-${kind}`).replaceChildren();
-      (record?.[kind] || []).filter(row => kind !== 'journey' || row.type !== 'artizen-experience' && !DecentCreatorRecords.isBanner(row) && !DecentCreatorRecords.isLedger(row))
+      (record?.[kind] || []).filter(row => kind !== 'journey' || row.type !== 'artizen-experience' && !DecentCreatorRecords.isCreatorEns(row) && !DecentCreatorRecords.isBanner(row) && !DecentCreatorRecords.isLedger(row))
         .forEach(row => addRow(kind, kind === 'projects' ? { ...row, banner: DecentCreatorRecords.projectBanner(record, row.key), ledgers: DecentCreatorRecords.projectLedgers(record,row.key) } : row));
     });
     byId('creator-public-consent').checked = false;
@@ -507,8 +537,9 @@
         // Adding to a signed profile must never publish unrelated edits from a local draft.
         const base = published || saved;
         if (base?.projects.some(p => p.key === start.key)) throw new Error('This project key already exists. Reopen your creator panel.');
-        const project = { key: start.key, name: start.name, description: start.description, image: start.image, status: 'active' };
+        const project = { key: start.key, name: start.name, description: start.description, image: start.image, ens:start.ens, website:start.website, status: 'active' };
         editingRecord = { ...base, projects: [...(base?.projects || []), project] };
+        if (start.banner) editingRecord = DecentCreatorRecords.setProjectBanner({...editingRecord,updatedAt:new Date().toISOString()},start.key,start.banner);
         editingProjectKey = published ? start.key : null;
       }
       if (editingProjectKey && !editingRecord?.projects.some(p => p.key === editingProjectKey)) throw new Error('This project is no longer in your profile. Open your creator profile to check the latest projects.');
@@ -543,9 +574,15 @@
     const a = document.createElement('a'); a.href = url; a.download = 'decent-creator.json'; a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
+  async function finishIdentityReads() {
+    const request = generation;
+    await Promise.all([...byId('creator-form').querySelectorAll('#creator-ens-name:not(:disabled),[data-field="ens"]:not(:disabled)')].map(el => window.DecentENS?.pendingIdentity(el)));
+    if (generation !== request || wallet() !== editingWallet) throw new Error('The editing wallet changed. Reopen this profile.');
+  }
   async function sign() {
     if (uploads) throw new Error('Wait for your image upload to finish, then sign.');
     if (!byId('creator-public-consent').checked) throw new Error('Consent to public, permanently copyable IPFS publication before signing.');
+    await finishIdentityReads();
     const record = collect();
     if (record.revision === 1 && !record.bio.trim()) throw new Error('Add a short bio so visitors know who is making the project.');
     const message = DecentCreatorRecords.message(record);
@@ -646,6 +683,7 @@
     return `<header class="creator-passport">
       <div class="creator-portraits" data-creator-portraits></div>
       <div class="creator-tool-row" role="group" aria-label="Creator actions">
+        ${r.website ? `<a class="creator-tool" href="${e(r.website)}" target="_blank" rel="noopener noreferrer" aria-label="Open creator website" title="Open creator website">◎</a>` : ''}
         ${info('wallet', 'Wallet and signing record', icon('wallet'))}
         ${published ? `<span class="creator-tool-pair"><a class="creator-tool" href="https://gateway.pinata.cloud/ipfs/${e(node.creatorCid)}" target="_blank" rel="noopener noreferrer" aria-label="Open portable signed IPFS record" title="Open signed record">${icon('cabinet')}</a>${info('cabinet','About the signed record','i','corner right')}</span>` : ''}
         ${own ? `<button class="creator-tool" type="button" data-creator-open aria-label="Edit my creator profile" title="Edit my creator profile">${icon('edit')}</button>` : ''}
@@ -672,7 +710,7 @@
     const projects = projectKey ? r.projects.filter(p => p.key === projectKey) : fundingKey || fundKey ? [] : r.projects;
     const funds = fundKey ? (r.funds || []).filter(f => f.key === fundKey) : projectKey || fundingKey ? [] : (r.funds || []);
     const funding = fundKey ? [] : fundingKey ? r.funding.filter(f => f.key === fundingKey) : r.funding.filter(f => !projectKey || f.projectKey === projectKey);
-    const journey = fundKey ? [] : r.journey.filter(j => j.type !== 'artizen-experience' && !DecentCreatorRecords.isBanner(j) && !DecentCreatorRecords.isLedger(j) && (!projectKey || !j.projectKey || j.projectKey === projectKey)).slice().sort((a, b) => b.date.localeCompare(a.date));
+    const journey = fundKey ? [] : r.journey.filter(j => j.type !== 'artizen-experience' && !DecentCreatorRecords.isCreatorEns(j) && !DecentCreatorRecords.isBanner(j) && !DecentCreatorRecords.isLedger(j) && (!projectKey || !j.projectKey || j.projectKey === projectKey)).slice().sort((a, b) => b.date.localeCompare(a.date));
     const fundName = ref => lastGraph.projects.find(p => p.id === ref)?.name || 'a Decent fund no longer on the canopy';
     const treasury = f => {
       if (!f.treasury) return '<p class="details-muted">No treasury declared, so payments cannot be ledger-verified.</p>';
@@ -911,8 +949,9 @@
         }
       }
     }
-    byId('creator-preview').addEventListener('click', event => action(event.currentTarget, () => {
+    byId('creator-preview').addEventListener('click', event => action(event.currentTarget, async () => {
       if (!byId('creator-local-consent').checked) throw new Error('Consent to browser-local draft storage first.');
+      await finishIdentityReads();
       const record = collect(), saved = drafts();
       if (editingProjectKey && saved[record.wallet] && !saved[record.wallet].projects.some(p => p.key === editingProjectKey)) {
         throw new Error('Your full-profile draft removed this project. Restore it in My creator before previewing this project, or publish the project update without changing that draft.');

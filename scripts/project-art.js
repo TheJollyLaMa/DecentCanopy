@@ -43,6 +43,14 @@
       if (url) (bag[slot] ||= []).push({url, source});
     };
     const published = ens?.publishedProject?.(id);
+    if (node.contract && node.linkedIdentity) {
+      const link = node.linkedIdentity;
+      info.name = ens?.validName?.(link.ens) || '';
+      info.names = [info.name]; info.website = safe(link.website);
+      add(explicit,'avatar',link.avatar,'Linked profile avatar');
+      add(explicit,'banner',link.header,'Linked profile banner');
+      return info;
+    }
     if (node.kind !== 'repository') {
       const declared = p && ens?.nameFor?.(record.wallet,p,node), reviewed = ens?.validName?.(node.officeProject?.ens || node.agencyDetails?.ens || node.ens);
       info.name = declared || reviewed || '';
@@ -75,6 +83,13 @@
     }
     if (historic) add(fallbacks,'avatar',p.image,'Earlier published project artwork');
     if (!id && !p && node.kind !== 'repository') add(fallbacks,'avatar',node.image,node.imageSource || 'Published artwork');
+    const declaredCreator = node.kind === 'creator' && records.creatorIdentity(record);
+    if (declaredCreator?.ens) {
+      info.name = declaredCreator.ens; info.declaredCreator = true; info.website = safe(record.website);
+      add(explicit,'avatar',record.avatar,'Creator profile avatar');
+      add(explicit,'banner',declaredCreator.header,'Creator profile banner');
+      return info;
+    }
     const creator = node.kind === 'creator' && node.id === `decent-creator:${record?.wallet}` &&
       node.creatorCid && !node.creatorDraft && ens?.publication?.creators?.[record.wallet];
     if (creator) {

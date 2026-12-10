@@ -34,21 +34,21 @@
     <link rel="stylesheet" href="styles/participation.css" />
     <link rel="stylesheet" href="styles/onboarding.css" />
     <link rel="stylesheet" href="styles/creator-grove.css" />
-    <link rel="stylesheet" href="styles/creators.css?v=20261210-image-upload" />
-    <link rel="stylesheet" href="styles/project-panel.css?v=20261207-ens-publication" />
+    <link rel="stylesheet" href="styles/creators.css?v=20261210-art-panels" />
+    <link rel="stylesheet" href="styles/project-panel.css?v=20261210-art-panels" />
     <link rel="stylesheet" href="styles/first-project.css" />
   <link rel="stylesheet" href="styles/supporter-dnfts.css" />
     <link rel="stylesheet" href="styles/canopy-dcal.css" />
     <link rel="stylesheet" href="styles/canopy-pinners.css" />
     <link rel="stylesheet" href="styles/canopy-campaigns.css?v=20261206-split-referrals" />
     <link rel="stylesheet" href="styles/canopy-inviter.css" />
-    <link rel="stylesheet" href="styles/creator-start.css?v=20261205-project-start" />
+    <link rel="stylesheet" href="styles/creator-start.css?v=20261210-ens-identity" />
     <script type="importmap">
       {"imports":{
         "./scripts/first-project-campaigns.mjs":"./scripts/first-project-campaigns.mjs?v=20261206-wallet-reannounce",
         "./scripts/canopy-campaigns.mjs":"./scripts/canopy-campaigns.mjs?v=20261210-referral-pilot",
-        "./scripts/creator-project-art.mjs":"./scripts/creator-project-art.mjs?v=20261210-referral-pilot",
-        "./scripts/supporter-mint-session.mjs":"./scripts/supporter-mint-session.mjs?v=20261210-referral-pilot",
+        "./scripts/creator-project-art.mjs":"./scripts/creator-project-art.mjs?v=20261210-art-panels",
+        "./scripts/supporter-mint-session.mjs":"./scripts/supporter-mint-session.mjs?v=20261210-art-panels",
         "./scripts/canopy-referral-manager.mjs":"./scripts/canopy-referral-manager.mjs?v=20261206-wallet-reannounce"
       }}
     </script>
@@ -316,11 +316,16 @@
       <form id="creator-form" class="reward-form" hidden>
         <fieldset class="creator-profile-section" data-creator-profile-only>
         <legend>Creator profile</legend>
+        <label>Creator ENS (optional)<input id="creator-ens-name" placeholder="yourname.eth" maxlength="255" autocomplete="off" /></label>
+        <small id="creator-ens-status" role="status"></small>
+        <input id="creator-ens-banner" type="hidden" />
+        <img id="creator-ens-banner-preview" alt="Creator ENS banner" referrerpolicy="no-referrer" hidden />
         <label>Display name <input id="creator-name" required maxlength="100" /></label>
         <label>About you <textarea id="creator-bio" rows="3" maxlength="1200"></textarea></label>
-        <label data-start-extra>Website (HTTPS) <input id="creator-website" type="url" /></label>
+        <label>Website (HTTPS, optional) <input id="creator-website" type="url" /></label>
         <div class="creator-image-picker" data-image-picker data-shape="avatar"><span class="creator-image-thumb" aria-hidden="true"><img data-image-preview alt="" referrerpolicy="no-referrer" hidden /><span>👤</span></span>
-          <div class="creator-image-controls"><button type="button" class="creator-image-upload" data-image-upload>📷 Upload avatar</button>
+          <div class="creator-image-controls"><strong>Creator portrait</strong><small>Appears on your creator profile, not your Supporter token.</small>
+            <button type="button" class="creator-image-upload" data-image-upload>📷 Upload portrait</button>
             <input type="file" accept="image/png,image/jpeg,image/webp" data-image-file hidden />
             <label>…or paste an image link (HTTPS) <input id="creator-avatar" type="url" placeholder="https://…" /></label>
             <small data-image-status role="status" aria-live="polite"></small></div></div>
@@ -1139,11 +1144,11 @@
     <script src="scripts/agency-map.js?v=20261207-ens-publication"></script>
     <script src="scripts/participation-model.js"></script>
     <script src="scripts/participation.js"></script>
-    <script src="scripts/data-layer.js?v=20261207-ens-publication"></script>
+    <script src="scripts/data-layer.js?v=20261210-ens-identity"></script>
     <script src="scripts/canopy-globe.js"></script>
-    <script src="scripts/creator-records.js"></script>
+    <script src="scripts/creator-records.js?v=20261210-ens-identity"></script>
     <script src="scripts/base-inventory.js"></script>
-    <script src="scripts/ledger-weave.js"></script>
+    <script src="scripts/ledger-weave.js?v=20261210-ens-identity"></script>
     <script src="scripts/ledger-thread-ui.js"></script>
     <script src="scripts/github-repositories.js"></script>
     <script src="scripts/github-connection.js"></script>
@@ -1159,18 +1164,18 @@
     <script src="scripts/repository-activity-ui.js"></script>
     <script src="scripts/supporter-dnfts.js"></script>
     <script src="scripts/artizen-financials.js"></script>
-    <script src="scripts/project-ens.js?v=20261207-ens-publication"></script>
-    <script src="scripts/project-art.js?v=20261207-ens-publication"></script>
-    <script src="scripts/graph-identity.js?v=20261207-ens-publication"></script>
+    <script src="scripts/project-ens.js?v=20261210-ens-identity"></script>
+    <script src="scripts/project-art.js?v=20261210-ens-identity"></script>
+    <script src="scripts/graph-identity.js?v=20261210-ens-identity"></script>
     <script src="scripts/connection-layout.js"></script>
     <script src="scripts/ledger-proof.js"></script>
-    <script src="scripts/project-panel.js?v=20261207-ens-publication"></script>
-    <script type="module" src="scripts/supporter-mint-cards.mjs?v=20261210-referral-pilot"></script>
-    <script src="scripts/decent-creators.js?v=20261210-image-upload"></script>
-    <script type="module" src="scripts/creator-project-start.mjs?v=20261210-image-upload"></script>
+    <script src="scripts/project-panel.js?v=20261210-ens-identity"></script>
+    <script type="module" src="scripts/supporter-mint-cards.mjs?v=20261210-art-panels"></script>
+    <script src="scripts/decent-creators.js?v=20261210-ens-identity"></script>
+    <script type="module" src="scripts/creator-project-start.mjs?v=20261210-ens-identity"></script>
     <script src="scripts/onboarding.js"></script>
     <script src="scripts/share-view.js"></script>
-    <script src="scripts/spiral.js"></script>
+    <script src="scripts/spiral.js?v=20261210-ens-identity"></script>
     <script src="scripts/community-rewards-ui.js"></script>
     <script type="module" src="scripts/canopy-ipfs-ui.mjs"></script>
     <script type="module" src="scripts/creator-grove.mjs"></script>

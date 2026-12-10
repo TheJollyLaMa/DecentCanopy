@@ -2,6 +2,21 @@
 
 The project avatar, wide banner, creator's portrait and collectible are different images. An Office entry can have editorial artwork, but it is not a creator publication, mint authorization or evidence of ownership.
 
+**Start from ENS:** enter the project's `.eth` name in **Project ENS**, or the
+artist's name in **Creator ENS**. Canopy reads each name separately without
+connecting to a wallet or uploading files. Available avatar, header, website,
+display name and description fill empty fields. A manual entry takes priority.
+If there is no public HTTPS website record but a supported IPFS contenthash is
+present, the website opens through the name's `.limo` gateway. Missing records
+can be supplied manually. Review the result and sign the normal publication.
+
+The signed revision saves the reviewed links, not copies of external images.
+Its project cover can prefill the first Supporter edition. A linked Base contract
+with one associated project can show that project's declared ENS identity (or
+its creator's declared identity if the project has none). A shared contract
+keeps its neutral mark. These are project associations, not proof of contract
+ownership, and no wallet, receiving address or ENS record is changed.
+
 **Panel contract:** provide `<img data-project-avatar hidden>`, `<img data-project-banner hidden>` and, for a project with a creator record, `<img data-project-creator-avatar hidden>` in their visual containers, **without initial `src`**. A list thumbnail is `img[data-project-avatar][data-art-for="<exact project node id>"]`. `CanopyProjectArt.mount(container, node)` supplies `src`, `hidden`, `data-art-source` and the avatar's wayfinding initials; `spiral.js` already calls it after inserting the panel. `CanopyProjectArt.get(node)` is the same cached state the canvas draws. Do not substitute a project image for a creator portrait or vice versa. `scripts/project-art.js` is registered as a classic script between `project-ens.js` and `graph-identity.js`. The signer-only button uses `data-creator-project-edit="<project key>"`, `data-creator-wallet="<signing wallet>"`, and optionally `data-edit-project-art` to focus the avatar field. There is no editor key for an unsigned Office entry.
 
 **Publication:** the avatar uses the original `projects[].image`. The optional banner uses one existing, signed, project-scoped `progress` link (`key: banner-v1-<UUID>`, `note: Updated the project banner.`, HTTPS image in `evidence`). This is intentionally not a new JSON property. The relay, publisher, Market Studio and Busking campaign verifier reserialize records and compare exact bytes. Adding an optional field would break those pinned readers on new signatures. They can instead verify and display this ordinary update unchanged. `DecentCreatorRecords.projectBanner` reads it; changing it replaces that one entry, clearing it removes it. Other projects, updates, older signatures and drafts aren't migrated. No second signature or local-only art preference is needed. Existing publication limits, including the 40 journey entries and 16 KB signed profile limit, still apply.

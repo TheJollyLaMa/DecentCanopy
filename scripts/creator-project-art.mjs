@@ -39,6 +39,10 @@ export async function pinPreparedImage(blob, { fetchImpl = fetch } = {}) {
   return pinPublicBlob(blob,'project-art','artwork',fetchImpl);
 }
 export async function pinPublicBlob(blob, filename, label, fetchImpl = fetch) {
+  const cid = await pinLocalFile(blob, filename, label, fetchImpl);
+  return verifyPublicPin(blob, cid, label, fetchImpl);
+}
+export async function pinLocalFile(blob, filename, label, fetchImpl = fetch) {
   const api = `${localIpfsBase('http://127.0.0.1:5001')}/api/v0`, body = new FormData();
   body.append('file', blob, filename);
   const request = (url, options) => fetchImpl(url, { credentials: 'omit', redirect: 'error',
@@ -56,7 +60,7 @@ export async function pinPublicBlob(blob, filename, label, fetchImpl = fetch) {
       : 'Keep this card open. Check that IPFS Desktop is running and allows this Canopy origin, then retry. No wallet transaction was requested.';
     throw new Error(`Could not confirm the ${label} pin on your IPFS Desktop node: ${error.message} ${hint}`);
   }
-  return verifyPublicPin(blob, cid, label, fetchImpl);
+  return cid;
 }
 
 export async function verifyPublicPin(blob, cid, label, fetchImpl = fetch) {
@@ -77,8 +81,8 @@ export async function verifyPublicPin(blob, cid, label, fetchImpl = fetch) {
     }
     if (offset !== expected.length) throw new Error();
   } catch {
-    const hint = label === 'artwork' ? 'No URL was filled in.' : 'No mint was prepared.';
-    throw new Error(`The public gateway hasn’t returned the matching ${label} at ${cid}. ${hint} Check the file CID, keep it pinned and retry.`);
+    const hint = label === 'artwork' ? 'No URL was filled in.' : label === 'saved edition' ? 'Your saved progress was kept. Open IPFS Desktop or wait a minute and retry, or choose Change this unminted draft.' : 'No mint was prepared. Keep this card open and retry Save & continue.';
+    throw new Error(`The public gateway hasn’t returned the matching ${label} at ${cid}. ${hint}`);
   }
   return url;
 }

@@ -2,6 +2,7 @@
 // Pinning flow adapted from TheJollyLaMa/DecentBusking js/pinner-rewards-ui.mjs and js/pinner-network-view.mjs
 // at commit b8d7304 (Apache-2.0; see scripts/vendor/busking/NOTICE).
 import { sameWallet } from './canopy-wallet.mjs';
+import { pinnedKey, rememberCanopyNode } from './canopy-local-node.mjs';
 import { buildPinnerCommandMessage, inspectLocalPinnerSetup, pinCommunityManifest,
   PINNER_POLICY, pinPinnerOwnership, readLocalPinnerIdentity } from './vendor/busking/pinner-client.mjs';
 import { infoTip } from './vendor/busking/pinner-tip.mjs';
@@ -220,7 +221,6 @@ export function mountCanopyPinners({ dialog, doc = document, fetchImpl = fetch }
   const creatorFor = wallet => creators?.creators?.find(c => c.record?.wallet?.toLowerCase() === wallet)?.record || null;
   const picture = value => { try { return value ? win.DecentCreatorImages?.imageUrl(value) || '' : ''; } catch { return ''; } };
   const ipfsApiUrl = () => LOCAL_IPFS_API;
-  const pinnedKey = wallet => `decentcanopy:canopy-pinned:${wallet || 'guest'}`;
   const pinnedRecord = wallet => { try { return JSON.parse(win.localStorage.getItem(pinnedKey(wallet)) || 'null'); } catch { return null; } };
   const json = async (url, init) => {
     const response = await fetchImpl(url, init);
@@ -670,6 +670,7 @@ export function mountCanopyPinners({ dialog, doc = document, fetchImpl = fetch }
       await signed('enroll', { wallet: w.address, ...identity });
       status('Pinning your ownership marker in IPFS Desktop…');
       await pinPinnerOwnership({ ownership: state.ownership, ipfsApiUrl: ipfsApiUrl(), fetchImpl });
+      rememberCanopyNode(win.localStorage);
       diagnostics = undefined;
       return 'Node joined ✓ Next: 📌 Pin the Canopy, then wait for steward approval. Keep IPFS Desktop running.';
     }, actions, mine ? '' : 'is-primary');
@@ -739,6 +740,7 @@ export function mountCanopyPinners({ dialog, doc = document, fetchImpl = fetch }
       } });
     } finally { pinRun = null; }
     const ok = result.successes.length, failures = result.failures;
+    if (ok) rememberCanopyNode(win.localStorage);
     try { win.localStorage.setItem(pinnedKey(connected()), JSON.stringify({ ok, failed: failures.length, generatedAt: manifest.generatedAt, at: new Date().toISOString() })); }
     catch {}
     return failures.length ? `Pinned ${ok}/${manifest.entryCount} · 🕳️ ${failures.length} not found on IPFS or gateways yet (first: ${failures[0].error}). Run again later.`

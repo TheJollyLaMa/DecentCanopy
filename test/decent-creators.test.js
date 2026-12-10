@@ -234,6 +234,60 @@ test('backups include signed profiles and freeze policy', () => {
   assert.ok(!fs.readFileSync('index.html', 'utf8').includes('claim 100 ART'));
   assert.ok(!fs.readFileSync('index.html', 'utf8').includes('scripts/artizen-account.js'));
 });
+test('community edition HTTP route pins only exact authorized project bytes and reuses a completed or concurrent save', async t => {
+  const { id } = require('../relay/node_modules/ethers');
+  const { editionBytes, editionSaveMessage } = await import('../scripts/supporter-edition.mjs');
+  const r = record(), origin = 'https://canopy.example', sha = 'a'.repeat(40);
+  const entry = {record:r,...await signed(r),cid:CID,publishedAt:NOW.toISOString()};
+  const index = {version:1,updatedAt:NOW.toISOString(),creators:[entry]};
+  const key = r.projects[0].key, art = {name:'Forest',description:'Support the grove 🌱',image:`ipfs://${CID2}`};
+  const bytes = editionBytes(art,{owner:r.wallet,id:Records.projectId(r.wallet,key),profileCid:CID,revision:sha,amount:'10',royaltyBps:327});
+  const envelope = async (metadata=bytes, signer=owner, issuedAt=+NOW) => ({
+    owner:r.wallet,key,metadata,issuedAt,signature:await signer.signMessage(editionSaveMessage({owner:r.wallet,key,origin,issuedAt,digest:id(metadata)})),
+  });
+  let pins = 0, reads = 0, stale = false, providerDown = false;
+  const relay = createRelay({token:'test-github',editionPinToken:'test-pinning',allowedOrigins:[origin],repository:'o/r',
+    verifyMessage,now:()=>+NOW,fetchImpl:async(url, init)=>{
+      if(url.startsWith('https://api.github.com/')){
+        assert.ok([sha,'main'].includes(new URL(url).searchParams.get('ref')));
+        reads++;
+        return Response.json(stale && url.endsWith('ref=main') ? {...index,creators:[]} : index);
+      }
+      assert.equal(url,'https://api.pinata.cloud/pinning/pinFileToIPFS');
+      assert.equal(init.headers.Authorization,'Bearer test-pinning');assert.equal(init.redirect,'error');
+      const file = init.body.get('file');
+      assert.equal(file.name,'supporter.json');assert.equal(await file.text(),bytes);
+      assert.deepEqual(JSON.parse(init.body.get('pinataOptions')),{cidVersion:1});pins++;
+      return Response.json({IpfsHash:CID2},{status:providerDown?503:200});
+    }});
+  const server = require('node:http').createServer(relay.handle);
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  t.after(()=>new Promise(resolve=>server.close(resolve)));
+  const post = (body, site=origin, ip='203.0.113.1') => fetch(`http://127.0.0.1:${server.address().port}/supporter-editions`,{
+    method:'POST',headers:{Origin:site,'Content-Type':'application/json','X-Forwarded-For':ip},body:JSON.stringify(body),
+  });
+  const body = await envelope();
+  assert.equal((await post(body,'https://elsewhere.example')).status,403);
+  assert.equal((await post(await envelope(bytes,stranger))).status,403);
+  assert.equal((await post(await envelope(bytes,owner,+NOW-600001))).status,400);
+  assert.equal((await post({...body,metadata:bytes+' '})).status,403);
+  assert.equal(reads,0);
+  assert.equal((await post(await envelope(bytes.replace('"name":','"extra":1,"name":')))).status,400);
+  stale = true;assert.equal((await post(body)).status,409);assert.equal(pins,0);
+  stale = false;providerDown = true;assert.equal((await post(body)).status,502);
+  providerDown = false;
+  for (let i = 0; i < 121; i++) {
+    const throwaway = Wallet.createRandom(), from = throwaway.address.toLowerCase(), issuedAt = +NOW;
+    const signature = await throwaway.signMessage(editionSaveMessage({owner:from,key,origin,issuedAt,digest:id(bytes)}));
+    assert.equal((await post({owner:from,key,metadata:bytes,issuedAt,signature},origin,`198.51.100.${i}`)).status,409);
+  }
+  const results = await Promise.all([post(body),post(body)]);
+  for(const res of results){assert.equal(res.status,200);assert.deepEqual(await res.json(),{cid:CID2});}
+  assert.equal((await post(body)).status,200);assert.equal(pins,2,'one failed attempt and one successful pin');
+  assert.equal((await post(await envelope(bytes.replace('Forest','Spruce')+' '))).status,400);
+  assert.equal((await post(await envelope(bytes.replace('Forest','Birch')+' '))).status,400);
+  assert.equal((await post(await envelope(bytes.replace('Forest','Pine')+' '))).status,429);
+});
 test('workflow entrypoint persists an explicit missing-pinning-secret error without changing profiles', async () => {
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'decent-creator-main-'));
   try {

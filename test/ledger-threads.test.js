@@ -69,6 +69,15 @@ test('one payee without a repo: purpose-specific payouts, fee claims and router 
   const shrunk={...watch,wallets:new Set([...watch.wallets].filter(w=>w!==wallet))};
   assert.equal((await collect({provider:rpc,watch:shrunk,previous:second,now:()=>now})).events.length,0);
 });
+test('only an unambiguous linked contract gets a project or creator ENS identity',async()=>{
+  const {record,entry}=await account(), old={...record.projects[0],ens:'project.eth'};
+  const r=R.setCreatorIdentity({...record,projects:[old,{...old,key:'second',ens:''}]},record,'artist.eth','');
+  const attach=(r,key)=>R.setProjectLedgers(r,key,R.parseLedgerLines(unrelated));
+  const project=r=>W.project(R.apply({projects:[],associations:[]},[{...entry,record:r}])).projects.find(n=>n.id===W.cid(unrelated));
+  assert.equal(project(attach(r,'music')).linkedIdentity.ens,'project.eth');
+  assert.equal(project(attach(r,'second')).linkedIdentity.ens,'artist.eth');
+  assert.equal(project(attach(attach(r,'music'),'second')).linkedIdentity,undefined);
+});
 
 test('log scans use bounded larger chunks and subdivide provider range-limit errors',async () => {
   const {wallet,watch}=await account(), {rpc,now,pay}=fixture();

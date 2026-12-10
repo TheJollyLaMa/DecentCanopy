@@ -109,6 +109,37 @@ test('weekly reminders trigger at the exact seven-day threshold', () => {
   assert.equal(ENS.due(100, 100 + week), true);
   assert.equal(ENS.due(NaN), true);
 });
+test('ENS onboarding uses independent records, the public website or a published IPFS site, never a guessed website', async () => {
+  const load=(text,hash)=>ENS.readArtwork('band.eth',{getResolver:async()=>({getText:async k=>{
+    if(k==='header') throw Error('Unavailable');
+    return text[k] || null;
+  },getContentHash:async()=>hash})},true);
+  const result=await load({avatar:`ipfs://${cid}/cover.png`,description:'An album',url:'https://band.example'},null);
+  assert.equal(result.avatar,`https://ipfs.io/ipfs/${cid}/cover.png`);assert.equal(result.website,'https://band.example/');
+  assert.equal(result.display,'band');assert.equal(result.description,'An album');assert.equal(result.header,'');
+  assert.match(result.notices.join(' '),/header unavailable/);
+  assert.equal((await load({},`ipfs://${cid}`)).website,'https://band.eth.limo/');
+  assert.equal((await load({},null)).website,'');
+  assert.match((await load({url:'https://user@unsafe.example'},null)).notices.join(' '),/website unavailable/);
+});
+test('late ENS reads cannot overwrite another name, a cleared name, or a manual override',async()=>{
+  const original=ENS.artworkProfile, waits=[];
+  ENS.artworkProfile=()=>new Promise(resolve=>waits.push(resolve));
+  try{
+    const input={value:'',isConnected:true,closest:()=>({open:true}),setCustomValidity(){}};
+    const fields={avatar:{value:''},website:{value:''}}, status={};
+    ENS.bindIdentity(input,fields,status);
+    input.value='first.eth';input.oninput();const first=ENS.pendingIdentity(input);
+    input.value='second.eth';input.oninput();
+    fields.website.value='https://manual.test';
+    waits[1]({avatar:'https://second.test/img',website:'https://second.test'});await ENS.pendingIdentity(input);
+    waits[0]({avatar:'https://first.test/img'});await first;
+    assert.equal(fields.avatar.value,'https://second.test/img');assert.equal(fields.website.value,'https://manual.test');
+    input.value='third.eth';input.oninput();const third=ENS.pendingIdentity(input);
+    input.value='';input.oninput();waits[2]({avatar:'https://third.test/img'});await third;
+    assert.equal(fields.avatar.value,'');assert.equal(fields.website.value,'https://manual.test');
+  }finally{ENS.artworkProfile=original;}
+});
 test('latest site CID lookup bypasses stale CDN copies and rejects missing or invalid manifests', async () => {
   const uri = await ENS.latestCanopy(async (url, options) => {
     assert.equal(new URL(url).searchParams.get('t'), '1234');

@@ -837,6 +837,10 @@ The browser never holds a GitHub token or the community Pinata token. Creator pu
 3. Keep `ALLOWED_ORIGINS=https://thejollylama.github.io` (comma-separated; add `http://localhost:3000` for local testing).
 4. If the service URL differs from `https://decentcanopy-relay.onrender.com`, update `relay.url` in [`community-rewards.json`](community-rewards.json).
 
+**Roll out Supporter edition saving relay-first.** Set `CANOPY_EDITION_PIN_JWT` privately on the Render service to a dedicated Pinata key whose only permission is the legacy `pinFileToIPFS` endpoint (it cannot list, unpin or delete; not the GitHub Actions token). Deploy the updated relay **before** releasing the mint cards on Pages/IPFS. From an allowed origin, an empty JSON `POST /supporter-editions` must return `400` (not `404` for the old relay or `503` for missing configuration). That only checks readiness: rehearse **Save & continue** with an authorized steward test project, verify the saved public bytes and stop **before** confirming a mint.
+
+The route accepts only a current published creator’s time-limited signature for this origin, project and exact edition bytes. It checks the signed project in both the reviewed revision and the current index, and reconstructs the allowed metadata before uploading. Edition files are capped at 16 KiB, with limits of 20 requests/IP, 6 distinct save attempts/wallet and 120 verified-creator saves overall per hour per running relay instance (unpublished signers never count toward the overall limit). The relay never accepts a creator’s provider credentials. Keep a provider-side quota in place as well; in-memory limits reset on restart. The browser independently checks the returned file before preparing the Base mint. The existing creator-publish workflow and the image-only upload service are unchanged.
+
 Run the relay locally with `npm ci --prefix relay`, then set secrets in your environment and run `node relay/server.js` (port 8787). Render's free tier sleeps when idle; submissions wait up to 75 seconds. Public publication confirmation polls for up to five minutes and reports unconfirmed status rather than claiming success.
 
 ### Base receipt reader for Whole Canopy
@@ -1055,10 +1059,10 @@ The Secret Pyramid identifies A Decent Agency, not its member projects.
 
 In the project panel, the creator can edit the project portrait and banner, or
 choose **Mint a new Supporter series**. First and later series use the same
-Canopy cards: design the collectible, divide it between wallet/listing/airdrop,
-then review and pin the metadata. Mint, Market approval, listing and any gifts
+Canopy cards: design the collectible, choose how many to keep or list, then
+review and save the edition. Mint, Market approval and listing
 are separate Base wallet confirmations. A verified mint unlocks the canopy
-entrance without waiting for distribution. **About → Map key & display settings**
+entrance without waiting for a listing. **About → Map key & display settings**
 contains the heat/motion settings; there is no second activity drawer.
 See [Creators and the frozen archive](wiki/Creators-and-Archive.md) for the profile
 art, account controls and project workflow.

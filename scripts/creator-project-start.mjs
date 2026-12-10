@@ -1,4 +1,5 @@
 import { canopySupporters } from './canopy-emblems.mjs';
+import { rememberCanopyNode } from './canopy-local-node.mjs';
 import { prepareImage, publicImage, pinPreparedImage } from './creator-project-art.mjs';
 import { UPLOAD_STAGES, uploadPublicImage, walletSigner } from './creator-image-upload.mjs';
 
@@ -13,12 +14,14 @@ export function open({ wallet = '', name = '', description = '', adding = false 
       <span class="inviter-ufo" aria-hidden="true">🛸</span>
       <button type="button" class="start-close" data-dismiss aria-label="Close project draft">×</button>
       <h2>What are you working on?</h2>
-      <label>Project name<input name="project" maxlength="100" required autocomplete="off" placeholder="Name your project"></label>
+      <label>Project ENS (optional)<input data-project-ens-name maxlength="255" autocomplete="off" placeholder="yourproject.eth"></label>
+      <small data-identity-status role="status"></small>
+      <label>Project name<input name="project" maxlength="100" autocomplete="off" placeholder="Name your project"></label>
       <button class="inviter-confirm" type="submit">🌱 Start my project</button><small>Your project isn’t public yet.</small>
     </form>
     <form data-step="story" class="inviter-card start-story" hidden>
       <header class="start-canopy">
-        <button type="button" data-name class="start-close" aria-label="Back to project name">←</button>
+        <button type="button" data-name class="start-close" aria-label="Edit project name or ENS">←</button>
         <button type="button" class="inviter-info" aria-label="About the canopy" aria-expanded="false" aria-controls="start-about">ⓘ</button>
         <div class="start-emblems" role="group" aria-label="Explore project Supporters on Base"></div>
         <button type="button" class="start-pyramid" aria-label="Watch the Secret Pyramid film"><img src="assets/creator-canopy/secret-pyramid.webp" alt=""></button>
@@ -26,8 +29,10 @@ export function open({ wallet = '', name = '', description = '', adding = false 
       <div class="start-body">
         <div id="start-about" class="inviter-info-text" hidden>Tap a project emblem to inspect its Supporter edition. Buying is optional and won’t mint your own series. The pyramid plays its film.</div>
         <input data-file type="file" accept="image/png,image/jpeg,image/webp" hidden>
+        <input data-ens-avatar type="hidden"><input data-ens-banner type="hidden"><input data-ens-website type="hidden">
         <button type="button" class="start-image" data-choose><img data-thumb alt="" hidden><span>Add project image</span></button>
         <small data-art-status role="status"></small>
+        <button type="button" class="toolbar-btn" data-edit-ens>Project name &amp; ENS</button>
         <details class="start-host"><summary>Public artwork &amp; IPFS</summary>
           <label>Artwork URL (HTTPS, optional)<input data-url type="url" placeholder="https://…" maxlength="2048"></label>
           <div data-prepared hidden><p>Your prepared image stays in this tab until you continue. Continuing uploads it to public IPFS (copies may persist). Prefer your own node? Pin it with IPFS Desktop instead.</p>
@@ -43,6 +48,8 @@ export function open({ wallet = '', name = '', description = '', adding = false 
     <section data-step="preview" class="inviter-card start-preview" hidden>
       <small>DecentCanopy · project preview</small>
       <article><div class="start-frame"><img alt="" hidden><span aria-hidden="true"></span></div><h2 data-title tabindex="-1"></h2><p data-description></p></article>
+      <img class="start-ens-banner" data-proof-banner alt="Project ENS banner" referrerpolicy="no-referrer" hidden>
+      <a class="toolbar-btn" data-proof-website target="_blank" rel="noopener noreferrer" hidden>Open project website ↗</a>
       <p>Still a draft. Sign to publish your creator panel and project. Minting an approved Supporter series is a separate step.</p>
       <div data-art-gate hidden><p>📤 Your image uploads to public IPFS when you continue: one free wallet signature, no gas.</p>
         <label><input type="checkbox" data-omit> Publish without this image instead</label></div>
@@ -53,6 +60,7 @@ export function open({ wallet = '', name = '', description = '', adding = false 
   const $ = s => dialog.querySelector(s);
   const nameInput = $('[name="project"]'), story = $('[data-step="story"]'), desc = $('[name="description"]');
   const host = $('.start-host'), artStatus = $('[data-art-status]'), url = $('[data-url]'), thumb = $('[data-thumb]');
+  const ensInput = $('[data-project-ens-name]'), avatar = $('[data-ens-avatar]'), banner = $('[data-ens-banner]'), website = $('[data-ens-website]');
   let fileUrl = '', blob = null, busy = false, step = '';
   const key = crypto.randomUUID();
   dialog.dataset.projectKey = key;
@@ -74,20 +82,27 @@ export function open({ wallet = '', name = '', description = '', adding = false 
     fileUrl = ''; blob = null;
   }
   function artControls() {
-    $('[data-prepared]').hidden = thumb.hidden = !blob;
-    $('[data-choose] span').textContent = blob ? 'Change project image' : 'Add project image';
+    $('[data-prepared]').hidden = !blob; thumb.hidden = !(blob || avatar.value);
+    $('[data-choose] span').textContent = blob || avatar.value ? 'Change project image' : 'Add project image';
     if (fileUrl) { thumb.src = fileUrl; $('[data-download]').href = fileUrl; }
-    else { thumb.removeAttribute('src'); $('[data-download]').removeAttribute('href'); }
+    else { if (avatar.value) { thumb.referrerPolicy = 'no-referrer'; thumb.src = avatar.value; } else thumb.removeAttribute('src'); $('[data-download]').removeAttribute('href'); }
     $('[data-omit]').checked = false;
   }
-  $('[data-step="name"]').onsubmit = e => {
+  window.DecentENS.bindIdentity(ensInput,{display:nameInput,description:desc,avatar,header:banner,website},$('[data-identity-status]'),()=>{
+    nameInput.setCustomValidity(''); artControls();
+  });
+  $('[data-step="name"]').onsubmit = async e => {
     e.preventDefault();
+    const pending = window.DecentENS.pendingIdentity(ensInput);
+    await pending;
+    if (pending !== window.DecentENS.pendingIdentity(ensInput) || !dialog.open || step !== 'name' || !ensInput.reportValidity()) return;
     if (!nameInput.value.trim()) { nameInput.setCustomValidity('Enter a project name.'); nameInput.reportValidity(); return; }
     show('story');
   };
   nameInput.oninput = () => nameInput.setCustomValidity('');
   url.oninvalid = () => { host.open = true; };
   $('[data-name]').onclick = () => show('name');
+  $('[data-edit-ens]').onclick = () => { show('name'); ensInput.focus(); };
   const dismiss = () => {
     if (!busy && (!(blob || nameInput.value || desc.value) || window.confirm('Discard this unsigned project draft?'))) dialog.close();
   };
@@ -142,6 +157,7 @@ export function open({ wallet = '', name = '', description = '', adding = false 
     lock(true); artStatus.textContent = 'Pinning with your local node and checking the public gateway…';
     try {
       url.value = await pinPreparedImage(blob);
+      rememberCanopyNode(localStorage);
       artStatus.textContent = 'Pin and public bytes checked. This URL will be included when you sign.';
     } catch (e) { artStatus.textContent = e.message; }
     finally { lock(false); }
@@ -152,7 +168,10 @@ export function open({ wallet = '', name = '', description = '', adding = false 
     try { https = publicImage(url.value); }
     catch (error) { host.open = true; artStatus.textContent = error.message; url.focus(); return; }
     const img = $('.start-frame img'), initial = $('.start-frame span');
-    const src = https || fileUrl;
+    const src = https || fileUrl || avatar.value;
+    const header = $('[data-proof-banner]'), site = $('[data-proof-website]');
+    header.hidden = !banner.value; if (banner.value) header.src = banner.value; else header.removeAttribute('src');
+    site.hidden = !website.value; if (website.value) site.href = website.value; else site.removeAttribute('href');
     img.hidden = !src; initial.hidden = !!src;
     initial.textContent = nameInput.value.trim().slice(0,1).toUpperCase();
     if (src) {
@@ -190,7 +209,7 @@ export function open({ wallet = '', name = '', description = '', adding = false 
       if (window.decentCanopyWallet?.address?.toLowerCase() !== current) { note.textContent = 'Wallet changed during the upload. Switch back, then continue.'; return; }
     }
     const start = { key, wallet: wallet || current, name: nameInput.value.trim(),
-      description: desc.value.trim(), image: publicImage(url.value) };
+      description: desc.value.trim(), image: publicImage(url.value || avatar.value), website:website.value, banner:banner.value, ens:ensInput.value.trim().toLowerCase() };
     if (!window.DecentCreators?.openEditor) { note.textContent = 'The signed creator editor is unavailable. Your draft is still here.'; return; }
     // Keep the project card underneath the native editor. Closing the editor can return to this draft.
     const editor = document.getElementById('creator-dialog');

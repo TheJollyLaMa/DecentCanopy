@@ -77,7 +77,7 @@ async function main() {
     await card.locator('[data-thumb]:visible').waitFor();
     await card.getByRole('button',{name:'Preview my project'}).click();
     await card.locator('[data-continue]').click();
-    assert.match(await card.locator('[data-review-status]').innerText(),/selected image/);
+    await card.locator('[data-review-status]').filter({hasText:'Your draft is unchanged'}).waitFor();
     assert.equal(await page.locator('#creator-dialog[open]').count(),0);
     await card.locator('[data-omit]').check(); await card.locator('[data-continue]').click();
     await page.locator('#creator-name').fill('Porch Collective');

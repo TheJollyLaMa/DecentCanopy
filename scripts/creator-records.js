@@ -81,6 +81,25 @@
   function copyProjectArtwork(base, source, key) {
     return putBanner(base, key, bannerEntry(source, key));
   }
+  // Keep the v2 signature grammar shared with the publisher, Market and Busking.
+  const creatorEnsNote = /^Creator ENS: ((?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+eth)$/;
+  const isCreatorEns = j => /^identity-v1-[0-9a-f-]{36}$/.test(j?.key) && !j.projectKey && j.type === 'progress' && creatorEnsNote.test(j.note);
+  function creatorIdentity(record) {
+    const rows = record?.journey?.filter(isCreatorEns);
+    if (rows?.length !== 1) return {ens:'',header:''};
+    let header = '';
+    try { header = publicArtwork(rows[0].evidence); } catch { /* Older signed links are not necessarily safe to display. */ }
+    return {ens:rows[0].note.slice('Creator ENS: '.length),header};
+  }
+  function setCreatorIdentity(record, source, value, header) {
+    const ens = value.trim().toLowerCase(), note = `Creator ENS: ${ens}`;
+    if (!ens) return record;
+    if (ens.length > 255 || !creatorEnsNote.test(note)) throw new Error('Enter a creator ENS ending in .eth, without a URL.');
+    const evidence = publicArtwork(header), prior = source?.journey?.find(isCreatorEns);
+    const entry = prior?.note === note && prior.evidence === evidence ? prior : {
+      key: prior?.key || `identity-v1-${crypto.randomUUID()}`, date:record.updatedAt.slice(0,10), projectKey:'', type:'progress', note,evidence,payout:'not-shared' };
+    return {...record,journey:[...record.journey,entry]};
+  }
   // As with banners, keep the original signature grammar readable by Market and the relay.
   const ledgerPrefix = 'Linked Base contract: ';
   const ledgerKey = /^ledger-v1-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
@@ -429,7 +448,7 @@
   }
   const api = { validate, message, parse, verify, verifyPublicIndex, projectId, assertNext, apply, replaceProject, repository, repositories,
     publicArtwork, isBanner, projectBanner, setProjectBanner, copyProjectArtwork, isLedger, projectLedgers, parseLedgerLines,
-    setProjectLedgers, copyProjectAttachments, CID, MAX_BYTES, CHAINS, REF };
+    setProjectLedgers, copyProjectAttachments, creatorIdentity, isCreatorEns, setCreatorIdentity, CID, MAX_BYTES, CHAINS, REF };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.DecentCreatorRecords = api;
 }(typeof globalThis !== 'undefined' ? globalThis : this));

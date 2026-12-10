@@ -450,6 +450,8 @@ img[data-creator-image][hidden] { display: none !important; }
 .creator-image-picker[data-shape="banner"] .creator-image-thumb { width: 100%; height: 84px; border-radius: 12px; }
 .creator-image-thumb img { width: 100%; height: 100%; object-fit: cover; }
 .creator-image-controls { display: grid; gap: 8px; min-width: 0; }
+.creator-image-controls > strong { color: #e8f4dc; }
+.creator-image-controls > small { color: #c7e6cf; line-height: 1.4; }
 .creator-image-upload { justify-self: start; min-height: 42px; padding: .5rem 1.1rem; border: 0; border-radius: 999px; background: #d5edba; color: #112719; font: 700 .9rem/1.2 system-ui, sans-serif; cursor: pointer; }
 .creator-image-upload:hover { background: #e6f7d2; }
 .creator-image-upload:focus-visible { outline: 3px solid #86efac; outline-offset: 3px; }

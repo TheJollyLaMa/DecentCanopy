@@ -120,6 +120,7 @@ var GTPData = (function () {
       communityVerification: raw.communityVerification || null,
       github: raw.github || null,
       contract: raw.contract || null,
+      ...(raw.contract && raw.linkedIdentity ? {linkedIdentity:raw.linkedIdentity} : {}),
       ledgerReview: raw.ledgerReview || null,
       generatedAt: raw.generatedAt || null,
       creatorRecord: raw.creatorRecord || null,

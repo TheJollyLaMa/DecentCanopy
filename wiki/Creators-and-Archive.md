@@ -197,22 +197,38 @@ authenticate a GitHub account, or request access to private repositories.
 ### Supporter editions
 
 Creators can start a project from their own sidepanel and publish a signed profile
-revision. **Mint a new Supporter series** opens cards in Canopy for exactly that
-wallet and project key; newcomers use the same cards. Choose collectible art and
-edition details, divide the quantity between keep/list/airdrop, and review the
-price and royalty. After the publication and steward checks, choose **Pin with IPFS
-Desktop** or **Use a pinning service instead**. For the latter, download
-`supporter.json` and keep the card open. You or your steward can pin that exact
-file with a public IPFS service; do not edit it or wrap it in a folder. Paste
-the file CID into Canopy. Both paths verify the public bytes against your
-reviewed edition before preparing the mint. No pinning credentials go through
-Canopy. This step is not a mint. Review the gas estimate before confirming
-each wallet action. The Market operator approval covers the whole collection;
-listing moves only the reviewed quantity into escrow. Each airdrop is a separate
-ERC-1155 transfer, not a sale. No external mint Studio or new contract is required.
+revision. [Start from ENS](Project-artwork.md) to fill in artwork and a website
+without an upload. **Mint a new Supporter series** opens cards in Canopy for exactly that
+wallet and project key; newcomers use the same cards. The creator portrait and
+project banner are not token art. The signed project cover prefills the front:
+keep it without uploading it twice, choose a different file with **Upload front
+artwork**, or paste a public link. An optional back uses the same controls.
+A file upload puts art on public IPFS; in the editor, **Sign & publish** attaches
+it to the profile, while a mint-card upload changes only this edition draft.
+Giving copies away is paused: **Divide the editions** has only the total and
+the number for sale; the rest stay in your wallet. A series saved earlier with
+reserved gifts can still finish them after the mint and any listing: enter
+wallet addresses and quantities, then confirm each transfer in your wallet.
+The Agency gift is a separate optional checkbox.
+
+On **Review & mint**, check front/back, title, description, quantities, price
+and royalty (0.00–5.00% in 0.01% steps; blank keeps 5.00%). The royalty is your
+cut when collectors resell on Decent Market, not on your own sales. Choose **Save &
+continue**. Canopy verifies your published project and steward approvals, saves
+the public edition, and compares the retrieved file against your review. A
+community save asks for one free signature, not a transaction. No provider
+choice, download or file ID is needed. A failed save does not enable minting.
+
+On the **same card**, read the Base fee and choose **Confirm mint in wallet**
+only when ready. If fee lookup fails, retry the estimate; don't start over.
+Listing remains separate: approving the Market covers the whole collection,
+and listing moves only the reviewed quantity into escrow.
 
 **See your project enter the canopy** unlocks on mint, before optional distribution.
-Reopen the same project on this browser and origin to resume a series. An unknown
+Reopen the same project on this browser and origin to resume a series. A saved,
+unminted edition reopens even if the public gateway is slow; **Get gas estimate**
+checks the saved copy first, so an unreachable file is never minted. If that check
+fails, retry later or choose **Change this unminted draft**. An unknown
 submission stays pending; reconcile its wallet hash instead of sending again.
 The entrance independently checks the canonical Base receipt (two confirmations),
 the minter's project/creator/edition events, the collection's registration and
@@ -227,7 +243,7 @@ The creator and project blips themselves still come from signed publications.
 Base wallet. An existing join and signed first project count; don't start over.
 You may edit the same project's images, but don't replace it or move it from
 first place. Ask the steward to approve that project. Mint its first Supporter
-series **before the campaign's mint cutoff**; a listing or airdrop is not required.
+series **before the campaign's mint cutoff**; a listing is not required.
 After two Base confirmations, you or your recorded referrer can submit the mint
 transaction in the campaign before its separate claim deadline. The steward
 reviews the claim and settles each offered reward; submitting is not payment.
