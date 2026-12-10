@@ -4,13 +4,15 @@ import { splitGiftCopies } from './vendor/busking/canopy-referral-split.mjs';
 import { CANOPY_GIFT, REFERRAL_FUND, exactEth, isSplitReferral, referralPrizes, splitCoverage, splitReady, splitReferralPayload } from './canopy-referral-plan.mjs';
 import { contributionUnits, ROUTER_FUND_ABI, SETTLEMENT_ROUTER } from './canopy-funds.mjs';
 import { CAMPAIGN_ASSETS, promotionMoney } from './vendor/busking/campaign-rules.mjs';
+import { ENS_GIFT_DEFAULT_CAP_ETH, ENS_GIFT_MIN_LENGTH, checkEnsGiftName, ensGiftEthText, ensGiftReady, ENS_STATUS } from './canopy-ens-gift.mjs';
 
 const DAY = 86400000;
 const iso = ms => new Date(ms).toISOString();
 const short = w => `${w.slice(0, 6)}…${w.slice(-4)}`;
 const dateText = v => new Date(v).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 const signedFields = c => JSON.stringify([c.title, c.criteria, c.terms, c.asset, c.rewardUnits, c.budgetUnits, c.creatorRewardUnits,
-  c.creatorBudgetUnits, c.maxAwards, c.startsAt, c.endsAt, c.claimDeadline, [...(c.curatedReferrers || [])].sort(), !!c.referrerGift]);
+  c.creatorBudgetUnits, c.maxAwards, c.startsAt, c.endsAt, c.claimDeadline, [...(c.curatedReferrers || [])].sort(), !!c.referrerGift,
+  c.ensNameGift ? [c.ensNameGift.capAsset, c.ensNameGift.capUnits, c.ensNameGift.minLength] : null]);
 const TOKEN_ABI = ['function supportsInterface(bytes4) view returns(bool)', 'function balanceOf(address,uint256) view returns(uint256)'];
 let current;
 
@@ -85,6 +87,34 @@ export function openReferralManager({ api, doc = document, campaign = null, star
   function checkSplit() {
     if (!splitReady(snapshot.features)) throw new Error('Preview only: the service has not enabled two-recipient Canopy referrals. Nothing was signed or funded.');
   }
+  // A one-off .eth name for a participant, outside the published basket. A pre-picked name is approved at once.
+  function giftName() {
+    const display = w => people.find(p => p.wallet === w)?.name || short(w);
+    const awards = source.ensGiftAwards || [];
+    for (const a of awards) row(`🪪 ${display(a.wallet)}`, `${(ENS_STATUS[a.ensName.status] || ['', a.ensName.status]).join(' ')}${a.ensName.name ? ` · ${a.ensName.name}` : ''}`);
+    const wallets = [...new Set([...(snapshot.members || []).filter(m => m.campaignId === source.id).map(m => m.wallet), ...(source.curatedReferrers || [])])]
+      .filter(w => !awards.some(a => a.wallet === w));
+    if (!wallets.length) return;
+    const wrap = el('label', 'cc-manage-field'), who = el('select');
+    for (const w of wallets) { const o = el('option', '', display(w)); o.value = w; who.append(o); }
+    wrap.append(el('span', '', '🪪 Gift a .eth name to'), who); body.append(wrap);
+    const label = field('Name (blank: they pick)', ''); label.placeholder = 'yourname'; label.maxLength = 70; label.spellcheck = false;
+    const capInput = field('Max price (ETH, on Ethereum)', ENS_GIFT_DEFAULT_CAP_ETH); capInput.inputMode = 'decimal';
+    body.append(button('✍️ Sign .eth gift', action(async () => {
+      const wallet = who.value, capUnits = contributionUnits(capInput.value, 'eth').toString();
+      if (BigInt(capUnits) <= 0n) throw new Error('Set a max price above 0 ETH.');
+      const pick = label.value.trim() ? await checkEnsGiftName(label.value, { capUnits, minLength: ENS_GIFT_MIN_LENGTH }, { ethers: win.ethers }) : null;
+      await refresh(true);
+      const c = snapshot.campaigns.find(c => c.id === source.id);
+      if (!c || c.status !== source.status) throw new Error('The offer changed. Reopen it to review.');
+      if ((c.ensGiftAwards || []).some(a => a.wallet === wallet)) throw new Error('This wallet already has a .eth gift in this offer.');
+      if (!win.confirm(`Gift ${pick ? pick.name : 'a .eth name they pick'} to ${display(wallet)} (${wallet})?\n` +
+        `One year, up to ${ensGiftEthText(capUnits)}${pick ? ` (now ${ensGiftEthText(pick.priceWei)})` : ''}, paid on Ethereum from your steward wallet when you press 🪪 Register in Payroll.`)) return;
+      snapshot = await api.command({ action: 'grant-ens-name', campaignId: source.id, wallet, capUnits, ...(pick ? { label: pick.label } : {}), revision: snapshot.revision });
+      source = snapshot.campaigns.find(c => c.id === source.id); active();
+      say(pick ? `🪪 ${pick.name} approved · press 🪪 Register in Payroll.` : '🪪 Gift offered · they pick a name in Campaigns.');
+    })));
+  }
   function active() {
     body.replaceChildren(); footer.replaceChildren(); say(); title.textContent = source.title;
     row('Offer', source.status);
@@ -130,6 +160,7 @@ export function openReferralManager({ api, doc = document, campaign = null, star
         source = snapshot.campaigns.find(c => c.id === source.id); active(); say('Expansion saved. Per-person rewards are unchanged.');
       })));
     }
+    if (['published', 'paused', 'closed'].includes(source.status) && ensGiftReady(snapshot.features)) giftName();
     const setStatus = (status, prompt, done) => button(status === 'closed' ? '◼ Close offer' : '⌂ Archive offer', action(async () => {
       await refresh(true);
       const c = snapshot.campaigns.find(c => c.id === source.id);
@@ -160,6 +191,11 @@ export function openReferralManager({ api, doc = document, campaign = null, star
     gift.type = 'checkbox'; gift.checked = !!saved?.referrerGift;
     giftWrap.append(gift, el('span', '', 'Referrer also receives one #79 (once per offer)')); body.append(giftWrap);
     const cap = field('Referral slots', saved?.maxAwards ?? 1, 'number'); cap.min = 1; cap.step = 1;
+    const ensWrap = el('label', 'cc-manage-field cc-manage-check'), ens = el('input');
+    ens.type = 'checkbox'; ens.checked = !!saved?.ensNameGift;
+    ensWrap.append(ens, el('span', '', '🪪 Also offer each #79 recipient a .eth name for 1 year · they pick one or decline')); body.append(ensWrap);
+    const ensCap = field('Max per .eth name (ETH, on Ethereum)', saved?.ensNameGift ? exactEth(saved.ensNameGift.capUnits).split(' ')[0] : ENS_GIFT_DEFAULT_CAP_ETH);
+    ensCap.inputMode = 'decimal';
     const refs = field('Allowed referrer wallets (optional)', (saved?.curatedReferrers || []).join(', '));
     refs.placeholder = 'Separate Base addresses with commas';
     const suggestions = el('div', 'cc-row');
@@ -175,14 +211,23 @@ export function openReferralManager({ api, doc = document, campaign = null, star
     const date = (input, original) => original && original.slice(0, 16) === input.value ? original : iso(Date.parse(`${input.value}Z`));
     const payload = () => splitReferralPayload({ title: name.value, rewardUnits: contributionUnits(ref.value, 'eth').toString(),
       creatorRewardUnits: contributionUnits(creator.value, 'eth').toString(), maxAwards: Number(cap.value), curatedReferrers: refs.value, referrerGift: gift.checked,
+      ensNameGift: ens.checked ? { capAsset: 'eth', capUnits: contributionUnits(ensCap.value, 'eth').toString(), minLength: ENS_GIFT_MIN_LENGTH } : null,
       startsAt: date(from, saved?.startsAt), endsAt: date(end, saved?.endsAt), claimDeadline: date(deadline, saved?.claimDeadline) });
     function sync() {
       stock.textContent = '';
+      const ensReady = ensGiftReady(snapshot?.features);
+      ens.disabled = !ensReady && !ens.checked;
+      ensCap.closest('label').hidden = !ens.checked;
       let p;
-      try { p = payload(); total.textContent = `${p.maxAwards} × (${exactEth(p.rewardUnits)} + ${exactEth(p.creatorRewardUnits)}) = ${exactEth(BigInt(p.budgetUnits) + BigInt(p.creatorBudgetUnits))} and up to ${splitGiftCopies(p)} × #79.`; }
+      try {
+        p = payload();
+        const names = p.ensNameGift ? ` · up to ${splitGiftCopies(p)} × 🪪 .eth (≤ ${ensGiftEthText(p.ensNameGift.capUnits)} each on Ethereum + gas, from the steward wallet)` : '';
+        total.textContent = `${p.maxAwards} × (${exactEth(p.rewardUnits)} + ${exactEth(p.creatorRewardUnits)}) = ${exactEth(BigInt(p.budgetUnits) + BigInt(p.creatorBudgetUnits))} and up to ${splitGiftCopies(p)} × #79${names}.`;
+      }
       catch (e) { total.textContent = 'Choose both ETH amounts, slots and dates to see the total. ' + e.message; }
-      const ready = splitReady(snapshot?.features);
-      if (!ready) stock.textContent = 'Preview only. The deployed worker does not yet support this split. No transfer or signature is requested.';
+      const ready = splitReady(snapshot?.features) && (!ens.checked || ensReady);
+      if (!splitReady(snapshot?.features)) stock.textContent = 'Preview only. The deployed worker does not yet support this split. No transfer or signature is requested.';
+      else if (ens.checked && !ensReady) stock.textContent = 'Preview only. The deployed worker does not yet support .eth name gifts.';
       save.disabled = !ready || !p || uncertain || !!saved && signedFields(p) === signedFields(saved);
       publish.disabled = !ready || !p || !saved || uncertain || signedFields(p) !== signedFields(saved);
       check.disabled = !p;
@@ -232,8 +277,9 @@ export function openReferralManager({ api, doc = document, campaign = null, star
       if (!source) throw new Error('Publication not confirmed. Refresh the calendar; do not create another offer.');
       active(); say('Published. Share this offer’s link, not a previous one.');
     }), 'rc-run');
-    for (const input of [name, from, end, deadline, ref, creator, cap, refs]) input.addEventListener('input', sync);
+    for (const input of [name, from, end, deadline, ref, creator, cap, refs, ensCap]) input.addEventListener('input', sync);
     gift.addEventListener('change', sync);
+    ens.addEventListener('change', sync);
     body.append(check);
     if (source && source.status !== 'draft') footer.append(button('Back', active));
     const topUp = button('⚸ Top up fund', () => openFund('eth'));

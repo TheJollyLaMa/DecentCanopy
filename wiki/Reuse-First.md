@@ -20,6 +20,15 @@ Search proportionately: inspect the likely donors first, broaden when necessary,
 
 The Canopy [referral manager](../scripts/canopy-referral-manager.mjs) adapts [Busking’s live campaign manager](https://github.com/TheJollyLaMa/DecentBusking/blob/7aa778063e424fd9b944e7692e876b51c7f62033/js/campaign-management.mjs): separate a top-up from an amendment and keep the accepted per-person prizes intact. Busking’s musician conversion and gift recipients are **not** Canopy's publishing and mint criteria. The receiving app uses [the worker’s same split terms](../scripts/vendor/busking/canopy-referral-split.mjs), Canopy’s existing Fund Us receipt checks, and its separately journaled [settlement flow](../scripts/first-project-settlement.mjs). A deployment must advertise the new feature before this editor will sign a split offer. [Steward walkthrough](Admin-Playbook.md#pinner-and-referral-campaigns).
 
+### Optional .eth name gifts
+
+Need: a Canopy offer can gift each #79 recipient a one-year `.eth` name, which they may accept or decline, and a steward can gift one to any participant. Donor: DecentBusking [PR #570](https://github.com/TheJollyLaMa/DecentBusking/pull/570) at `c3622bc`. Its [`js/ens-name-gift.mjs`](../scripts/vendor/busking/ens-name-gift.mjs) (ENSIP-15 checks, quotes, the commit/register journal) is vendored unchanged. [`canopy-ens-gift.mjs`](../scripts/canopy-ens-gift.mjs) adapts its `profile-inbox.mjs` chooser and the approve/register/recovery steps from `referral-campaign-editor.mjs`. Canopy-specific additions:
+- the decline choice;
+- campaign-level `ensGiftAwards`, so the gift is not tied to a referral claim;
+- a wait for the wallet to return to Base before each signed record.
+
+The shared worker adds the matching `grant-ens-name` and `decline-ens-name` commands. Receiving-app tests: the Node tests in `test/canopy-campaigns.test.mjs` and the 360px browser flow in `test/browser/referral-manager.mjs` (check, choose, send back, decline, grant, opt-in). [Steward steps](Admin-Playbook.md#pinner-and-referral-campaigns).
+
 ### Creator connections without GitHub activity
 
 Canopy reuses its signed project journey entries for Base contract links, its Planning Office inventory for repository blips, and its existing adaptive map layout. The read-only observer adapts [Busking's released `creator-earnings.mjs` fund identities](https://github.com/TheJollyLaMa/DecentBusking/blob/6f32659beba992c492f6772fac475dd83fec11a3/js/creator-earnings.mjs) and the [Market performer escrow event](https://github.com/TheJollyLaMa/DecentMarket/blob/a617442380f7b8f19ac6f8b6ac8e0890c41c9935/contracts/LivePerformanceEscrow.sol). A fund allocation is not an escrow claim; neither proves a broadcast. Canopy adds signing-wallet scope, bounded canonical receipt checks, and a separate replay baseline rather than copying wallet history or the donors' payment flows. See the [receiving-app tests and operator setup](../README.md#base-receipt-reader-for-whole-canopy).

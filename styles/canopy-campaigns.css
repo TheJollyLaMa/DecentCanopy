@@ -67,10 +67,11 @@
   padding: .45rem .65rem; border-radius: 14px; background: #ffffff09; font-size: .88rem; overflow-wrap: anywhere;
 }
 .cc-manager .cc-manage-row strong, .cc-manager .cc-manage-field span { color: var(--rc-soft); }
-.cc-manager .cc-manage-field input {
+.cc-manager .cc-manage-field input, .cc-manager .cc-manage-field select {
   box-sizing: border-box; min-width: 0; width: 100%; padding: .42rem .55rem; color-scheme: dark;
   border: 1px solid #759d78; border-radius: .8rem; background: #0b1c14;
 }
+.cc-manager .cc-manage-field select { color: #eff6ec; font: inherit; }
 .cc-manager .rc-rows > .rc-pill { justify-self: start; }
 .cc-manager .cc-manage-check { grid-template-columns: auto 1fr; cursor: pointer; }
 .cc-manager .cc-manage-check input { width: 1.1rem; height: 1.1rem; accent-color: #7ff3e6; }
@@ -154,3 +155,24 @@
   .cc-journey .fp-step { grid-template-columns: 28px 1fr auto; }
   .cc-journey .fp-step > .pin-tip { grid-column: 3; }
 }
+
+/* Optional .eth name gift: recipient card and steward rows. */
+.cc-ens { margin-top: 12px; padding: 10px 12px; border: 1px solid #7ff3e633; border-radius: 14px; background: linear-gradient(135deg, #7ff3e60d, #f2d17b0a); }
+.cc-ens-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cc-ens-head strong { flex: 1 1 140px; min-width: 0; }
+.cc-ens-icon { font-size: 1.3rem; animation: cc-breathe 4s ease-in-out infinite; }
+.cc-ens .cc-row { margin-top: 8px; }
+.cc-ens-name { flex: 1 1 160px; }
+.cc-ens-name input { text-transform: lowercase; }
+.cc-ens-tld { color: #7ff3e6; font-weight: 700; }
+.cc-ens-decline { opacity: .85; }
+.cc-ens-links { display: flex; flex-wrap: wrap; gap: 14px; }
+.cc-ens a { color: #7ff3e6; font-weight: 600; text-decoration: none; border-bottom: 1px solid #7ff3e666; }
+.cc-ens a:hover, .cc-ens a:focus-visible { color: #f2d17b; border-color: #f2d17b; }
+.cc-badge[data-status="delivered"] { color: #7ff3e6; }
+.cc-badge[data-status="declined"] { color: #cfe3cf; }
+.cc-badge[data-status="chosen"], .cc-badge[data-status="owed"] { color: #f2d17b; }
+.cc-ens-title { margin: 18px 0 4px; }
+.cc-ens-row a { color: #7ff3e6; }
+.cc-manager .cc-manage-field[hidden], .cc-manager .cc-manage-check[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .cc-ens-icon { animation: none; } }

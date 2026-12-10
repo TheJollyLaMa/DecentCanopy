@@ -13,6 +13,8 @@ import { inviteChoices, inviterCardMode, inviteePath, canCloseInviter, inviterIn
 import { canopyPayrollClaims, canopyPayrollActions } from '../scripts/campaign-payroll.mjs';
 import { CANOPY_GIFT, splitReferralPayload, splitCoverage, referralPrizes } from '../scripts/canopy-referral-plan.mjs';
 import { campaignRewards, rewardSupported } from '../scripts/first-project-settlement.mjs';
+import { checkEnsGiftName, ensGiftCardHtml, ensGiftFor, ensGiftRows, registerEnsGift } from '../scripts/canopy-ens-gift.mjs';
+import { ethers } from '../relay/node_modules/ethers/lib.esm/index.js';
 
 const A = '0x' + 'a1'.repeat(20), B = '0x' + 'b2'.repeat(20), C = '0x' + 'c3'.repeat(20), D = '0x' + 'd4'.repeat(20);
 const TX = '0x' + 'ef'.repeat(32);
@@ -388,4 +390,70 @@ test('two recipient ETH amounts and the newcomer gift remain distinct in the cal
   assert.equal(inviteePath(state, c.id, B).steps.at(-1).state, 'done');
   c.bonusAwards[0].wallet = A;
   assert.throws(() => campaignRewards(state, 'q'), /does not match/, 'v1 referrer bonus cannot be mistaken for a v2 creator award');
+});
+
+const ensGift = { capAsset: 'eth', capUnits: String(10n ** 16n), minLength: 5 };
+const esc = v => String(v).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+
+test('an optional .eth name gift rides on the #79 basket and is owed only to its recipients', () => {
+  const plain = splitOffer();
+  assert.equal(plain.ensNameGift, undefined);
+  assert.doesNotMatch(plain.terms, /ENS name gift/);
+  assert.equal(ensGiftFor({ ...plain, supporterToken: { eligibleWallets: [B] } }, B), null);
+  const c = splitOffer({ ensNameGift: ensGift });
+  assert.deepEqual(c.ensNameGift, ensGift);
+  assert.match(c.terms, /ENS name gift: .*accept one year of its own \.eth name .* or decline it; at most 2 names/);
+  assert.deepEqual(referralPrizes(c).map(line => line.endsWith('+ 🪪 .eth name')), [false, true], 'only #79 recipients get a name');
+  assert.ok(referralPrizes(splitOffer({ ensNameGift: ensGift, referrerGift: true })).every(line => line.endsWith('+ 🪪 .eth name')));
+  assert.throws(() => splitOffer({ ensNameGift: { ...ensGift, capUnits: '0' } }), /positive ETH cap/);
+  c.supporterToken = { eligibleWallets: [B, A] };
+  c.ensGiftAwards = [{ id: 'ens-name', wallet: A, source: 'basket', ensName: { ...ensGift, status: 'declined', history: [] } }];
+  assert.equal(ensGiftFor(c, B.toUpperCase().replace('0X', '0x')).ensName.status, 'owed');
+  assert.equal(ensGiftFor(c, A).ensName.status, 'declined');
+  assert.equal(ensGiftFor(c, C), null);
+  assert.deepEqual(ensGiftRows([c, plain]).map(r => [r.award.wallet, r.award.ensName.status]), [[A, 'declined'], [B, 'owed']]);
+  const card = ensGiftCardHtml(c, ensGiftFor(c, B), { esc });
+  assert.match(card, /data-cc-ens-choose/); assert.match(card, /data-cc-ens-decline/);
+  assert.doesNotMatch(ensGiftCardHtml(c, ensGiftFor(c, A), { esc }), /data-cc-ens-choose/);
+});
+
+test('a .eth name pick must be normalised, free, premium-free and within the cap', async () => {
+  const quote = price => async label => ({ available: label !== 'taken', baseWei: price, premiumWei: label === 'fresh' ? 1n : 0n });
+  assert.deepEqual(await checkEnsGiftName(' WithinTheVacuum.eth ', ensGift, { ethers, quote: quote(10n ** 15n) }),
+    { label: 'withinthevacuum', name: 'withinthevacuum.eth', priceWei: 10n ** 15n });
+  await assert.rejects(checkEnsGiftName('abcd', ensGift, { ethers, quote: quote(1n) }), /at least 5/);
+  await assert.rejects(checkEnsGiftName('taken', ensGift, { ethers, quote: quote(1n) }), /taken/);
+  await assert.rejects(checkEnsGiftName('fresh', ensGift, { ethers, quote: quote(1n) }), /premium/);
+  await assert.rejects(checkEnsGiftName('pricey', ensGift, { ethers, quote: quote(10n ** 17n) }), /above the 0\.01 ETH gift/);
+  await assert.rejects(checkEnsGiftName('a.b.c', ensGift, { ethers, quote: quote(1n) }), /without dots/);
+});
+
+test('registering a chosen .eth name approves it once, then runs mainnet steps that record only on Base', async () => {
+  const award = status => ({ id: 'ens-name', wallet: B, source: 'grant', ensName: { ...ensGift, status, label: 'withinthevacuum', name: 'withinthevacuum.eth' } });
+  const state = status => ({ campaigns: [{ id: 'c1', ensGiftAwards: [award(status)] }] });
+  const win = { decentCanopyWallet: { address: A, chainId: 8453 }, ethers, setTimeout, ethereum: {}, localStorage: memory() };
+  let sent = [], ran = [], answer = true;
+  win.confirm = () => answer;
+  const toMainnet = () => {
+    win.decentCanopyWallet = { address: A, chainId: 1 };
+    setTimeout(() => { win.decentCanopyWallet = { address: A, chainId: 8453 }; }, 30);
+  };
+  const run = async input => {
+    ran.push([input.award.ensName.status, input.adminAddress]);
+    toMainnet(); await input.command({ action: 'record-ens-commit' }); toMainnet();
+    return 'done';
+  };
+  const command = async c => { sent.push([c.action, win.decentCanopyWallet.chainId]); return state('approved'); };
+  const go = (status, price = 10n ** 15n) => registerEnsGift({ win, campaignId: 'c1', wallet: B, refresh: async () => state(status), command,
+    signer: async () => ({ address: A }), notice: () => {}, run, quote: async () => ({ available: true, baseWei: price, premiumWei: 0n }) });
+  assert.equal(await go('chosen'), 'done');
+  assert.deepEqual(sent, [['approve-ens-name', 8453], ['record-ens-commit', 8453]]);
+  assert.deepEqual(ran, [['approved', A]]);
+  assert.equal(win.decentCanopyWallet.chainId, 8453, 'returns only after the wallet is back on Base');
+  sent = []; ran = [];
+  await assert.rejects(go('chosen', 10n ** 17n), /above the 0\.01 ETH gift/);
+  answer = false;
+  assert.equal(await go('approved'), null);
+  assert.deepEqual([sent, ran], [[], []], 'a price over the cap or a cancelled confirm signs nothing');
+  await assert.rejects(go('delivered'), /nothing to register/);
 });

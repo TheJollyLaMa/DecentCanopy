@@ -6,6 +6,7 @@ import { firstProjectAuthorization } from '../../scripts/first-project-campaigns
 import { CANOPY_GIFT, isSplitReferral, assertSplitTerms } from '../../scripts/canopy-referral-plan.mjs';
 import { supporterReferralSplitTerms } from '../../scripts/vendor/busking/canopy-referral-split.mjs';
 import { ROUTER_FUND_ABI, SETTLEMENT_ROUTER } from '../../scripts/canopy-funds.mjs';
+import { ENS_CONTROLLER_ABI, ENS_MAINNET } from '../../scripts/vendor/busking/ens-name-gift.mjs';
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const root = new URL('../../', import.meta.url), home = 'http://127.0.0.1:41877', service = 'https://promos.fixture.test';
 const owner = Wallet.createRandom(), a = owner.address.toLowerCase(), b = `0x${'22'.repeat(20)}`;
@@ -19,6 +20,7 @@ const offers = [old], members = [], commands = [], calls = [], errors = [];
 let revision = 1, balance = 0n, actual = 0n, stock = 1n, holdSignature;
 const snapshot = signed => ({ routerAddress: SETTLEMENT_ROUTER, viewerWallet: signed ? a : null, features, revision,
   campaigns: offers.filter(c => signed || c.status !== 'draft'), members, claims: [], inviters: [] });
+const controller = new Interface(ENS_CONTROLLER_ABI), ensReads = [];
 const router = new Interface(ROUTER_FUND_ABI), nft = new Interface(['function supportsInterface(bytes4) view returns(bool)', 'function balanceOf(address,uint256) view returns(uint256)']);
 const site = await readFile(new URL('index.html', root), 'utf8');
 function panel(tag, key) {
@@ -79,8 +81,14 @@ try {
     const u = new URL(route.request().url()), path = u.pathname.slice(1);
     const json = v => route.fulfill({ json: v });
     if (u.origin === 'https://ethereum-rpc.publicnode.com') {
-      const {id,method}=route.request().postDataJSON(); assert.equal(method,'eth_call');
-      return json({jsonrpc:'2.0',id,result:'0x'});
+      // Mainnet reads only: ENS lookups and the official controller's availability and one-year price.
+      const body = route.request().postDataJSON(), out = [].concat(body).map(({ id, method, params }) => {
+        assert.equal(method, 'eth_call');
+        if (params[0].to.toLowerCase() !== ENS_MAINNET.controller) return { jsonrpc:'2.0', id, result:'0x' };
+        const { name, args } = controller.parseTransaction(params[0]); ensReads.push([name, args[0]]);
+        return { jsonrpc:'2.0', id, result: controller.encodeFunctionResult(name, name === 'available' ? [args[0] !== 'takenname'] : [[2000000000000000n, 0n]]) };
+      });
+      return json(Array.isArray(body) ? out : out[0]);
     }
     if (u.origin === 'https://mainnet.base.org' || u.origin === 'https://base-rpc.publicnode.com') {
       const { id, method, params } = route.request().postDataJSON();
@@ -112,6 +120,22 @@ try {
         } else if (cmd.action === 'rename-campaign') {
           assert.deepEqual([cmd.campaignId, cmd.title], ['successor', 'Seed Referral Campaign']);
           offers[1].title = cmd.title;
+        } else if (cmd.action === 'choose-ens-name') {
+          assert.deepEqual([cmd.campaignId, cmd.giftId, cmd.label], ['successor', 'ens-name', 'withinthevacuum']);
+          offers[1].ensGiftAwards = [{ id:'ens-name', wallet:a, source:'basket', createdAt:date(0),
+            ensName:{ ...offers[1].ensNameGift, status:'chosen', label:cmd.label, name:`${cmd.label}.eth`, history:[] } }];
+        } else if (cmd.action === 'reject-ens-name') {
+          assert.deepEqual([cmd.campaignId, cmd.giftId, cmd.wallet, cmd.reason], ['successor', 'ens-name', a, 'Pick one closer to your artist name']);
+          const ens = offers[1].ensGiftAwards[0].ensName; delete ens.label; delete ens.name;
+          Object.assign(ens, { status:'owed', history:[{ action:'rejected', reason:cmd.reason }] });
+        } else if (cmd.action === 'decline-ens-name') {
+          assert.deepEqual(Object.keys(cmd).sort(), ['action','campaignId','giftId','revision']);
+          offers[1].ensGiftAwards[0].ensName.status = 'declined';
+        } else if (cmd.action === 'grant-ens-name') {
+          assert.deepEqual(Object.keys(cmd).sort(), ['action','campaignId','capUnits','revision','wallet']);
+          assert.deepEqual([cmd.campaignId, cmd.wallet, cmd.capUnits], ['successor', b, '10000000000000000']);
+          offers[1].ensGiftAwards.push({ id:'ens-name', wallet:b, source:'grant', createdAt:date(0), grantedBy:a,
+            ensName:{ capAsset:'eth', capUnits:cmd.capUnits, minLength:5, status:'owed', history:[] } });
         } else if (cmd.action === 'join') {
           assert.equal(cmd.campaignId,'initial'); assert.equal(cmd.termsVersion,old.version);
           assert.equal(cmd.acceptTerms,true);
@@ -232,7 +256,50 @@ try {
   assert.equal(await resumed.locator('[data-cc-join]').count(),0);
   assert.deepEqual(await resumed.locator('[data-creator-studio]').evaluateAll(nodes=>nodes.map(n=>n.dataset.projectKey)),['first']);
   assert.match(await resumed.innerText(),/Mint before .+ E[DS]T · Claim by .+ E[DS]T/);
+  // Optional .eth name gift: the #79 recipient checks, picks or declines; the steward sends a pick back or grants one.
+  features.canopyEnsGift = 'canopy-ens-gift-v1';
+  offers[1].ensNameGift = { capAsset:'eth', capUnits:'10000000000000000', minLength:5 };
+  offers[1].supporterToken = { eligibleWallets:[a], deliveries:[] }; offers[1].terms = supporterReferralSplitTerms(offers[1]);
+  assert.match(offers[1].terms, /ENS name gift: /);
+  await dialog.getByRole('button',{name:'Refresh campaigns'}).click();
+  const gift = resumed.locator('[data-cc-ens]'), nameInput = gift.getByPlaceholder('yourname'), quote = gift.locator('[data-cc-ens-quote]');
+  const check = async (text, expected) => { await nameInput.fill(text); await gift.getByRole('button',{name:'Check the name and price'}).click(); await quote.filter({hasText:expected}).waitFor(); };
+  await gift.getByText('A .eth name, on us').waitFor();
+  await check('abcd', /at least 5/);
+  await check('TakenName', /takenname\.eth is taken/);
+  await check('WithinTheVacuum.eth', '✓ withinthevacuum.eth is free · 0.002 ETH a year · covered');
+  assert.deepEqual(ensReads.filter(([n]) => n === 'available').map(([, l]) => l), ['takenname', 'withinthevacuum']);
+  await gift.getByRole('button',{name:'✍️ Choose'}).click();
+  await gift.getByText('Steward review').waitFor();
+  await page.keyboard.press('Escape');
+  const ensRow = page.locator('[data-cc-ens-admin="successor|' + a + '"]');
+  await ensRow.getByRole('button',{name:'🪪 Approve · register'}).waitFor();
+  await page.evaluate(() => { window.prompt = () => 'Pick one closer to your artist name'; });
+  await ensRow.getByRole('button',{name:'↻ Ask for another'}).click();
+  await ensRow.getByText('Waiting for their pick').waitFor();
+  await page.evaluate(()=>dispatchEvent(new CustomEvent('decentcanopy:canopy-campaign-open',{detail:{campaignId:'successor'}})));
+  await gift.getByText('Pick another name · Pick one closer to your artist name').waitFor();
+  await gift.getByRole('button',{name:'🙅 No thanks'}).click();
+  await gift.getByText('Declined · no name will be registered').waitFor();
+  assert.equal(await gift.getByRole('button',{name:'✍️ Choose'}).count(), 0);
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => dispatchEvent(new CustomEvent('decentcanopy:canopy-campaign-edit',
+    {detail:{campaignId:'successor',template:'supporter-referral'}})));
+  await manager.getByText('🙅 Declined').waitFor();
+  await manager.getByLabel('🪪 Gift a .eth name to').selectOption(b);
+  await manager.getByRole('button',{name:'✍️ Sign .eth gift'}).click();
+  await manager.getByText('🪪 Gift offered · they pick a name in Campaigns.').waitFor();
+  assert.equal(await manager.getByLabel('🪪 Gift a .eth name to').count(), 0, 'every participant now has a gift');
+  await ensRow.locator('xpath=..').locator(`[data-cc-ens-admin="successor|${b}"]`).waitFor({ state:'attached' });
+  await button('New offer · change prizes').click();
+  await fill();
+  const ensOpt = manager.getByRole('checkbox',{name:/Also offer each #79 recipient a \.eth name/});
+  assert.ok(await manager.getByLabel('Max per .eth name (ETH, on Ethereum)').isHidden());
+  await ensOpt.check();
+  await manager.getByText(/up to 2 × 🪪 \.eth \(≤ 0\.01 ETH each on Ethereum \+ gas/).waitFor();
+  assert.ok(await manager.evaluate(d => d.scrollWidth <= d.clientWidth));
+  await button('Close referral manager').click();
   assert.ok(!calls.some(m => m === 'eth_sendTransaction' || m === 'eth_signTransaction'));
   assert.deepEqual(errors, []);
-  console.log('Passed: referral management, coverage, expansion, rename, consent across refresh, changed terms and pending wallet signature at 360px. Offline fixtures only.');
+  console.log('Passed: referral management, coverage, expansion, rename, consent across refresh, changed terms, pending wallet signature and the .eth name gift (check, choose, send back, decline, grant, opt-in) at 360px. Offline fixtures only.');
 } finally { await browser.close(); }

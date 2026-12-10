@@ -768,7 +768,7 @@ Anyone can help keep the dataset decentralized:
 
 Probes show availability from your peer, not exclusive storage. Sybil resistance is limited to the creator gate and steward approval. Qualifying days are not payments; a published campaign, a funded pot and Base settlement are required. Setup and limits: [Canopy pinner network](wiki/IPFS-and-Pinning.md#canopy-pinner-network). The former $0.10 USDC weekly program is retired.
 
-**Creator referrals:** In Admin DCal, select a referral → **Manage** or **Payouts**. A higher prize for the first approved Canopy project mint is a *new offer*, not a rewrite of existing terms. The split editor separates the referrer’s ETH from the new creator’s ETH and one DecentCanopy #79 gift. The upgrade is gated on the shared worker; topping up `dcanopy-referral` does not enable it. See the [steward walkthrough](wiki/Admin-Playbook.md#pinner-and-referral-campaigns).
+**Creator referrals:** In Admin DCal, select a referral → **Manage** or **Payouts**. A higher prize for the first approved Canopy project mint is a *new offer*, not a rewrite of existing terms. The split editor separates the referrer’s ETH from the new creator’s ETH and one DecentCanopy #79 gift. The upgrade is gated on the shared worker; topping up `dcanopy-referral` does not enable it. An offer may also gift each #79 recipient an optional one-year 🪪 `.eth` name (they pick one or decline; the steward registers it on Ethereum mainnet), and **Manage** can gift one to any participant. See the [steward walkthrough](wiki/Admin-Playbook.md#pinner-and-referral-campaigns).
 
 ### Wallet-authorized creator publications
 
