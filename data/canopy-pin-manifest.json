@@ -2,23 +2,23 @@
   "schema": "decentcanopy/pin-manifest/v1",
   "schemaVersion": 1,
   "chainId": 8453,
-  "generatedAt": "2026-12-09T18:44:21.468Z",
+  "generatedAt": "2026-12-10T01:01:03.598Z",
   "entryCount": 191,
   "sources": {
     "decentbusking": {
       "status": "ok",
-      "attemptedAt": "2026-12-09T18:44:09.725Z",
+      "attemptedAt": "2026-12-10T01:00:51.357Z",
       "entries": 342
     },
     "dnft-registry": {
       "status": "ok",
-      "attemptedAt": "2026-12-09T18:44:09.725Z",
+      "attemptedAt": "2026-12-10T01:00:51.357Z",
       "tokens": 85,
       "unresolved": 0
     },
     "decentcanopy": {
       "status": "ok",
-      "attemptedAt": "2026-12-09T18:44:09.725Z"
+      "attemptedAt": "2026-12-10T01:00:51.357Z"
     }
   },
   "apps": {
@@ -81,8 +81,8 @@
       "entryCount": 342,
       "kinds": {
         "audio": 324,
-        "album": 17,
-        "playlist-checkpoint": 1
+        "playlist-checkpoint": 1,
+        "album": 17
       },
       "sharedApps": {
         "decentmarket": 62
@@ -3474,24 +3474,6 @@
       ]
     },
     {
-      "cid": "bafybeiamuoq5jjsg2tqk2b5itpihpq3tkqrfbgqlrt65gyjqxmor74ptb4",
-      "kinds": [
-        "site"
-      ],
-      "titles": [
-        "DecentCanopy site"
-      ],
-      "apps": [
-        "decentcanopy"
-      ],
-      "projects": [
-        "thejollylama/decentcanopy"
-      ],
-      "sources": [
-        "decentcanopy"
-      ]
-    },
-    {
       "cid": "bafybeiapgtx7mm3d2rmlnxk23irwa6wlmgm7rka7vmtuppenxabc4lscge",
       "kinds": [
         "project-site"
@@ -3804,6 +3786,24 @@
       "projects": [],
       "sources": [
         "dnft-registry"
+      ]
+    },
+    {
+      "cid": "bafybeidhdzbtzy6cfp55dcoz5jwnixfrajkejagszf55cqaeatkv4nzwum",
+      "kinds": [
+        "site"
+      ],
+      "titles": [
+        "DecentCanopy site"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [
+        "thejollylama/decentcanopy"
+      ],
+      "sources": [
+        "decentcanopy"
       ]
     },
     {
