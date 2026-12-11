@@ -151,6 +151,7 @@ var GTPData = (function () {
       note: raw.note || null,
       relationshipState: raw.relationshipState || null,
       evidence: Array.isArray(raw.evidence) ? raw.evidence.slice() : [],
+      ...(Array.isArray(raw.claimedBy) ? {claimedBy:raw.claimedBy.slice()} : {}),
       reviewedAt: raw.reviewedAt || null,
       offer: raw.offer || null,
       need: raw.need || null,

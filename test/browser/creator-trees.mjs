@@ -51,7 +51,7 @@ try {
     const proto = CanvasRenderingContext2D.prototype, {stroke,clearRect,moveTo,quadraticCurveTo} = proto;
     const screen = (ctx,x,y) => new DOMPoint(x,y).matrixTransform(ctx.getTransform());
     proto.clearRect = function(...args) {
-      if (this.canvas.id==='spiral-canvas') { window.sandEdges=[]; window.payoutEdges=[]; }
+      if (this.canvas.id==='spiral-canvas') { window.sandEdges=[]; window.payoutEdges=[]; window.agencyEdges=[]; }
       return clearRect.apply(this,args);
     };
     proto.moveTo = function(x,y) { this.edgeStart=screen(this,x,y); this.edgeEnd=null; return moveTo.call(this,x,y); };
@@ -63,6 +63,8 @@ try {
       }
       if (this.canvas.id==='spiral-canvas' && this.edgeEnd && /^rgba?\(105,\s*255,\s*205[,)]/.test(this.strokeStyle))
         window.payoutEdges.push([this.edgeStart,this.edgeEnd]);
+      if (this.canvas.id==='spiral-canvas' && this.edgeEnd && /^rgba?\(241,\s*189,\s*101[,)]/.test(this.strokeStyle))
+        window.agencyEdges.push([this.edgeStart,this.edgeEnd]);
       return stroke.apply(this,args);
     };
   });
@@ -213,6 +215,7 @@ try {
     const coin=center(document.querySelector(`[data-edition="${edition}"]`));
     const near=(a,b)=>a&&b&&Math.hypot(a.x-b.x,a.y-b.y)<1.6;
     return window.sandEdges.some(([a,b])=>near(a,window.projectCenters[pyramid]) && near(b,coin)) &&
+      window.agencyEdges.some(([a,b])=>near(a,window.projectCenters[pyramid]) && near(b,holder)) &&
       contracts.every(id=>window.payoutEdges.some(([a,b])=>near(a,window.projectCenters[id]) && near(b,holder)));
   },{pyramid,contracts,edition:edition('85')});
   const panned=await position();
@@ -241,8 +244,22 @@ try {
   assert.equal(await page.locator('.creator-sale-dialog[open]').count(),0);
   await page.locator('#spiral-track-filter').selectOption('edition');
   await ring.locator(`[data-edition="${edition('83')}"]`).waitFor();
+  await open(pyramid);
+  await panel.getByRole('heading',{name:'A Decent Agency',exact:true}).waitFor();
+  assert.match(await panel.locator('.project-passport').innerText(),/Current steward: TheJollyLaMa/);
+  assert.equal(await panel.locator('[data-project-edition-offers],[data-office-adopt],[data-creator-studio]').count(),0);
+  await panel.locator('[data-project-leaf="editions"] summary').click();
+  await panel.getByRole('link',{name:'Edition #79 on Base ↗'}).waitFor();
+  await panel.locator('[data-project-mint-shares]').getByText(/Received 88 of 888/).waitFor();
+  await panel.locator('[data-agency-network-tree] > summary').click();
+  const agencyPeer=panel.locator(`[data-peer="${holder}"]`);
+  await agencyPeer.locator('summary').click();
+  await agencyPeer.getByText('Performer fee claimed',{exact:true}).waitFor();
+  assert.equal(await panel.locator(`[data-peer="${creator(f.c)}"]`).count(),0);
+  await agencyPeer.getByRole('button',{name:'Open Withinthevacuum’s tree'}).click();
+  await panel.getByRole('heading',{name:'Withinthevacuum',exact:true}).waitFor();
   missingProfiles=true; await open(creator(f.b)); await page.waitForFunction(()=>!!window.CanopyWeave?.currentGraph);
   assert.ok(await page.evaluate(()=>!CanopyWeave.currentGraph().associations.some(e=>e.type==='creator-path')));
   assert.deepEqual(errors,[]);
-  console.log('PASS: creator evidence, gift vs buy, keyboard, 360px, offline; orbit and project endpoints, #85 Agency mint share and archived Busking payroll/booking lines without live relay. All requests intercepted.');
+  console.log('PASS: creator evidence, offline receipts and orbit geometry; distinct pyramid → #85 and pyramid → recipient strokes, Agency passport, portfolio and peer navigation. All requests intercepted.');
 } finally { await browser.close(); }
