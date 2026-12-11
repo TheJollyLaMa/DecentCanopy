@@ -334,6 +334,8 @@ Project editors accept an optional ASCII `.eth` name, including subnames. It is 
 
 **🪪 ENS homes.** Creators can give a new project a subname under their own creator `.eth` name as the last step of the new-project flow, and the 🪪 buttons on the creator panel, project panel and editor open the same popup later. **💾 Save changes** compares the signed Canopy record with live ENS records (description, website `url`, avatar, banner `header`, Ethereum address and, when the website is an IPFS gateway link such as `https://ipfs.io/ipfs/<CID>` or `https://<CID>.ipfs.dweb.link`, the `contenthash` that makes `name.eth.limo` serve that IPFS site). Ticked changes are saved in one Ethereum transaction signed and paid by the creator. Empty Canopy fields never clear ENS values, and DecentCanopy never holds the name.
 
+**🔑 Shared editing.** When a project's name is owned by another wallet (for example an agency name under `decentagency.eth` managed from a personal wallet), the popup shows it as 🔒 and offers **🔗 Copy approval link**. Opening that link with the owner wallet lists the names; ticking them and saving sends one Ethereum transaction to the resolver's per-name `approve(node, delegate, true)`. The delegate can then save records from Canopy, but cannot transfer, renew or make subnames. Untick and save to remove access. Ownership never moves.
+
 ### Project artwork on map blips and cards
 
 Signed artwork, curated project marks and exact project ENS records are resolved separately for

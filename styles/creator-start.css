@@ -103,7 +103,7 @@
 .ens-home .start-close { position:absolute; top:14px; left:14px; width:28px; height:28px; padding:0; border:1px solid rgba(242,209,123,.45); background:transparent; color:#f2d17b; line-height:1; }
 .ens-home .inviter-info-text p { margin:0; }
 .ens-home-input input, .ens-home-input select { padding:.45rem .6rem; border:1px solid rgba(242,209,123,.5); border-radius:10px; background:#0b231e; color:#efe6c2; font:inherit; }
-.ens-home-head { display:flex; align-items:center; gap:.5rem; }
+.ens-home-head { display:flex; align-items:center; gap:.5rem; padding-left:30px; }
 .ens-home-head > span { font-size:1.6rem; }
 .ens-home-head h2 { flex:1; margin:0; font-size:1.15rem; }
 .ens-home-input { display:flex; align-items:center; gap:.3rem; flex-wrap:wrap; font-size:1.05rem; }
