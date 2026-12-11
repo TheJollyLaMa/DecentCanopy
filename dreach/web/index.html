@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff8ec">
+  <title>Decent OutReach · A Decent Agency</title>
+  <link rel="icon" type="image/webp" href="./assets/secret-pyramid.webp">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./head.css">
+</head>
+<body class="locked">
+  <div class="pyramid-backdrop" aria-hidden="true"><video muted loop playsinline preload="none" poster="./assets/secret-pyramid.webp"></video></div>
+  <header class="decent-head">
+    <div class="head-sky" aria-hidden="true">
+      <span class="sky-glow"></span><span class="sky-sparks"></span>
+      <svg class="head-pyramid" viewBox="0 0 400 150" preserveAspectRatio="xMidYMax meet" focusable="false">
+        <defs><radialGradient id="apex-light"><stop offset="0" stop-color="#fffbe6"/><stop offset=".4" stop-color="#ffd76a" stop-opacity=".85"/><stop offset="1" stop-color="#ffd76a" stop-opacity="0"/></radialGradient></defs>
+        <g class="pyr-bands">
+          <path fill="#efe0a8" d="M200 8 216 30h-32z"/><path fill="#d8c27e" d="M200 8 216 30h-16z"/>
+          <path fill="#6a6fc0" d="M172 34h56l18 28h-92z"/><path fill="#474d9c" d="M200 34h28l18 28h-46z"/>
+          <path fill="#e08a62" d="M148 66h104l22 30H126z"/><path fill="#bd6743" d="M200 66h52l22 30h-74z"/>
+          <path fill="#4fae8a" d="M120 100h160l26 32H94z"/><path fill="#2f8566" d="M200 100h80l26 32H200z"/>
+          <path fill="#cf7756" d="M86 136h228l6 12H80z"/><path fill="#a9563a" d="M200 136h114l6 12H200z"/>
+        </g>
+        <circle class="pyr-apex" cx="200" cy="12" r="30" fill="url(#apex-light)"/>
+      </svg>
+      <span class="reach-rings"><i></i><i></i><i></i></span>
+      <span class="head-orbit"><i class="orbit-path"></i><span class="orbit-squash"><b data-icon="mail"></b><b data-icon="chat"></b><b data-icon="person"></b><b data-icon="wave"></b><b data-icon="link"></b></span></span>
+      <svg class="head-wires" focusable="false"></svg>
+    </div>
+    <div class="shell mast head-row">
+      <div class="head-left">
+        <button type="button" id="ipfs-button" class="ipfs-orb" aria-haspopup="dialog" aria-controls="ipfs-dialog" aria-label="IPFS backup (under construction)" title="IPFS backup · under construction"><span class="ipfs-ring" aria-hidden="true"></span><span data-icon="ipfs"></span><span class="ipfs-label" aria-hidden="true">IPFS</span></button>
+      </div>
+      <div class="head-center">
+        <div class="ankh-slot" id="ankh-left" hidden></div>
+        <div class="head-title-wrap">
+          <button type="button" id="head-title" class="head-title" aria-haspopup="dialog" title="About Decent OutReach"><span class="head-name">DecentOutReach.</span><span class="sr-only"> About</span><span class="head-i" aria-hidden="true">i</span></button>
+          <p class="head-sub">A Decent Agency &middot; on Base</p>
+        </div>
+        <div class="ankh-slot" id="ankh-right" hidden></div>
+      </div>
+      <div class="top-tools head-right">
+        <button type="button" class="head-gear" data-tab="settings" aria-label="Settings" title="Settings"><span aria-hidden="true">⚙️</span></button>
+        <button type="button" id="connect-pyramid" aria-label="Connect to creator workspace" title="Connect"><img src="./assets/pyramid-connect.webp" alt=""></button>
+        <span id="head-wallet" class="head-wallet" hidden></span>
+      </div>
+    </div>
+    <nav class="head-tabs" aria-label="Workspace"><button data-tab="book"><span data-icon="book"></span>Contacts</button><button data-tab="projects"><span data-icon="layers"></span>Projects</button><button data-tab="outreach"><span data-icon="mail"></span>Campaigns</button><button data-tab="review"><span data-icon="canopy"></span>Brainstorm</button></nav>
+  </header>
+  <main class="shell gate" id="gate" hidden aria-labelledby="gate-title"></main>
+  <main class="shell" id="main"><p>Opening local workspace&hellip;</p></main>
+  <footer class="shell"><span>A DECENT AGENCY</span><span>DECENT OUTREACH &nbsp;/&nbsp; LOCAL WORKSPACE</span></footer>
+  <dialog id="modal" aria-labelledby="modal-title"><button class="iconbtn x" aria-label="Close dialog" data-action="close"><span data-icon="close"></span></button><div id="modal-body"></div></dialog>
+  <dialog id="ipfs-dialog" class="construction-dialog" aria-labelledby="ipfs-dialog-title" aria-describedby="ipfs-dialog-note">
+    <form method="dialog">
+      <button class="iconbtn construction-close" value="close" aria-label="Close IPFS backup"><span data-icon="close"></span></button>
+      <div class="construction-stamp"><span aria-hidden="true">🚧</span> Under Construction</div>
+      <div class="construction-yard" aria-hidden="true">
+        <i class="yard-frame"></i><i class="yard-hoist"></i>
+        <b class="yard-carrier">✉&#xFE0E;</b><b class="yard-carrier">✉&#xFE0E;</b><b class="yard-hauler">⬡</b><b class="yard-hauler">⬢</b>
+        <b class="yard-builder">☥</b><b class="yard-builder">⚒&#xFE0E;</b><b class="yard-builder">✦</b>
+      </div>
+      <h2 id="ipfs-dialog-title">IPFS backup</h2>
+      <p id="ipfs-dialog-note" data-construction-note>IPFS backup isn’t connected yet. Nothing is pinned or uploaded.</p>
+      <button class="btn construction-back" autofocus>Back to workspace</button>
+    </form>
+  </dialog>
+  <div id="notice" role="status" aria-live="polite"></div>
+  <script type="module" src="./config.mjs"></script>
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>

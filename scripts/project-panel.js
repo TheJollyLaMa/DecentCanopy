@@ -16,7 +16,7 @@
   const nav = (id, name) => `<button class="toolbar-btn" type="button" data-creator-view="${e(id)}">${e(name)}</button>`;
   const link = (label, url) => https(url) ? `<a href="${e(https(url))}" target="_blank" rel="noopener noreferrer">${e(label)} ↗</a>` : e(label);
   const section = (key, title, content, badge = '') => `<details class="project-leaf" name="project-panel-section" data-project-leaf="${key}"><summary>${e(title)}${badge}</summary><div class="project-leaf-body">${content}</div></details>`;
-  const missing = (field, glyph) => tool(`data-construction="${field}" aria-haspopup="dialog" aria-controls="canopy-dreach"`, `${field} not linked yet`, glyph);
+  const missing = (field, glyph) => tool(`data-construction="${field}" aria-haspopup="dialog" aria-controls="canopy-construction"`, `${field} not linked yet`, glyph);
 
   function render(node, graph = {}) {
     const planned = node.officeProject, r = node.creatorRecord, p = r?.projects.find(p => p.key === node.creatorProjectKey);
@@ -44,7 +44,7 @@
       ${own ? tool(`data-creator-wallet="${e(r.wallet)}" data-creator-project-edit="${e(p.key)}"`, 'Edit this project', '✎') : ''}
       ${own && signed ? tool(`data-ens-home="${e(r.wallet)}" data-ens-project="${e(p.key)}" aria-haspopup="dialog"`, p.ens ? 'ENS home · save updates' : 'Give this project an ENS home', '🪪<span class="ens-pending-dot" data-ens-pending hidden></span>') : ''}
       ${!node.creatorDraft ? tool('data-project-share', 'Share this project and map location', '↗') : ''}
-      ${tool('data-dreach aria-haspopup="dialog" aria-controls="canopy-dreach"', 'DReach · planned connection', '☿🔊')}
+      ${tool('data-dreach aria-haspopup="dialog" aria-controls="canopy-dreach"', 'Open Decent OutReach', '☿🔊')}
       </div><h2 class="details-title">${e(name)}</h2>${excerpt ? `<p class="project-lede">${e(excerpt)}</p>` : ''}</header>`;
     const canAdopt = !p && planned?.adoptable && !planned.external && root.decentCanopyWallet?.address?.toLowerCase() === root.CanopyPlanningOffice?.JOLLY &&
       graph.projects?.some(n => n.kind === 'creator' && n.creatorCid && !n.creatorDraft && n.creatorRecord?.wallet === root.CanopyPlanningOffice.JOLLY);

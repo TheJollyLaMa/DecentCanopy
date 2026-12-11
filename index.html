@@ -302,7 +302,15 @@
       <div data-fund-us-body></div>
     </dialog>
 
-    <dialog id="canopy-dreach" class="project-dreach" aria-labelledby="canopy-dreach-title">
+    <dialog id="canopy-dreach" class="project-dreach" aria-labelledby="canopy-dreach-title" aria-describedby="canopy-dreach-note">
+      <header class="dreach-panel-heading">
+        <div><h2 id="canopy-dreach-title">☿ Decent OutReach</h2><p id="canopy-dreach-note">Private workspace · wallet actions use this Canopy page.</p></div>
+        <button class="toolbar-btn" type="button" data-dreach-close aria-label="Close Decent OutReach">Close ×</button>
+      </header>
+      <iframe id="canopy-dreach-frame" title="Decent OutReach workspace" data-src="dreach/web/index.html"
+        referrerpolicy="no-referrer" allow="microphone; clipboard-read; clipboard-write"></iframe>
+    </dialog>
+    <dialog id="canopy-construction" class="project-dreach project-construction" aria-labelledby="canopy-construction-title">
       <form method="dialog">
         <div class="construction-stamp"><span aria-hidden="true">🚧</span> Under Construction</div>
         <div class="construction-yard" aria-hidden="true">
@@ -310,8 +318,8 @@
           <b class="yard-carrier">☿</b><b class="yard-carrier">☿</b><b class="yard-hauler">🜡</b><b class="yard-hauler">🜐</b>
           <b class="yard-builder">♀︎</b><b class="yard-builder">⚸</b><b class="yard-builder">🜑</b>
         </div>
-        <h2 id="canopy-dreach-title">DReach</h2>
-        <p data-construction-note>The DReach widget isn’t connected yet. Nothing is published or sent.</p>
+        <h2 id="canopy-construction-title">Not linked yet</h2>
+        <p data-construction-note>Nothing is published or sent.</p>
         <button class="toolbar-btn" type="submit" autofocus>Back to panel</button>
       </form>
     </dialog>
