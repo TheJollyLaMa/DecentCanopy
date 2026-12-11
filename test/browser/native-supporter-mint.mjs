@@ -116,6 +116,11 @@ try{
       const hint=card.getByTitle("(we think you'll be a hit and want in on the action!)",{exact:true});
       await hint.hover();assert.equal(await gift.isChecked(),false);
       assert.equal(await gift.getAttribute('aria-description'),await hint.getAttribute('title'));
+      await gift.check();await field('list').fill('10');
+      assert.match(await card.locator('[data-mint-balance]').innerText(),/at most 9 · 1 go to the Agency/);
+      await field('list').press('Tab');assert.equal(await field('list').inputValue(),'9');
+      assert.match(await card.locator('[data-mint-balance]').innerText(),/🎁 1 to the Agency · 9 for sale · 0 stay/);
+      await gift.uncheck();await field('list').fill('3');await field('list').press('Tab');
     }else{
       await field('royalty').fill('5.01');await click('review');await status(/0\.00 to 5\.00%/);
       if(!await field('royalty').isVisible()) await card.getByText('Royalty & optional Agency gift',{exact:true}).click();
