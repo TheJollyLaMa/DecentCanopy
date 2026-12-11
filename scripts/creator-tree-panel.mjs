@@ -14,7 +14,7 @@ export function mountTreePanel(container) {
   section.className = 'details-group creator-tree-paths'; section.dataset.creatorPaths = '';
   summary.textContent = 'Connections to other creators';
   coverage.className = 'details-muted'; coverage.setAttribute('role','status');
-  section.append(summary, element('p','The dotted line is a shortcut. Follow the blips below to see the evidence. Shared links don’t establish ownership, contribution or payment.'), list, coverage);
+  section.append(summary, element('p','Supporter lines meet the edition in its issuer’s ring and link directly to the identified project. Follow a route below for its evidence. Shared links don’t establish ownership, contribution or payment.'), list, coverage);
   const gallery = container.querySelector('.creator-portfolio');
   if (gallery) gallery.before(section); else container.append(section);
   return section;

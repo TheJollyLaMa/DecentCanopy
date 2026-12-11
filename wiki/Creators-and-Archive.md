@@ -296,13 +296,14 @@ Unresolved references (to a fund or project not on the canopy) are kept in your 
 
 ### Why two creator trees connect
 
-In **Whole Canopy**, open a published creator and expand **Connections to other creators**. A dotted sand-colored line is a shortcut between two signers, not a new claim. Select **Open …’s tree** to see the same evidence from the other end, or follow an individual project, repo, Base contract or edition blip. The arrows list the route; they do not indicate who paid whom.
+In **Whole Canopy**, supporter lines land on the exact edition in its issuing creator’s ring. A short spoke joins the edition to the issuer. A separate line connects the supporter directly to the identified project, once per project even if they received several editions. Without a verified project attribution, there is no project line. Open a published creator and expand **Connections to other creators** for the evidence behind each route. Other shared connections can still draw a dotted shortcut between signers. The arrows do not indicate who paid whom.
 
 | Reason | Evidence required |
 | --- | --- |
 | Explicit project association | One signed project references another by its exact publisher and key, both reference each other, or both explicitly reference the same published project. One-sided claims are labeled. Matching project names never suffice. |
 | Same repository or Base contract | The projects link the exact `owner/repo` in their signed records, or have project-specific signed or documented links to the same Base address. Follow each source separately. Planning Office membership, a repo merely documenting another project's deployment, a common currency or the shared NFT collection do not connect signers. |
 | Confirmed edition purchase | The existing Base purchase reader matched a sale and delivery to the buyer's signing wallet and identified the issuer. A project hop is shown only when attributable. The purchase is historical, not a balance, membership or proof the issuer received the money. |
+| Received an edition | The indexed Base transfer history records the published creator’s wallet receiving this exact edition. Reviewed Agency edition mappings can identify a project, including OutReach sessions #83 and #84. No ENS signature or open creator panel is required. A receipt is not a purchase or a current balance. |
 | Observed edition holding | A positive, block-dated balance in the supported Base collection **and** an identified edition origin. The map reuses the opened signer's existing shelf read, not the visitor's wallet. Separate matched purchase or gift receipts are labeled; an ordinary transfer cannot identify a gift, purchase or issuer. Editions are interchangeable: those receipts don't identify which copy is still held. |
 | Project-attributed receipt | The receipt weave matched this exact signing wallet and attributed the log to a specific signed project. Contract-only claims, permissions, and other projects using the same router do not gain a payment path. GitHub is not required. |
 
@@ -424,7 +425,8 @@ How it works and what to expect:
 
 Hover over a signed creator’s blip to spread its verified sale tokens. Choose a
 token for its terms, or tab/tap **Editions** for the full selectable list. The
-ring shows up to 16 project emblems; the list includes every verified result.
+ring shows up to 16 sale offers; the list includes every verified result.
+An edition connection uses its matching offer when visible. Otherwise the ring shows an edition-details button, not a buy button. It remains available when inventory is unverified; it makes no claim that the edition is for sale.
 The space between the creator and the emblems is part of the hover area.
 Click an emblem to keep its edition card open. Its **collectible front** and
 **Buy** button both start the same one-edition checkout at the displayed price.

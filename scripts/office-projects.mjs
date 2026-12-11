@@ -29,14 +29,30 @@ export function officeEdition(wallet, key) {
 }
 // Agency subnames can exist before a signed Canopy project does. Use published
 // project identities, not fuzzy names; the two OutReach sessions are not the DReach widget.
-export function agencySupporterEntries(publication) {
-  const parent = 'decentagency.eth';
-  if (publication?.parent !== parent) throw new Error('Agency ENS publication unavailable');
+function agencyEditionsByProject() {
   const byProject = new Map([['decent-outreach', [83, 84]]]);
   for (const emblem of canopySupporters) {
     const id = emblemCatalog.get(emblem.project);
     if (id) byProject.set(id, [...(byProject.get(id) || []), Number(emblem.tokenId)]);
   }
+  return byProject;
+}
+export function agencyEditionOrigins(nodes) {
+  const byProject = agencyEditionsByProject(), origins = new Map();
+  for (const node of nodes) {
+    if (node.kind !== 'project' || node.creatorDraft || !node.officeProject || node.officeProject.external ||
+        (node.creatorRecord ? node.id !== `decent-project:${JOLLY}:${node.creatorProjectKey}` || node.creatorRecord.wallet !== JOLLY :
+          node.id !== `office-project:${node.officeProject.id}`)) continue;
+    for (const token of byProject.get(node.officeProject?.id) || []) {
+      origins.set(String(token), origins.has(String(token)) ? null : { issuer: JOLLY, projectId: node.id });
+    }
+  }
+  return origins;
+}
+export function agencySupporterEntries(publication) {
+  const parent = 'decentagency.eth';
+  if (publication?.parent !== parent) throw new Error('Agency ENS publication unavailable');
+  const byProject = agencyEditionsByProject();
   const entry = (ens, title, editionIds) => ({ key: ens, kind: 'project', ens, title, supporters: { wallet: JOLLY, editionIds } });
   const entries = publication.projects.flatMap(project => {
     const ids = byProject.get(project.id);
@@ -171,7 +187,7 @@ export function adoptionDraft(node, wallet) {
 const read = officeReader();
 if (typeof window !== 'undefined') {
   window.CanopyOfficeProjects = {
-    emblemFor, signedCatalogId, officeEdition, agencySupporterEntries,
+    emblemFor, signedCatalogId, officeEdition, agencySupporterEntries, agencyEditionOrigins,
     async overlay(graph) {
       const [agency, feed] = await Promise.all([getJSON('data/agency-map.json'), read()]);
       return officeOverlay(graph, agency, feed, window.DecentENS?.publication);
