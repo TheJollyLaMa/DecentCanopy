@@ -14,8 +14,9 @@ const publication = n => ({ label: `${n.name} · signed profile`, url: `https://
 const path = (kind, label, route, detail, links) => ({ kind, label, route, detail, links });
 export function editionRoutes(nodes, edges) {
   const kinds = new Map(nodes.map(n => [n.id,n.kind])), hosts = new Map(), projects = new Map(), links = new Map();
-  const evidence = edges.filter(e => ['held-edition','received-edition','purchased-edition'].includes(e.type) &&
-    kinds.get(e.source) === 'creator' && kinds.get(e.target) === 'edition' && kinds.get(creatorId(e.issuer)) === 'creator');
+  const agency = nodes.find(n=>n.officeProject?.id==='decent-agency' && n.officeProject.role==='umbrella' && !n.creatorDraft);
+  const evidence = edges.filter(e => (['held-edition','received-edition','purchased-edition'].includes(e.type) && kinds.get(e.source)==='creator' ||
+    e.type==='agency-mint-share' && agency?.id===e.source) && kinds.get(e.target)==='edition' && kinds.get(creatorId(e.issuer))==='creator');
   function identify(map, id, value) { map.set(id, map.has(id) && map.get(id) !== value ? null : value); }
   for (const e of evidence) {
     identify(hosts, e.target, creatorId(e.issuer));
@@ -24,7 +25,7 @@ export function editionRoutes(nodes, edges) {
   for (const [id, host] of hosts) if (!host) hosts.delete(id);
   for (const e of evidence) {
     const host = hosts.get(e.target), project = projects.get(e.target);
-    if (!host || !project || e.source === host) continue;
+    if (!host || !project || e.source === host || e.type==='agency-mint-share') continue;
     const key = `${e.source}|${project}`;
     if (!links.has(key)) links.set(key,{ source:e.source, target:project, type:'supports-project', sourceLabel:'Supporter edition connection', editions:[] });
     const editions = links.get(key).editions;
@@ -145,7 +146,7 @@ export function createCreatorTree(fixed, { records, weave, changed, now = Date.n
       }
     };
   }
-  function project(purchases, receipts = [], holderHistory) {
+  function project(purchases, receipts = [], holderHistory, mintShares) {
     const time = now(), paths = shared.slice(), heldNodes = new Map(), heldLinks = new Map(), origins = new Map();
     const balanceBlocks = new Map();
     let nextExpiry = Infinity;
@@ -163,6 +164,19 @@ export function createCreatorTree(fixed, { records, weave, changed, now = Date.n
       else if (!was || o.project) origins.set(o.id,o);
     }
     function via(holder, o) { return [holder, o.id, o.project, o.signer.id].filter(Boolean); }
+    const pyramid=mintShares && fixed.projects.find(n=>n.officeProject?.id==='decent-agency' && n.officeProject.role==='umbrella' && !n.creatorDraft);
+    if (pyramid) for (const g of mintShares.gifts) {
+      const p=projects.get(g.projectId), id=editionId(g.tokenId);
+      if (!p || p.signer.creatorRecord.wallet!==g.issuer || !mintShares.agency || g.recipient!==mintShares.agency ||
+          g.issuer===g.recipient || !HASH.test(g.txHash) || !tokenId(g.tokenId) || !natural(g.logIndex) ||
+          !natural(g.blockNumber) || g.blockNumber>mintShares.through || !/^[1-9]\d{0,77}$/.test(g.quantity) ||
+          !/^[1-9]\d{0,77}$/.test(g.total) || BigInt(g.total)/10n!==BigInt(g.quantity)) continue;
+      remember(origin(id,g.issuer,g.projectId));
+      heldNodes.set(id,{id,kind:'edition',track:'Editions',status:'active',name:`Supporter #${g.tokenId}`,raised:null,goal:null});
+      heldLinks.set(`${pyramid.id}|${id}`,{source:pyramid.id,target:id,type:'agency-mint-share',issuer:g.issuer,projectId:g.projectId,
+        sourceLabel:'Agency mint share',note:`Received ${g.quantity} of ${g.total} at mint (not a purchase).`,receipt:g.txHash,logIndex:g.logIndex});
+      heldLinks.set(`${id}|${g.projectId}`,{source:id,target:g.projectId,type:'edition-of',sourceLabel:'Signed project mint'});
+    }
     const bought = new Map();
     for (const e of purchases?.associations || []) {
       if (e.type !== 'purchased-edition' || !creators.has(e.source) || !HASH.test(e.receipt) || !natural(e.logIndex)) continue;

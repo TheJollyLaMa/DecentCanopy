@@ -51,7 +51,7 @@ try {
     const proto = CanvasRenderingContext2D.prototype, {stroke,clearRect,moveTo,quadraticCurveTo} = proto;
     const screen = (ctx,x,y) => new DOMPoint(x,y).matrixTransform(ctx.getTransform());
     proto.clearRect = function(...args) {
-      if (this.canvas.id==='spiral-canvas') window.sandEdges=[];
+      if (this.canvas.id==='spiral-canvas') { window.sandEdges=[]; window.payoutEdges=[]; }
       return clearRect.apply(this,args);
     };
     proto.moveTo = function(x,y) { this.edgeStart=screen(this,x,y); this.edgeEnd=null; return moveTo.call(this,x,y); };
@@ -61,6 +61,8 @@ try {
         window.treeStrokes=(window.treeStrokes||0)+1;
         if (this.edgeStart && this.edgeEnd) window.sandEdges.push([this.edgeStart,this.edgeEnd]);
       }
+      if (this.canvas.id==='spiral-canvas' && this.edgeEnd && /^rgba?\(105,\s*255,\s*205[,)]/.test(this.strokeStyle))
+        window.payoutEdges.push([this.edgeStart,this.edgeEnd]);
       return stroke.apply(this,args);
     };
   });
@@ -170,14 +172,27 @@ try {
   },['75','79','83'].map(edition));
   await exactEndpoints();
   const holder = creator('0x405bb3cdf23833bb27bad6629b7cd4f01688235f'), projects=[W.BUSKING,W.CANOPY,'office-project:decent-outreach'];
-  await page.evaluate(({holder,projects})=>{
+  const pyramid='office-project:decent-agency';
+  const pilot=await page.waitForFunction(({holder,pyramid,edition})=>{
+    const graph=CanopyWeave.currentGraph(), share=graph.associations.find(e=>e.source===pyramid && e.target===edition && e.type==='agency-mint-share');
+    const payouts=graph.associations.filter(e=>e.target===holder && e.type==='ledger-payout');
+    const coin=document.querySelector('[aria-label="Withinthevacuum sale orbit"]')?.querySelector(`[data-edition="${edition}"]`);
+    return share && coin && payouts.length && {share,payouts:payouts.map(e=>({ledger:e.source,labels:e.evidence.map(r=>r.label)}))};
+  },{holder,pyramid,edition:edition('85')});
+  const {share,payouts}=await pilot.jsonValue();
+  assert.match(share.note,/88 of 888/);
+  assert.ok(payouts.find(p=>p.ledger===W.cid(W.ROUTER))?.labels.includes('Paid from Playback fund'));
+  assert.ok(payouts.find(p=>p.ledger===W.cid(W.ESCROW))?.labels.includes('Performer fee claimed'));
+  const contracts=payouts.map(p=>p.ledger);
+  await page.evaluate(({holder,projects,pyramid,contracts})=>{
     const graph=window.CanopyRepositoryActivity, curve=graph.curve, ctx=document.querySelector('#spiral-canvas').getContext('2d');
     window.projectCenters={};
     graph.curve=(a,b,p)=>{
       if (a.id===holder && projects.includes(b.id)) window.projectCenters[b.id]=new DOMPoint(b.x,b.y).matrixTransform(ctx.getTransform());
+      if (a.id===pyramid || contracts.includes(a.id) && b.id===holder) window.projectCenters[a.id]=new DOMPoint(a.x,a.y).matrixTransform(ctx.getTransform());
       return curve(a,b,p);
     };
-  },{holder,projects});
+  },{holder,projects,pyramid,contracts});
   const canvas=page.locator('#spiral-canvas');
   await canvas.scrollIntoViewIfNeeded();
   const point=await canvas.evaluate(el=>{
@@ -191,6 +206,15 @@ try {
   await page.mouse.down(); await page.mouse.move(point.x+40,point.y,{steps:4}); await page.mouse.up();
   await page.waitForFunction(before=>document.querySelector('[aria-label="TheJollyLaMa sale orbit"]').style.transform!==before,compactPosition);
   await exactEndpoints();
+  await page.waitForFunction(({pyramid,contracts,edition})=>{
+    const canvas=document.querySelector('#spiral-canvas').getBoundingClientRect();
+    const center=el=>{const r=el?.getBoundingClientRect();return r&&{x:r.x+r.width/2-canvas.x,y:r.y+r.height/2-canvas.y};};
+    const holder=center(document.querySelector('[aria-label="Withinthevacuum sale orbit"]'));
+    const coin=center(document.querySelector(`[data-edition="${edition}"]`));
+    const near=(a,b)=>a&&b&&Math.hypot(a.x-b.x,a.y-b.y)<1.6;
+    return window.sandEdges.some(([a,b])=>near(a,window.projectCenters[pyramid]) && near(b,coin)) &&
+      contracts.every(id=>window.payoutEdges.some(([a,b])=>near(a,window.projectCenters[id]) && near(b,holder)));
+  },{pyramid,contracts,edition:edition('85')});
   const panned=await position();
   await page.mouse.wheel(0,-60);
   await page.waitForFunction(before=>document.querySelector('[aria-label="TheJollyLaMa sale orbit"]').style.transform!==before,panned);
@@ -220,5 +244,5 @@ try {
   missingProfiles=true; await open(creator(f.b)); await page.waitForFunction(()=>!!window.CanopyWeave?.currentGraph);
   assert.ok(await page.evaluate(()=>!CanopyWeave.currentGraph().associations.some(e=>e.type==='creator-path')));
   assert.deepEqual(errors,[]);
-  console.log('PASS: creator evidence, gift vs buy, keyboard, 360px, offline; #75/#79/#83 lines meet their compact and expanded orbit coins, direct project links, sale vs evidence buttons. All requests intercepted.');
+  console.log('PASS: creator evidence, gift vs buy, keyboard, 360px, offline; orbit and project endpoints, #85 Agency mint share and archived Busking payroll/booking lines without live relay. All requests intercepted.');
 } finally { await browser.close(); }
