@@ -121,3 +121,9 @@
 .creator-ens-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; margin-top: 1rem; }
 .creator-ens-grid > div { display: grid; justify-items: center; gap: .4rem; padding: .6rem; border-radius: 12px; background: #162d28; text-align: center; overflow-wrap: anywhere; }
 .creator-ens-grid img { width: 64px; height: 64px; object-fit: cover; border-radius: 50%; }
+.project-list-held { display:grid; gap:.6rem; margin-top:.7rem; }
+.list-held { display:grid; grid-template-columns:1fr 1fr; gap:.45rem .6rem; padding:.7rem .8rem; border:1px solid #f2d17b55; border-radius:14px; background:#0e241b; }
+.list-held strong, .list-held small, .list-held button { grid-column:1 / -1; }
+.list-held label { display:grid; gap:.2rem; font-size:.8rem; color:#b9d8c0; }
+.list-held input { padding:.4rem .5rem; border-radius:8px; border:1px solid #f2d17b66; background:#071812; color:#fff; }
+.list-held small a { color:#ffd76a; font-weight:700; text-decoration:none; border-bottom:1px dotted #ffd76a; }
