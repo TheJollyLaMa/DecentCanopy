@@ -20,8 +20,9 @@ export async function verifyCreatorArrival({ creator, key, hash, config, provide
   const [receipt, published] = await Promise.all([provider.getTransactionReceipt(hash), loadCreator(creator)]);
   const project = published.record.projects.find(p => p.key === key);
   requireThat(equal(published.record.wallet, creator) && project, 'This project is not in the current signed creator profile.');
-  requireThat(receipt && receipt.status === 1 && equal(receipt.hash, hash) && equal(receipt.from, creator) &&
-    equal(receipt.to, config.minterAddress), 'No successful receipt from this creator to the configured creator minter.');
+  // Smart accounts (e.g. MetaMask's DelegationManager) relay the mint, so receipt.to may not be the minter; its logs prove it below.
+  requireThat(receipt && receipt.status === 1 && equal(receipt.hash, hash) && equal(receipt.from, creator),
+    'No successful receipt from this creator to the configured creator minter.');
   const [head, block] = await Promise.all([provider.getBlockNumber(), provider.getBlock(receipt.blockNumber)]);
   requireThat(head > receipt.blockNumber && equal(block?.hash, receipt.blockHash), 'Waiting for two confirmations in the canonical Base chain. Retry shortly.');
   function events(address, abi) {
