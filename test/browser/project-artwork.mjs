@@ -109,7 +109,7 @@ try {
   }
   await page.goto(entityURL(id),{waitUntil:'domcontentloaded'});
   await faces(`${origin}/ens-avatar`,`${origin}/ens-banner`);
-  const editor = page.locator('#creator-dialog[open]'), pencil = panel.locator('[data-edit-project-art]');
+  const editor = page.locator('#creator-dialog[open]'), pencil = panel.locator('.project-art-edit');
   await pencil.click();
   const selected = editor.locator(`#creator-projects fieldset[data-key="${key}"]`);
   await selected.locator('[data-field=image]').fill(overrides[0]);

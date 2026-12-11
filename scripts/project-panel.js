@@ -13,6 +13,10 @@
     const tag = url ? 'a' : 'button';
     return `<${tag} class="creator-tool" ${url ? `href="${e(url)}" target="_blank" rel="noopener noreferrer"` : 'type="button"'} ${attr} title="${e(label)}" aria-label="${e(label)}">${glyph}</${tag}>`;
   };
+  // GitHub's mark (Octicons, MIT) and the DReach emblem replace text glyphs in the toolbar.
+  const GITHUB = '<svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>';
+  const DREACH = '<img class="creator-tool-icon" src="dreach/web/assets/dreach-ens-avatar.webp" alt="" width="26" height="26">';
+  const SITE = '<span data-site-favicon>◎</span>';
   const nav = (id, name) => `<button class="toolbar-btn" type="button" data-creator-view="${e(id)}">${e(name)}</button>`;
   const link = (label, url) => https(url) ? `<a href="${e(https(url))}" target="_blank" rel="noopener noreferrer">${e(label)} ↗</a>` : e(label);
   const section = (key, title, content, badge = '') => `<details class="project-leaf" name="project-panel-section" data-project-leaf="${key}"><summary>${e(title)}${badge}</summary><div class="project-leaf-body">${content}</div></details>`;
@@ -36,15 +40,14 @@
       <img data-project-banner class="project-banner" alt="" referrerpolicy="no-referrer" hidden>
       <span class="project-mark">${e(name.slice(0,1))}<img data-project-avatar hidden referrerpolicy="no-referrer" alt="${e(name)} project artwork"></span>
       <span class="project-kicker">${p ? node.creatorDraft ? 'Local draft' : `By ${e(r.name)}` : 'Planning Office'}</span>
-      ${own ? `<button class="project-art-edit" type="button" data-creator-wallet="${e(r.wallet)}" data-creator-project-edit="${e(p.key)}" data-edit-project-art aria-label="Edit project avatar and banner" title="Edit project avatar and banner">✎</button>` : ''}
+      ${own ? `<button class="project-art-edit" type="button" data-creator-wallet="${e(r.wallet)}" data-creator-project-edit="${e(p.key)}" aria-label="Edit this project" title="Edit this project">✎</button>` : ''}
       </div><div class="creator-tool-row project-tools" role="group" aria-label="Project actions">
-      ${people}${website ? tool('', 'Open project website', '◎', website) : `<span data-project-website-fallback>${missing('Website','◎')}</span>`}
-      ${repo ? tool('', 'Open project repository', '&lt;/&gt;', repo) : missing('Repository','&lt;/&gt;')}
+      ${people}${website ? tool('', 'Open project website', SITE, website) : `<span data-project-website-fallback>${missing('Website','◎')}</span>`}
+      ${repo ? tool('', 'Open project repository', GITHUB, repo) : missing('Repository',GITHUB)}
       ${officeUrl ? tool('', 'Open project planning source', '⌂', officeUrl) : ''}
-      ${own ? tool(`data-creator-wallet="${e(r.wallet)}" data-creator-project-edit="${e(p.key)}"`, 'Edit this project', '✎') : ''}
       ${own && signed ? tool(`data-ens-home="${e(r.wallet)}" data-ens-project="${e(p.key)}" aria-haspopup="dialog"`, p.ens ? 'ENS home · save updates' : 'Give this project an ENS home', '🪪<span class="ens-pending-dot" data-ens-pending hidden></span>') : ''}
       ${!node.creatorDraft ? tool('data-project-share', 'Share this project and map location', '↗') : ''}
-      ${tool('data-dreach aria-haspopup="dialog" aria-controls="canopy-dreach"', 'Open Decent OutReach', '☿🔊')}
+      ${tool('data-dreach aria-haspopup="dialog" aria-controls="canopy-dreach"', 'Open Decent OutReach', DREACH)}
       </div><h2 class="details-title">${e(name)}</h2>${excerpt ? `<p class="project-lede">${e(excerpt)}</p>` : ''}</header>`;
     const canAdopt = !p && planned?.adoptable && !planned.external && root.decentCanopyWallet?.address?.toLowerCase() === root.CanopyPlanningOffice?.JOLLY &&
       graph.projects?.some(n => n.kind === 'creator' && n.creatorCid && !n.creatorDraft && n.creatorRecord?.wallet === root.CanopyPlanningOffice.JOLLY);
@@ -77,6 +80,43 @@
       ${repo ? section('activity','Repository activity','<div data-project-activity></div>') : ''}
       <div data-project-sources></div></article>`;
   }
+  // A connected website's own favicon replaces ◎: its declared <link rel=icon> when the site allows reading it
+  // (GitHub Pages does), then favicon.ico beside the page and at the site root. Nothing loads → ◎ stays.
+  const favicons = new Map();
+  async function faviconCandidates(url) {
+    const found = [];
+    try {
+      const response = await fetch(url, { mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(6000) });
+      if (response.ok && /html/i.test(response.headers.get('content-type') || '')) {
+        const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+        const icons = [...doc.querySelectorAll('link[rel][href]')].filter(l => /(^|\s)(icon|apple-touch-icon)(\s|$)/i.test(l.getAttribute('rel')));
+        const size = l => /svg/i.test(l.getAttribute('type') || l.getAttribute('href')) ? 1e4 : Math.max(0, ...(l.getAttribute('sizes') || '').split(/\s+/).map(v => parseInt(v, 10) || 0));
+        icons.sort((a, b) => size(b) - size(a)).forEach(l => found.push(new URL(l.getAttribute('href'), response.url || url).href));
+      }
+    } catch { /* not readable cross-site; fall back to conventional paths */ }
+    found.push(new URL('favicon.ico', url).href, new URL('/favicon.ico', url).href);
+    return [...new Set(found.map(https).filter(Boolean))];
+  }
+  const loads = src => new Promise(resolve => {
+    const img = new Image(); img.referrerPolicy = 'no-referrer';
+    img.onload = () => resolve(img.naturalWidth > 0); img.onerror = () => resolve(false); img.src = src;
+  });
+  function faviconFor(url) {
+    if (!favicons.has(url)) favicons.set(url, faviconCandidates(url).then(async list => {
+      for (const src of list) if (await loads(src)) return src;
+      return '';
+    }));
+    return favicons.get(url);
+  }
+  function siteFavicons(container) {
+    for (const slot of container.querySelectorAll('[data-site-favicon]:not([data-site-favicon-ready])')) {
+      slot.dataset.siteFaviconReady = 'true';
+      const url = https(slot.closest('a')?.href || '');
+      if (url) void faviconFor(url).then(src => {
+        if (src && slot.isConnected) slot.innerHTML = `<img class="creator-tool-icon is-favicon" src="${e(src)}" alt="" width="22" height="22" referrerpolicy="no-referrer">`;
+      });
+    }
+  }
   function mount(container,node) {
     const panel = container.querySelector('.decent-project-panel');
     if (!panel || panel.dataset.ready) return;
@@ -85,10 +125,11 @@
     const project = node.creatorRecord?.projects.find(p => p.key === node.creatorProjectKey);
     if (site && project?.ens) {
       root.DecentENS.artworkProfile(project.ens,true).then(profile => {
-        if (site.isConnected && https(profile.website)) site.innerHTML = tool('', 'Open project website', '◎', profile.website);
+        if (site.isConnected && https(profile.website)) { site.innerHTML = tool('', 'Open project website', SITE, profile.website); siteFavicons(site); }
         else if (profile.notices?.length) site.title = profile.notices.join(' ');
       }, error => { site.title = `ENS website unavailable: ${error.message}`; });
     }
+    siteFavicons(panel);
     for (const img of panel.querySelectorAll('.project-hero img,.project-creator-face img')) img.addEventListener('error', () => { img.hidden = true; });
     panel.querySelector('[data-project-share]')?.addEventListener('click', () => document.getElementById('share-details-view').click());
     const offers = panel.querySelector('[data-project-edition-offers]');
@@ -106,5 +147,5 @@
     root.CanopyPublicSourceUI?.mount(panel.querySelector('[data-project-sources]'),node);
     panel.querySelector('[data-project-sources] > details')?.setAttribute('name','project-panel-section');
   }
-  root.CanopyProjectPanel = { render, mount, activeText };
+  root.CanopyProjectPanel = { render, mount, activeText, siteFavicons };
 }(typeof window === 'undefined' ? globalThis : window));
