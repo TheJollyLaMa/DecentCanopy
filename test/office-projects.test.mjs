@@ -101,13 +101,13 @@ test('failure on first or subsequent load retains dated evidence, never a false 
   assert.deepEqual(await officeReader({ live:fail, bundled:fail })(),{ mode:'unavailable', snapshot:null });
 });
 
-test('one inventory retains seven wallet-scoped projects, all exact emblem identities, and planning-only projects without mint credentials', () => {
+test('one inventory retains eight wallet-scoped projects, all exact emblem identities, and planning-only projects without mint credentials', () => {
   const base = publicGraph(), before = JSON.stringify(base), original = JSON.stringify(agency);
   const { projects, associations } = officeOverlay(base, agency, feed);
   const catalog = projects.filter(n => n.officeProject);
   assert.equal(catalog.length,42);
   const signed = catalog.filter(n => n.creatorRecord), planned = catalog.filter(n => !n.creatorRecord);
-  assert.equal(signed.length,7); assert.equal(planned.length,35);
+  assert.equal(signed.length,8); assert.equal(planned.length,34);
   for (const n of signed) {
     assert.equal(n.creatorRecord,base.projects.find(b => b.id === n.id).creatorRecord);
     assert.ok(n.creatorRecord.projects.some(p => p.key === n.creatorProjectKey));
