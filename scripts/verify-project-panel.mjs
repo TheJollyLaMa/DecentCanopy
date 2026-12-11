@@ -10,6 +10,7 @@ const browser = await chromium.launch();
 try {
   const ctx = await browser.newContext({viewport:{width:1360,height:900},permissions:['clipboard-read','clipboard-write']});
   await ctx.addInitScript(wallet => {
+    window.DREACH_STUDIO_ORIGIN = location.origin;
     localStorage.setItem('decentcanopy-tour-v1','done');
     let accounts = [];
     const subs = new Map();
@@ -40,8 +41,10 @@ try {
   assert.match(await tools.nth(2).getAttribute('aria-label'),/repository/i);
   assert.ok(await tools.evaluateAll(es=>es.every(e=>getComputedStyle(e).borderTopWidth==='0px')));
   await panel.locator('[data-dreach]').click();
-  assert.match(await page.getByRole('dialog',{name:'DReach'}).innerText(),/Under Construction/i);
-  await page.getByRole('dialog',{ name:'DReach' }).getByRole('button',{name:'Back to panel'}).click();
+  const dreach=page.getByRole('dialog',{name:/Decent OutReach/});
+  await dreach.locator('iframe').waitFor();
+  assert.match(await dreach.locator('iframe').getAttribute('src'),/dreach\/web\/index\.html/);
+  await dreach.getByRole('button',{name:'Close Decent OutReach'}).click();
   await panel.locator('[data-project-share]').click();
   await page.waitForFunction(() => document.getElementById('share-details-status').textContent.includes('copied'));
   assert.equal(new URL(await page.evaluate(() => navigator.clipboard.readText())).searchParams.get('entity'),node);
@@ -84,7 +87,7 @@ try {
   await panel.getByRole('button',{name:'Website not linked yet'}).click();
   await page.getByRole('dialog',{name:'Website not linked yet'}).getByRole('button',{name:'Back to panel'}).click();
   await panel.locator('[data-dreach]').click();
-  await page.getByRole('dialog',{name:'DReach'}).getByRole('button',{name:'Back to panel'}).click();
+  await page.getByRole('dialog',{name:/Decent OutReach/}).getByRole('button',{name:'Close Decent OutReach'}).click();
   await page.evaluate(() => window.changeTestWallet(false));
   await panel.locator('[data-office-adopt]').waitFor({state:'detached'});
   assert.deepEqual(archive,[]);

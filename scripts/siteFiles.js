@@ -11,6 +11,7 @@ const SITE_ENTRIES = [
   'scripts',
   'data',
   'rabbit-hole',
+  'dreach',
   'contributor-accounts.json',
   'payroll-assets.json',
   'payroll-queue.json',

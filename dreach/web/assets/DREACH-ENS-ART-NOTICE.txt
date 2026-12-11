@@ -1,0 +1,15 @@
+Decent OutReach ENS artwork notice (web/assets/dreach-ens-banner.webp, web/assets/dreach-ens-avatar.webp)
+
+Both images are the ENS profile art of decentoutreach.decentagency.eth (The Jolly LaMa / A Decent Agency),
+used in the About window.
+
+Sources (read with project-mail.mjs fetchEnsImage on 2026-12-08):
+- Header 1500x500 PNG: https://metadata.ens.domains/mainnet/header/decentoutreach.decentagency.eth
+- Avatar 512x512 PNG:  https://metadata.ens.domains/mainnet/avatar/decentoutreach.decentagency.eth
+
+Changes:
+- dreach-ens-banner.webp: cropped to 1230x500 from x=270 (ImageMagick -crop 1230x500+270+0) so the retired
+  Artizen coin-tree medallion at the header's left edge is not shown, then converted to WebP.
+- dreach-ens-avatar.webp: resized to 256x256 and converted to WebP.
+
+If the ENS header changes, fetch it again and keep the retired tree artwork out of the crop.

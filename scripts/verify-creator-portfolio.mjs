@@ -12,6 +12,7 @@ try {
   const context = await browser.newContext({ viewport:{ width:1380,height:960 }, permissions:['clipboard-read','clipboard-write'] });
   if (offlineOffice) await context.route('https://a-decent-agency.github.io/data/*.json', route => route.abort('failed'));
   await context.addInitScript(({ signer, guest }) => {
+    window.DREACH_STUDIO_ORIGIN = location.origin;
     localStorage.setItem('decentcanopy-tour-v1', 'done');
     let accounts = [], reject = false;
     const listeners = new Map(), calls = [];
@@ -52,8 +53,9 @@ try {
   }));
   assert.ok(await panel.locator('.creator-passport .creator-tool').evaluateAll(icons =>
     icons.every(i => getComputedStyle(i).borderTopWidth === '0px' && getComputedStyle(i).backgroundColor === 'rgba(0, 0, 0, 0)')));
-  const reach = panel.getByRole('button',{name:'DReach · planned connection'});
-  await reach.click(); await page.getByRole('dialog',{name:'DReach'}).waitFor();
+  const reach = panel.getByRole('button',{name:'Open Decent OutReach'});
+  await reach.click(); await page.getByRole('dialog',{name:/Decent OutReach/}).waitFor();
+  assert.match(await page.locator('#canopy-dreach-frame').getAttribute('src'),/dreach\/web\/index\.html/);
   await page.keyboard.press('Escape'); assert.ok(await reach.evaluate(el => el === document.activeElement));
   assert.equal(await panel.locator('.creator-add-tile').count(),0);
   assert.equal(await owner.count(),0);

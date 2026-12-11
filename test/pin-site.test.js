@@ -7,10 +7,11 @@ const path = require('node:path');
 const { listSiteFiles, stageSite } = require('../scripts/siteFiles');
 const { digestSite, nextRecent, pinFolder, siteUrls, KEEP_VERSIONS } = require('../scripts/pinSite');
 
-test('site file list includes both entry pages and no repo-only files', () => {
+test('site file list includes public entry pages and no repo-only files', () => {
   const files = listSiteFiles();
   assert.ok(files.includes('index.html'));
   assert.ok(files.includes('rabbit-hole/index.html'));
+  assert.ok(files.includes('dreach/web/index.html'));
   assert.ok(files.includes('data/decent-creators.json'));
   assert.ok(!files.some(file => file.startsWith('relay/') || file.startsWith('test/') || file === 'ipfs-site.json' ||
     file === 'data/canopy-pin-manifest.json'));
