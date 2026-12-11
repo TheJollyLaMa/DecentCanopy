@@ -215,7 +215,7 @@ const showContacts = () => { if ($('#records')) mountContactBook($('#records'), 
 function bookView() {
   return `<div class="pagehead">${label('1 / CONTACTS')}<h1>Contacts.</h1><p>Add or edit the people you will select for a project. Adding a contact does not send anything.</p></div><section class="panel">
     <div class="section-title contact-tools">${contactActions()}<button class="btn" data-tab="projects">${icon('next')}Next: Projects</button></div>
-    <div class="tools"><label class="search">${icon('search')}<input id="query" type="search" placeholder="Find a wallet or contact" aria-label="Find a wallet or contact" value="${esc(query)}"></label></div>
+    <div class="tools"><label class="search">${icon('search')}<input id="query" type="search" placeholder="Find a contact, wallet or Google label" aria-label="Find a contact, wallet or Google label" value="${esc(query)}"></label></div>
     <div id="records"></div></section>`;
 }
 const ran = p => isSeries(p.id) ? minted(store,p.id) : store.byKey.get(runKey(p));
@@ -380,7 +380,7 @@ function act(action,id) {
     refreshProjectContacts();$('#contacts-step')?.dispatchEvent(new Event('contacts-changed'));
     if(msg)notice(msg);
   };
-  if(action==='link-contacts'||action==='add-sheet')return importDialog(action==='add-sheet'?'sheet':'device',dialog,contactsChanged);
+  if(action==='google-contacts'||action==='link-contacts'||action==='add-sheet')return importDialog(action==='google-contacts'?'google':action==='add-sheet'?'sheet':'device',dialog,contactsChanged);
   if(action==='private-card') return editCard(id,dialog,contactsChanged);
   if(action==='example-page') {examplePage=id;return go('examples');}
   if (action === 'campaign') return showCampaign(id);

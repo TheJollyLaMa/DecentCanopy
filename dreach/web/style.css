@@ -91,6 +91,7 @@ dialog .panel {background:var(--white)}
 .ens-search:not(:empty){display:flex;align-items:center;gap:8px;background:#eff7df;color:#315627;border-radius:8px;padding:8px 12px}
 .ens-search img{width:26px;height:26px;object-fit:contain;border-radius:50%;animation:ens-spin 2.8s linear infinite}
 @keyframes ens-spin{to{transform:rotate(360deg)}}
+#contact-import [hidden]{display:none}
 .import-list{max-height:40vh;overflow:auto}.import-list label{display:block;padding:5px 0;overflow-wrap:anywhere}
 #import-status.format-error{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border-left:3px solid #92582e;border-radius:0 8px 8px 0;background:#fbf1e7;color:#613919;cursor:help}
 #import-status.format-error .icon{width:17px;height:17px;margin-top:1px}

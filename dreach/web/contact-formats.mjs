@@ -1,4 +1,4 @@
-import {contactData} from './contact-data.mjs';
+import {contactData,googleLabels,importIndex} from './contact-data.mjs';
 import {internationalPhone} from './phone.mjs';
 
 function csvRows(text){
@@ -63,14 +63,17 @@ export function vcardContacts(text){
   if(card||!rows.length)throw Error('Choose a complete vCard (.vcf) exported from Contacts.');
   return rows;
 }
-export function importPreview(rows,book,country){
+export function importPreview(rows,book,country,google=false){
   if(!rows.length||rows.length>500)throw Error('Choose between 1 and 500 contacts.');
-  const emails=new Set(book.map(c=>c.email)),phones=new Set(book.map(c=>c.phone));
+  const index=importIndex(book);
   return rows.map(row=>{
     try{
       const data=contactData({...row,name:row.name||row.email||row.phone||'',phone:internationalPhone(country,row.phone)});
-      if(data.email&&emails.has(data.email)||data.phone&&phones.has(data.phone))return {name:data.name,reason:'Duplicate email or phone'};
-      phones.add(data.phone);emails.add(data.email);return {data};
+      if(google)data.googleLabels=googleLabels(row.googleLabels);
+      const match=index.match(data,google);
+      if(match==='duplicate'||row.labelsOnly&&match==='new')return {name:data.name,reason:'Duplicate email or phone'};
+      if(match!=='new'){data.labelsOnly=true;index.add({...match,googleLabels:data.googleLabels});return {data,update:true};}
+      index.add(data);return {data};
     }catch(err){return {name:row.name||row.email||row.phone||'Unnamed contact',reason:err.message};}
   });
 }
