@@ -260,7 +260,7 @@
     });
     window.CanopyProjectArt.use(graphIdentity);
     const fixed = {projects:allProjects, associations:allAssociations};
-    let editions = {projects:[],associations:[]}, references = [], graphKey = '', holderHistory, routeEditions;
+    let editions = {projects:[],associations:[]}, references = [], graphKey = '', holderHistory, mintShares, routeEditions;
     let purchaseUntil = 0, expiryTimer, observationEpoch = 0, minReceiptRevision = 0;
     if (isCreatorMode) {
       try {
@@ -272,11 +272,11 @@
       } catch (err) { console.warn('[Canopy creator paths]',err); }
     }
     function compose(initial = false) {
-      const receipts = window.CanopyLedgerThreads?.edges() || [];
       const time = Date.now(), receiptUntil = window.CanopyLedgerThreads?.expiresAt() || 0;
       treePurchaseThrough = navigator.onLine && purchaseUntil > time ? editions.through : null;
       treeReceiptCoverage = navigator.onLine && receiptUntil > time && window.CanopyLedgerThreads.revision() >= minReceiptRevision;
-      const extra = tree?.project(treePurchaseThrough != null ? editions : null, treeReceiptCoverage ? receipts : [], holderHistory);
+      const receipts = (treeReceiptCoverage ? window.CanopyLedgerThreads.edges() : window.CanopyLedgerThreads?.historical()) || [];
+      const extra = tree?.project(treePurchaseThrough != null ? editions : null, receipts, holderHistory, mintShares);
       treeBalanceBlocks = extra?.balanceBlocks;
       clearTimeout(expiryTimer);
       const until = Math.min(...[extra?.nextExpiry,purchaseUntil,receiptUntil].filter(t => t > time));
@@ -322,7 +322,18 @@
       document.addEventListener('visibilitychange', () => { if (!document.hidden) compose(); });
     }
     const sharedEdition = new URLSearchParams(location.search).get('entity')?.startsWith('supporter-edition:');
-    let historyReady;
+    let historyReady, projectReceiptsReady;
+    if (tree && window.CanopyLedgerThreads) {
+      projectReceiptsReady=(async()=>{
+        const r=await fetch('data/project-receipts.json',{cache:'no-store',signal:AbortSignal.timeout(15000)});
+        if (!r.ok) throw new Error(`Project receipt index HTTP ${r.status}`);
+        const history=await r.json();
+        if (history.collection!=='0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b') throw new Error('Unexpected mint share collection');
+        window.CanopyLedgerThreads.installHistory(fixed,history,window.ethers);
+        const ens=window.DecentENS?.publication;
+        mintShares={gifts:history.gifts,through:history.through,agency:ens?.profiles?.['decentagency.eth']?.records?.['addr(Base)']?.toLowerCase()};
+      })().catch(error=>console.warn('[Canopy project receipts]',error));
+    }
     if (tree && window.CanopyOfficeProjects) {
       historyReady = (async () => {
         const { checkHolders } = await import('./supporter-holders.mjs');
@@ -353,7 +364,7 @@
           if (note) note.textContent = 'Purchase check unavailable. Previously checked connections are not a live count.';
         } finally { busy = false; }
       };
-      if (sharedEdition) await Promise.all([historyReady,refreshSupport(true)]);
+      if (sharedEdition) await Promise.all([historyReady,projectReceiptsReady,refreshSupport(true)]);
       window.addEventListener('decentcanopy:purchase-confirmed', () => setTimeout(() => refreshSupport(), 8000));
     }
     if (tree) compose(true);
@@ -370,6 +381,13 @@
     restoreSharedView();
     scheduleRender();
     if (!sharedEdition) historyReady?.then(() => compose());
+    if (!sharedEdition) projectReceiptsReady?.then(() => {
+      compose();
+      const slot=detailsContentEl.querySelector('[data-ledger-receipts]');
+      if (slot && selectedNode) window.CanopyLedgerThreads.updateReceipts(slot,selectedNode,fixed);
+      const shares=detailsContentEl.querySelector('[data-project-mint-shares]');
+      if (shares && selectedNode) shares.innerHTML=window.CanopyProjectPanel.mintShares(selectedNode,{associations:allAssociations});
+    });
     if (isCreatorMode && window.CanopyLedgerThreads) {
       // Same graph the user sees, including the source evidence on each edge.
       window.CanopyWeave.currentGraph = () => structuredClone({projects:allProjects,associations:allAssociations});
@@ -1487,7 +1505,7 @@
       const touchesSelection = selectedNode && (source.id === selectedNode.id || target.id === selectedNode.id);
       const overview = isCreatorMode && zoom < FAR_LOD_ZOOM;
       if (overview && !touchesSelection &&
-          !['repository-link','repository-reference','contract-link','repo-contract','creator-associated','purchased-edition','held-edition','received-edition','supports-project','edition-of','issued-by','creator-path'].includes(type) && !type.startsWith('ledger-')) return;
+          !['repository-link','repository-reference','contract-link','repo-contract','creator-associated','purchased-edition','held-edition','received-edition','agency-mint-share','supports-project','edition-of','issued-by','creator-path'].includes(type) && !type.startsWith('ledger-')) return;
       const inFocusContext = !focusContext || focusContext.has(source.id) || focusContext.has(target.id);
       if (focusMode && !touchesSelection && !inFocusContext) return;
 
@@ -1500,7 +1518,7 @@
       ctx.beginPath();
       ctx.moveTo(source.x, source.y);
       ctx.quadraticCurveTo(control.x, control.y, target.x, target.y);
-      if (isCreatorMode && ['creator-path','held-edition','received-edition','supports-project','edition-of','issued-by'].includes(type)) {
+      if (isCreatorMode && ['creator-path','held-edition','received-edition','agency-mint-share','supports-project','edition-of','issued-by'].includes(type)) {
         ctx.strokeStyle = hexAlpha('#d9c69e', touchesSelection ? .95 : overview ? .27 : .5);
         ctx.lineWidth = (touchesSelection ? 2 : 1.25)/zoom;
         ctx.setLineDash([2/zoom,4/zoom]); ctx.stroke(); return;
@@ -2556,16 +2574,19 @@
     if (!section || !treePanel || !selectedNode) return;
     const block = treeBalanceBlocks?.get(selectedNode.id);
     const status = [treePurchaseThrough != null ? `Purchases checked through Base block ${treePurchaseThrough}.` : 'Purchase history unknown or out of date.',
-      treeReceiptCoverage ? 'Project receipts: limited reader coverage.' : 'Project receipts unavailable or out of date.',
+      treeReceiptCoverage ? 'Live project receipts: limited reader coverage.' : 'Live project receipts unavailable or out of date.',
+      window.CanopyLedgerThreads?.historyNote() || 'Indexed payout history unavailable.',
       block != null ? `Signer balances checked at Base block ${block}.` : 'Current signer holdings unknown.',
       'Only editions identified in a recently opened creator panel can add holding paths.'].join(' ');
     treePanel.updateTreePanel(section,selectedNode.id,allAssociations,allEntitiesById,status);
   }
   function supporterLinks(node) {
     const supportEdges = allAssociations.filter(e => (['purchased-edition','edition-of','issued-by'].includes(e.type) && (!e.balanceOrigin || node.kind === 'edition') ||
-      node.kind === 'edition' && ['held-edition','received-edition'].includes(e.type) || e.type === 'supports-project') && (e.source === node.id || e.target === node.id));
+      node.kind === 'edition' && ['held-edition','received-edition'].includes(e.type) || ['supports-project','agency-mint-share'].includes(e.type)) && (e.source === node.id || e.target === node.id));
     return supportEdges.length ? `<section class="details-group"><h3>Supporter connections</h3><ul>${supportEdges.map(edge => {
       const outgoing = edge.source === node.id, other = allEntitiesById[outgoing ? edge.target : edge.source];
+      if (edge.type==='agency-mint-share') return `<li><button type="button" class="related-entity" data-related-node="${escHtml(other.id)}">Agency mint share · ${escHtml(other.name)}</button>
+        <small>${escHtml(edge.note)} <a href="https://basescan.org/tx/${escHtml(edge.receipt)}#eventlog" target="_blank" rel="noopener noreferrer">Base receipt ↗</a></small></li>`;
       const label = edge.type === 'purchased-edition' ? outgoing ? 'Bought' : 'Supported by' :
         edge.type === 'held-edition' ? outgoing ? 'Observed holding' : 'Held at last balance check by' :
         edge.type === 'received-edition' ? 'Received by' :

@@ -194,4 +194,9 @@ function reader({provider,loadIndex,verifyMessage=eth.verifyMessage,now=Date.now
     return pending;
   };
 }
-module.exports = { reader,publicScope,collect,alchemyProvider,checkpoint,iface,TTL };
+module.exports = { reader,publicScope,collect,alchemyProvider,checkpoint,iface,TTL,
+  payoutSample(provider, watch, address, number) {
+    const event = address === W.ROUTER ? 'PayrollPaid' : 'PerformancePaid';
+    return scan(provider,filters(watch).filter(f => f.address === address && f.topics[0] === topic(event)),number,number);
+  }
+};

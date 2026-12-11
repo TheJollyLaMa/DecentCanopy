@@ -23,9 +23,32 @@
   const nav = (n,label) => `<button type="button" class="related-entity" data-related-node="${e(n.id)}">${e(label || n.name)}</button>`;
   const link = (url,label) => /^https:\/\//.test(url) ? `<a href="${e(url)}" target="_blank" rel="noopener noreferrer">${e(label)} ↗</a>` : '';
   const glyph = () => '<picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/Ens_Eth_Breathe-still.png"><img src="assets/Ens_Eth_Breathe.gif" alt="" width="36" height="36"></picture>';
-  let latest=null, edges=[], pulses=[], notice='Checking the public receipt reader…', refresh, revision=0;
+  function mergeEdges(archived,live) {
+    const groups=new Map();
+    for (const edge of [...archived,...live]) {
+      const key=[edge.source,edge.target,edge.type].join('|');
+      if (!groups.has(key)) groups.set(key,{...edge,rows:new Map()});
+      const group=groups.get(key);
+      for (const row of edge.evidence) {
+        const saved=group.rows.get(row.id);
+        if (!saved?.projectId || row.projectId || saved.blockHash!==row.blockHash) group.rows.set(row.id,row);
+      }
+    }
+    return [...groups.values()].map(({rows,...edge})=>({...edge,evidence:[...rows.values()]}));
+  }
+  let latest=null, edges=[], archived=[], archiveNote='', pulses=[], notice='Checking the public receipt reader…', refresh, revision=0;
+  const coverage=()=>[notice,archiveNote].filter(Boolean).join(' ');
+  function installHistory(graph,snapshot,eth) {
+    if (snapshot?.version!==1 || snapshot.chainId!==8453 || !/^0x[0-9a-f]{64}$/.test(snapshot.blockHash) ||
+        !Number.isSafeInteger(snapshot.through) || !Number.isFinite(Date.parse(snapshot.checkedAt)) || !Array.isArray(snapshot.events) ||
+        !Array.isArray(snapshot.gifts) || snapshot.events.some(e=>e.blockNumber>snapshot.through || !['PayrollPaid','PerformancePaid'].includes(e.event)))
+      throw new Error('Invalid project receipt checkpoint.');
+    archived=W.threads(graph,snapshot.events,eth,{publishedBookings:true}).map(edge=>({...edge,sourceLabel:'Indexed Base payout receipts'}));
+    archiveNote=`Published project receipts checked through ${snapshot.checkedAt.slice(0,10)} UTC (limited history${snapshot.remaining?', additional hints pending':''}).`;
+  }
+  const currentEdges=()=>mergeEdges(archived,edges);
   const api = { observe, glyph, start, section, sources, receipts, updateReceipts, marks, pulses: playing, snapshot:() => latest ? structuredClone(latest) : null,
-    edges:() => edges, notice:() => notice, revision:() => revision, refresh:() => refresh?.(),
+    installHistory, mergeEdges, historical:()=>archived, historyNote:()=>archiveNote, edges:currentEdges, notice:coverage, revision:() => revision, refresh:() => refresh?.(),
     expiresAt:() => latest ? Math.min(Date.parse(latest.checkedAt)+FRESH, latest.coverage.blockTime*1000+240000) : 0 };
   const canMove = () => !document.hidden && !root.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function playing(now=performance.now()) {
@@ -69,11 +92,11 @@
         notice=`Checked Base blocks ${c.from.toLocaleString()}–${c.through.toLocaleString()}${c.samples.length ? ' plus dated samples' : ''}. ${feed.checkedAt.slice(11,19)} UTC · limited coverage${c.gap || c.truncated ? ', history incomplete' : ''}.`;
       } catch (err) {
         latest=null; edges=[]; pulses=[];
-        notice='Receipt reader unavailable. Project links still show; payment and permission activity are unknown.';
+        notice='Live receipt reader unavailable. New payment and permission activity are unknown.';
         console.warn('[Canopy ledger threads]',err.message);
       } finally {
         revision++; busy=false; check.disabled=false;
-        status.textContent=notice; replay.disabled=!edges.length || !canMove();
+        status.textContent=coverage(); replay.disabled=!edges.length || !canMove();
         changed();
       }
     };
@@ -116,9 +139,9 @@
   function receipts(node,graph) {
     if (node.contract && !node.contract.reader) return '<small class="weave-status">Address linked. No receipt reader for this contract yet.</small>';
     const byId=new Map(graph.projects.map(n=>[n.id,n]));
-    const rows=edges.flatMap(edge=>edge.evidence.filter(row=>node.id===edge.target || node.id===edge.source || node.id===row.projectId))
+    const rows=currentEdges().flatMap(edge=>edge.evidence.filter(row=>node.id===edge.target || node.id===edge.source || node.id===row.projectId))
       .sort((a,b)=>b.blockNumber-a.blockNumber || b.logIndex-a.logIndex);
-    return `<small class="weave-status" role="status">${e(notice)}</small>`+(rows.length?`<ul class="weave-receipts">${rows.slice(0,24).map(row=>{
+    return `<small class="weave-status" role="status">${e(coverage())}${rows.length>24?` Showing the newest 24 of ${rows.length} receipts.`:''}</small>`+(rows.length?`<ul class="weave-receipts">${rows.slice(0,24).map(row=>{
       const asset=W.assets[row.asset], amount=asset ? `${root.ethers.formatUnits(row.amount,asset[1])} ${asset[0]}` : '';
       const route=[byId.get(row.projectId),byId.get(W.cid(row.address)),byId.get(`decent-creator:${row.wallet}`)].filter(Boolean);
       return `<li><strong>${e(row.label)}${amount?' · '+e(amount):''}</strong><span>${route.map(n=>n.id===node.id?e(n.name):nav(n)).join(' → ')}</span>

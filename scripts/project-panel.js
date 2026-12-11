@@ -22,6 +22,11 @@
   const section = (key, title, content, badge = '') => `<details class="project-leaf" name="project-panel-section" data-project-leaf="${key}"><summary>${e(title)}${badge}</summary><div class="project-leaf-body">${content}</div></details>`;
   const missing = (field, glyph) => tool(`data-construction="${field}" aria-haspopup="dialog" aria-controls="canopy-construction"`, `${field} not linked yet`, glyph);
 
+  function mintShares(node,graph) {
+    return (graph.associations || []).filter(a=>a.type==='agency-mint-share' && (a.source===node.id || a.projectId===node.id))
+      .map(a=>`<div class="weave-link"><button type="button" class="related-entity" data-related-node="${e(a.target)}">Agency mint share · edition #${e(a.target.split(':').at(-1))}</button>
+        <small>${e(a.note)} ${link('Base receipt',`https://basescan.org/tx/${a.receipt}#eventlog`)}</small></div>`).join('');
+  }
   function render(node, graph = {}) {
     const planned = node.officeProject, r = node.creatorRecord, p = r?.projects.find(p => p.key === node.creatorProjectKey);
     const name = p?.name || planned?.name || node.name;
@@ -69,7 +74,7 @@
     const reminder = ensName ? '<span class="project-review-badge" data-ens-review-badge hidden>Weekly check due</span>' : '';
     return `<article class="decent-project-panel">${title}${launch}
       <section class="project-editions" data-project-editions><h3>Supporter editions</h3>
-      <div data-project-edition-offers role="status">Checking editions…</div></section>
+      <div data-project-edition-offers role="status">Checking editions…</div></section><div data-project-mint-shares>${mintShares(node,graph)}</div>
       ${root.CanopyLedgerThreads ? section('ledgers','Project ledgers & receipts',
         root.CanopyLedgerThreads.section(node,graph) + (own ? `<button class="toolbar-btn" type="button" data-creator-wallet="${e(r.wallet)}" data-creator-project-edit="${e(p.key)}" data-edit-project-ledgers>Link or edit Base contracts</button>` : '') +
         `<div data-ledger-receipts>${root.CanopyLedgerThreads.receipts(node,graph)}</div>`) : ''}
@@ -147,5 +152,5 @@
     root.CanopyPublicSourceUI?.mount(panel.querySelector('[data-project-sources]'),node);
     panel.querySelector('[data-project-sources] > details')?.setAttribute('name','project-panel-section');
   }
-  root.CanopyProjectPanel = { render, mount, activeText, siteFavicons };
+  root.CanopyProjectPanel = { render, mount, activeText, siteFavicons, mintShares };
 }(typeof window === 'undefined' ? globalThis : window));

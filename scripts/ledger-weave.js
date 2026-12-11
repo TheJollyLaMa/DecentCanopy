@@ -8,6 +8,7 @@
   const signer = '0x807061df657a7697c04045da7d16d941861caabc';
   const BUSKING = R.projectId(signer,'cd695985-650e-472e-8f3b-64cbb9a7f682'), CANOPY = R.projectId(signer,'0e78af11-6bb7-4907-aeb4-23f6ce3ed0e6');
   const busSource = 'https://github.com/TheJollyLaMa/DecentBusking/blob/6f32659beba992c492f6772fac475dd83fec11a3/';
+  const campaignFunds = 'https://github.com/TheJollyLaMa/DecentBusking/blob/cea0e04bf2f155172907139b771111697e8c2dd5/js/settlement-funds.mjs';
   const sources = {
     bus: busSource + 'js/creator-earnings.mjs', canopy: 'https://github.com/TheJollyLaMa/DecentCanopy/blob/4c47219b3517bb24a1651c3f1f2045ad6d55c5b0/payroll-assets.json',
     escrow: 'https://github.com/TheJollyLaMa/DecentMarket/blob/a617442380f7b8f19ac6f8b6ac8e0890c41c9935/deployments/live-performance-escrow-base.json',
@@ -21,7 +22,9 @@
   const funds = [
     ['dbusk-pinners', 'IPFS pinning fund', BUSKING], ['dbusk-live-performers','Live performers fund',BUSKING],
     ['dbusk-repo-dev','Busking repo development fund',BUSKING], ['dbusk-playback','Playback fund',BUSKING],
-    ['dbusk-top10','Top 10 fund',BUSKING], ['decentcanopy-repo-dev','Canopy repo development fund',CANOPY]
+    ['dbusk-top10','Top 10 fund',BUSKING], ['decentcanopy-repo-dev','Canopy repo development fund',CANOPY],
+    ['dbusk-referrals','Busking referral fund',BUSKING,campaignFunds], ['dbusk-promotionals','Promotional fund',BUSKING,campaignFunds],
+    ['dbusk-pinner-campaigns','Pinner campaign fund',BUSKING,campaignFunds]
   ];
   const booking = 'friday-live-performance:2026-11-13:withinthevacuum';
   const documented = [
@@ -143,7 +146,7 @@
         BigInt(e.amount) >= 1n << 256n) throw new Error('Invalid payout asset or amount.');
     if (e.address === ROUTER && e.event === 'PayrollPaid' && [e.workReference,e.repositoryIdHash,e.contributorIdHash,e.metadataHash].every(v => hash.test(v))) {
       const f = funds.find(([slug]) => eth.id(slug) === e.fundId);
-      if (f) return {type:'ledger-payout',label:`Paid from ${f[1]}`,projectId:f[2],source:f[2] === CANOPY ? sources.canopy : sources.bus};
+      if (f) return {type:'ledger-payout',label:`Paid from ${f[1]}`,projectId:f[2],source:f[3] || (f[2] === CANOPY ? sources.canopy : sources.bus)};
     }
     if (e.address === ESCROW && e.event === 'PerformancePaid' && e.asset === USDC && hash.test(e.bookingId) && hash.test(e.termsHash)) {
       // Booking IDs alone don't authenticate their origin. Bind all publicly documented terms.
@@ -153,11 +156,17 @@
     }
     throw new Error('Event does not match a supported project ledger.');
   }
-  function threads(graph, events, eth) {
+  function threads(graph, events, eth, {publishedBookings=false}={}) {
     const watch = scope(graph), groups = new Map(), seen = new Map();
     for (const row of events) {
       const role = classify(row,eth), owners = watch.projects.get(row.address);
       if (!owners || !watch.wallets.has(row.wallet) || role.projectId && !owners.has(role.projectId)) continue;
+      // Only the project checkpoint also matched the public booking's performer,
+      // paid units and terms hash. A live escrow event alone has no project leg.
+      if (publishedBookings && !role.projectId && row.event==='PerformancePaid' && owners.has(BUSKING) &&
+          typeof row.buskingBooking==='string' && eth.id(row.buskingBooking)===row.bookingId) {
+        Object.assign(role,{projectId:BUSKING,source:'https://decentbusking.onrender.com/api/live-bookings'});
+      }
       if (seen.has(row.id)) {
         if (JSON.stringify(seen.get(row.id)) !== JSON.stringify(row)) throw new Error('Conflicting Base receipt evidence.');
         continue;
