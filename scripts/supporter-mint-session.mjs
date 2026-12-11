@@ -29,6 +29,12 @@ export function fitForSale(d) {
   if (r && /^\d+$/.test(String(d.list ?? '')) && BigInt(d.list) > r.room) d.list = String(r.room);
   return d;
 }
+// "For sale" follows the mint until the creator types their own number: everything left after the Agency gift goes on sale.
+export function autoForSale(d) {
+  const r = saleRoom(d);
+  if (r && !d.listTouched) d.list = String(r.room);
+  return d;
+}
 export function mintPlan(d) {
   const plan = distribution(d.amount,d.give,d.list,d.drop);
   if (BigInt(d.amount) > 2n ** 64n - 1n) throw Error('Choose a supported edition count.');

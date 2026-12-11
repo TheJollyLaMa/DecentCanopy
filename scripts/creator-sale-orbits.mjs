@@ -1,4 +1,4 @@
-import { readOrbit } from './creator-sale-inventory.mjs';
+import { forgetInventory, readOrbit } from './creator-sale-inventory.mjs';
 import { openProjectCheckout, pendingCheckouts } from './creator-sale-checkout.mjs';
 import { element, listingKey, projectFace, saleCard } from './creator-sale-card.mjs';
 import { projectEmblem } from './canopy-emblems.mjs';
@@ -155,6 +155,13 @@ export function createSaleOrbits(wrap, read = readOrbit) {
   }, { passive: true });
   wrap.addEventListener('pointerleave', () => {
     for (const v of views.values()) { v.inside = false; highlight(v, false); }
+  });
+  window.addEventListener('decentcanopy:listings-changed', event => {
+    const wallet = String(event.detail?.wallet || '').toLowerCase(), v = views.get(wallet);
+    forgetInventory(wallet);
+    if (!v || v.state === 'loading') return;
+    clearTimeout(v.expireTimer); v.state = 'idle'; v.data = null;
+    void load(v);
   });
   function make(node, wallet) {
     const root = element('div', '', 'creator-sale-orbit'), badge = element('button', 'Editions', 'creator-sale-badge');

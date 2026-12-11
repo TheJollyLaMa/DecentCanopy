@@ -1,4 +1,4 @@
-import { artwork, currentProject, editionFields, journalKey, fitForSale, lockSeries, mintConfig, mintPlan, saleRoom, mintWallet, offerUnits, prepareSeries, restoreSeries, reviewSeries, royaltyBps, savedEditionDraft, checkSavedEdition } from './supporter-mint-session.mjs';
+import { artwork, autoForSale, currentProject, editionFields, journalKey, fitForSale, lockSeries, mintConfig, mintPlan, saleRoom, mintWallet, offerUnits, prepareSeries, restoreSeries, reviewSeries, royaltyBps, savedEditionDraft, checkSavedEdition } from './supporter-mint-session.mjs';
 import { prepareAndUpload, walletSigner, UPLOAD_STAGES } from './creator-image-upload.mjs';
 import { parseRecipients } from './vendor/market/edition-airdrop.mjs';
 
@@ -56,10 +56,15 @@ function titleCard(s) {
     `<details><summary>Artwork links &amp; optional back</summary>${field('image','Front image · HTTPS or IPFS',d.image,'maxlength="2048"')}${pickArt('back','Upload optional back')}${field('back','Back image · HTTPS or IPFS',d.back,'maxlength="2048"')}</details>`+
     action('plan','Next · editions');
 }
+const saleInfo=['🏷 How many editions go on the Market right after minting, so supporters can buy them.',
+  '🧮 It fills itself: everything minted, minus the Agency gift. No math needed.',
+  '🤲 Want some for yourself? Lower it. The rest stay in your wallet, and you can list them later from your project panel.',
+  '0 lists nothing. Supporters can’t buy until you list.'];
 function planCard(s) {
   const d=s.d;
   const donationHint="(we think you'll be a hit and want in on the action!)";
-  return `<div class="mint-quantities">${unitField('amount','Mint in total',d.amount)}${unitField('list','For sale',d.list)}</div>
+  return `<div class="mint-quantities">${unitField('amount','Mint in total',d.amount)}<div class="mint-for-sale">${unitField('list','For sale now',d.list)}<button type="button" class="mint-info" aria-label="What the For sale number means" aria-expanded="false" aria-controls="mint-sale-info">ⓘ</button></div></div>
+    <ul id="mint-sale-info" class="mint-info-text" hidden>${saleInfo.map(t=>`<li>${t}</li>`).join('')}</ul>
     <p class="mint-balance" data-mint-balance></p><div data-mint-price>${field('price','Price per edition · Base USDC',d.price,'inputmode="decimal" maxlength="68"')}</div>
     ${s.referral?'<p class="mint-hint">Selling is optional for this referral.</p>':''}
     <details><summary>Royalty &amp; optional Agency gift</summary><div class="mint-royalty">${field('royalty','Creator royalty · 0.00–5.00%',d.royalty,'inputmode="decimal" maxlength="12" placeholder="5.00 (default)"')}<button type="button" class="mint-info" aria-label="How royalties work" aria-expanded="false" aria-controls="mint-royalty-info">ⓘ</button></div>
@@ -75,11 +80,11 @@ function updatePlan(s) {
     line.textContent=`For sale can be at most ${r.room}${r.gift?` · ${r.gift} go to the Agency`:''}.`; return;
   }
   try { const plan=mintPlan({...d,price:'1'});
-    line.textContent=`${r?.gift?`🎁 ${r.gift} to the Agency · `:''}${plan.list} for sale · ${plan.keep} stay in your wallet.`;
+    line.textContent=`${r?.gift?`🎁 ${r.gift} to the Agency · `:''}🏷 ${plan.list} for sale · 👛 ${plan.keep} stay in your wallet.${plan.list==='0'?' Nothing will be on sale yet.':''}`;
   } catch(error) { line.textContent=error.message; }
 }
 function fitPlan(s) {
-  const before=s.d.list; fitForSale(s.d);
+  const before=s.d.list; autoForSale(s.d); fitForSale(s.d);
   const input=at('[data-field="list"]');
   if(input && before!==s.d.list) input.value=s.d.list;
 }
@@ -186,7 +191,7 @@ async function openMint(owner,key,campaign='',trigger=document.activeElement) {
     const p=(node?.creatorCid && node.creatorRecord?.wallet===owner && node.creatorRecord.projects.find(p=>p.key===key)) || (await currentProject(owner,key)).p;
     s.project=p; s.campaign=campaignId(campaign?.firstProject);
     s.referral=campaignId((typeof campaign==='string' && campaign) || window.canopyReferralForStudio?.(owner));
-    s.d={name:`${p.name} Supporter`,description:p.description||'',image:p.image||'',back:'',amount:'10',list:'1',drop:'0',
+    s.d={name:`${p.name} Supporter`,description:p.description||'',image:p.image||'',back:'',amount:'10',list:'10',drop:'0',
       price:'10',royalty:'',give:false,rows:'',hash:''};
     if(localStorage.getItem(journalKey(owner,key))) stage(s,'restore'); else stage(s,'art');
   });
@@ -212,7 +217,7 @@ async function act(s,key) {
     if(s.client.manifest.proposedUnitPrice) s.d.price=ethers.formatUnits(s.client.manifest.proposedUnitPrice,6);
     if(!s.client.session.pending && s.client.nextStep()==='mint') {
       const saved=savedEditionDraft(s.client.manifest);
-      if(saved) Object.assign(s.d,saved);
+      if(saved) Object.assign(s.d,saved,{listTouched:true});
       s.hasProof=Boolean(saved) && await checkSavedEdition(s.client.manifest)
         .catch(error=>{ console.warn('[Supporter edition] Saved copy not confirmed yet:',error.message); return false; });
     }
@@ -275,7 +280,12 @@ function refreshProofs(s) {
   remember(s); box.innerHTML=proofs(s.d); watchPreviews();
 }
 body.addEventListener('input',event=>{
-  if(state?.stage==='plan') {remember(state);updatePlan(state);}
+  if(state?.stage==='plan') {
+    remember(state);
+    if(event.target.dataset.field==='list') state.d.listTouched=true;
+    else if(!state.d.listTouched) fitPlan(state);
+    updatePlan(state);
+  }
   else if(state?.stage==='art' && ['image','back'].includes(event.target.dataset.field)) {
     clearTimeout(previewTimer); previewTimer=setTimeout(refreshProofs,350,state);
   }

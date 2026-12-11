@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const { ethers } = createRequire(import.meta.url)('../relay/node_modules/ethers');
-const { priceUnits, listQuantity, heldCard } = await import('../scripts/supporter-list-held.mjs');
+const { priceUnits, listQuantity, heldCard, listedCard, unlistedHeld } = await import('../scripts/supporter-list-held.mjs');
+const { autoForSale } = await import('../scripts/supporter-mint-session.mjs');
 
 test('listing held editions validates price and quantity against the wallet balance', () => {
   assert.equal(priceUnits(ethers, '5'), 5_000_000n);
@@ -12,4 +13,17 @@ test('listing held editions validates price and quantity against the wallet bala
   assert.throws(() => listQuantity('801', 800n), /at most that many/);
   assert.throws(() => listQuantity('0', 800n), /how many/);
   assert.match(heldCard({ tokenId: 85, held: 800n }), /#85 · 800 in your wallet[\s\S]*List for sale/);
+});
+
+test('delist cards and the For You nudge only cover what is really held and unlisted', () => {
+  const card = listedCard({ listingId: '7"><x', tokenId: 85, quantity: 700n, unitPrice: 5_000_000n, usdc: true }, ethers);
+  assert.match(card, /700 on sale · 5\.0 USDC each[\s\S]*data-delist="7&quot;&gt;&lt;x"[\s\S]*Delist/);
+  const tokens = [{ tokenId: 85, held: 800n }, { tokenId: 86, held: 0n }, { tokenId: 87, held: 3n }, { tokenId: 88, held: 9n }];
+  assert.deepEqual(unlistedHeld(tokens, [{ tokenId: 87n }], new Set(['88'])).map(t => t.tokenId), [85]);
+});
+
+test('For sale fills itself with everything after the Agency gift until the creator types a number', () => {
+  assert.equal(autoForSale({ amount: '888', give: true, drop: '', list: '0' }).list, '800');
+  assert.equal(autoForSale({ amount: '888', give: true, drop: '10', list: '0' }).list, '790');
+  assert.equal(autoForSale({ amount: '888', give: true, list: '12', listTouched: true }).list, '12');
 });

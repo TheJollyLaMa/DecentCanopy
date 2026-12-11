@@ -35,24 +35,27 @@
     <link rel="stylesheet" href="styles/onboarding.css" />
     <link rel="stylesheet" href="styles/creator-grove.css" />
     <link rel="stylesheet" href="styles/creators.css?v=20261215-toolbar-icons" />
-    <link rel="stylesheet" href="styles/project-panel.css?v=20261211-list-held" />
+    <link rel="stylesheet" href="styles/project-panel.css?v=20261212-referral-release" />
     <link rel="stylesheet" href="styles/first-project.css" />
   <link rel="stylesheet" href="styles/supporter-dnfts.css" />
     <link rel="stylesheet" href="styles/canopy-dcal.css" />
     <link rel="stylesheet" href="styles/canopy-pinners.css" />
-    <link rel="stylesheet" href="styles/canopy-campaigns.css?v=20261211-easy-approval" />
+    <link rel="stylesheet" href="styles/canopy-campaigns.css?v=20261212-referral-release" />
     <link rel="stylesheet" href="styles/canopy-inviter.css" />
     <link rel="stylesheet" href="styles/creator-start.css?v=20261214-ens-delegate" />
     <script type="importmap">
       {"imports":{
         "./scripts/first-project-campaigns.mjs":"./scripts/first-project-campaigns.mjs?v=20261211-lift-caps",
         "./scripts/project-approval-queue.mjs":"./scripts/project-approval-queue.mjs?v=20261211-lift-caps",
-        "./scripts/canopy-campaigns.mjs":"./scripts/canopy-campaigns.mjs?v=20261211-easy-approval",
+        "./scripts/canopy-campaigns.mjs":"./scripts/canopy-campaigns.mjs?v=20261212-referral-release",
         "./scripts/creator-project-art.mjs":"./scripts/creator-project-art.mjs?v=20261210-art-panels",
-        "./scripts/project-panel-editions.mjs":"./scripts/project-panel-editions.mjs?v=20261211-list-held",
-        "./scripts/supporter-list-held.mjs":"./scripts/supporter-list-held.mjs?v=20261211-list-held",
-        "./scripts/supporter-mint-session.mjs":"./scripts/supporter-mint-session.mjs?v=20261211-gift-fit",
+        "./scripts/project-panel-editions.mjs":"./scripts/project-panel-editions.mjs?v=20261212-referral-release",
+        "./scripts/supporter-list-held.mjs":"./scripts/supporter-list-held.mjs?v=20261212-referral-release",
+        "./scripts/supporter-mint-session.mjs":"./scripts/supporter-mint-session.mjs?v=20261212-referral-release",
         "./scripts/canopy-referral-manager.mjs":"./scripts/canopy-referral-manager.mjs?v=20261212-for-you",
+        "./scripts/referral-release.mjs":"./scripts/referral-release.mjs?v=20261212-referral-release",
+        "./scripts/creator-sale-inventory.mjs":"./scripts/creator-sale-inventory.mjs?v=20261212-referral-release",
+        "./scripts/creator-sale-orbits.mjs":"./scripts/creator-sale-orbits.mjs?v=20261212-referral-release",
         "./scripts/canopy-referral-plan.mjs":"./scripts/canopy-referral-plan.mjs?v=20261212-for-you",
         "./scripts/canopy-ens-gift.mjs":"./scripts/canopy-ens-gift.mjs?v=20261210-ens-intros",
         "./scripts/vendor/busking/canopy-referral-split.mjs":"./scripts/vendor/busking/canopy-referral-split.mjs?v=20261212-for-you",
@@ -941,6 +944,7 @@
           <h4 id="canopy-pinner-payroll-title">📌 🤝 Pinner &amp; referral rewards</h4>
           <button type="button" class="toolbar-btn" data-cc-load data-cc-admin-only disabled>↻ Refresh claims</button>
           <p data-cc-payroll-status class="fp-status" role="status" aria-live="polite"></p>
+          <div class="cc-cards" data-referral-release aria-live="polite"></div>
           <div class="cc-cards" data-cc-claims></div>
           <div class="cc-cards cc-ens-admin" data-cc-ens-gifts></div>
         </section>
@@ -1219,7 +1223,7 @@
     <script src="scripts/connection-layout.js"></script>
     <script src="scripts/ledger-proof.js"></script>
     <script src="scripts/project-panel.js?v=20261211-dreach-ens-avatar"></script>
-    <script type="module" src="scripts/supporter-mint-cards.mjs?v=20261211-list-held"></script>
+    <script type="module" src="scripts/supporter-mint-cards.mjs?v=20261212-referral-release"></script>
     <script src="scripts/decent-creators.js?v=20261211-dreach-ens-avatar"></script>
     <script type="module" src="scripts/creator-project-start.mjs?v=20261213-ens-home"></script>
     <script type="module" src="scripts/canopy-ens-home.mjs?v=20261214-ens-delegate"></script>
@@ -1235,6 +1239,6 @@
     <script type="module" src="scripts/project-supporter-sales.mjs"></script>
     <script type="module" src="scripts/canopy-pinners.mjs?v=20261206-agency-subname"></script>
     <script type="module" src="scripts/canopy-fund-us.mjs?v=20261206-wallet-reannounce"></script>
-    <script type="module" src="scripts/canopy-campaigns.mjs?v=20261211-easy-approval"></script>
+    <script type="module" src="scripts/canopy-campaigns.mjs?v=20261212-referral-release"></script>
   </body>
 </html>
