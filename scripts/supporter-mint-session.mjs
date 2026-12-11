@@ -16,6 +16,19 @@ export function royaltyBps(percent) {
     throw Error('Enter a creator royalty from 0.00 to 5.00%, with at most two decimal places.');
   return Number(globalThis.ethers.parseUnits(percent,2));
 }
+// How many editions can still go on sale once the Agency's 1-in-10 gift is set aside.
+export function saleRoom(d) {
+  if (!/^[1-9]\d*$/.test(String(d.amount ?? ''))) return null;
+  const total = BigInt(d.amount), gift = d.give ? total / 10n : 0n, drop = /^\d+$/.test(String(d.drop ?? '')) ? BigInt(d.drop) : 0n;
+  const room = total - gift - drop;
+  return { total, gift, room: room < 0n ? 0n : room };
+}
+// Cap "For sale" at what's left after the Agency gift, so the plan always adds up.
+export function fitForSale(d) {
+  const r = saleRoom(d);
+  if (r && /^\d+$/.test(String(d.list ?? '')) && BigInt(d.list) > r.room) d.list = String(r.room);
+  return d;
+}
 export function mintPlan(d) {
   const plan = distribution(d.amount,d.give,d.list,d.drop);
   if (BigInt(d.amount) > 2n ** 64n - 1n) throw Error('Choose a supported edition count.');

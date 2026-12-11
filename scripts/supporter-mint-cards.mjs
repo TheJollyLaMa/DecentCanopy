@@ -1,4 +1,4 @@
-import { artwork, currentProject, editionFields, journalKey, lockSeries, mintConfig, mintPlan, mintWallet, offerUnits, prepareSeries, restoreSeries, reviewSeries, royaltyBps, savedEditionDraft, checkSavedEdition } from './supporter-mint-session.mjs';
+import { artwork, currentProject, editionFields, journalKey, fitForSale, lockSeries, mintConfig, mintPlan, saleRoom, mintWallet, offerUnits, prepareSeries, restoreSeries, reviewSeries, royaltyBps, savedEditionDraft, checkSavedEdition } from './supporter-mint-session.mjs';
 import { prepareAndUpload, walletSigner, UPLOAD_STAGES } from './creator-image-upload.mjs';
 import { parseRecipients } from './vendor/market/edition-airdrop.mjs';
 
@@ -70,10 +70,18 @@ function planCard(s) {
 function updatePlan(s) {
   const d=s.d;
   at('[data-mint-price]').hidden=d.list==='0';
-  const line=at('[data-mint-balance]');
-  try { const total=BigInt(d.amount), gift=d.give?total/10n:0n; const plan=mintPlan({...d,price:'1'});
-    line.textContent=`${plan.keep} stay in your wallet${gift?` · ${gift} to the Agency`:''}.`;
+  const line=at('[data-mint-balance]'), r=saleRoom(d);
+  if(r && /^\d+$/.test(d.list) && BigInt(d.list)>r.room) {
+    line.textContent=`For sale can be at most ${r.room}${r.gift?` · ${r.gift} go to the Agency`:''}.`; return;
+  }
+  try { const plan=mintPlan({...d,price:'1'});
+    line.textContent=`${r?.gift?`🎁 ${r.gift} to the Agency · `:''}${plan.list} for sale · ${plan.keep} stay in your wallet.`;
   } catch(error) { line.textContent=error.message; }
+}
+function fitPlan(s) {
+  const before=s.d.list; fitForSale(s.d);
+  const input=at('[data-field="list"]');
+  if(input && before!==s.d.list) input.value=s.d.list;
 }
 function reviewProof(s) {
   const d=s.d,p=mintPlan(d);
@@ -196,7 +204,7 @@ async function act(s,key) {
   remember(s);
   if(key==='art'||key==='wallet') return stage(s,key);
   if(key==='plan') { if(s.stage==='art') editionFields(s.d); return stage(s,'plan'); }
-  if(key==='review'){ mintPlan(s.d);return stage(s,'review'); }
+  if(key==='review'){ fitPlan(s); mintPlan(s.d);return stage(s,'review'); }
   await setup(s);
   const locked=work=>lockSeries(s.owner,s.key,work);
   if(key==='restore') {
@@ -274,6 +282,7 @@ body.addEventListener('input',event=>{
 });
 body.addEventListener('change',event=>{
   const el=event.target, s=state;
+  if(s?.stage==='plan') { remember(s); fitPlan(s); updatePlan(s); return; }
   if(!s || s.stage!=='art') return;
   if(['image','back'].includes(el.dataset.field)) {
     clearTimeout(previewTimer); refreshProofs(s);
