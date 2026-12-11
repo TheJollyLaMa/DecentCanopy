@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import { test } from 'node:test';
 import { projectEmblem, canopySupporters } from '../scripts/canopy-emblems.mjs';
 import { SOURCES, readOffice, officeReader } from '../scripts/office-public-feed.mjs';
-import { adoptionDraft, JOLLY, officeOverlay } from '../scripts/office-projects.mjs';
+import { adoptionDraft, agencySupporterEntries, JOLLY, officeOverlay } from '../scripts/office-projects.mjs';
 
 const require = createRequire(import.meta.url), records = require('../scripts/creator-records.js');
 const bytes = name => readFileSync(new URL(`../data/${name}.json`, import.meta.url));
@@ -13,6 +13,20 @@ const data = name => JSON.parse(bytes(name));
 const agency = data('agency-map'), copy = data('office-public-cache'), publication = data('decent-creators');
 const feed = { mode: 'cached', snapshot: copy };
 const publicGraph = () => records.apply({ projects: [], associations: [] }, publication.creators);
+
+test('Agency supporter batches use the published project and aliases, not similar names or other creators', () => {
+  const pub = data('ens-publication'), entries = agencySupporterEntries(pub);
+  const editions = name => entries.find(e => e.ens === name)?.supporters.editionIds;
+  assert.deepEqual(editions('decentoutreach.decentagency.eth'), [83, 84]);
+  assert.equal(editions('dreach.decentagency.eth'), undefined);
+  assert.deepEqual(editions('dcal.decentagency.eth'), editions('decentcalendar.decentagency.eth'));
+  for (const [name, profile] of Object.entries(pub.profiles)) {
+    if (profile.records.supporter) assert.ok(editions(name).includes(Number(profile.records.supporter.split('/').pop())));
+  }
+  const all = [...new Set(entries.slice(1).flatMap(e => e.supporters.editionIds))];
+  assert.deepEqual(editions(pub.parent), all);
+  assert.ok(!all.includes(85));
+});
 
 test('every documented Office repo survives as a shared resource, as do the two reviewed Base deployments', () => {
   const w=require('../scripts/ledger-weave'), graph=w.project(officeOverlay(publicGraph(),agency,feed));

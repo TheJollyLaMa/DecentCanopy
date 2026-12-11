@@ -35,8 +35,18 @@ test('holder rows come from single and batch transfers, skipping burns, removed 
     log('TransferSingle', [ALICE, ALICE, ethers.ZeroAddress, 79, 1], 12),
     log('TransferSingle', [ESCROW, ethers.ZeroAddress, CAROL, 82, 1], 13, { removed: true }),
     log('Approval', [ALICE, BOB, 1], 14),
+    log('TransferSingle', [ESCROW, ALICE, CAROL, 80, 0], 15),
+    log('TransferBatch', [ESCROW, ALICE, CAROL, [82, 83], [0, 1]], 16),
   ];
-  assert.deepEqual(transferRows(logs, ethers), [{ id: '79', to: ALICE, block: 10 }, { id: '80', to: BOB, block: 11 }, { id: '81', to: BOB, block: 11 }]);
+  assert.deepEqual(transferRows(logs, ethers), [{ id: '79', to: ALICE, block: 10 }, { id: '80', to: BOB, block: 11 }, { id: '81', to: BOB, block: 11 }, { id: '83', to: CAROL, block: 16 }]);
+});
+
+test('a curated Agency edition includes a gift recipient without a purchase or signed project', async () => {
+  const records = await supporterRecords({ wallet: CREATOR, editionIds: [83, 84] }, {}, {
+    index: async () => ({ ...emptyHolders(), platform: [ESCROW], holders: [['83', CREATOR, 1], ['83', ESCROW, 2], ['83', BOB, 3], ['85', CAROL, 4]] }),
+    editions: assert.fail, names: async () => new Map(),
+  });
+  assert.deepEqual(records, { [SUPPORTER_EDITIONS]: `${ASSET}/83,84`, [SUPPORTER_LIST]: BOB });
 });
 
 test('supporters are everyone who ever held the editions, earliest first, without platform wallets or the creator', () => {

@@ -181,6 +181,11 @@ export async function readEnsRecords(control, { ethers, provider = ensGiftReadPr
   return { records: Object.fromEntries(ENS_HOME_FIELDS.map(([key], i) => [key, values[i]])), addr: ZERO.test(addr) ? '' : addr,
     contenthash: contenthashUri(content) };
 }
+// Never turn a failed merge-base read into an empty list that could replace live text.
+export async function readSupporterTexts(control, { ethers, provider = ensGiftReadProvider(ethers) }) {
+  const resolver = new ethers.Contract(control.resolver, RESOLVER_ABI, provider);
+  return Object.fromEntries(await Promise.all(SUPPORTER_KEYS.map(async key => [key, await resolver.text(control.node, key)])));
+}
 // Roots the wallet controls: the creator ENS first, then the wallet's primary name and any other known names.
 export async function ensRootChoices(wallet, names, { ethers, provider = ensGiftReadProvider(ethers) }) {
   const primary = await provider.lookupAddress(wallet).catch(() => '');
@@ -212,7 +217,7 @@ const ensLink = name => `<a href="https://app.ens.domains/${encodeURIComponent(n
 const short = value => value.length > 60 ? `${value.slice(0, 57)}…` : value;
 
 // entries: [{ key, kind: 'creator'|'project', title, ens, fields }] (fields feed desiredEnsRecords). focusKey opens one project; onLinked(key, name) saves the new name to Canopy.
-export function openEnsHome({ win = window, wallet, entries, focusKey = '', onLinked = () => {}, offer = false }) {
+export function openEnsHome({ win = window, wallet, entries, focusKey = '', onLinked = () => {}, offer = false, agencyLists = false }) {
   const doc = win.document, ethers = win.ethers;
   wallet = lower(wallet);
   if (!ethers || !wallet) return Promise.resolve(null);
@@ -294,17 +299,28 @@ export function openEnsHome({ win = window, wallet, entries, focusKey = '', onLi
         // Public RPCs can lag a just-confirmed block, so a name we just created is trusted as ours.
         const control = fresh ? { name: entry.ens, node: ethers.namehash(entry.ens), owner: wallet, controls: true, editsRecords: true, resolver: ENS_MAINNET.publicResolver }
           : await ensNameControl(entry.ens, wallet, { ethers }).catch(() => null);
+        if (agencyLists) {
+          if (!control?.editsRecords || !control.resolver) return { entry, control, changes: [] };
+          try {
+            const records = await readSupporterTexts(control, { ethers });
+            const desired = await supporterRecords(entry.supporters, records, { ethers });
+            return { entry, control, changes: ensRecordChanges({ records: desired }, { records }) };
+          } catch (error) {
+            return { entry, control, changes: [], error: `Could not compare supporter records: ${error.shortMessage || error.message}` };
+          }
+        }
         const live = control?.resolver && !fresh ? await readEnsRecords(control, { ethers }) : { records: {}, addr: '' };
         return { entry, control, changes: control?.editsRecords ? ensRecordChanges(await wantedRecords(entry, live, { ethers }), live) : [] };
       }));
       const missing = offer ? [] : list.filter(entry => entry.kind === 'project' && !entry.ens);
       const total = rows.reduce((sum, row) => sum + row.changes.length, 0);
       $('[data-ens-title]').textContent = total ? `${total} ENS update${total === 1 ? '' : 's'} ready` : 'Your ENS names';
-      const section = ({ entry, control, changes }, i) => `<section class="ens-home-entry">
+      const section = ({ entry, control, changes, error }, i) => `<section class="ens-home-entry">
         <h3>${entry.kind === 'creator' ? '👤' : '🌱'} ${escapeHtml(entry.title)} · ${ensLink(entry.ens)}</h3>
         ${!control ? '<p class="ens-home-note">⚠️ Couldn’t read this name right now.</p>'
           : !control.editsRecords ? `<p class="ens-home-note">🔒 Owned by ${control.owner ? walletHtml(control.owner) : 'another wallet'} · ask the owner to let this wallet edit</p>`
           : !control.resolver ? '<p class="ens-home-note">⚙️ Set a resolver for this name in the ENS dashboard first.</p>'
+          : error ? `<p class="ens-home-note">⚠️ ${escapeHtml(error)}</p>`
           : changes.length ? `<ul class="ens-home-changes">${changes.map((change, j) => `<li><label><input type="checkbox" checked data-ens-change="${i}:${j}">
               <span aria-hidden="true">${change.icon}</span><span><strong>${escapeHtml(change.label)}</strong><small>${change.key === 'addr' ? walletHtml(change.value) : escapeHtml(change.note || short(change.value))}</small></span></label></li>`).join('')}</ul>`
           : '<p class="ens-home-note">✅ Up to date</p>'}</section>`;
@@ -317,7 +333,7 @@ export function openEnsHome({ win = window, wallet, entries, focusKey = '', onLi
         ${!rows.length && !missing.length ? '<p class="ens-home-note">No ENS names yet · add one in your profile or <a href="https://app.ens.domains/" target="_blank" rel="noopener noreferrer">get one ↗</a></p>' : ''}
         <div class="participation-actions">${total ? `<button type="button" class="inviter-confirm" data-ens-save>💾 Save changes</button>` : ''}
           <button type="button" class="toolbar-btn" data-ens-later>${total ? 'Later' : 'Done'}</button></div>
-        ${total ? '<p class="ens-home-note">⛽ One Ethereum transaction for everything ticked</p>' : ''}`;
+        ${total ? '<p class="ens-home-note">⛽ One Ethereum transaction per resolver for the records you tick</p>' : ''}`;
       $('[data-ens-later]').onclick = close;
       $('[data-ens-ask]')?.addEventListener('click', async () => {
         const link = ensDelegateUrl(win.location.href, wallet, locked.map(row => row.control.name));
@@ -331,14 +347,21 @@ export function openEnsHome({ win = window, wallet, entries, focusKey = '', onLi
         subnameView(entry, roots);
       }); });
       $('[data-ens-save]')?.addEventListener('click', event => run(event.currentTarget, async () => {
-        const picked = new Map();
+        const picked = new Map(), selected = new Map();
         dialog.querySelectorAll('[data-ens-change]:checked').forEach(box => {
           const [i, j] = box.dataset.ensChange.split(':').map(Number), row = rows[i];
+          if (agencyLists) selected.set(row, [...(selected.get(row) || []), row.changes[j]]);
           const group = picked.get(row.control.resolver) || [];
           group.push(...ensRecordCalls(ethers, row.control.node, [row.changes[j]]));
           picked.set(row.control.resolver, group);
         });
         if (!picked.size) throw new Error('Tick at least one change');
+        await Promise.all([...selected].map(async ([row, changes]) => {
+          const current = await ensNameControl(row.entry.ens, wallet, { ethers });
+          if (!current.editsRecords || current.resolver !== row.control.resolver) throw new Error(`Authority changed for ${row.entry.ens}; reopen to review`);
+          const records = await readSupporterTexts(current, { ethers });
+          if (changes.some(change => records[change.key] !== change.current)) throw new Error(`Records changed for ${row.entry.ens}; reopen to review`);
+        }));
         const resolver = new ethers.Interface(RESOLVER_ABI);
         say('🔁 Switch your wallet to Ethereum, then approve the save…');
         for (const [to, calls] of picked) await send(await signerFor(), { to, data: resolver.encodeFunctionData('multicall', [calls]) });
@@ -349,6 +372,7 @@ export function openEnsHome({ win = window, wallet, entries, focusKey = '', onLi
 
     doc.body.append(dialog); dialog.showModal();
     (async () => {
+      if (agencyLists) entries = win.CanopyOfficeProjects.agencySupporterEntries(await win.DecentENS.loadPublication());
       const focus = focusKey ? entries.find(entry => entry.key === focusKey) : null;
       if (focus && !focus.ens) {
         const roots = await ensRootChoices(wallet, entries.map(entry => entry.ens), { ethers });
@@ -479,5 +503,22 @@ if (typeof document !== 'undefined') {
   };
   window.addEventListener('decentcanopy:ready', askDelegate);
   window.addEventListener('decentcanopy:wallet-change', askDelegate);
+  if (new URL(location.href).searchParams.get('ens-supporters') === 'agency') {
+    let opened = false;
+    const review = () => {
+      const wallet = lower(window.decentCanopyWallet?.address);
+      if (opened || !window.ethers || !window.DecentENS || !window.CanopyOfficeProjects) return;
+      if (!wallet) {
+        const status = document.getElementById('wallet-status-message');
+        if (status) status.textContent = 'Connect the ENS owner or delegate wallet to review Agency supporter records.';
+        return;
+      }
+      opened = true;
+      openEnsHome({ wallet, agencyLists: true });
+    };
+    window.addEventListener('decentcanopy:ready', review);
+    window.addEventListener('decentcanopy:wallet-change', review);
+    review();
+  }
   window.CanopyEnsHome = { open: openEnsHome, mount, delegate: openEnsDelegate };
 }

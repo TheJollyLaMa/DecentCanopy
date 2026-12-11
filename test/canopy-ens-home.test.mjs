@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ethers } from '../relay/node_modules/ethers/lib.esm/index.js';
 import { checkSubname, contenthashUri, desiredEnsRecords, ensDelegateTransactions, ensDelegateUrl, ensNameControl, ensPendingCount, ensRootChoices, ensRecordCalls, ensRecordChanges,
-  ipfsContenthash, ipfsSiteUri, subnameLabel, subnameTransaction, wantedRecords }
+  ipfsContenthash, ipfsSiteUri, readSupporterTexts, subnameLabel, subnameTransaction, wantedRecords }
   from '../scripts/canopy-ens-home.mjs';
 import { COLLECTION } from '../scripts/supporter-holders.mjs';
 import { SUPPORTER_EDITIONS, SUPPORTER_LIST } from '../scripts/supporter-ens-lists.mjs';
@@ -10,6 +10,15 @@ import { ENS_MAINNET } from '../scripts/vendor/busking/ens-name-gift.mjs';
 
 const WALLET = '0x1111111111111111111111111111111111111111';
 const OTHER = '0x2222222222222222222222222222222222222222';
+
+test('a failed live supporter read is never treated as permission to overwrite an empty record', async () => {
+  const text = new ethers.Interface(['function text(bytes32,string) view returns (string)']);
+  const provider = { async call({ data }) {
+    if (text.decodeFunctionData('text', data)[1] === SUPPORTER_LIST) throw new Error('RPC unavailable');
+    return text.encodeFunctionResult('text', ['']);
+  } };
+  await assert.rejects(readSupporterTexts({ resolver: OTHER, node: ethers.namehash('agency.eth') }, { ethers, provider }), /RPC unavailable/);
+});
 
 test('project names become valid ENS subname labels', () => {
   assert.equal(subnameLabel('  My Big Café Project! '), 'my-big-cafe-project');

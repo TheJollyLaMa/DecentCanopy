@@ -31,7 +31,9 @@ export function transferRows(logs, eth) {
     const parsed = iface.parseLog({ topics: log.topics, data: log.data });
     const to = lower(parsed?.args.to);
     if (!parsed || to === ZERO) continue;
-    for (const id of parsed.name === 'TransferBatch' ? parsed.args.ids : [parsed.args.id]) rows.push({ id: id.toString(), to, block: Number(log.blockNumber) });
+    const batch = parsed.name === 'TransferBatch', ids = batch ? parsed.args.ids : [parsed.args.id];
+    const amounts = batch ? parsed.args[4] : [parsed.args.value];
+    ids.forEach((id, i) => { if (amounts[i] > 0n) rows.push({ id: id.toString(), to, block: Number(log.blockNumber) }); });
   }
   return rows;
 }
