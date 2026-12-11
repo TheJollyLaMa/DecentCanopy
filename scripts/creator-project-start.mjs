@@ -16,6 +16,7 @@ export function open({ wallet = '', name = '', description = '', adding = false 
       <h2>What are you working on?</h2>
       <label>Project ENS (optional)<input data-project-ens-name maxlength="255" autocomplete="off" placeholder="yourproject.eth"></label>
       <small data-identity-status role="status"></small>
+      <small class="start-ens-hint">🪪 No project name yet? Leave it blank: after publishing, we’ll offer <strong>project.yourname.eth</strong>.</small>
       <label>Project name<input name="project" maxlength="100" autocomplete="off" placeholder="Name your project"></label>
       <button class="inviter-confirm" type="submit">🌱 Start my project</button><small>Your project isn’t public yet.</small>
     </form>

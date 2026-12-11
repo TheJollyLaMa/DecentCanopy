@@ -2563,6 +2563,7 @@
         `<h2 class="details-title">${escHtml(node.name)}</h2><p class="details-desc">${escHtml(node.description)}</p>` +
         supportLinks + window.DecentCreators.renderDetails(node, escHtml);
       window.DecentENS?.mount(detailsContentEl);
+      window.CanopyEnsHome?.mount(detailsContentEl);
       if (creator) window.CanopyCreatorPortfolio?.mount(detailsContentEl);
       else {
         void window.CanopyProjectSales?.mount(detailsContentEl);
