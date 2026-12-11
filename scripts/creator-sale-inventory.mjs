@@ -155,6 +155,12 @@ export function picturesFor(row, token, model, mirrorFor) {
 }
 
 const orbitCache = new Map();
+// A listing or delisting by this wallet makes both cached views stale at once.
+export function forgetInventory(wallet) {
+  const key = String(wallet || '').toLowerCase();
+  projectCache.delete(key); orbitCache.delete(key);
+}
+if (typeof window !== 'undefined') window.addEventListener('decentcanopy:listings-changed', event => forgetInventory(event.detail?.wallet));
 export function readOrbit(wallet) {
   const cached = orbitCache.get(wallet);
   if (cached && cached.expiresAt > Date.now()) return cached.promise;

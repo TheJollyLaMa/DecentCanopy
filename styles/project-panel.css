@@ -80,8 +80,8 @@
 .canopy-mint-cards summary { font-size:.88rem; color:#c5e1b1; cursor:pointer; }
 .canopy-mint-cards details label { margin-top:.55rem; }
 .canopy-mint-cards .mint-check { display:flex; align-items:center; }
-.mint-royalty { display:flex; align-items:end; gap:.5rem; }
-.mint-royalty label { flex:1; }
+.mint-royalty, .mint-for-sale { display:flex; align-items:end; gap:.5rem; }
+.mint-royalty label, .mint-for-sale label { flex:1; }
 .canopy-mint-cards .mint-info { flex:none; width:2.5rem; height:2.5rem; border-radius:50%; border:1px solid #c9a95a; background:transparent; color:#f2d17b; font-size:1rem; cursor:pointer; }
 .canopy-mint-cards .mint-info[aria-expanded="true"] { background:#f2d17b29; }
 .mint-info-text { display:grid; gap:.35rem; margin:.5rem 0 0; padding:.6rem .75rem; list-style:none; border-radius:.8rem; background:#ffffff0d; color:#d6ead1; font-size:.84rem; line-height:1.42; }
@@ -127,3 +127,8 @@
 .list-held label { display:grid; gap:.2rem; font-size:.8rem; color:#b9d8c0; }
 .list-held input { padding:.4rem .5rem; border-radius:8px; border:1px solid #f2d17b66; background:#071812; color:#fff; }
 .list-held small a { color:#ffd76a; font-weight:700; text-decoration:none; border-bottom:1px dotted #ffd76a; }
+.list-held.listed { border-color:#7be0a855; background:#0b2a22; }
+.list-held.listed button { justify-self:start; border-color:#ff9b8a88; color:#ffd2c9; }
+.list-held-link { color:#ffd76a; font-weight:700; text-decoration:none; border-bottom:1px dotted #ffd76a; }
+.list-held-link:hover, .list-held-link:focus-visible { color:#fff3c4; border-bottom-style:solid; }
+.list-nudge .list-held { margin-top:.5rem; }

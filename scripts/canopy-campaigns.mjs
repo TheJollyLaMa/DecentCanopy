@@ -14,6 +14,7 @@ import { BASE_RPC, FUND_ASSET_ORDER, contributionUnits, readCanopyFunds, formatF
 import { renderCampaignPayrollTrail } from './campaign-payroll.mjs';
 import { assertSplitTerms, canRefer, exactEth, isSplitReferral, referralPrizes, splitReady } from './canopy-referral-plan.mjs';
 import { openReferralManager } from './canopy-referral-manager.mjs';
+import { mountReferralRelease } from './referral-release.mjs';
 import { CANOPY_REFERRAL_SPLIT } from './vendor/busking/canopy-referral-split.mjs';
 import { ENS_GIFT_DEFAULT_CAP_ETH, ENS_GIFT_ID, ENS_GIFT_MIN_LENGTH, checkEnsGiftName, directGiftReady, ensAdminHtml, ensGiftCardHtml,
   ensGiftEthText, ensGiftFor, ensGiftKey, ensGiftNeedsAnswer, ensGiftReady, ensGiftRows, myEnsGifts, registerEnsGift } from './canopy-ens-gift.mjs';
@@ -961,6 +962,14 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
   config = policy.firstProject; settings = assets;
   owner = accounts.contributors?.find(c => c.role === 'owner')?.walletAddress;
   if (!win.ethers?.isAddress(owner) || settings.chainId !== 8453 || !win.ethers.isAddress(settings.routerAddress)) throw new Error('Campaign owner/router configuration is invalid');
+  const releases = mountReferralRelease({ win, doc, root: payroll.querySelector('[data-referral-release]'), api, config: () => config, person, notice, run: guard, pay,
+    sendReward: async item => {
+      if (!item) throw new Error('No gift is ready to send; ↻ refresh');
+      await sendFirstProjectReward({ state, item, w: await wallet(), owner, settings, routerAbi: ROUTER_ABI, command, storage: win.localStorage,
+        status: payrollStatus, confirmAction: win.confirm.bind(win), txHash: '', reason: '', confirmNoBroadcast: false });
+    } });
+  win.addEventListener('decentcanopy:canopy-campaigns', () => void releases.detect());
+  void import('./supporter-list-held.mjs').then(m => m.mountListNudge({ win, doc })).catch(error => console.warn('[Canopy list nudge]', error));
   const linkedInvite = rememberInvite(win.sessionStorage, win.location.search);
   const resolving = resolveInvite(win.sessionStorage, linkedInvite || storedInvite(win.sessionStorage), name => ensWalletOf(win, name));
   const params = new URLSearchParams(win.location.search);
