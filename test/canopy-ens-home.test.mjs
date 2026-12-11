@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ethers } from '../relay/node_modules/ethers/lib.esm/index.js';
-import { checkSubname, desiredEnsRecords, ensNameControl, ensRecordCalls, ensRecordChanges, subnameLabel, subnameTransaction }
+import { checkSubname, contenthashUri, desiredEnsRecords, ensNameControl, ensRecordCalls, ensRecordChanges, ipfsContenthash, ipfsSiteUri,
+  subnameLabel, subnameTransaction }
   from '../scripts/canopy-ens-home.mjs';
 import { ENS_MAINNET } from '../scripts/vendor/busking/ens-name-gift.mjs';
 
@@ -54,4 +55,22 @@ test('name control follows the NameWrapper owner and flags names held by others'
   const taken = await ensNameControl('taken.jolly.eth', WALLET, { ethers, provider });
   assert.equal(taken.controls, false); assert.equal(taken.owner, OTHER);
   assert.equal((await ensNameControl('free.jolly.eth', WALLET, { ethers, provider })).owner, '');
+});
+
+test('an IPFS website becomes the ENS contenthash, matching CIDv0 and v1 spellings', () => {
+  const v0 = 'QmRAQB6YaCyidP37UdDnjFY5vQuiBrcqdyoW1CuDgwxkD4', v1 = 'bafybeibj6lixxzqtsb45ysdjnupvqkufgdvzqbnvmhw2kf7cfkesy7r7d4';
+  assert.equal(ipfsContenthash(v0), '0xe3010170122029f2d17be6139079dc48696d1f582a8530eb9805b561eda517e22a892c7e3f1f');
+  assert.equal(ipfsContenthash(v1), ipfsContenthash(v0));
+  assert.equal(contenthashUri(ipfsContenthash(v0)), `ipfs://${v1}`);
+  assert.equal(ipfsSiteUri(`https://ipfs.io/ipfs/${v0}/`), `ipfs://${v0}`);
+  assert.equal(ipfsSiteUri(`https://${v1}.ipfs.dweb.link/`), `ipfs://${v1}`);
+  assert.equal(ipfsSiteUri(`https://ipfs.io/ipfs/${v0}/page.html`), '');
+  assert.equal(ipfsSiteUri('https://example.com/'), '');
+  const desired = desiredEnsRecords({ website: `https://ipfs.io/ipfs/${v0}` });
+  assert.deepEqual(ensRecordChanges(desired, { records: { url: desired.records.url }, contenthash: `ipfs://${v1}` }), []);
+  const [change] = ensRecordChanges(desired, { records: { url: desired.records.url }, contenthash: '' });
+  assert.equal(change.key, 'contenthash');
+  const node = ethers.namehash('seeds.jolly.eth'), [call] = ensRecordCalls(ethers, node, [change]);
+  const args = new ethers.Interface(['function setContenthash(bytes32,bytes)']).decodeFunctionData('setContenthash', call);
+  assert.deepEqual([args[0], args[1]], [node, ipfsContenthash(v0)]);
 });

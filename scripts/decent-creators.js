@@ -318,6 +318,7 @@
         + '<button type="button" class="toolbar-btn creator-ens-home" data-ens-editor>🪪 ENS home</button>'
         + '<small data-identity-status role="status"></small>'
         + field('website', 'Project website (HTTPS)', value.website, 'url')
+        + '<small class="details-muted">📦 Site on IPFS? Use its gateway link (https://ipfs.io/ipfs/CID): 🪪 Save changes points your ENS name at it.</small>'
         + imageField('image', '…or paste an image link (HTTPS)', value.image, 'Upload project cover')
         + imageField('banner', '…or paste a banner link (HTTPS)', value.banner, 'Upload project banner', 'banner')
         + '<p class="details-muted">ENS fills empty fields; no upload needed. Sign &amp; publish to save the cover, banner and website shown here.</p></section>'

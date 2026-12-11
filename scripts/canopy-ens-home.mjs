@@ -24,8 +24,52 @@ const RESOLVER_ABI = [
   'function addr(bytes32 node) view returns (address)',
   'function setText(bytes32 node, string key, string value)',
   'function setAddr(bytes32 node, address a)',
+  'function contenthash(bytes32 node) view returns (bytes)',
+  'function setContenthash(bytes32 node, bytes hash)',
   'function multicall(bytes[] data) returns (bytes[] results)',
 ];
+const CID = /^(Qm[1-9A-HJ-NP-Za-km-z]{44}|baf[a-z2-7]{20,100})$/;
+const BASE32 = 'abcdefghijklmnopqrstuvwxyz234567';
+const BASE58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+const hex = bytes => [...bytes].map(byte => byte.toString(16).padStart(2, '0')).join('');
+
+// IPFS content lives in ENS's contenthash record (ENSIP-7): 0xe3 0x01 + CIDv1 bytes (dag-pb or raw, sha2-256).
+export function ipfsContenthash(uri) {
+  const cid = String(uri || '').replace(/^ipfs:\/\//, '');
+  if (!CID.test(cid)) throw new Error('Not an IPFS CID');
+  if (cid.startsWith('Qm')) {
+    const value = [...cid].reduce((sum, char) => sum * 58n + BigInt(BASE58.indexOf(char)), 0n);
+    return `0xe30101701220${value.toString(16).padStart(68, '0').slice(4)}`;
+  }
+  let bits = 0, buffer = 0; const bytes = [];
+  for (const char of cid.slice(1)) {
+    buffer = (buffer << 5) | BASE32.indexOf(char); bits += 5;
+    if (bits >= 8) { bits -= 8; bytes.push((buffer >>> bits) & 255); }
+  }
+  const value = `0xe301${hex(bytes)}`;
+  if (!/^0xe30101(?:55|70)1220[0-9a-f]{64}$/.test(value)) throw new Error('Unsupported IPFS CID');
+  return value;
+}
+// Returns ipfs://<CIDv1 base32> so CIDv0 and v1 spellings of the same content compare equal; other encodings stay as hex.
+export function contenthashUri(value) {
+  const data = lower(value);
+  if (!data || data === '0x') return '';
+  if (!/^0xe30101(?:55|70)1220[0-9a-f]{64}$/.test(data)) return data;
+  let result = 'b', bits = 0, buffer = 0;
+  for (const byte of data.slice(6).match(/../g).map(pair => parseInt(pair, 16))) {
+    buffer = ((buffer << 8) | byte) & 0xffff; bits += 8;
+    while (bits >= 5) { bits -= 5; result += BASE32[(buffer >>> bits) & 31]; }
+  }
+  if (bits) result += BASE32[(buffer << (5 - bits)) & 31];
+  return `ipfs://${result}`;
+}
+// A website on IPFS (https://gateway/ipfs/<CID>/ or https://<CID>.ipfs.gateway/) becomes the name's contenthash.
+export function ipfsSiteUri(website) {
+  let url; try { url = new URL(String(website || '')); } catch { return ''; }
+  const path = url.pathname.match(/^\/ipfs\/([^/]+)\/?$/), host = url.hostname.match(/^([a-z0-9]+)\.ipfs\./);
+  const cid = path ? path[1] : host && /^\/?$/.test(url.pathname) ? host[1] : '';
+  return CID.test(cid) ? `ipfs://${cid}` : '';
+}
 const lower = value => String(value || '').toLowerCase();
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 export const validEnsName = value => typeof value === 'string' && value.length <= 255 && NAME.test(value);
@@ -49,19 +93,23 @@ export function desiredEnsRecords({ description, website, image, banner, wallet,
   const records = {};
   const put = (key, value) => { const text = String(value || '').trim(); if (text) records[key] = text; };
   put('description', description); put('url', website || fallbackUrl); put('avatar', image); put('header', banner);
-  return { records, addr: /^0x[0-9a-f]{40}$/i.test(wallet || '') ? wallet : '' };
+  return { records, addr: /^0x[0-9a-f]{40}$/i.test(wallet || '') ? wallet : '', contenthash: ipfsSiteUri(website) };
 }
+const canonicalContent = uri => { try { return contenthashUri(ipfsContenthash(uri)); } catch { return ''; } };
 export function ensRecordChanges(desired, live = {}) {
   const changes = ENS_HOME_FIELDS.filter(([key]) => desired.records[key] && desired.records[key] !== (live.records?.[key] || ''))
     .map(([key, icon, label]) => ({ key, icon, label, value: desired.records[key], current: live.records?.[key] || '' }));
   if (desired.addr && lower(desired.addr) !== lower(live.addr))
     changes.push({ key: 'addr', icon: '💳', label: 'Ethereum address', value: desired.addr, current: live.addr || '' });
+  const content = canonicalContent(desired.contenthash);
+  if (content && content !== lower(live.contenthash))
+    changes.push({ key: 'contenthash', icon: '📦', label: 'IPFS site', value: content, current: live.contenthash || '' });
   return changes;
 }
 export function ensRecordCalls(ethers, node, changes) {
   const resolver = new ethers.Interface(RESOLVER_ABI);
-  return changes.map(change => change.key === 'addr'
-    ? resolver.encodeFunctionData('setAddr', [node, change.value])
+  return changes.map(change => change.key === 'addr' ? resolver.encodeFunctionData('setAddr', [node, change.value])
+    : change.key === 'contenthash' ? resolver.encodeFunctionData('setContenthash', [node, ipfsContenthash(change.value)])
     : resolver.encodeFunctionData('setText', [node, change.key, change.value]));
 }
 // Wrapped parents mint through the NameWrapper; unwrapped ones through the registry. Either way the creator owns the subname.
@@ -81,12 +129,13 @@ export async function ensNameControl(name, wallet, { ethers, provider = ensGiftR
     controls: !!wallet && lower(owner) === lower(wallet) };
 }
 export async function readEnsRecords(control, { ethers, provider = ensGiftReadProvider(ethers) }) {
-  if (!control.resolver) return { records: {}, addr: '' };
+  if (!control.resolver) return { records: {}, addr: '', contenthash: '' };
   const resolver = new ethers.Contract(control.resolver, RESOLVER_ABI, provider);
   const read = promise => promise.then(value => value || '', () => '');
   const values = await Promise.all(ENS_HOME_FIELDS.map(([key]) => read(resolver.text(control.node, key))));
-  const addr = await read(resolver.addr(control.node));
-  return { records: Object.fromEntries(ENS_HOME_FIELDS.map(([key], i) => [key, values[i]])), addr: ZERO.test(addr) ? '' : addr };
+  const [addr, content] = await Promise.all([read(resolver.addr(control.node)), read(resolver.contenthash(control.node))]);
+  return { records: Object.fromEntries(ENS_HOME_FIELDS.map(([key], i) => [key, values[i]])), addr: ZERO.test(addr) ? '' : addr,
+    contenthash: contenthashUri(content) };
 }
 // Roots the wallet controls: the creator ENS first, then the wallet's primary name and any other known names.
 export async function ensRootChoices(wallet, names, { ethers, provider = ensGiftReadProvider(ethers) }) {

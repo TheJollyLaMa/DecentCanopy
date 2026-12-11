@@ -332,6 +332,8 @@ Ledger links use the existing project-scoped signed journey grammar (`ledger-v1-
 
 Project editors accept an optional ASCII `.eth` name, including subnames. It is included in the wallet-signed record only when filled in; existing signed records remain unchanged. ENS names can also be inferred from a project's `.eth.limo` website. DecentCanopy, The Green Tea Party, and DecentBusking's existing projects have explicitly scoped public ENS associations (not rewrites of their signed records): `decentcanopy.eth`, `thegreenteaparty.thejollylama.eth`, and `decentbusking.decentagency.eth`. An explicit signed ENS field overrides these defaults. The Busking display association was updated at the steward's request; this does not rename, transfer, delete or update any ENS record or historical alias.
 
+**🪪 ENS homes.** Creators can give a new project a subname under their own creator `.eth` name as the last step of the new-project flow, and the 🪪 buttons on the creator panel, project panel and editor open the same popup later. **💾 Save changes** compares the signed Canopy record with live ENS records (description, website `url`, avatar, banner `header`, Ethereum address and, when the website is an IPFS gateway link such as `https://ipfs.io/ipfs/<CID>` or `https://<CID>.ipfs.dweb.link`, the `contenthash` that makes `name.eth.limo` serve that IPFS site). Ticked changes are saved in one Ethereum transaction signed and paid by the creator. Empty Canopy fields never clear ENS values, and DecentCanopy never holds the name.
+
 ### Project artwork on map blips and cards
 
 Signed artwork, curated project marks and exact project ENS records are resolved separately for
