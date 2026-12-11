@@ -139,7 +139,10 @@ export function adoptionDraft(node, wallet) {
   const p = node?.officeProject;
   if (wallet?.toLowerCase() !== JOLLY || !p?.adoptable || p.external || node.kind !== 'project' ||
       node.creatorRecord || node.id !== projectId(p.id) || !/^[\w-]{1,43}$/.test(p.id)) return null;
-  return { wallet: JOLLY, key: keyFor(p.id), name: p.name.slice(0,100), description: p.summary.slice(0,1200), image: '' };
+  // Carry a published ENS home and https site so adopting never asks for a name the project already has.
+  const ens = typeof p.ens === 'string' && /^[a-z0-9-]+(\.[a-z0-9-]+)*\.eth$/.test(p.ens) ? p.ens : '';
+  const website = typeof p.website === 'string' && /^https:\/\//.test(p.website) ? p.website : '';
+  return { wallet: JOLLY, key: keyFor(p.id), name: p.name.slice(0,100), description: p.summary.slice(0,1200), image: '', ens, website };
 }
 const read = officeReader();
 if (typeof window !== 'undefined') {

@@ -2,6 +2,7 @@
 (function () {
   'use strict';
   const KEY = 'decentcanopy-creator-drafts-v1';
+  const RECENT = 'decentcanopy-creator-recent-v1', OFFER = 'decentcanopy-ens-offer-v1';
   const byId = id => document.getElementById(id);
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   let index = { creators: [] }, editingWallet = null, signed = null, generation = 0, lastGraph = { projects: [], associations: [] };
@@ -81,11 +82,11 @@
     }
   }
   const wallet = () => window.decentCanopyWallet?.address?.toLowerCase() || null;
-  function panelUrl(address) {
+  function panelUrl(address, projectKey = '') {
     const url = new URL('index.html', location.href);
     url.searchParams.set('canopy', 'creators');
     url.searchParams.set('view', '1');
-    url.searchParams.set('entity', `decent-creator:${address}`);
+    url.searchParams.set('entity', projectKey ? `decent-project:${address}:${projectKey}` : `decent-creator:${address}`);
     url.searchParams.set('details', '1');
     return url.href;
   }
@@ -130,6 +131,24 @@
         || seen.has(record.wallet)) throw new Error('Creator index contains an invalid or duplicate signed profile.');
       seen.add(record.wallet);
     });
+    // The indexer commits a moment after publishing, so keep this browser's own newer signed record until it catches up.
+    try {
+      const recent = JSON.parse(localStorage.getItem(RECENT) || '{}');
+      if (!Object.keys(recent).length) throw 0;
+      for (const [address, entry] of Object.entries(recent)) {
+        const record = DecentCreatorRecords.verify(entry, ethers.verifyMessage);
+        const listed = value.creators.find(e => e.record.wallet === record.wallet);
+        if (record.wallet !== address || !DecentCreatorRecords.CID.test(entry.cid) || Date.now() - entry.savedAt > 7 * 864e5 ||
+          (listed && listed.record.revision >= record.revision)) { delete recent[address]; continue; }
+        value.creators = value.creators.filter(e => e !== listed).concat({ record, message: entry.message, signature: entry.signature, cid: entry.cid });
+      }
+      localStorage.setItem(RECENT, JSON.stringify(recent));
+    } catch (error) {
+      if (error !== 0) {
+        console.warn('[Decent Creators] Recent publication ignored.', error);
+        try { localStorage.removeItem(RECENT); } catch { /* storage unavailable */ }
+      }
+    }
     index = value;
     return index;
   }
@@ -625,6 +644,11 @@
     if (!DecentCreatorRecords.CID.test(result.cid || '')) throw new Error('Publication status did not include a valid CID. Check the public index before retrying.');
     if (wallet() !== selected) throw new Error('Wallet changed. The signed request may still publish; reopen the original wallet profile to check.');
     index.creators = index.creators.filter(entry => entry.record.wallet !== selected).concat({ record, ...envelope, cid: result.cid });
+    try {
+      const recent = JSON.parse(localStorage.getItem(RECENT) || '{}');
+      recent[selected] = { ...envelope, cid: result.cid, savedAt: Date.now() };
+      localStorage.setItem(RECENT, JSON.stringify(recent));
+    } catch (error) { console.warn('[Decent Creators] Could not keep the recent publication locally.', error); }
     let draftNotice = '';
     try {
       const saved = drafts();
@@ -640,8 +664,12 @@
     editingRecord = record;
     const panelLink = byId('creator-published-panel');
     panelLink.href = panelUrl(selected);
+    panelLink.textContent = 'Open my creator panel →';
     panelLink.hidden = false;
     if (startingProject) {
+      // Land on the project just linked, not the creator.
+      panelLink.href = panelUrl(selected, startingProject.key);
+      panelLink.textContent = `Open ${startingProject.name || 'your project'} →`;
       if (!startingProject.ens) ensOffer = { wallet: selected, key: startingProject.key };
       window.CanopyProjectStart?.published(startingProject.key);
     }
@@ -886,6 +914,23 @@
     byId('creator-dialog').addEventListener('cancel', event => { if (publishing) event.preventDefault(); });
     byId('creator-publishing-dialog').addEventListener('cancel', event => { if (publishing) event.preventDefault(); });
     byId('creator-publishing-dialog').addEventListener('close', () => { if (!publishing) offerProjectEns(); });
+    // Opening the project reloads the page, so the subname offer waits for it there.
+    byId('creator-published-panel').addEventListener('click', () => {
+      if (ensOffer) sessionStorage.setItem(OFFER, JSON.stringify(ensOffer));
+      ensOffer = null;
+    });
+    const pendingOffer = () => {
+      try {
+        const offer = JSON.parse(sessionStorage.getItem(OFFER) || 'null');
+        if (!offer || offer.wallet !== wallet() || byId('creator-dialog').open ||
+          !index.creators.some(e => e.record.wallet === offer.wallet)) return;
+        sessionStorage.removeItem(OFFER);
+        ensOffer = offer;
+        offerProjectEns();
+      } catch { sessionStorage.removeItem(OFFER); }
+    };
+    window.addEventListener('decentcanopy:ready', pendingOffer);
+    window.addEventListener('decentcanopy:wallet-change', pendingOffer);
     byId('creator-publishing-done').addEventListener('click', () => {
       byId('creator-publishing-dialog').close();
       byId('creator-publish').focus();

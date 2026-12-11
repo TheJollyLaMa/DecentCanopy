@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ethers } from '../relay/node_modules/ethers/lib.esm/index.js';
-import { checkSubname, contenthashUri, desiredEnsRecords, ensNameControl, ensRecordCalls, ensRecordChanges, ipfsContenthash, ipfsSiteUri,
+import { checkSubname, contenthashUri, desiredEnsRecords, ensNameControl, ensRootChoices, ensRecordCalls, ensRecordChanges, ipfsContenthash, ipfsSiteUri,
   subnameLabel, subnameTransaction }
   from '../scripts/canopy-ens-home.mjs';
 import { ENS_MAINNET } from '../scripts/vendor/busking/ens-name-gift.mjs';
@@ -73,4 +73,17 @@ test('an IPFS website becomes the ENS contenthash, matching CIDv0 and v1 spellin
   const node = ethers.namehash('seeds.jolly.eth'), [call] = ensRecordCalls(ethers, node, [change]);
   const args = new ethers.Interface(['function setContenthash(bytes32,bytes)']).decodeFunctionData('setContenthash', call);
   assert.deepEqual([args[0], args[1]], [node, ipfsContenthash(v0)]);
+});
+
+test('root choices default to the primary name, then the shortest root, never a sibling project', async () => {
+  const registry = new ethers.Interface(['function owner(bytes32) view returns (address)', 'function resolver(bytes32) view returns (address)']);
+  const provider = { lookupAddress: async () => '', async call({ data }) {
+    const { name } = registry.parseTransaction({ data });
+    return registry.encodeFunctionResult(name, [name === 'owner' ? WALLET : ENS_MAINNET.publicResolver]);
+  } };
+  const names = ['artfi.jolly.eth', 'hut.party.jolly.eth'];
+  assert.deepEqual((await ensRootChoices(WALLET, names, { ethers, provider })).map(r => r.name),
+    ['jolly.eth', 'artfi.jolly.eth', 'party.jolly.eth', 'hut.party.jolly.eth']);
+  provider.lookupAddress = async () => 'party.jolly.eth';
+  assert.equal((await ensRootChoices(WALLET, names, { ethers, provider }))[0].name, 'party.jolly.eth');
 });

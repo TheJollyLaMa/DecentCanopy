@@ -147,6 +147,10 @@ test('shared repo never merges different products; reviewed adoption binds only 
   const other = `0x${'ab'.repeat(20)}`;
   assert.equal(adoptionDraft(planned,other),null); assert.equal(adoptionDraft(shared[0],JOLLY),null);
   const draft = adoptionDraft(planned,JOLLY); assert.equal(draft.key,'office-head');
+  const named = { ...planned, officeProject:{ ...planned.officeProject, ens:'dlang.decentagency.eth', website:'https://example.org/dlang' } };
+  assert.deepEqual([adoptionDraft(named,JOLLY).ens, adoptionDraft(named,JOLLY).website], ['dlang.decentagency.eth','https://example.org/dlang']);
+  const unsafe = { ...planned, officeProject:{ ...planned.officeProject, ens:'Not a name', website:'http://example.org' } };
+  assert.deepEqual([adoptionDraft(unsafe,JOLLY).ens, adoptionDraft(unsafe,JOLLY).website], ['','']);
   function node(wallet, key) {
     return { kind:'project', id:`decent-project:${wallet}:${key}`, creatorProjectKey:key, name:planned.name,
       creatorRecord:{ wallet, projects:[{ name:planned.name, key }] } };
