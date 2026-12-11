@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ethers } from '../relay/node_modules/ethers/lib.esm/index.js';
-import { checkSubname, contenthashUri, desiredEnsRecords, ensDelegateTransactions, ensDelegateUrl, ensNameControl, ensRootChoices, ensRecordCalls, ensRecordChanges, ipfsContenthash, ipfsSiteUri,
-  subnameLabel, subnameTransaction }
+import { checkSubname, contenthashUri, desiredEnsRecords, ensDelegateTransactions, ensDelegateUrl, ensNameControl, ensPendingCount, ensRootChoices, ensRecordCalls, ensRecordChanges,
+  ipfsContenthash, ipfsSiteUri, subnameLabel, subnameTransaction, wantedRecords }
   from '../scripts/canopy-ens-home.mjs';
+import { COLLECTION } from '../scripts/supporter-holders.mjs';
+import { SUPPORTER_EDITIONS, SUPPORTER_LIST } from '../scripts/supporter-ens-lists.mjs';
 import { ENS_MAINNET } from '../scripts/vendor/busking/ens-name-gift.mjs';
 
 const WALLET = '0x1111111111111111111111111111111111111111';
@@ -118,4 +120,50 @@ test('owner approval links and transactions batch every name into one resolver c
   const calls = iface.decodeFunctionData('multicall', txs[0].data)[0].map(call => iface.decodeFunctionData('approve', call));
   assert.deepEqual(calls.map(c => [c[0], c[1].toLowerCase(), c[2]]),
     [[ethers.namehash('dlang.agency.eth'), WALLET, true], [ethers.namehash('canopy.agency.eth'), WALLET, false]]);
+});
+
+test('supporter list changes carry a short note and are written as ordinary text records', () => {
+  const editions = `eip155:8453/erc1155:${COLLECTION}/79`;
+  const changes = ensRecordChanges({ records: { description: 'Seeds', [SUPPORTER_LIST]: `${WALLET},${OTHER}`, [SUPPORTER_EDITIONS]: editions } },
+    { records: { description: 'Seeds', [SUPPORTER_LIST]: WALLET } });
+  assert.deepEqual(changes.map(c => [c.key, c.note]), [[SUPPORTER_LIST, '2 supporters · 1 new'], [SUPPORTER_EDITIONS, '1 edition']]);
+  const node = ethers.namehash('seeds.jolly.eth'), iface = new ethers.Interface(['function setText(bytes32,string,string)']);
+  assert.deepEqual([...iface.decodeFunctionData('setText', ensRecordCalls(ethers, node, [changes[0]])[0])], [node, SUPPORTER_LIST, `${WALLET},${OTHER}`]);
+  assert.equal(ensRecordChanges({ records: { description: 'Seeds' } }, {})[0].note, undefined);
+});
+
+test('wanted records add the supporter lists only for entries that have supporters, and survive a lists failure', async () => {
+  const seen = [];
+  const lists = async (scope, live, deps) => { seen.push([scope.key, live[SUPPORTER_LIST], deps.ethers === ethers]); return { [SUPPORTER_LIST]: WALLET }; };
+  const entry = { fields: { description: 'Seeds' }, supporters: { wallet: OTHER, key: 'seeds', projectKeys: ['seeds'] } };
+  assert.deepEqual((await wantedRecords(entry, { records: { [SUPPORTER_LIST]: OTHER } }, { ethers, lists })).records, { description: 'Seeds', [SUPPORTER_LIST]: WALLET });
+  assert.deepEqual(seen, [['seeds', OTHER, true]]);
+  assert.deepEqual((await wantedRecords({ fields: { description: 'Seeds' } }, {}, { ethers, lists })).records, { description: 'Seeds' });
+  assert.equal(seen.length, 1, 'a draft without supporters never reads the lists');
+  const warn = console.warn;
+  console.warn = () => {};
+  try { assert.deepEqual((await wantedRecords(entry, {}, { ethers, lists: async () => { throw new Error('rpc down'); } })).records, { description: 'Seeds' }); }
+  finally { console.warn = warn; }
+});
+
+test('the pending count includes supporter list changes for names the wallet can edit', async () => {
+  const registry = new ethers.Interface(['function owner(bytes32) view returns (address)', 'function resolver(bytes32) view returns (address)']);
+  const resolver = new ethers.Interface(['function text(bytes32,string) view returns (string)', 'function addr(bytes32) view returns (address)', 'function contenthash(bytes32) view returns (bytes)']);
+  const onchain = { [SUPPORTER_LIST]: OTHER };
+  const providerFor = owner => ({ async call({ to, data }) {
+    if (to.toLowerCase() === ENS_MAINNET.publicResolver.toLowerCase()) {
+      const { name, args } = resolver.parseTransaction({ data });
+      return resolver.encodeFunctionResult(name, [name === 'text' ? onchain[args[1]] || '' : name === 'addr' ? ethers.ZeroAddress : '0x']);
+    }
+    const { name } = registry.parseTransaction({ data });
+    return registry.encodeFunctionResult(name, [name === 'owner' ? owner : ENS_MAINNET.publicResolver]);
+  } });
+  const seen = [];
+  const lists = async (scope, live) => { seen.push([scope.key, live[SUPPORTER_LIST]]); return { [SUPPORTER_LIST]: `${OTHER},${WALLET}` }; };
+  const entries = [{ key: 'seeds', ens: 'seeds.jolly.eth', fields: {}, supporters: { wallet: WALLET, key: 'seeds', projectKeys: ['seeds'] } },
+    { key: 'draft', ens: 'draft.jolly.eth', fields: {} }, { key: 'none', ens: '', fields: {}, supporters: { wallet: WALLET, projectKeys: [] } }];
+  assert.equal(await ensPendingCount(WALLET, entries, { ethers, provider: providerFor(WALLET), lists }), 1);
+  assert.deepEqual(seen, [['seeds', OTHER]], 'the live text is read from ENS before merging');
+  assert.equal(await ensPendingCount(WALLET, entries, { ethers, provider: providerFor(ethers.getAddress(OTHER)), lists }), 0);
+  assert.equal(seen.length, 1, 'a name someone else owns is never checked for lists');
 });

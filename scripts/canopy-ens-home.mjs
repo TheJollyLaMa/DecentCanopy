@@ -2,6 +2,7 @@
 // Everything is signed and paid by the creator's wallet on Ethereum mainnet; DecentCanopy never holds a name.
 import { ENS_MAINNET, ENS_GIFT_CHAIN_HEX, ensGiftReadProvider, switchInjectedChain } from './vendor/busking/ens-name-gift.mjs';
 import { walletHtml } from './wallet-display.mjs';
+import { SUPPORTER_LIST, SUPPORTER_EDITIONS, SUPPORTER_KEYS, listNote, supporterRecords } from './supporter-ens-lists.mjs';
 
 const BASE_HEX = '0x2105';
 const ZERO = /^0x0{40}$/i;
@@ -10,6 +11,7 @@ const LABEL = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/;
 const MAX_EXPIRY = (1n << 64n) - 1n; // The NameWrapper caps a subname's expiry at its parent's.
 export const ENS_HOME_FIELDS = Object.freeze([
   ['description', '📝', 'Description'], ['url', '🌐', 'Website'], ['avatar', '🖼️', 'Avatar'], ['header', '🏞️', 'Banner'],
+  [SUPPORTER_LIST, '👥', 'Supporter list'], [SUPPORTER_EDITIONS, '🎟️', 'Supporter editions'],
 ]);
 const REGISTRY_ABI = [
   'function owner(bytes32 node) view returns (address)',
@@ -100,9 +102,22 @@ export function desiredEnsRecords({ description, website, image, banner, wallet,
   return { records, addr: /^0x[0-9a-f]{40}$/i.test(wallet || '') ? wallet : '', contenthash: ipfsSiteUri(website) };
 }
 const canonicalContent = uri => { try { return contenthashUri(ipfsContenthash(uri)); } catch { return ''; } };
+// What Canopy wants on a name: its own fields plus the supporter lists, merged into what the name already lists.
+// An entry without `supporters` (a draft) gets no lists, and a lists failure never blocks the other records.
+export async function wantedRecords(entry, live, { ethers, lists = supporterRecords }) {
+  const desired = desiredEnsRecords(entry.fields);
+  if (entry.supporters) {
+    Object.assign(desired.records, await lists(entry.supporters, live.records || {}, { ethers })
+      .catch(error => { console.warn('[ENS home] Supporter lists unavailable.', error); return {}; }));
+  }
+  return desired;
+}
 export function ensRecordChanges(desired, live = {}) {
   const changes = ENS_HOME_FIELDS.filter(([key]) => desired.records[key] && desired.records[key] !== (live.records?.[key] || ''))
-    .map(([key, icon, label]) => ({ key, icon, label, value: desired.records[key], current: live.records?.[key] || '' }));
+    .map(([key, icon, label]) => {
+      const change = { key, icon, label, value: desired.records[key], current: live.records?.[key] || '' };
+      return SUPPORTER_KEYS.includes(key) ? { ...change, note: listNote(key, change.value, change.current) } : change;
+    });
   if (desired.addr && lower(desired.addr) !== lower(live.addr))
     changes.push({ key: 'addr', icon: '💳', label: 'Ethereum address', value: desired.addr, current: live.addr || '' });
   const content = canonicalContent(desired.contenthash);
@@ -213,6 +228,7 @@ export function openEnsHome({ win = window, wallet, entries, focusKey = '', onLi
         <p>🪪 A subname like <strong>project.yourname.eth</strong> lives under a name you own. It’s yours; DecentCanopy never holds it.</p>
         <p>⛽ Creating it and saving details are Ethereum transactions paid from your wallet. Your project stays on Base.</p>
         <p>💾 Edit your project any time: changes wait here until you save them all with one transaction.</p>
+        <p>👥 Supporter lists add the wallets (and ENS names) that hold or once held your project’s editions, and which editions exist. They only ever grow: nothing already on your name is removed.</p>
         <p><a href="https://app.ens.domains/" target="_blank" rel="noopener noreferrer">⭐ ENS dashboard ↗</a></p></div>
       <div data-ens-body><p class="ens-home-wait">🔎 Reading your ENS names…</p></div>
       <p class="ens-home-status" data-ens-status role="status" aria-live="polite"></p></div>`;
@@ -279,7 +295,7 @@ export function openEnsHome({ win = window, wallet, entries, focusKey = '', onLi
         const control = fresh ? { name: entry.ens, node: ethers.namehash(entry.ens), owner: wallet, controls: true, editsRecords: true, resolver: ENS_MAINNET.publicResolver }
           : await ensNameControl(entry.ens, wallet, { ethers }).catch(() => null);
         const live = control?.resolver && !fresh ? await readEnsRecords(control, { ethers }) : { records: {}, addr: '' };
-        return { entry, control, changes: control?.editsRecords ? ensRecordChanges(desiredEnsRecords(entry.fields), live) : [] };
+        return { entry, control, changes: control?.editsRecords ? ensRecordChanges(await wantedRecords(entry, live, { ethers }), live) : [] };
       }));
       const missing = offer ? [] : list.filter(entry => entry.kind === 'project' && !entry.ens);
       const total = rows.reduce((sum, row) => sum + row.changes.length, 0);
@@ -290,7 +306,7 @@ export function openEnsHome({ win = window, wallet, entries, focusKey = '', onLi
           : !control.editsRecords ? `<p class="ens-home-note">🔒 Owned by ${control.owner ? walletHtml(control.owner) : 'another wallet'} · ask the owner to let this wallet edit</p>`
           : !control.resolver ? '<p class="ens-home-note">⚙️ Set a resolver for this name in the ENS dashboard first.</p>'
           : changes.length ? `<ul class="ens-home-changes">${changes.map((change, j) => `<li><label><input type="checkbox" checked data-ens-change="${i}:${j}">
-              <span aria-hidden="true">${change.icon}</span><span><strong>${escapeHtml(change.label)}</strong><small>${change.key === 'addr' ? walletHtml(change.value) : escapeHtml(short(change.value))}</small></span></label></li>`).join('')}</ul>`
+              <span aria-hidden="true">${change.icon}</span><span><strong>${escapeHtml(change.label)}</strong><small>${change.key === 'addr' ? walletHtml(change.value) : escapeHtml(change.note || short(change.value))}</small></span></label></li>`).join('')}</ul>`
           : '<p class="ens-home-note">✅ Up to date</p>'}</section>`;
       const locked = rows.filter(row => row.control?.owner && !row.control.editsRecords && row.control.resolver);
       $('[data-ens-body]').innerHTML = `${rows.map(section).join('')}
@@ -420,11 +436,12 @@ export function openEnsDelegate({ win = window, owner, delegate, names }) {
 }
 
 // Shows a dot on own-panel ENS buttons when the signed Canopy record differs from live ENS records.
-export async function ensPendingCount(wallet, entries, { ethers }) {
+export async function ensPendingCount(wallet, entries, { ethers, provider, lists }) {
   const counts = await Promise.all(entries.filter(entry => validEnsName(entry.ens)).map(async entry => {
-    const control = await ensNameControl(entry.ens, wallet, { ethers });
+    const control = await ensNameControl(entry.ens, wallet, { ethers, provider });
     if (!control.editsRecords || !control.resolver) return 0;
-    return ensRecordChanges(desiredEnsRecords(entry.fields), await readEnsRecords(control, { ethers })).length;
+    const live = await readEnsRecords(control, { ethers, provider });
+    return ensRecordChanges(await wantedRecords(entry, live, { ethers, lists }), live).length;
   }));
   return counts.reduce((a, b) => a + b, 0);
 }

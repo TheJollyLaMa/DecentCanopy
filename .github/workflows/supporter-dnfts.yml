@@ -25,12 +25,21 @@ jobs:
       - run: node scripts/build-supporter-dnfts.mjs
       - run: node --test test/supporter-dnfts.test.js
       - run: node scripts/build-supporter-purchases.mjs
+      - id: holders
+        name: Update supporter holders
+        continue-on-error: true
+        run: node scripts/build-supporter-holders.mjs
       - name: Commit ledger snapshot
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email 'github-actions[bot]@users.noreply.github.com'
-          git add data/supporter-dnfts.json data/supporter-purchases.json
+          git add data/supporter-dnfts.json data/supporter-purchases.json data/supporter-holders.json
           if git diff --cached --quiet; then exit 0; fi
           git commit -m 'data: refresh Supporter DNFT snapshot' -m 'Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>'
           git pull --rebase origin main
           git push origin HEAD:main
+      - name: Report a failed holder update
+        if: steps.holders.outcome == 'failure'
+        run: |
+          echo '::error::The supporter holder index did not advance. See the "Update supporter holders" step.'
+          exit 1
