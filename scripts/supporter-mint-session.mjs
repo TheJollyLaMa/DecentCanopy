@@ -29,10 +29,10 @@ export function fitForSale(d) {
   if (r && /^\d+$/.test(String(d.list ?? '')) && BigInt(d.list) > r.room) d.list = String(r.room);
   return d;
 }
-// "For sale" follows the mint until the creator types their own number: everything left after the Agency gift goes on sale.
+// "For sale" follows the mint until the creator types their own number: after the Agency gift and airdrop, one stays with the creator and the rest goes on sale.
 export function autoForSale(d) {
   const r = saleRoom(d);
-  if (r && !d.listTouched) d.list = String(r.room);
+  if (r && !d.listTouched) d.list = String(r.room > 0n ? r.room - 1n : 0n);
   return d;
 }
 export function mintPlan(d) {

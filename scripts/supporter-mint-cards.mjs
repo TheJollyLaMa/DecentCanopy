@@ -57,8 +57,8 @@ function titleCard(s) {
     action('plan','Next · editions');
 }
 const saleInfo=['🏷 How many editions go on the Market right after minting, so supporters can buy them.',
-  '🧮 It fills itself: everything minted, minus the Agency gift. No math needed.',
-  '🤲 Want some for yourself? Lower it. The rest stay in your wallet, and you can list them later from your project panel.',
+  '🧮 It fills itself: everything minted, minus the Agency gift, any airdrop and 1 kept for you. No math needed.',
+  '🤲 Want more for yourself? Lower it. The rest stay in your wallet, and you can list them later from your project panel.',
   '0 lists nothing. Supporters can’t buy until you list.'];
 function planCard(s) {
   const d=s.d;
