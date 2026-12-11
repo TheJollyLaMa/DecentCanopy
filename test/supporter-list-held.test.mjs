@@ -22,8 +22,9 @@ test('delist cards and the For You nudge only cover what is really held and unli
   assert.deepEqual(unlistedHeld(tokens, [{ tokenId: 87n }], new Set(['88'])).map(t => t.tokenId), [85]);
 });
 
-test('For sale fills itself with everything after the Agency gift until the creator types a number', () => {
-  assert.equal(autoForSale({ amount: '888', give: true, drop: '', list: '0' }).list, '800');
-  assert.equal(autoForSale({ amount: '888', give: true, drop: '10', list: '0' }).list, '790');
+test('For sale fills itself after the Agency gift and airdrop, keeping one for the creator, until the creator types a number', () => {
+  assert.equal(autoForSale({ amount: '888', give: true, drop: '', list: '0' }).list, '799');
+  assert.equal(autoForSale({ amount: '888', give: true, drop: '10', list: '0' }).list, '789');
+  assert.equal(autoForSale({ amount: '1', give: false, drop: '', list: '' }).list, '0');
   assert.equal(autoForSale({ amount: '888', give: true, list: '12', listTouched: true }).list, '12');
 });
