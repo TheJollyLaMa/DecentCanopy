@@ -42,7 +42,7 @@
     <link rel="stylesheet" href="styles/canopy-pinners.css" />
     <link rel="stylesheet" href="styles/canopy-campaigns.css?v=20261212-referral-release" />
     <link rel="stylesheet" href="styles/canopy-inviter.css" />
-    <link rel="stylesheet" href="styles/creator-start.css?v=20261214-ens-delegate" />
+    <link rel="stylesheet" href="styles/creator-start.css?v=20261211-creator-banner" />
     <script type="importmap">
       {"imports":{
         "./scripts/first-project-campaigns.mjs":"./scripts/first-project-campaigns.mjs?v=20261211-lift-caps",
@@ -342,8 +342,6 @@
         <legend>Creator profile</legend>
         <label>Creator ENS (optional)<input id="creator-ens-name" placeholder="yourname.eth" maxlength="255" autocomplete="off" /></label>
         <small id="creator-ens-status" role="status"></small>
-        <input id="creator-ens-banner" type="hidden" />
-        <img id="creator-ens-banner-preview" alt="Creator ENS banner" referrerpolicy="no-referrer" hidden />
         <label>Display name <input id="creator-name" required maxlength="100" /></label>
         <label>About you <textarea id="creator-bio" rows="3" maxlength="1200"></textarea></label>
         <label>Website (HTTPS, optional) <input id="creator-website" type="url" /></label>
@@ -352,6 +350,12 @@
             <button type="button" class="creator-image-upload" data-image-upload>📷 Upload portrait</button>
             <input type="file" accept="image/png,image/jpeg,image/webp" data-image-file hidden />
             <label>…or paste an image link (HTTPS) <input id="creator-avatar" type="url" placeholder="https://…" /></label>
+            <small data-image-status role="status" aria-live="polite"></small></div></div>
+        <div class="creator-image-picker" data-image-picker data-shape="banner"><span class="creator-image-thumb" aria-hidden="true"><img data-image-preview alt="" referrerpolicy="no-referrer" hidden /><span>🏞️</span></span>
+          <div class="creator-image-controls"><strong>Creator banner</strong><small>Wide header across your creator panel. Your ENS banner fills it if you have one.</small>
+            <button type="button" class="creator-image-upload" data-image-upload>📷 Upload banner</button>
+            <input type="file" accept="image/png,image/jpeg,image/webp" data-image-file hidden />
+            <label>…or paste a banner link (HTTPS) <input id="creator-ens-banner" type="url" placeholder="https://…" /></label>
             <small data-image-status role="status" aria-live="polite"></small></div></div>
         <label data-start-extra>Optional location label <input id="creator-location" maxlength="120" /></label>
         <label data-start-extra>Location precision <select id="creator-location-precision"><option value="city">City</option><option value="country">Country</option></select></label>
@@ -1200,7 +1204,7 @@
     <script src="scripts/participation.js"></script>
     <script src="scripts/data-layer.js?v=20261210-ens-identity"></script>
     <script src="scripts/canopy-globe.js"></script>
-    <script src="scripts/creator-records.js?v=20261210-ens-identity"></script>
+    <script src="scripts/creator-records.js?v=20261211-creator-banner"></script>
     <script src="scripts/base-inventory.js"></script>
     <script src="scripts/ledger-weave.js?v=20261210-ens-identity"></script>
     <script src="scripts/ledger-thread-ui.js"></script>
@@ -1225,7 +1229,7 @@
     <script src="scripts/ledger-proof.js"></script>
     <script src="scripts/project-panel.js?v=20261211-dreach-ens-avatar"></script>
     <script type="module" src="scripts/supporter-mint-cards.mjs?v=20261211-keep-one"></script>
-    <script src="scripts/decent-creators.js?v=20261211-dreach-ens-avatar"></script>
+    <script src="scripts/decent-creators.js?v=20261211-creator-banner"></script>
     <script type="module" src="scripts/creator-project-start.mjs?v=20261213-ens-home"></script>
     <script type="module" src="scripts/canopy-ens-home.mjs?v=20261214-ens-delegate"></script>
     <script src="scripts/onboarding.js"></script>

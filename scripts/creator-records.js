@@ -84,16 +84,28 @@
   // Keep the v2 signature grammar shared with the publisher, Market and Busking.
   const creatorEnsNote = /^Creator ENS: ((?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+eth)$/;
   const isCreatorEns = j => /^identity-v1-[0-9a-f-]{36}$/.test(j?.key) && !j.projectKey && j.type === 'progress' && creatorEnsNote.test(j.note);
+  // Creators without an ENS name keep an uploaded banner in this reserved, creator-wide progress link.
+  const creatorBannerNote = 'Updated the creator banner.';
+  const isCreatorBanner = j => /^banner-v1-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(j?.key || '') && !j.projectKey &&
+    j.type === 'progress' && j.note === creatorBannerNote;
+  const safeArtwork = value => { try { return publicArtwork(value); } catch { return ''; } };
   function creatorIdentity(record) {
-    const rows = record?.journey?.filter(isCreatorEns);
-    if (rows?.length !== 1) return {ens:'',header:''};
-    let header = '';
-    try { header = publicArtwork(rows[0].evidence); } catch { /* Older signed links are not necessarily safe to display. */ }
-    return {ens:rows[0].note.slice('Creator ENS: '.length),header};
+    const rows = record?.journey?.filter(isCreatorEns), own = record?.journey?.filter(isCreatorBanner);
+    const uploaded = own?.length === 1 ? safeArtwork(own[0].evidence) : '';
+    if (rows?.length !== 1) return {ens:'',header:uploaded};
+    return {ens:rows[0].note.slice('Creator ENS: '.length),header:safeArtwork(rows[0].evidence) || uploaded};
+  }
+  function setCreatorBanner(record, source, value) {
+    const evidence = publicArtwork(value), prior = source?.journey?.find(isCreatorBanner);
+    const journey = record.journey.filter(j => !isCreatorBanner(j));
+    if (!evidence) return {...record,journey};
+    const entry = prior?.evidence === evidence ? prior : { key: prior?.key || `banner-v1-${crypto.randomUUID()}`,
+      date:record.updatedAt.slice(0,10), projectKey:'', type:'progress', note:creatorBannerNote, evidence, payout:'not-shared' };
+    return {...record,journey:[...journey,entry]};
   }
   function setCreatorIdentity(record, source, value, header) {
     const ens = value.trim().toLowerCase(), note = `Creator ENS: ${ens}`;
-    if (!ens) return record;
+    if (!ens) return setCreatorBanner(record, source, header);
     if (ens.length > 255 || !creatorEnsNote.test(note)) throw new Error('Enter a creator ENS ending in .eth, without a URL.');
     const evidence = publicArtwork(header), prior = source?.journey?.find(isCreatorEns);
     const entry = prior?.note === note && prior.evidence === evidence ? prior : {
@@ -343,6 +355,7 @@
       const prior = existing?.record.projects.find(old => old.key === p.key);
       if (p.image !== prior?.image) publicArtwork(p.image);
     }
+    if (record.journey.filter(isCreatorBanner).length > 1) throw new Error('Choose only one creator banner.');
     const banners = record.journey.filter(isBanner);
     if (new Set(banners.map(j => j.projectKey)).size !== banners.length) throw new Error('Choose only one banner per project.');
     for (const j of banners) publicArtwork(j.evidence);
@@ -448,7 +461,7 @@
   }
   const api = { validate, message, parse, verify, verifyPublicIndex, projectId, assertNext, apply, replaceProject, repository, repositories,
     publicArtwork, isBanner, projectBanner, setProjectBanner, copyProjectArtwork, isLedger, projectLedgers, parseLedgerLines,
-    setProjectLedgers, copyProjectAttachments, creatorIdentity, isCreatorEns, setCreatorIdentity, CID, MAX_BYTES, CHAINS, REF };
+    setProjectLedgers, copyProjectAttachments, creatorIdentity, isCreatorEns, isCreatorBanner, setCreatorIdentity, CID, MAX_BYTES, CHAINS, REF };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.DecentCreatorRecords = api;
 }(typeof globalThis !== 'undefined' ? globalThis : this));
