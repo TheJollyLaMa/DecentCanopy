@@ -216,3 +216,15 @@
   .cc-ens-icon, .for-you-burst i { animation: none; }
   .ankh-right[data-for-you-new] .ankh-coin { animation: none; border-color: #f2d17b; }
 }
+/* ⚸ Steward approval queue */
+.approval-queue { display: grid; gap: 8px; margin-block: 10px; }
+#first-project-admin .approval-card, .approval-card { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid #f2d17b55; border-radius: 16px; background: linear-gradient(160deg, #142e23, #0e241b); }
+.approval-face { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; background: #f2d17b22; color: #f2d17b; font-weight: 800; }
+.approval-who { display: grid; flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.approval-who small { color: #b9d8c0; }
+.approval-look { flex: none; color: #f2d17b; text-decoration: none; font-size: 1.2rem; }
+.approval-look:hover, .approval-look:focus-visible { filter: drop-shadow(0 0 6px #f2d17b); }
+.approval-own summary { cursor: pointer; color: #b9d8c0; margin-block: 6px; }
+.approval-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 1.1rem; height: 1.1rem; padding: 0 .3rem; margin-left: .4rem; border-radius: 999px; background: #f2d17b; color: #04101c; font: 800 .7rem/1 system-ui, sans-serif; box-shadow: 0 0 8px #f2d17b99; }
+.approval-badge[hidden] { display: none; }
+#admin-tree-button > .approval-badge { position: absolute; right: -6px; top: -6px; margin: 0; }

@@ -3,6 +3,7 @@ import { routerPayout } from './vendor/busking/promotion-payout.mjs';
 import { creatorProjectId } from './published-creator.mjs';
 import { approveReviewedProject, matchingApprovalDeployment, readyApprovalMinter } from './first-project-approval.mjs';
 import { renderCampaignPayrollTrail } from './campaign-payroll.mjs';
+import { UNCAPPED_EDITIONS, mountApprovalQueue } from './project-approval-queue.mjs';
 import { FIRST_PROJECT_VERSION, FIRST_PROJECT_FUND, REWARD_ASSETS, firstProjectRewards,
   rewardJournal, rewardSupported, sendFirstProjectReward, reconcileFirstProjectReward, releaseFirstProjectReward,
   enableFirstProjectRecipient } from './first-project-settlement.mjs';
@@ -328,8 +329,6 @@ export async function mountFirstProject(admin, dialog) {
       window.decentCanopyWallet?.address?.toLowerCase() === owner?.toLowerCase();
     const available = state?.features?.firstProject === FIRST_PROJECT_VERSION;
     admin.querySelector('[data-campaign-save]').disabled = !isOwner;
-    admin.querySelector('[data-project-approval] button[type="submit"]').disabled =
-      !isOwner || !matchingApprovalDeployment(config, state?.features, window.ethers);
     admin.querySelector('[data-campaign-offers]').innerHTML = campaigns().map(c => `<article>
       <h4>${escape(c.title)}</h4><p>${escape(c.status)} · $5 each · ${c.remainingAwards}/12 rewards available · $60 total</p>
       <p>${rewardChips(c).map(chip => `${escape(chip.icon)} ${escape(chip.label)}`).join(' · ')}</p>
@@ -423,23 +422,21 @@ export async function mountFirstProject(admin, dialog) {
       },
       isPaid: result => result.claims.find(c => c.id === claim.id)?.status === 'paid' });
   }
-  async function approveProject() {
-    const form = admin.querySelector('[data-project-approval]'), w = await wallet();
-    if (w.address.toLowerCase() !== owner.toLowerCase() || !form.elements.reviewed.checked) throw new Error('The steward must review this creator and published project before authorizing minting');
+  async function approveProject(creator, key) {
+    const w = await wallet();
+    if (w.address.toLowerCase() !== owner.toLowerCase()) throw new Error('Only the Canopy steward wallet can approve projects');
     try {
       if (await approveReviewedProject({ w, config, loadFeatures: async () => (await request()).features,
-        creator: form.elements.creatorWallet.value.trim(), key: form.elements.projectKey.value.trim(),
-        editionLimit: form.elements.editionLimit.value, confirm, notice })) {
-        notice('Creator and published project approved for minting. This does not approve or pay a campaign reward.');
+        creator, key, editionLimit: UNCAPPED_EDITIONS, notice })) {
+        notice(`✓ ${key} approved · the creator sees it in ✨ For You`);
+        return true;
       }
     } finally {
       approval = { key: '', value: null, pending: false };
       renderJourney();
     }
+    return false;
   }
-  admin.querySelector('[data-project-approval]').addEventListener('submit', event => {
-    event.preventDefault(); void guard(approveProject);
-  });
   for (const root of [admin, payroll]) root.addEventListener('click', event => {
     const button = event.target.closest('button');
     if (!button) return;
@@ -576,6 +573,10 @@ export async function mountFirstProject(admin, dialog) {
   owner = accounts.contributors?.find(c => c.role === 'owner')?.walletAddress;
   if (!window.ethers.isAddress(owner) || settings.chainId !== 8453 || !window.ethers.isAddress(settings.routerAddress)) throw new Error('First Project owner/router configuration is invalid');
   render();
+  mountApprovalQueue({ root: admin.querySelector('[data-approval-queue]'), minter: config?.minterAddress,
+    steward: () => owner, viewer: () => window.decentCanopyWallet?.address || '', link: canopyProjectLink,
+    fetchIndex: () => json('data/decent-creators.json'),
+    approve: (creator, key) => new Promise(resolve => { let ok = false; void guard(async () => { ok = await approveProject(creator, key); }).then(() => resolve(ok)); }) });
   const linkedCampaign = new URLSearchParams(location.search).get('canopyCampaign');
   const returnParams = new URLSearchParams(location.search);
   for (const key of ['projectKey', 'mintTxHash', 'listingId']) {

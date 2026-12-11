@@ -87,7 +87,7 @@ function stewardFixture() {
   const features = { firstProject: 'canopy-first-project-v1', supporterContracts: { ...config, chainId: 8453 } };
   const record = { name: 'Forest', projects: [{ key: 'Forest' }] };
   const creator = wallet.address, steward = `0x${'66'.repeat(20)}`, series = Records.projectId(creator, 'Forest');
-  const state = { chain: 8453n, authority: true, source: config.minterAddress, authorized: false, approved: false, fee: 1000n };
+  const state = { chain: 8453n, authority: true, source: config.minterAddress, authorized: false, approved: false, fee: 1000n, limit: 0n };
   const writes = [], signer = {}, provider = { getNetwork: async () => ({ chainId: state.chain }) };
   const action = (name, check, complete) => Object.assign(async (...args) => {
     check(...args); writes.push(name);
@@ -97,10 +97,11 @@ function stewardFixture() {
     collection: () => config.collectionAddress, paused: () => false,
     hasRole: (role, who) => (role === ethers.ZeroHash && who === steward) ||
       (role === ethers.id('CREATOR_ROLE') && who === creator && state.authorized),
+    creatorEditionLimit: who => who === creator ? state.limit : 0n,
     isCreatorProjectApproved: (who, hash) => state.authorized && state.approved && who === creator && hash === ethers.id(series),
     connect: runner => {
       assert.equal(runner, signer);
-      return { ...minter, authorizeCreator: action('creator', (...args) => assert.deepEqual(args, [creator, '100']), () => { state.authorized = true; }),
+      return { ...minter, authorizeCreator: action('creator', (...args) => assert.deepEqual(args, [creator, state.want || '100']), () => { state.authorized = true; state.limit = BigInt(state.want || '100'); }),
         setCreatorProjectApproval: action('project', (...args) => assert.deepEqual(args, [creator, series, true]), () => { state.approved = true; }) };
     },
   };
@@ -127,6 +128,33 @@ test('steward approves only the reviewed case-sensitive project and preserves ex
   assert.equal(await approveReviewedProject(f.options), true);
   assert.deepEqual(f.writes, ['creator', 'project', 'project']);
   await assert.rejects(approveReviewedProject({ ...f.options, key: 'forest' }), /missing from the current signed/);
+});
+
+test('approving with no cap raises an older low creator allowance without a browser confirm', async () => {
+  const { approveReviewedProject } = await import('../scripts/first-project-approval.mjs');
+  const { UNCAPPED_EDITIONS } = await import('../scripts/project-approval-queue.mjs');
+  const f = stewardFixture();
+  Object.assign(f.state, { authorized: true, limit: 100n, want: UNCAPPED_EDITIONS });
+  const { confirm, ...options } = f.options;
+  assert.equal(await approveReviewedProject({ ...options, editionLimit: UNCAPPED_EDITIONS }), true);
+  assert.deepEqual(f.writes, ['creator', 'project']);
+  assert.equal(f.state.limit, 2n ** 64n - 1n);
+});
+
+test('approval queue counts other creators, keeps the steward own projects apart and tells creators when approved', async () => {
+  const { publishedProjects, approvalQueue, approvedFor } = await import('../scripts/project-approval-queue.mjs');
+  const steward = `0x${'aa'.repeat(20)}`, artist = `0x${'bb'.repeat(20)}`;
+  const projects = publishedProjects({ creators: [
+    { record: { wallet: steward.toUpperCase().replace('0X', '0x'), name: 'Steward', projects: [{ key: 'Mine', name: 'Mine' }] } },
+    { record: { wallet: artist, name: 'Artist', projects: [{ key: 'Waiting', name: 'W8W' }, { key: 'Done' }, { key: 'Unknown' }, { key: 'bad key!' }] } },
+  ] });
+  assert.deepEqual(projects.map(p => p.key), ['Mine', 'Waiting', 'Done', 'Unknown']);
+  const approvals = new Map([[`${steward}:Mine`, false], [`${artist}:Waiting`, false], [`${artist}:Done`, true]]);
+  const queue = approvalQueue(projects, approvals, steward.toUpperCase().replace('0X', '0x'));
+  assert.deepEqual(queue.others.map(p => p.name), ['W8W']);
+  assert.deepEqual(queue.own.map(p => p.key), ['Mine']);
+  assert.deepEqual(approvedFor(projects, approvals, artist).map(p => p.key), ['Done']);
+  assert.deepEqual(approvedFor(projects, approvals, ''), []);
 });
 
 test('wrong Base deployment, revoked collection authority and changed Market terms stop the first signature', async () => {

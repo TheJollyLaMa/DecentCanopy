@@ -40,13 +40,13 @@
   <link rel="stylesheet" href="styles/supporter-dnfts.css" />
     <link rel="stylesheet" href="styles/canopy-dcal.css" />
     <link rel="stylesheet" href="styles/canopy-pinners.css" />
-    <link rel="stylesheet" href="styles/canopy-campaigns.css?v=20261210-ens-intros" />
+    <link rel="stylesheet" href="styles/canopy-campaigns.css?v=20261211-easy-approval" />
     <link rel="stylesheet" href="styles/canopy-inviter.css" />
     <link rel="stylesheet" href="styles/creator-start.css?v=20261214-ens-delegate" />
     <script type="importmap">
       {"imports":{
-        "./scripts/first-project-campaigns.mjs":"./scripts/first-project-campaigns.mjs?v=20261206-wallet-reannounce",
-        "./scripts/canopy-campaigns.mjs":"./scripts/canopy-campaigns.mjs?v=20261210-ens-intros",
+        "./scripts/first-project-campaigns.mjs":"./scripts/first-project-campaigns.mjs?v=20261211-easy-approval",
+        "./scripts/canopy-campaigns.mjs":"./scripts/canopy-campaigns.mjs?v=20261211-easy-approval",
         "./scripts/creator-project-art.mjs":"./scripts/creator-project-art.mjs?v=20261210-art-panels",
         "./scripts/supporter-mint-session.mjs":"./scripts/supporter-mint-session.mjs?v=20261211-gift-fit",
         "./scripts/canopy-referral-manager.mjs":"./scripts/canopy-referral-manager.mjs?v=20261212-for-you",
@@ -847,15 +847,9 @@
         </form>
         <p data-campaign-status role="status" aria-live="polite">Campaign worker and contract configuration must be available before publication.</p>
         <div data-campaign-offers></div>
-        <h4>⚸ Before minting · steward creator/project approval <button type="button" class="fp-icon-btn" data-fp-info aria-controls="fp-info-steward" aria-expanded="false" aria-label="About steward approval">ⓘ</button></h4>
-        <ol id="fp-info-steward" class="fp-info" hidden><li>⛓️ Refresh: Canopy and the campaign worker must match all three Base contracts</li><li>👀 Check the creator's current signed project</li><li>⚠️ The sidecar needs the v0.2 collection's collection-wide admin role; review this trust boundary before deployment and activation</li><li>⚸ Authorize the creator, then approve the project on the sidecar (separate wallet confirmations). Existing allowances and project counts stay unchanged.</li><li>✦ Mints land in the existing Base Supporter collection v0.2; no migration</li></ol>
-        <form data-project-approval class="admin-form">
-          <label>Published creator wallet<input name="creatorWallet" required maxlength="42" placeholder="0x…"></label>
-          <label>Published project key<input name="projectKey" required maxlength="50" pattern="[a-zA-Z0-9_-]{1,50}"></label>
-          <label>Per-series edition allowance for a new creator<input name="editionLimit" required inputmode="numeric" value="100"></label>
-          <label><input type="checkbox" name="reviewed"> I reviewed this creator and their current signed public project.</label>
-          <button type="submit" class="toolbar-btn" disabled>Verify current publication &amp; authorize minting</button>
-        </form>
+        <h4 id="approval-queue-title">⚸ Waiting for approval <button type="button" class="fp-icon-btn" data-fp-info aria-controls="fp-info-steward" aria-expanded="false" aria-label="About steward approval">ⓘ</button></h4>
+        <ol id="fp-info-steward" class="fp-info" hidden><li>👀 Peek at the published project</li><li>⚸ Tap Approve · your wallet confirms (one or two quick Base transactions)</li><li>∞ No edition cap · creators mint as many as they want</li><li>✨ The creator sees "approved · mint time" in For You</li></ol>
+        <div data-approval-queue class="approval-queue" aria-live="polite"></div>
       </section>
       <section id="canopy-campaign-admin" class="admin-section cc-admin" aria-labelledby="canopy-campaign-admin-title">
         <h3 id="canopy-campaign-admin-title">📌 🤝 Pinner &amp; referral campaigns <button type="button" class="fp-icon-btn" data-cc-info aria-controls="cc-admin-info" aria-expanded="false" aria-label="How pinner and referral campaigns work">ⓘ</button></h3>
@@ -1233,11 +1227,11 @@
     <script type="module" src="scripts/canopy-ipfs-ui.mjs"></script>
     <script type="module" src="scripts/creator-grove.mjs"></script>
     <script type="module" src="scripts/creator-portfolio.mjs"></script>
-    <script type="module" src="scripts/first-project-campaigns.mjs?v=20261205-project-start"></script>
+    <script type="module" src="scripts/first-project-campaigns.mjs?v=20261211-easy-approval"></script>
     <script type="module" src="scripts/canopy-dcal.mjs?v=20261206-split-referrals"></script>
     <script type="module" src="scripts/project-supporter-sales.mjs"></script>
     <script type="module" src="scripts/canopy-pinners.mjs?v=20261206-agency-subname"></script>
     <script type="module" src="scripts/canopy-fund-us.mjs?v=20261206-wallet-reannounce"></script>
-    <script type="module" src="scripts/canopy-campaigns.mjs?v=20261210-ens-intros"></script>
+    <script type="module" src="scripts/canopy-campaigns.mjs?v=20261211-easy-approval"></script>
   </body>
 </html>

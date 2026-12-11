@@ -6,7 +6,7 @@ const V02 = '0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b';
 const ADDRESS_KEYS = ['collectionAddress', 'minterAddress', 'listingsAddress'];
 const ROLE_READ = 'function hasRole(bytes32,address) view returns(bool)';
 const MINTER_ABI = [ROLE_READ, 'function collection() view returns(address)', 'function paused() view returns(bool)',
-  'function isCreatorProjectApproved(address,bytes32) view returns(bool)',
+  'function isCreatorProjectApproved(address,bytes32) view returns(bool)', 'function creatorEditionLimit(address) view returns(uint64)',
   'function authorizeCreator(address,uint64)', 'function setCreatorProjectApproval(address,string,bool)'];
 
 export function matchingApprovalDeployment(config, features, ethers) {
@@ -38,7 +38,7 @@ export async function readyApprovalMinter(config, features, ethers, provider) {
   return minter;
 }
 
-export async function approveReviewedProject({ w, config, loadFeatures, creator, key, editionLimit, confirm, notice,
+export async function approveReviewedProject({ w, config, loadFeatures, creator, key, editionLimit, confirm = () => true, notice,
   loadCreator = loadPublishedCreator, records = globalThis.DecentCreatorRecords }) {
   const projectId = creatorProjectId(creator, key, records), hash = w.ethers.id(projectId);
   if (!/^[1-9]\d{0,19}$/.test(editionLimit) || BigInt(editionLimit) >= 2n ** 64n) throw new Error('Enter a positive uint64 edition allowance');
@@ -53,7 +53,8 @@ export async function approveReviewedProject({ w, config, loadFeatures, creator,
     return minter.connect(w.signer);
   };
   let minter = await verifiedSigner();
-  if (!await minter.hasRole(w.ethers.id('CREATOR_ROLE'), creator)) {
+  // A creator approved under an older, lower allowance is raised so new series are not capped.
+  if (!await minter.hasRole(w.ethers.id('CREATOR_ROLE'), creator) || BigInt(await minter.creatorEditionLimit(creator)) < BigInt(editionLimit)) {
     await minter.authorizeCreator.staticCall(creator, editionLimit);
     await w.check();
     const tx = await minter.authorizeCreator(creator, editionLimit);

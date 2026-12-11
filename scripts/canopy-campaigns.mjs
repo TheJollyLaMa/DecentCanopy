@@ -580,28 +580,35 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
   const seenKey = me => `decentcanopy:for-you-seen:${me}`;
   const readSeen = me => { try { return new Set(JSON.parse(win.localStorage.getItem(seenKey(me)) || '[]')); } catch { return new Set(); } };
   let sparkled = '';
+  // Other Canopy modules add cards through window.DecentForYouItems (source → [{wallet, key, html, ping}]).
+  const extraItems = me => me ? [...(win.DecentForYouItems?.values() || [])].flat().filter(item => item?.wallet === me && item.key && item.html) : [];
   function renderForYou() {
     if (!forYou) return;
-    const me = viewer(), gifts = myEnsGifts(state, canopyCampaigns(state), me);
+    const me = viewer(), gifts = myEnsGifts(state, canopyCampaigns(state), me), extras = extraItems(me);
+    const keys = [...gifts.map(ensGiftKey), ...extras.map(item => item.key)];
     let seen = readSeen(me);
     forYou.querySelector('[data-for-you-who]').innerHTML = me ? person(me) : '👛 Connect a Base wallet to see your gifts';
     if (forYou.open) {
-      forYou.querySelector('[data-for-you-cards]').innerHTML = !me ? '' : gifts.length
-        ? gifts.map(g => ensGiftCardHtml(g.campaign, g.award, { esc, infoScope: 'for-you' })).join('') : '<p class="for-you-empty">🌙 All caught up</p>';
+      forYou.querySelector('[data-for-you-cards]').innerHTML = !me ? '' : keys.length
+        ? extras.map(item => item.html).join('') + gifts.map(g => ensGiftCardHtml(g.campaign, g.award, { esc, infoScope: 'for-you' })).join('')
+        : '<p class="for-you-empty">🌙 All caught up</p>';
       hydrateTips(forYou);
-      if (me && gifts.some(g => !seen.has(ensGiftKey(g)))) {
-        seen = new Set([...seen, ...gifts.map(ensGiftKey)]);
+      if (me && keys.some(key => !seen.has(key))) {
+        seen = new Set([...seen, ...keys]);
         try { win.localStorage.setItem(seenKey(me), JSON.stringify([...seen].slice(-200))); } catch {}
       }
     }
-    const unseen = gifts.filter(g => !seen.has(ensGiftKey(g))), count = new Set([...unseen, ...gifts.filter(ensGiftNeedsAnswer)]).size;
+    const unseenGifts = gifts.filter(g => !seen.has(ensGiftKey(g))), unseenExtras = extras.filter(item => !seen.has(item.key));
+    const count = new Set([...unseenGifts, ...gifts.filter(ensGiftNeedsAnswer)]).size + unseenExtras.length;
     for (const badge of doc.querySelectorAll('[data-for-you-count]')) { badge.textContent = count ? String(count) : ''; badge.hidden = !count; }
-    const ankh = doc.querySelector('.ankh-right');
+    const ankh = doc.querySelector('.ankh-right'), unseen = [...unseenGifts.map(ensGiftKey), ...unseenExtras.map(item => item.key)];
     ankh?.toggleAttribute('data-for-you-new', unseen.length > 0);
-    for (const ping of doc.querySelectorAll('[data-for-you-ping]')) ping.hidden = !unseen.length;
-    const signature = unseen.map(ensGiftKey).join(',');
+    const pingText = unseenGifts.length || !unseenExtras[0]?.ping ? '🎁 A gift is waiting for you ✨' : unseenExtras[0].ping;
+    for (const ping of doc.querySelectorAll('[data-for-you-ping]')) { ping.hidden = !unseen.length; if (unseen.length) ping.textContent = pingText; }
+    const signature = unseen.join(',');
     if (signature && signature !== sparkled && ankh) { sparkled = signature; sparkle(ankh); }
   }
+  win.addEventListener('decentcanopy:for-you-items', () => renderForYou());
   // Adapted from TheJollyLaMa/DecentBusking js/profile-inbox.mjs sparkle() (Apache-2.0).
   function sparkle(target) {
     const burst = doc.createElement('span');
