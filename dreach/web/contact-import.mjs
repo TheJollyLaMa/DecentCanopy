@@ -1,7 +1,10 @@
-import {api,esc,space,sync} from './creator.mjs';
+import {api,esc,space,sync,keyAccess} from './creator.mjs';
 import {csvContacts,vcardContacts,importPreview} from './contact-formats.mjs';
 import {phoneCountries} from './phone.mjs';
 import {icon} from './icons.mjs';
+import {loadGoogle} from './google-client.mjs';
+import {readGoogleContacts,googleImportRows} from './google-contacts.mjs';
+import {mountLabelFilter} from './label-audience.mjs';
 
 const csvFormat=`<div class="csv-format" id="csv-format" hidden>
   <strong>Row 1 names the columns</strong>
@@ -14,18 +17,23 @@ const csvFormat=`<div class="csv-format" id="csv-format" hidden>
     <li><span aria-hidden="true">⇄</span>Also read: E-mail Address · Phone Number · Mobile · First / Last Name</li></ul></div>`;
 
 export function importDialog(type,dialog,refresh){
-  const sheet=type==='sheet',picker=!sheet&&window.isSecureContext&&window.top===window&&typeof navigator.contacts?.select==='function';
-  dialog(sheet?'Add SpreadSheet':'Link contacts','PRIVATE CONTACT BOOK',`<div id="contact-import">
-    ${sheet?`<label class="field">Google Sheets link<input id="sheet-url" type="url" placeholder="https://docs.google.com/spreadsheets/…"></label>
+  const google=type==='google',sheet=type==='sheet',picker=type==='device'&&window.isSecureContext&&window.top===window&&typeof navigator.contacts?.select==='function';
+  const user=space.user;
+  const originalBook=space.contacts;
+  dialog(google?'Import Gmail contacts':sheet?'Add SpreadSheet':'Link contacts','PRIVATE CONTACT BOOK',`<div id="contact-import">
+    ${google?`<p>Preview your saved Google Contacts and their labels. Only the contacts you approve are saved in this workspace. Nothing is sent or changed in Google.</p>
+        <button type="button" class="btn" id="google-load" disabled>Choose Google account</button><div id="google-labels"></div>`:
+      sheet?`<label class="field">Google Sheets link<input id="sheet-url" type="url" placeholder="https://docs.google.com/spreadsheets/…"></label>
       <button class="btn" id="sheet-load">Preview sheet</button><p>For a private sheet, use File → Download → CSV. No need to make it public.</p>`:
       `${picker?'<button class="btn" id="device-pick">Choose device contacts</button>':'<p>This browser does not offer a device contacts picker.</p>'}
       <p>Apple: export a vCard from Contacts on Mac, or share a contact / export a list to Files on iPhone. Google or Android: export contacts as a .vcf file. This imports a copy, not a live sync.</p>`}
-    <label class="field">${sheet?'CSV file':'vCard file (.vcf)'}<input id="contact-file" type="file" accept="${sheet?'.csv,text/csv':'.vcf,.vcard,text/vcard,text/x-vcard'}"></label>
+    ${google?'':`<label class="field">${sheet?'CSV file':'vCard file (.vcf)'}<input id="contact-file" type="file" accept="${sheet?'.csv,text/csv':'.vcf,.vcard,text/vcard,text/x-vcard'}"></label>`}
     <label class="field">Country for numbers without a + code<select id="import-country">${phoneCountries.map(([code,name,prefix])=>`<option value="${code}">${esc(name)} (+${prefix})</option>`).join('')}</select></label>
-    <a class="sample-link" download data-api-href="/api/import-example/${sheet?'csv':'vcf'}">Download mock ${sheet?'CSV':'vCard'}</a>
+    ${google?'':`<a class="sample-link" download data-api-href="/api/import-example/${sheet?'csv':'vcf'}">Download mock ${sheet?'CSV':'vCard'}</a>`}
     <div class="import-feedback"><p role="status" id="import-status"></p>${sheet?csvFormat:''}</div><div id="import-preview"></div></div>`);
   const root=document.querySelector('#contact-import'),el=id=>root.querySelector('#'+id),active=()=>root.isConnected&&root.closest('dialog').open;
-  let rows=[],version=0;
+  let rows=[],version=0,page=0,chosen=new Set();
+  const sameUser=()=>space?.user?.id===user.id&&space.user.email===user.email;
   const say=(text,format=false)=>{
     const status=el('import-status'),example=el('csv-format');
     status.classList.toggle('format-error',format);
@@ -40,20 +48,34 @@ export function importDialog(type,dialog,refresh){
   });
   for(const type of ['mouseenter','focusin'])root.querySelector('.import-feedback').addEventListener(type,reveal);
   function preview(){
-    const list=importPreview(rows,space.contacts,el('import-country').value),ready=list.filter(c=>c.data).length;
-    say(`${ready} new · ${list.length-ready} skipped. Review the primary email and phone before adding. No messages are sent.`);
-    el('import-preview').innerHTML=`<div class="import-list">${list.map(({data,name,reason},i)=>data?
-      `<label><input type="checkbox" value="${i}" checked> ${esc(data.name)} · ${esc([data.email,data.phone].filter(Boolean).join(' · '))}</label>`:
-      `<p>${esc(name)} · ${esc(reason)}</p>`).join('')}</div>${ready?'<button class="btn primary" id="import-save">Add selected to contacts</button>':''}`;
+    const country=el('import-country').value,filtered=google?googleImportRows(rows,originalBook,chosen,country):rows;
+    if(google&&!filtered.length){el('import-preview').replaceChildren();say(chosen.size?'No contacts match these labels.':'No saved Google contacts found.');return;}
+    const pages=Math.ceil(filtered.length/500);page=Math.min(page,Math.max(0,pages-1));
+    const list=importPreview(google?filtered.slice(page*500,(page+1)*500):filtered,space.contacts,country,google);
+    const ready=list.filter(c=>c.data).length,updates=list.filter(c=>c.update).length;
+    say(`${ready-updates} new · ${google?`${updates} label updates · `:''}${list.length-ready} skipped. Review the primary email and phone before adding. No messages are sent.`);
+    const paged=google&&pages>1;
+    el('import-preview').innerHTML=`${paged?`<p>${filtered.length} to review · Batch ${page+1} of ${pages}. Save each batch separately before moving on.</p>
+      <button type="button" class="mini" id="batch-prev" ${page?'':'disabled'}>Previous batch</button>
+      <button type="button" class="mini" id="batch-next" ${page+1<pages?'':'disabled'}>Next batch</button>`:''}
+      <div class="import-list">${list.map(({data,name,reason,update},i)=>data?
+      `<label><input type="checkbox" value="${i}" checked> ${esc(data.name)} · ${esc([data.email,data.phone].filter(Boolean).join(' · '))}${google?` · ${update?'Replace saved labels: ':''}${esc(data.googleLabels.join(' · ')||'No labels')}`:''}</label>`:
+      `<p>${esc(name)} · ${esc(reason)}</p>`).join('')}</div>${ready?`<button class="btn primary" id="import-save">${google?'Save reviewed selection':'Add selected to contacts'}</button>`:''}`;
+    if(paged){el('batch-prev').onclick=()=>{page--;preview();};el('batch-next').onclick=()=>{page++;preview();};}
     const save=el('import-save');if(!save)return;
     save.onclick=async()=>{
       const contacts=[...el('import-preview').querySelectorAll('input:checked')].map(n=>list[Number(n.value)].data);
       if(!contacts.length){say('Select at least one contact.');return;}
-      save.disabled=true;
-      try{const r=await api('contact-import',{contacts});await sync();
-        if(active())root.closest('dialog').close();
-        refresh(`${r.added} contacts added · ${r.duplicates} already in your book.`);
-      }catch(err){say(err.message);save.disabled=false;}
+      save.disabled=true;root.inert=true;
+      try{
+        if(!sameUser())throw Error('The active workspace changed. Reopen Contacts.');
+        const r=await api('contact-import',{contacts,...(google?{source:'google',mailbox:user.email}:{})},{'x-workspace':user.id});await sync();
+        if(!sameUser()||!active())return;
+        if(google&&!Number.isInteger(r.updated))throw Error('The studio did not confirm saving Google labels. Update the studio and review the import again.');
+        const result=`${r.added} contacts added · ${google?`${r.updated} label updates · `:''}${r.duplicates} already in your book.`;
+        if(paged){preview();say(`${result} Review any remaining batches.`);}else root.closest('dialog').close();
+        refresh(result);
+      }catch(err){if(active())say(err.message);save.disabled=false;}finally{root.inert=false;}
     };
   }
   async function load(read){
@@ -61,7 +83,38 @@ export function importDialog(type,dialog,refresh){
     try{const result=await read();if(!active()||seq!==version)return;rows=result;preview();}
     catch(err){if(active()&&seq===version)say(err.name==='AbortError'?'Selection cancelled.':err.name==='NotAllowedError'?'Device access was not granted. Try again or choose a vCard file.':err.message,err.code==='csv-headers');}
   }
-  el('import-country').onchange=()=>{if(rows.length)preview();};
+  el('import-country').onchange=()=>{if(rows.length){page=0;preview();}};
+  if(google){
+    const modal=root.closest('dialog'),controller=new AbortController(),button=el('google-load');
+    modal.addEventListener('close',()=>{controller.abort();rows=[];root.replaceChildren();},{once:true});
+    if(!user.email||user.holder&&!user.googleVerified){
+      button.hidden=true;say('Link your Google email in Campaigns first. Spreadsheet and device imports do not need Google.');
+      if(keyAccess().campaigns)root.insertAdjacentHTML('beforeend','<button type="button" class="btn" data-tab="outreach">Link campaign email</button>');
+      return;
+    }
+    async function setup(){
+      button.disabled=true;say('Loading Google authorization…');
+      try{
+        const {clientId}=await api('google-config');
+        if(!clientId)throw Error('Google Contacts is not configured for this studio. Use a spreadsheet or vCard instead.');
+        const accounts=await loadGoogle();
+        if(!active()||!sameUser())return;
+        button.textContent=`Preview contacts for ${user.email}`;button.disabled=false;
+        say('Google will ask for read-only access to your contacts, not permission to send.');
+        button.onclick=async()=>{
+          button.disabled=true;say('Reading Google contacts and labels…');
+          try{
+            const result=await readGoogleContacts({accounts,clientId,email:user.email,signal:controller.signal});
+            if(!active()||!sameUser())return;
+            rows=result.rows;button.hidden=true;
+            mountLabelFilter(el('google-labels'),result.labels,'All contacts, or choose one or more labels',labels=>{chosen=labels;page=0;preview();});
+            preview();
+          }catch(err){if(active()){say(err.message);button.disabled=false;}}
+        };
+      }catch(err){if(active()){say(err.message);button.disabled=false;button.textContent='Try Google setup again';button.onclick=setup;}}
+    }
+    void setup();return;
+  }
   el('contact-file').onchange=e=>load(async()=>{
     const file=e.target.files[0];if(!file||file.size>(sheet?2:8)*1024*1024)throw Error(`Choose a file under ${sheet?2:8} MB.`);
     return (sheet?csvContacts:vcardContacts)(await file.text());

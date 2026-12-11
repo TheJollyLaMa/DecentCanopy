@@ -722,7 +722,7 @@
         ${own && published ? `<button class="creator-tool" type="button" data-ens-home="${e(r.wallet)}" aria-haspopup="dialog" aria-label="My ENS names" title="My ENS names">🪪<span class="ens-pending-dot" data-ens-pending hidden></span></button>` : ''}
         ${roomVisible ? `<span class="creator-tool-pair"><a class="creator-tool" href="${e(room)}" target="_blank" rel="noopener noreferrer" aria-label="${own ? 'Open my Rabbit Hole' : 'Knock on this Rabbit Hole'}" title="Rabbit Hole">🐇</a>${info('rabbit','About the Rabbit Hole','i','corner left')}<button type="button" class="creator-tool corner right" data-copy-rabbit-hole="${e(room)}" aria-label="Copy Rabbit Hole invite" title="Copy invite">${icon('copy')}</button></span>` : ''}
         ${!node.creatorDraft ? `<button class="creator-tool" data-profile-share type="button" aria-label="Share creator panel and map location" title="Share panel and map location">${icon('share')}</button>` : ''}
-        <button class="creator-tool" data-dreach type="button" aria-haspopup="dialog" aria-controls="canopy-dreach" aria-label="Open Decent OutReach" title="Open Decent OutReach"><img class="creator-tool-icon" src="dreach/web/assets/dreach-ens-avatar.webp" alt="" width="26" height="26"></button>
+        <button class="creator-tool" data-dreach disabled type="button" aria-haspopup="dialog" aria-controls="canopy-dreach" aria-label="Open Decent OutReach" title="Checking DReach access"><img class="creator-tool-icon" src="dreach/web/assets/dreach-ens-avatar.webp" alt="" width="26" height="26"></button>
       </div><span class="creator-copy-status" role="status"></span>
       <div class="creator-info" id="creator-info-wallet" hidden>
         <strong>Your connected wallet</strong><span>${e(wallet() || 'Not connected')}</span>
@@ -890,9 +890,7 @@
         byId('canopy-construction').showModal(); return;
       }
       if (event.target.closest('[data-dreach]')) {
-        const dialog = byId('canopy-dreach'), frame = byId('canopy-dreach-frame');
-        if (!frame.hasAttribute('src')) frame.src = frame.dataset.src;
-        dialog.showModal(); return;
+        window.CanopyDReach?.open(); return;
       }
       if (event.target.closest('[data-creator-open]')) openEditor();
       const editProject = event.target.closest('[data-creator-project-edit]');

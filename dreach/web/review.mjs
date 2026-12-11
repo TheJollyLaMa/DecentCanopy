@@ -8,6 +8,7 @@ import {walletMark,supporterScanURL,supporterBuyURL} from './links.mjs';
 import {sendOnBase} from './voice-mail.mjs';
 import {forwarding,mountSender,senderEmail,senderReminder,sendingAs,sendWith} from './sender.mjs';
 import {RECIPIENT_MAX} from './campaign-message.mjs';
+import {mountAudienceLabels} from './label-audience.mjs';
 
 const btn=(id,label,glyph,primary=false)=>`<button id="${id}" class="btn${primary?' finalize':''}">${icon(glyph)}${label}</button>`;
 const info=(title,body)=>`<details class="campaign-info"><summary>${icon('info')} ${title}</summary><p>${body}</p></details>`;
@@ -187,16 +188,26 @@ export async function mountReview(message='',snapshot){
       const lockNote=multi&&played()?.sends.length?'Played as one campaign. These contacts are its delivery record.':multi?'A project here has a delivery or session record. Remove it from this session or start a new run to change contacts.':'This run is a delivery or session record. Start a new run to change its audience.';
       box.innerHTML=`<h3>${multi?`Campaign contacts · ${group.map(v=>esc(v.name)).join(' + ')}`:`${esc(p.name)} · email recipients`}</h3>
         ${multi?`<p>One list for all your projects. Each contact gets one email with a section for every project.</p>${differ&&!locked?'<p class="hint">Your projects had different contacts; all of them are shown. Save to use one list.</p>':''}`:''}
-        ${locked?'':`<p>Tick contacts who agreed to hear from you, up to ${RECIPIENT_MAX} per Play.</p>`}<div id="contact-picker"></div>${locked?`<small>${lockNote}</small>`:`<div class="step-footer">${btn('save-contacts','Save campaign contacts','book',true)}</div>`}<p role="status" id="contacts-status"></p>`;
-      mountRolodex(el('contact-picker'),{items:list,label:'Choose campaign contacts',empty:'No contacts with an email yet. Use Add contact above.',
+        ${locked?'':`<p>Tick contacts who agreed to hear from you, up to ${RECIPIENT_MAX} per Play.</p><div data-labels></div>`}<div id="contact-picker"></div>${locked?`<small>${lockNote}</small>`:`<div class="step-footer">${btn('save-contacts','Save campaign contacts','book',true)}</div>`}<p role="status" id="contacts-status"></p>`;
+      const renderPicker=items=>{
+        const picker=document.createElement('div');el('contact-picker').replaceChildren(picker);
+        mountRolodex(picker,{items,label:'Choose campaign contacts',empty:'No matching email contacts. Use Add contact above.',
         card:c=>`<label class="rolo-face pick${chosen.has(c.id)?' on':''}"><input type="checkbox" value="${c.id}" ${chosen.has(c.id)?'checked':''} ${locked?'disabled':''}>${contactFace(c)}</label>`});
+      };
+      renderPicker(list);
+      const saveLocal=()=>{
+        book.put(key,{ids:selectedContacts(),expected:local?.expected??saved});el('contacts-status').textContent=`${chosen.size} of ${RECIPIENT_MAX} selected, autosaved privately. Save campaign contacts to apply it.`;contactsHint();
+      };
+      if(!locked)mountAudienceLabels(box.querySelector('[data-labels]'),list,(items,auto)=>{
+        chosen=new Set(auto?items.map(c=>c.id):[]);renderPicker(items);saveLocal();
+      });
       if(!locked&&local)el('contacts-status').textContent='Private selection restored. Save campaign contacts to apply it.';
       box.onchange=e=>{
         const n=e.target;if(n.type!=='checkbox')return;
         if(n.checked&&chosen.size>=RECIPIENT_MAX){n.checked=false;el('contacts-status').textContent=`One Play emails up to ${RECIPIENT_MAX} contacts. Untick one to choose another.`;return;}
         if(n.checked)chosen.add(n.value);else chosen.delete(n.value);
         n.closest('.rolo-face').classList.toggle('on',n.checked);
-        book.put(key,{ids:selectedContacts(),expected:local?.expected??saved});el('contacts-status').textContent=`${chosen.size} of ${RECIPIENT_MAX} selected, autosaved privately. Save campaign contacts to apply it.`;contactsHint();
+        saveLocal();
       };
       on('save-contacts',async()=>{
         const ids=selectedContacts();

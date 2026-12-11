@@ -13,3 +13,22 @@ export function contactData(x){
     throw Error('Check name, email, international phone (+country code), wallet or ENS name.');
   data.art=Boolean(data.ens&&x.art===true);return data;
 }
+
+export function googleLabels(labels){
+  if(!Array.isArray(labels)||labels.length>256||labels.some(v=>typeof v!=='string'||!v.trim()||v.length>256))
+    throw Error('A contact has an invalid Google label or too many labels (maximum 256 of 256 characters).');
+  return [...new Set(labels)].sort();
+}
+
+export function importIndex(book){
+  const emails=new Map(),phones=new Map();
+  const add=c=>{if(c.email)emails.set(c.email,c);if(c.phone)phones.set(c.phone,c);};
+  book.forEach(add);
+  return {add,match(data,google){
+    const email=emails.get(data.email),phone=phones.get(data.phone);
+    if(!email&&!phone)return 'new';
+    const same=email&&(!phone||phone===email)?email:!data.email&&!phone?.email?phone:null;
+    if(google&&same&&JSON.stringify(data.googleLabels)!==JSON.stringify(same.googleLabels||[]))return same;
+    return 'duplicate';
+  }};
+}

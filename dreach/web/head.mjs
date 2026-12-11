@@ -24,11 +24,13 @@ export function mountHead({about}){
 }
 
 /** Connected wallet under the pyramid, using the Decent wallet fallback mark. */
-export function headWallet(address){
+export function headWallet(address,ens=''){
   const slot=$('#head-wallet'),mark=walletMark(address),value=mark?address:'';
-  if(!slot||slot.dataset.address===value)return;
+  if(!slot||slot.dataset.address===value&&slot.dataset.ens===ens)return;
   slot.dataset.address=value;slot.hidden=!mark;
   slot.innerHTML=mark?`<span class="sr-only">Connected wallet ${address.slice(0,6)}…${address.slice(-4)}</span><span aria-hidden="true">${mark}</span>`:'';
+  slot.dataset.ens=ens;
+  if(mark&&ens)slot.prepend(document.createTextNode(`${ens} `));
 }
 
 function layout(){

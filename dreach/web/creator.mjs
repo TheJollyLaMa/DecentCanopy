@@ -8,8 +8,9 @@ import {draftBook,loadMedia,saveMedia} from './drafts.mjs';
 import {ENTRY_TOKEN,linkLabel,supporterBuyURL,supporterTokenId,walletMark} from './links.mjs';
 import {mountRolodex} from './rolodex.mjs';
 import {infoButton} from './info.mjs';
+import {mountAudienceLabels} from './label-audience.mjs';
 import {mountSender,senderEmail,senderReminder,sendWith} from './sender.mjs';
-import {SLOT,MESSAGE_MAX,messageRules,INTRO_MAX,introRules,campaignIntroDraft} from './campaign-message.mjs';
+import {SLOT,MESSAGE_MAX,messageRules,INTRO_MAX,introRules,campaignIntroDraft,RECIPIENT_MAX} from './campaign-message.mjs';
 import {EMBEDDED,clearEmbedSession,storeEmbedSession,studioFetch} from './studio-url.mjs';
 
 export const esc = value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
@@ -17,6 +18,11 @@ const $ = s=>document.querySelector(s);
 export let space;
 // The device login, known even while the Supporter gate keeps the workspace closed.
 export let signedIn=null;
+export function acceptHolder(session,wallet){
+  if(!session?.holder||session.wallet?.toLowerCase()!==wallet)throw Error('The studio did not verify the selected wallet.');
+  storeEmbedSession(session);
+  signedIn=session;
+}
 // The server's last answer: {open, wallet, error, keys, access}. Only an open gate loads the workspace.
 export let gate=null;
 /** The Supporter edition that opens the studio, as the server last reported it. */
@@ -82,9 +88,12 @@ export function catalogProjects(preferred=[]){
   }
   return ordered;
 }
-export async function unlock() {
+export async function unlock(holderAddress) {
   if(enteringByLink)return false;
   signedIn=await api('session');
+  if(holderAddress!==undefined&&(!signedIn?.holder||!holderAddress||signedIn.wallet?.toLowerCase()!==holderAddress)){
+    clearEmbedSession();signedIn=null;
+  }
   if (!signedIn) return false;
   $('#connect-pyramid').setAttribute('aria-label','Workspace account');
   return refreshGate();
@@ -99,6 +108,12 @@ function field(name,title,value='',type='text',extra='') {
   return `<label class="field">${title}<input name="${name}" type="${type}" value="${esc(value)}" ${extra}></label>`;
 }
 export function connectDialog(dialog) {
+  if(signedIn?.holder){
+    dialog('Your workspace','WALLET VERIFIED',`<p>${walletMark(signedIn.wallet)}</p><p>${signedIn.email?esc(signedIn.email):'Link your campaign email in Campaigns.'}</p>
+      <button id="lock" class="btn">Lock private records</button>`);
+    $('#lock').onclick=async()=>{try{await api('lock',{});clearEmbedSession();location.reload();}catch(e){alertAt($('#modal-body'),e);}};
+    return;
+  }
   if (signedIn) {
     const w=gateWallet(),open=!!gate?.open,admin=open&&!!w&&w===space?.adminWallet.toLowerCase(),id=studioKey();
     const entry=`<a class="gate-link" href="${esc(supporterBuyURL(id))}" target="_blank" rel="noreferrer">Get Supporter #${id} on DecentMarket ↗</a>`;
@@ -153,10 +168,10 @@ const image = (c,type)=>c.art && c.ens ? `<img class="ens-${type}" alt="" loadin
 document.addEventListener('error',e=>{if(e.target instanceof HTMLImageElement && e.target.className.startsWith('ens-')) e.target.hidden=true;},true);
 export function contactFace(c) {
   const lines=[c.email,c.phone,c.wallet&&!c.ens?walletMark(c.wallet):''].filter(Boolean);
-  return `<span class="avatar canopy">${image(c,'avatar')||icon('book')}</span><span class="rolo-name"><strong>${esc(c.name)}</strong>${c.ens?`<small class="mono">${esc(c.ens)}</small>`:''}${lines.map(l=>l.startsWith('<')?`<small>${l}</small>`:`<small>${esc(l)}</small>`).join('')}</span>`;
+  return `<span class="avatar canopy">${image(c,'avatar')||icon('book')}</span><span class="rolo-name"><strong>${esc(c.name)}</strong>${c.ens?`<small class="mono">${esc(c.ens)}</small>`:''}${lines.map(l=>l.startsWith('<')?`<small>${l}</small>`:`<small>${esc(l)}</small>`).join('')}${c.googleLabels?.length?`<small>Google: ${esc(c.googleLabels.join(' · '))}</small>`:''}</span>`;
 }
 export function mountContactBook(root,query='') {
-  const q=query.toLowerCase(),items=space.contacts.filter(c=>[c.name,c.email,c.phone,c.ens,c.wallet].some(x=>x.toLowerCase().includes(q)));
+  const q=query.toLowerCase(),items=space.contacts.filter(c=>[c.name,c.email,c.phone,c.ens,c.wallet,...(c.googleLabels||[])].some(x=>x.toLowerCase().includes(q)));
   mountRolodex(root,{items,label:'Contacts',empty:query?'No matching contacts.':'Add yourself and the people who agreed to receive your project test email.',
     card:c=>`<button type="button" class="rolo-face" data-action="private-card" data-id="${c.id}" aria-label="Edit ${esc(c.name)}">${contactFace(c)}</button>`});
 }
@@ -232,12 +247,29 @@ export function projectsView() {
     <p>Create a project, add your voice, then review and send its test email. Texts and voicemails stay previews.</p></div>
     ${projectEditor()}<div class="chips"><button class="btn" data-tab="outreach">${icon('mail')}Campaigns</button><button class="btn" data-tab="review">${icon('canopy')}Brainstorm</button></div>`;
 }
-function projectContacts() {
-  return space.contacts.length?`<div class="chips">${space.contacts.map(c=>`<label class="chip"><input name="audience" type="checkbox" value="${c.id}">${esc(c.name)}</label>`).join('')}</div>`:
-    '<p>No contacts yet. For an email test, add a contact and select them before creating the project.</p>';
+function formAudience(root,field='audience',picked=new Set()){
+  if(!root)return;
+  const contacts=field==='contact'?space.contacts.filter(c=>c.email):space.contacts;
+  root.innerHTML='<div data-labels></div><div class="chips" data-recipients></div>';
+  const draw=(items,checked)=>{
+    root.querySelector('[data-recipients]').innerHTML=items.map(c=>`<label class="chip"><input name="${field}" type="checkbox" value="${esc(c.id)}" ${checked.has(c.id)?'checked':''}>${esc(c.name)} ${c.email?`<small>${esc(c.email)}</small>`:''}</label>`).join('')||'<p>No matching contacts. Add or import contacts in the Contacts panel.</p>';
+  };
+  draw(contacts,picked);
+  const list=root.querySelector('[data-recipients]');
+  mountAudienceLabels(root.querySelector('[data-labels]'),contacts,(items,auto,filtered)=>{
+    draw(items,new Set(auto?items.map(c=>c.id):[]));
+    list.onchange=e=>{
+      if(filtered&&e.target.checked&&list.querySelectorAll('input:checked').length>RECIPIENT_MAX){
+        e.target.checked=false;root.querySelector('[role=status]').textContent=`Choose up to ${RECIPIENT_MAX} recipients per Play.`;
+      }
+      root.dispatchEvent(new Event('input',{bubbles:true}));
+    };
+    root.dispatchEvent(new Event('input',{bubbles:true}));
+  });
 }
 export function contactActions(){
-  return `<div class="chips contact-actions"><button type="button" class="btn" data-action="private-card">${icon('book')}Add contact</button>
+  return `<div class="chips contact-actions"><button type="button" class="btn" data-action="google-contacts">${icon('mail')}Import Gmail contacts</button>
+    <button type="button" class="btn" data-action="private-card">${icon('book')}Add contact</button>
     <button type="button" class="btn" data-action="link-contacts">${icon('layers')}Link contacts</button>
     <button type="button" class="btn" data-action="add-sheet">${icon('studio')}Add SpreadSheet</button></div>`;
 }
@@ -245,8 +277,7 @@ export function refreshProjectContacts() {
   const form=$('#project-form'),group=$('#project-contacts');
   if(group){
     const selected=new Set(new FormData(form).getAll('audience'));
-    group.innerHTML=projectContacts();
-    group.querySelectorAll('input').forEach(n=>{n.checked=selected.has(n.value);});
+    formAudience(group,'audience',selected);
   }
 }
 export function projectForm(withContacts=true) {
@@ -259,7 +290,7 @@ export function projectForm(withContacts=true) {
     <label class="field">Public project description<textarea name="description" rows="2" required maxlength="220" placeholder="What are you making, and who is it for?"></textarea></label>
     ${field('link','Project link (optional)','','url','maxlength="200" placeholder="https://…"')}
     ${field('supporterId','Supporter token (optional)','','text','maxlength="400" placeholder="Token number, e.g. 83, or its DecentMarket link"')}
-    ${withContacts?`<div id="initial-contacts"><h3>Project contacts</h3><div id="project-contacts">${projectContacts()}</div>${contactActions()}</div>`:''}
+    ${withContacts?`<div id="initial-contacts"><h3>Project contacts</h3><div id="project-contacts"></div>${contactActions()}</div>`:''}
     <small id="edit-effect" hidden>Saving an edit clears the prepared email and any open session share. Prepare and share the updated project in card 4.</small>
     <div class="modal-actions"><button id="identity-save" class="btn finalize">Create project</button><button type="button" class="mini" id="identity-cancel">Cancel</button></div></form></div>`;
 }
@@ -274,6 +305,7 @@ export function projectDetails(p,{art=true,editLink=false,editToken=false}={}){
 export function mountProjectForm(created,scope='projects') {
   const f=$('#project-form'),ens=f.elements.ens,status=$('#ens-status'),filled=new Map(),edited=new Set(),art=mountArt(f),open=$('#new-project');
   const owner=space.user.id,book=draftBook(owner,scope),fields=['name','ens','artEns','description','link','supporterId'];
+  formAudience(f.querySelector('#project-contacts'));
   const imageKey=(project,kind)=>[owner,scope,'project-draft',project||'new',kind];
   let timer,sequence=0,original=null;
   function saveDraft(){
@@ -297,7 +329,7 @@ export function mountProjectForm(created,scope='projects') {
   function reset(p=null,show=false){
     sequence++;clearTimeout(timer);filled.clear();edited.clear();status.replaceChildren();original=p;f.inert=false;
     f.querySelector('[data-draft-status]').textContent='';
-    f.reset();f.querySelector('[role=alert]')?.remove();
+    f.reset();formAudience(f.querySelector('#project-contacts'));f.querySelector('[role=alert]')?.remove();
     if(p){
       for(const k of ['ens','name','description','link','artEns'])f.elements[k].value=p[k]||'';
       f.elements.supporterId.value=supporterTokenId(p.supporterURL);
@@ -469,11 +501,11 @@ export function mountCampaignIntro(box,{scope,id,projects,state,refresh}){
 let openBundle=null;
 const projectReady=p=>!p.pitch.saved?'Save its message (step 3)':!p.mint?'Rehearse its Supporter mint':'';
 function bundleForm(b){
-  const chosen=new Set(b?.projects||[]),picked=new Set(b?.contacts||[]);
+  const chosen=new Set(b?.projects||[]);
   return `<form id="bundle-form" class="bundle-form"><div class="field"><label for="bundle-name">Campaign name</label><input id="bundle-name" name="name" maxlength="80" required value="${esc(b?.name||'')}" placeholder="Decent Agency winter outreach"></div>
     <fieldset><legend>Projects (2–5)</legend>${catalogProjects([...chosen]).map(p=>`<label class="solo"><input type="checkbox" name="project" value="${esc(p.id)}" ${chosen.has(p.id)?'checked':''}> ${esc(p.name)}</label>`).join('')||'<p class="hint">Create projects first.</p>'}</fieldset>
     <fieldset><legend>Contacts</legend><p class="hint">Choose consenting contacts now or save a draft without them. If a project needs a new audience or has a past campaign, it starts a fresh run without old messages or voice permissions.</p>
-      <div class="bundle-contacts">${space.contacts.filter(c=>c.email).map(c=>`<label class="solo"><input type="checkbox" name="contact" value="${esc(c.id)}" ${picked.has(c.id)?'checked':''}> ${esc(c.name)} <small>${esc(c.email)}</small></label>`).join('')}</div></fieldset>
+      <div class="bundle-contacts"></div></fieldset>
     <div class="chips"><button type="submit" class="btn finalize">${icon('check')}Save campaign</button><button type="button" class="mini" id="bundle-cancel">Cancel</button></div><p role="status" class="alert" id="bundle-form-status"></p></form>`;
 }
 function bundleDetail(b){
@@ -498,6 +530,7 @@ function mountBundles(prepare,refreshProjects){
   const reload=async(id=openBundle)=>{await sync();openBundle=id;draw();refreshProjects();};
   const showForm=b=>{
     panel.innerHTML=bundleForm(b);const f=$('#bundle-form');
+    formAudience(f.querySelector('.bundle-contacts'),'contact',new Set(b?.contacts||[]));
     $('#bundle-cancel').onclick=()=>{draw();};
     f.onsubmit=async e=>{e.preventDefault();
       const data={id:b?.id,name:f.elements.name.value,projects:[...f.querySelectorAll('[name=project]:checked')].map(n=>n.value),contacts:[...f.querySelectorAll('[name=contact]:checked')].map(n=>n.value)};
@@ -667,7 +700,7 @@ function showReel(reload) {
   const runs=space.projects.filter(v=>v.catalog===p.catalog);
   box.innerHTML=`${fixed?'':`<label class="field">Your project<select id="choose-project">${catalogProjects([p.id]).map(v=>`<option value="${v.id}" ${v.id===p.id?'selected':''}>${esc(v.name)}</option>`).join('')}</select></label>
     ${runs.length>1?`<label class="field">Campaign run<select id="choose-run">${runs.map((v,i)=>`<option value="${v.id}" ${v.id===p.id?'selected':''}>Run ${runs.length-i} · ${esc(v.archived?'Archived':stage(v)[0])} · ${v.audience.length} contacts</option>`).join('')}</select></label>`:''}`}
-    ${session||box.dataset.bundle?'':`<details><summary>Start another campaign with this project</summary><p>Choose the new run’s contacts. Keep the project details and artwork, not the old message, recordings, or approvals.</p>${projectContacts()}<button type="button" id="new-run" class="mini">Start new run</button></details>`}
+    ${session||box.dataset.bundle?'':`<details><summary>Start another campaign with this project</summary><p>Choose the new run’s contacts. Keep the project details and artwork, not the old message, recordings, or approvals.</p><div id="new-run-contacts"></div><button type="button" id="new-run" class="mini">Start new run</button></details>`}
     <details class="project-banner">${banner(p)}<div class="banner-body">${projectDetails(p,{art:false,editLink:linkOpen,editToken:tokenOpen})}
       <div class="banner-contacts"><h4>${icon('book')} Linked contacts</h4><div id="banner-contacts"></div></div>
       ${fixed?'':`<div class="chips">${p.archived||p.sends.length?'<small>Saved session or delivery record · read only</small>':'<button id="project-edit" class="mini">Edit details</button><button id="project-delete" class="mini danger">Delete project</button>'}</div>`}</div></details>
@@ -694,9 +727,10 @@ function showReel(reload) {
   mountIntent(p,box,reload,status);
   const choose=$('#choose-project');if(choose)choose.onchange=e=>{currentProject=e.target.value;leaveSettings();showReel(reload);};
   const run=$('#choose-run');if(run)run.onchange=choose.onchange;
+  formAudience(box.querySelector('#new-run-contacts'));
   const fresh=$('#new-run');if(fresh)fresh.onclick=async()=>{
     fresh.disabled=true;
-    try{const ids=[...fresh.closest('details').querySelectorAll('input:checked')].map(n=>n.value);
+    try{const ids=[...fresh.closest('details').querySelectorAll('[name=audience]:checked')].map(n=>n.value);
       currentProject=(await api('project-run',{id:p.id,contacts:ids})).id;leaveSettings();await reload();showReel(reload);
     }catch(err){alertAt(box,err);}finally{fresh.disabled=false;}
   };

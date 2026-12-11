@@ -26,6 +26,8 @@ try {
       } };
   },wallet);
   const page = await ctx.newPage(), archive = [], errors = [];
+  await ctx.route('**/api/holder-status?*',route=>route.fulfill({json:{studio:true,campaigns:false,brainstorm:false,brainstormId:null}}));
+  await ctx.route('**/api/session',route=>route.fulfill({body:'null',contentType:'application/json'}));
   page.on('request', req => { if (/\/data\/artizen-/.test(req.url())) archive.push(req.url()); });
   page.on('pageerror', err => errors.push(err.message));
   await page.goto(url.href,{ waitUntil:'domcontentloaded' });
@@ -40,11 +42,8 @@ try {
   assert.match(await tools.nth(1).getAttribute('aria-label'),/website/i);
   assert.match(await tools.nth(2).getAttribute('aria-label'),/repository/i);
   assert.ok(await tools.evaluateAll(es=>es.every(e=>getComputedStyle(e).borderTopWidth==='0px')));
-  await panel.locator('[data-dreach]').click();
-  const dreach=page.getByRole('dialog',{name:/Decent OutReach/});
-  await dreach.locator('iframe').waitFor();
-  assert.match(await dreach.locator('iframe').getAttribute('src'),/dreach\/web\/index\.html/);
-  await dreach.getByRole('button',{name:'Close Decent OutReach'}).click();
+  assert.ok(await panel.locator('[data-dreach]').isDisabled());
+  assert.equal(await page.locator('#canopy-dreach-frame').getAttribute('src'),null);
   await panel.locator('[data-project-share]').click();
   await page.waitForFunction(() => document.getElementById('share-details-status').textContent.includes('copied'));
   assert.equal(new URL(await page.evaluate(() => navigator.clipboard.readText())).searchParams.get('entity'),node);
@@ -87,9 +86,14 @@ try {
   await panel.getByRole('button',{name:'Website not linked yet'}).click();
   await page.getByRole('dialog',{name:'Website not linked yet'}).getByRole('button',{name:'Back to panel'}).click();
   await panel.locator('[data-dreach]').click();
+  const widget=page.frameLocator('#canopy-dreach-frame');
+  await widget.getByRole('button',{name:'Add contact'}).click();
+  await widget.getByLabel('Contact name').fill('Unsigned draft');
+  assert.equal(await widget.getByRole('button',{name:'Link campaign email'}).count(),0);
   await page.getByRole('dialog',{name:/Decent OutReach/}).getByRole('button',{name:'Close Decent OutReach'}).click();
   await page.evaluate(() => window.changeTestWallet(false));
   await panel.locator('[data-office-adopt]').waitFor({state:'detached'});
+  assert.equal(await page.locator('#canopy-dreach-frame').getAttribute('src'),null);
   assert.deepEqual(archive,[]);
   await page.goto(new URL('?canopy=green-tea',home).href,{waitUntil:'domcontentloaded'});
   await page.waitForFunction(() => document.querySelector('.mode-badge-label')?.textContent.includes('Green Tea') &&
