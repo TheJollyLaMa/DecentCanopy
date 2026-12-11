@@ -273,7 +273,7 @@
     try {
       const { prepareAndUpload, walletSigner, UPLOAD_STAGES } = await import(new URL('creator-image-upload.mjs', scriptUrl || new URL('scripts/', document.baseURI)).href);
       const { url } = await prepareAndUpload(file, { address: selected, signer: walletSigner(window.ethereum, selected),
-        name: target.id === 'creator-avatar' ? 'creator-avatar' : `project-${target.dataset.field}`, onStage: stage => { note.textContent = UPLOAD_STAGES[stage]; } });
+        name: target.id ? target.id : `project-${target.dataset.field}`, onStage: stage => { note.textContent = UPLOAD_STAGES[stage]; } });
       if (generation !== request || wallet() !== selected || !target.isConnected) throw new Error('The wallet or editor changed during the upload.');
       target.value = url;
       target.dispatchEvent(new Event('input', { bubbles: true }));
@@ -465,11 +465,10 @@
     byId('creator-ens-name').value = identity.ens;
     byId('creator-ens-banner').value = identity.header;
     function creatorPreview() {
-      const banner = byId('creator-ens-banner-preview'), source = byId('creator-ens-banner').value;
-      banner.hidden = !source;
-      if (source) banner.src = source; else banner.removeAttribute('src');
-      const picker = byId('creator-avatar').closest?.('[data-image-picker]');
-      if (picker) imagePreview(picker);
+      for (const id of ['creator-avatar','creator-ens-banner']) {
+        const picker = byId(id).closest?.('[data-image-picker]');
+        if (picker) imagePreview(picker);
+      }
       signed = null;
     }
     creatorPreview();
@@ -482,7 +481,7 @@
     byId('creator-rabbit-hole').checked = record?.rabbitHole === true;
     ['projects', 'funds', 'funding', 'journey'].forEach(kind => {
       byId(`creator-${kind}`).replaceChildren();
-      (record?.[kind] || []).filter(row => kind !== 'journey' || row.type !== 'artizen-experience' && !DecentCreatorRecords.isCreatorEns(row) && !DecentCreatorRecords.isBanner(row) && !DecentCreatorRecords.isLedger(row))
+      (record?.[kind] || []).filter(row => kind !== 'journey' || row.type !== 'artizen-experience' && !DecentCreatorRecords.isCreatorEns(row) && !DecentCreatorRecords.isCreatorBanner(row) && !DecentCreatorRecords.isBanner(row) && !DecentCreatorRecords.isLedger(row))
         .forEach(row => addRow(kind, kind === 'projects' ? { ...row, banner: DecentCreatorRecords.projectBanner(record, row.key), ledgers: DecentCreatorRecords.projectLedgers(record,row.key) } : row));
     });
     byId('creator-public-consent').checked = false;
@@ -744,7 +743,7 @@
     const projects = projectKey ? r.projects.filter(p => p.key === projectKey) : fundingKey || fundKey ? [] : r.projects;
     const funds = fundKey ? (r.funds || []).filter(f => f.key === fundKey) : projectKey || fundingKey ? [] : (r.funds || []);
     const funding = fundKey ? [] : fundingKey ? r.funding.filter(f => f.key === fundingKey) : r.funding.filter(f => !projectKey || f.projectKey === projectKey);
-    const journey = fundKey ? [] : r.journey.filter(j => j.type !== 'artizen-experience' && !DecentCreatorRecords.isCreatorEns(j) && !DecentCreatorRecords.isBanner(j) && !DecentCreatorRecords.isLedger(j) && (!projectKey || !j.projectKey || j.projectKey === projectKey)).slice().sort((a, b) => b.date.localeCompare(a.date));
+    const journey = fundKey ? [] : r.journey.filter(j => j.type !== 'artizen-experience' && !DecentCreatorRecords.isCreatorEns(j) && !DecentCreatorRecords.isCreatorBanner(j) && !DecentCreatorRecords.isBanner(j) && !DecentCreatorRecords.isLedger(j) && (!projectKey || !j.projectKey || j.projectKey === projectKey)).slice().sort((a, b) => b.date.localeCompare(a.date));
     const fundName = ref => lastGraph.projects.find(p => p.id === ref)?.name || 'a Decent fund no longer on the canopy';
     const treasury = f => {
       if (!f.treasury) return '<p class="details-muted">No treasury declared, so payments cannot be ledger-verified.</p>';
