@@ -28,7 +28,7 @@ async function fixture(split) {
     Object.assign(state.claims[0], { subjectWallet: wallet, wallet: '0x' + '55'.repeat(20), amountUnits: split.rewardUnits });
   }
   const f = { api, state, campaign, hash, claimId, writes: [], commands: [], journal: new Map(),
-    confirmed: false, pending: false, reverted: false, recipientApproved: true, confirm: true };
+    confirmed: false, pending: false, reverted: false, recipientApproved: true };
   const tx = () => ({ hash: f.hash, wait: async () => { if (!f.pending) f.confirmed = true; return { status: 1 }; } });
   const method = name => Object.assign(async (...args) => {
     if (f.rejectWallet) throw Object.assign(new Error('Wallet rejected'), { code: 4001 });
@@ -56,6 +56,8 @@ async function fixture(split) {
   const command = async command => {
     f.commands.push(command);
     if (f.commandError) throw new Error(f.commandError);
+    if (f.failRelease && command.action.startsWith('release')) throw new Error('Worker unavailable');
+    if (f.reconcileRejected && command.action.startsWith('reconcile')) throw Object.assign(new Error('Signature rejected'), { code: 4001 });
     const nft = command.action.includes('supporter');
     let reward = nft ? campaign.supporterToken.deliveries.find(item => item.tokenKey === command.tokenKey)
       : campaign.bonusAwards.find(item => item.id === command.giftId);
@@ -84,7 +86,7 @@ async function fixture(split) {
       },
       removeItem: key => f.journal.delete(key),
     },
-    status: { textContent: '' }, confirmAction: () => f.confirm,
+    status: { textContent: '' },
   };
   f.optionsFor = id => ({ ...f.options, item: api.campaignRewards(state, claimId)
     .find(item => item.asset === id || item.kind === id) });
@@ -152,24 +154,23 @@ test('split Canopy Payroll routes the second ETH and #79 to the new creator with
   assert.equal(f.journal.size, 0);
 });
 
-test('recipient enablement preserves identity and requires its own confirmation before paying', async () => {
+test('recipient enablement preserves identity and is its own wallet step before the payout, with no browser dialog', async () => {
   const f = await fixture();
   f.recipientApproved = false;
   await f.api.sendFirstProjectReward(f.optionsFor('eth'));
   assert.deepEqual(f.writes.map(write => write.name), ['enable', 'payout']);
   assert.deepEqual(f.writes[0].args, [f.state.claims[0].wallet, ethers.id('existing-identity'), true]);
+  assert.match(f.options.status.textContent, /paid and verified/);
   const g = await fixture();
   g.recipientApproved = false;
-  let confirmations = 0;
-  g.options.confirmAction = () => ++confirmations === 1;
+  g.rejectWallet = true;
   await g.api.sendFirstProjectReward(g.optionsFor('ommm'));
-  assert.equal(confirmations, 2);
   assert.equal(g.writes.length, 0);
-  assert.equal(g.commands.length, 0);
-  assert.match(g.options.status.textContent, /enablement cancelled/);
+  assert.equal(g.commands.length, 0, 'nothing was reserved, so there is nothing to release');
+  assert.match(g.options.status.textContent, /Cancelled in your wallet/);
 });
 
-test('owner, network, review, stock and worker checks stop writes; cancellation is not success', async () => {
+test('owner, network, review, stock and worker checks stop writes', async () => {
   for (const setup of [
     f => { f.options.w.address = f.state.claims[0].wallet; },
     f => { f.wrongChain = true; }, f => { f.walletChanged = true; },
@@ -183,12 +184,6 @@ test('owner, network, review, stock and worker checks stop writes; cancellation 
     await assert.rejects(f.api.sendFirstProjectReward(f.optionsFor('supporter')));
     assert.equal(f.writes.length, 0);
   }
-  const f = await fixture();
-  f.confirm = false;
-  await f.api.sendFirstProjectReward(f.optionsFor('eth'));
-  assert.equal(f.commands.length, 0);
-  assert.equal(f.writes.length, 0);
-  assert.match(f.options.status.textContent, /Cancelled/);
 });
 
 test('pending rewards survive reload, reject resend/release with a hash and reconcile once', async () => {
@@ -223,12 +218,35 @@ test('wrong receipts and journal failures never report delivery or permit duplic
   }
 });
 
-test('unbroadcast attempts require an explicit reviewed release; verified reverts clear the journal', async () => {
+test('rejecting the wallet prompt releases the reservation at once, for ETH, Ommm and Supporter gifts', async () => {
+  for (const asset of ['eth', 'ommm', 'supporter']) {
+    const f = await fixture(), options = f.optionsFor(asset), nft = asset === 'supporter';
+    f.rejectWallet = true;
+    await f.api.sendFirstProjectReward(options);
+    assert.equal(f.writes.length, 0);
+    assert.deepEqual(f.commands.map(command => command.action), nft ? ['prepare-supporter', 'release-supporter-preparation'] : ['prepare-gift', 'release-gift-preparation']);
+    const release = f.commands[1];
+    assert.equal(release.confirmNoBroadcast, true);
+    assert.match(release.reason, /before broadcast/);
+    assert.equal(f.optionsFor(asset).item.status, nft ? 'owed' : 'approved');
+    assert.equal(f.journal.size, 0);
+    assert.match(options.status.textContent, /Cancelled in your wallet/);
+    f.rejectWallet = false;
+    await f.api.sendFirstProjectReward(f.optionsFor(asset));
+    assert.equal(f.writes.length, 1, 'the released gift can be sent again');
+    assert.match(options.status.textContent, nft ? /delivered and verified/ : /paid and verified/);
+  }
+});
+
+test('a failed automatic release points at the manual release, which still needs a reason; verified reverts clear the journal', async () => {
   for (const asset of ['ommm', 'supporter']) {
     const f = await fixture(), options = f.optionsFor(asset);
     f.rejectWallet = true;
-    await assert.rejects(f.api.sendFirstProjectReward(options), /Wallet rejected/);
+    f.failRelease = true;
+    await assert.rejects(f.api.sendFirstProjectReward(options), /reservation was not released.*Release unsent/);
     assert.equal(f.writes.length, 0);
+    assert.equal(f.journal.size, 0);
+    f.failRelease = false;
     await assert.rejects(f.api.releaseFirstProjectReward({ ...f.optionsFor(asset), confirmNoBroadcast: true }), /recording a reason/);
     await f.api.releaseFirstProjectReward({ ...f.optionsFor(asset), confirmNoBroadcast: true, reason: 'Wallet rejected; no broadcast in history' });
     assert.equal(f.optionsFor(asset).item.status, asset === 'supporter' ? 'owed' : 'approved');
@@ -241,6 +259,48 @@ test('unbroadcast attempts require an explicit reviewed release; verified revert
     assert.equal(f.journal.size, 0);
     assert.match(f.options.status.textContent, /Reverted attempt verified/);
   }
+});
+
+test('a rejection after the transaction hash is known is never released', async () => {
+  for (const asset of ['eth', 'supporter']) {
+    const f = await fixture();
+    f.reconcileRejected = true;
+    await assert.rejects(f.api.sendFirstProjectReward(f.optionsFor(asset)), /Signature rejected/);
+    assert.equal(f.writes.length, 1);
+    assert.equal(f.api.rewardJournal(f.options.storage, f.optionsFor(asset).item).hash, f.hash);
+    assert.ok(!f.commands.some(command => command.action.startsWith('release')));
+  }
+});
+
+test('cancelling a claim payout in the wallet puts the claim back to approved; a paid one clears its journal', async () => {
+  const f = await fixture(), claim = { id: 'claim-9', wallet: f.state.claims[0].wallet, status: 'approved' }, calls = [];
+  const command = async next => {
+    calls.push(next);
+    if (next.action === 'prepare-payment') claim.status = 'payment-pending';
+    else if (next.action === 'release-payment-preparation') { if (f.failRelease) throw new Error('Worker unavailable'); claim.status = 'approved'; }
+    else if (next.action === 'reconcile') claim.status = 'paid';
+    return { claims: [structuredClone(claim)] };
+  };
+  const pay = () => f.api.payClaim({ w: f.options.w, settings: f.options.settings, routerAbi: [], claim, fund: f.api.FIRST_PROJECT_FUND,
+    asset: f.api.REWARD_ASSETS.eth, amountUnits: '10000000000000000', reference: 'decentcanopy:test:claim-9', key: 'pay-claim-9',
+    storage: f.options.storage, status: f.options.status, command });
+  f.rejectWallet = true;
+  await pay();
+  assert.deepEqual(calls.map(next => next.action), ['prepare-payment', 'release-payment-preparation']);
+  assert.equal(calls[1].confirmNoBroadcast, true);
+  assert.equal(claim.status, 'approved');
+  assert.equal(f.journal.size, 0);
+  assert.match(f.options.status.textContent, /Cancelled in your wallet/);
+  f.failRelease = true;
+  calls.length = 0;
+  await assert.rejects(pay(), /reservation was not released/);
+  f.failRelease = false;
+  f.rejectWallet = false;
+  f.recipientApproved = false;
+  await pay();
+  assert.deepEqual(f.writes.map(write => write.name), ['enable', 'payout']);
+  assert.equal(claim.status, 'paid');
+  assert.equal(f.journal.size, 0);
 });
 
 test('corrupt browser journals block sends but an explicit verified receipt can recover them', async () => {

@@ -136,15 +136,12 @@ function recordResult(next, item, hash, storage, status) {
   return { next, complete, reverted };
 }
 
-export async function enableFirstProjectRecipient({ w, settings, routerAbi, recipient, status, confirmAction }) {
+// The click that starts a send is the deliberate step; the wallet shows each transaction. No browser dialogs.
+export async function enableFirstProjectRecipient({ w, settings, routerAbi, recipient, status }) {
   const router = new w.ethers.Contract(settings.routerAddress, routerAbi, w.signer);
   const existing = await router.contributors(recipient);
-  if (existing.approved) return true;
+  if (existing.approved) return;
   const identity = existing.githubIdHash !== w.ethers.ZeroHash ? existing.githubIdHash : w.ethers.id(`promotions:${recipient}`);
-  if (!confirmAction(`Enable ${recipient} on the shared settlement router? This separate transaction also enables eligible payouts from other funds; it is not a reward payment.`)) {
-    status.textContent = 'Recipient enablement cancelled. No reward payment sent.';
-    return false;
-  }
   await router.setContributorApproved.staticCall(recipient, identity, true);
   await w.check();
   const tx = await router.setContributorApproved(recipient, identity, true);
@@ -152,11 +149,55 @@ export async function enableFirstProjectRecipient({ w, settings, routerAbi, reci
   const receipt = await tx.wait(2, 120000);
   if (receipt?.status !== 1) throw new Error(`Recipient enablement did not confirm: ${tx.hash}`);
   await w.check();
+}
+
+const rejectedInWallet = error => error?.code === 'ACTION_REJECTED' || error?.code === 4001;
+// A journal that cannot be read counts as sent: never release a reservation when a broadcast is possible.
+const hashed = (storage, key) => { try { return !!readPaymentJournal(storage, key)?.hash; } catch { return true; } };
+const NO_BROADCAST = 'Wallet rejected the transaction before broadcast; no hash exists.';
+
+// Rejecting the wallet prompt before any hash exists proves nothing was broadcast, so the worker's reservation is released
+// right away; otherwise the payment would stay pending until someone found the manual release. True when the attempt ended that way.
+export async function cancelledBeforeBroadcast({ error, prepared, storage, key, release, status, what }) {
+  if (!rejectedInWallet(error) || hashed(storage, key)) return false;
+  storage.removeItem(key);
+  if (prepared) {
+    try { await release(NO_BROADCAST); } catch (releaseError) {
+      throw new Error(`Cancelled in your wallet and nothing was sent, but the reservation was not released (${releaseError.shortMessage || releaseError.message}). Use ↺ Release unsent in Payouts.`);
+    }
+  }
+  status.textContent = `Cancelled in your wallet. Nothing was sent; ${what} is ready again.`;
   return true;
 }
 
+// Pays one approved claim from its fund: enable the recipient, reserve the payment with the worker, send, then verify the receipt.
+// Cancelling in the wallet puts the claim back to approved at once.
+export async function payClaim({ w, settings, routerAbi, claim, fund, asset, amountUnits, reference, key, storage, status, command }) {
+  let reconciled, prepared = false;
+  const paid = result => result.claims.find(c => c.id === claim.id)?.status === 'paid';
+  try {
+    await enableFirstProjectRecipient({ w, settings, routerAbi, recipient: claim.wallet, status });
+    await routerPayout({ w, routerAddress: settings.routerAddress, routerAbi, fund, asset, recipientWallet: claim.wallet, amountUnits,
+      reference, repository: 'TheJollyLaMa/DecentCanopy', key, storage, status, confirmationTimeout: 120000,
+      prepare: async () => { const next = await command({ action: 'prepare-payment', claimId: claim.id }); prepared = true; return next; },
+      reconcile: async txHash => {
+        if (reconciled && paid(reconciled)) return reconciled;
+        reconciled = await command({ action: 'reconcile', claimId: claim.id, txHash });
+        return reconciled;
+      },
+      isPaid: paid });
+  } catch (error) {
+    const cancelled = await cancelledBeforeBroadcast({ error, prepared, storage, key, status, what: 'the payment',
+      release: async reason => {
+        const next = await command({ action: 'release-payment-preparation', claimId: claim.id, reason, confirmNoBroadcast: true });
+        if (next.claims.find(c => c.id === claim.id)?.status !== 'approved') throw new Error('the worker kept the reservation');
+      } });
+    if (!cancelled) throw error;
+  }
+}
+
 export async function sendFirstProjectReward(options) {
-  const { state, item, w, owner, settings, routerAbi, command, storage, status, confirmAction } = options;
+  const { state, item, w, owner, settings, routerAbi, command, storage, status } = options;
   await assertOwner(options);
   const reward = currentReward(state, item);
   const kind = CAMPAIGN_SETTLEMENT_KINDS[reward.template];
@@ -164,14 +205,7 @@ export async function sendFirstProjectReward(options) {
   if (!rewardSupported(state.features, reward)) throw new Error('Deploy the compatible campaign worker before sending these rewards');
   if (reward.status !== ready) throw new Error('Reward is not ready; reconcile any pending attempt instead');
   if (rewardJournal(storage, reward)) throw new Error('A reward attempt is unresolved. Check wallet history; do not send again.');
-  const label = reward.kind === 'bonus'
-    ? `${w.ethers.formatUnits(reward.amountUnits, REWARD_ASSETS[reward.asset].decimals)} ${REWARD_ASSETS[reward.asset].symbol}`
-    : `1 Supporter #${reward.token.tokenId} from ${reward.token.contract}`;
-  if (!confirmAction(`Send ${label} on Base to ${reward.wallet} for "${reward.title}"?\nThis is separate from the ${reward.template === 'first-project' ? '5 USDC base reward' : 'campaign\'s main reward'}. No other rewards will be sent.`)) {
-    status.textContent = 'Cancelled. No reward sent.';
-    return;
-  }
-  let last;
+  let last, prepared = false;
   const reconcile = async hash => {
     if (last?.complete || last?.reverted) return last.next;
     await w.check();
@@ -179,36 +213,51 @@ export async function sendFirstProjectReward(options) {
     last = recordResult(next, reward, hash, storage, status);
     return next;
   };
-  if (reward.kind === 'bonus') {
-    if (!await enableFirstProjectRecipient({ w, settings, routerAbi, recipient: reward.wallet, status, confirmAction })) return;
-    await routerPayout({ w, routerAddress: settings.routerAddress, routerAbi, fund: kind.fund,
-      asset: REWARD_ASSETS[reward.asset], recipientWallet: reward.wallet, amountUnits: reward.amountUnits,
-      // Bonus work references use the shared worker's gift protocol, not the base award's once-per-creator reference.
-      reference: `${kind.giftPrefix}:promotions:v1:8453:${reward.campaignId}:${reward.wallet}:${reward.id}`,
-      repository: 'TheJollyLaMa/DecentCanopy', key: rewardJournalKey(reward), storage, status, confirmationTimeout: 120000,
-      prepare: () => command({ action: 'prepare-gift', ...target(reward) }), reconcile,
-      isPaid: next => currentReward(next, reward).status === 'paid' });
-  } else {
-    const token = new w.ethers.Contract(reward.token.contract, NFT_ABI, w.signer);
-    if (!await token.supportsInterface('0xd9b67a26') || await token.balanceOf(owner, reward.token.tokenId) < 1n) {
-      throw new Error('Admin must hold this Base ERC-1155 Supporter token; no minting or escrow fallback is used');
-    }
-    const args = [w.address, reward.wallet, BigInt(reward.token.tokenId), 1n, '0x'];
-    await token.safeTransferFrom.staticCall(...args);
-    await w.check();
-    await command({ action: 'prepare-supporter', ...target(reward) });
-    await w.check();
-    storage.setItem(rewardJournalKey(reward), JSON.stringify({ status: 'awaiting-wallet' }));
-    const tx = await token.safeTransferFrom(...args);
-    try { storage.setItem(rewardJournalKey(reward), JSON.stringify({ hash: tx.hash })); }
-    catch (error) { throw new Error(`Supporter sent as ${tx.hash}, but its journal failed: ${error.message}. Reconcile this hash; do not send again.`); }
-    status.textContent = `Supporter pending: ${tx.hash}. Do not send again.`;
-    await reconcile(tx.hash);
-    if (!last.complete && !last.reverted) {
-      await tx.wait(2, 120000);
+  try {
+    if (reward.kind === 'bonus') {
+      await enableFirstProjectRecipient({ w, settings, routerAbi, recipient: reward.wallet, status });
+      await routerPayout({ w, routerAddress: settings.routerAddress, routerAbi, fund: kind.fund,
+        asset: REWARD_ASSETS[reward.asset], recipientWallet: reward.wallet, amountUnits: reward.amountUnits,
+        // Bonus work references use the shared worker's gift protocol, not the base award's once-per-creator reference.
+        reference: `${kind.giftPrefix}:promotions:v1:8453:${reward.campaignId}:${reward.wallet}:${reward.id}`,
+        repository: 'TheJollyLaMa/DecentCanopy', key: rewardJournalKey(reward), storage, status, confirmationTimeout: 120000,
+        prepare: async () => { const next = await command({ action: 'prepare-gift', ...target(reward) }); prepared = true; return next; },
+        reconcile, isPaid: next => currentReward(next, reward).status === 'paid' });
+    } else {
+      const token = new w.ethers.Contract(reward.token.contract, NFT_ABI, w.signer);
+      if (!await token.supportsInterface('0xd9b67a26') || await token.balanceOf(owner, reward.token.tokenId) < 1n) {
+        throw new Error('Admin must hold this Base ERC-1155 Supporter token; no minting or escrow fallback is used');
+      }
+      const args = [w.address, reward.wallet, BigInt(reward.token.tokenId), 1n, '0x'];
+      await token.safeTransferFrom.staticCall(...args);
       await w.check();
+      await command({ action: 'prepare-supporter', ...target(reward) });
+      prepared = true;
+      await w.check();
+      storage.setItem(rewardJournalKey(reward), JSON.stringify({ status: 'awaiting-wallet' }));
+      let tx;
+      try { tx = await token.safeTransferFrom(...args); } catch (error) {
+        if (rejectedInWallet(error)) storage.removeItem(rewardJournalKey(reward));
+        throw error;
+      }
+      try { storage.setItem(rewardJournalKey(reward), JSON.stringify({ hash: tx.hash })); }
+      catch (error) { throw new Error(`Supporter sent as ${tx.hash}, but its journal failed: ${error.message}. Reconcile this hash; do not send again.`); }
+      status.textContent = `Supporter pending: ${tx.hash}. Do not send again.`;
       await reconcile(tx.hash);
+      if (!last.complete && !last.reverted) {
+        await tx.wait(2, 120000);
+        await w.check();
+        await reconcile(tx.hash);
+      }
     }
+  } catch (error) {
+    const cancelled = await cancelledBeforeBroadcast({ error, prepared, storage, key: rewardJournalKey(reward), status, what: 'the gift',
+      release: async reason => {
+        const next = await command({ action: reward.kind === 'bonus' ? 'release-gift-preparation' : 'release-supporter-preparation',
+          ...target(reward), reason, confirmNoBroadcast: true });
+        if (currentReward(next, reward).status !== ready) throw new Error('the worker kept the reservation');
+      } });
+    if (!cancelled) throw error;
   }
 }
 

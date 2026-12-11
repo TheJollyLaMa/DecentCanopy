@@ -1,12 +1,10 @@
 import { sameWallet } from './canopy-wallet.mjs';
-import { routerPayout } from './vendor/busking/promotion-payout.mjs';
 import { creatorProjectId } from './published-creator.mjs';
 import { approveReviewedProject, matchingApprovalDeployment, readyApprovalMinter } from './first-project-approval.mjs';
 import { renderCampaignPayrollTrail } from './campaign-payroll.mjs';
 import { UNCAPPED_EDITIONS, mountApprovalQueue } from './project-approval-queue.mjs';
 import { FIRST_PROJECT_VERSION, FIRST_PROJECT_FUND, REWARD_ASSETS, firstProjectRewards,
-  rewardJournal, rewardSupported, sendFirstProjectReward, reconcileFirstProjectReward, releaseFirstProjectReward,
-  enableFirstProjectRecipient } from './first-project-settlement.mjs';
+  payClaim, rewardJournal, rewardSupported, sendFirstProjectReward, reconcileFirstProjectReward, releaseFirstProjectReward } from './first-project-settlement.mjs';
 export { FIRST_PROJECT_VERSION, FIRST_PROJECT_FUND, REWARD_ASSETS };
 
 const USDC = REWARD_ASSETS.usdc;
@@ -406,21 +404,9 @@ export async function mountFirstProject(admin, dialog) {
   async function pay(claim) {
     const w = await wallet();
     if (w.address.toLowerCase() !== owner.toLowerCase()) throw new Error('Connect the registered admin wallet on Base');
-    if (!confirm(`Pay 5 Base USDC to ${claim.wallet} after the reviewed First Project checks? Recipient enablement and payout require separate wallet confirmations.`)) return;
-    if (!await enableFirstProjectRecipient({ w, settings, routerAbi: ROUTER_ABI, recipient: claim.wallet, status: payrollStatus, confirmAction: confirm })) return;
-    let reconciled;
-    await routerPayout({ w, routerAddress: settings.routerAddress, routerAbi: ROUTER_ABI, fund: FIRST_PROJECT_FUND,
-      asset: USDC, recipientWallet: claim.wallet, amountUnits: '5000000',
-      reference: `decentcanopy:first-project:v1:8453:${claim.wallet}`, repository: 'TheJollyLaMa/DecentCanopy',
-      key: `decentcanopy:first-project-payment:${claim.id}`, storage: localStorage, status: payrollStatus,
-      prepare: () => command({ action: 'prepare-payment', claimId: claim.id }),
-      confirmationTimeout: 120000,
-      reconcile: async txHash => {
-        if (reconciled?.claims.find(c => c.id === claim.id)?.status === 'paid') return reconciled;
-        reconciled = await command({ action: 'reconcile', claimId: claim.id, txHash });
-        return reconciled;
-      },
-      isPaid: result => result.claims.find(c => c.id === claim.id)?.status === 'paid' });
+    await payClaim({ w, settings, routerAbi: ROUTER_ABI, claim, fund: FIRST_PROJECT_FUND, asset: USDC, amountUnits: '5000000',
+      reference: `decentcanopy:first-project:v1:8453:${claim.wallet}`, key: `decentcanopy:first-project-payment:${claim.id}`,
+      storage: localStorage, status: payrollStatus, command });
   }
   async function approveProject(creator, key) {
     const w = await wallet();
@@ -466,7 +452,7 @@ export async function mountFirstProject(admin, dialog) {
       const confirmNoBroadcast = row.querySelector('[data-reward-no-broadcast]')?.checked === true;
       const w = await wallet();
       const options = { state, item, w, owner, settings, routerAbi: ROUTER_ABI, command,
-        storage: localStorage, status: payrollStatus, confirmAction: confirm, txHash, reason, confirmNoBroadcast };
+        storage: localStorage, status: payrollStatus, txHash, reason, confirmNoBroadcast };
       try {
         if (button.dataset.rewardAction === 'send') await sendFirstProjectReward(options);
         else if (button.dataset.rewardAction === 'reconcile') await reconcileFirstProjectReward(options);

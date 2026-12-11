@@ -2,11 +2,10 @@
 // Worker client, review and payout flow follow scripts/first-project-campaigns.mjs; cards and progress follow
 // TheJollyLaMa/DecentBusking js/promotions.mjs at commit 0963fb7 (Apache-2.0; see scripts/vendor/busking/NOTICE).
 import { sameWallet } from './canopy-wallet.mjs';
-import { routerPayout } from './vendor/busking/promotion-payout.mjs';
 import { infoTip } from './vendor/busking/pinner-tip.mjs';
 import { firstProjectAuthorization, rewardChips, ROUTER_ABI } from './first-project-campaigns.mjs';
-import { REWARD_ASSETS, campaignRewards, readPaymentJournal, rewardJournal, rewardSupported, sendFirstProjectReward,
-  reconcileFirstProjectReward, releaseFirstProjectReward, enableFirstProjectRecipient } from './first-project-settlement.mjs';
+import { REWARD_ASSETS, campaignRewards, payClaim, readPaymentJournal, rewardJournal, rewardSupported, sendFirstProjectReward,
+  reconcileFirstProjectReward, releaseFirstProjectReward } from './first-project-settlement.mjs';
 import { CANOPY_CAMPAIGN_KINDS, CAMPAIGN_ASSETS, isCanopyCampaign, referralLink, parseReferralParams,
   claimPaymentReference, campaignMoney, isEnsName } from './canopy-campaign-rules.mjs';
 import { openCanopyCampaignEditor } from './canopy-campaign-editor.mjs';
@@ -15,6 +14,7 @@ import { renderCampaignPayrollTrail } from './campaign-payroll.mjs';
 import { assertSplitTerms, canRefer, exactEth, isSplitReferral, referralPrizes, splitReady } from './canopy-referral-plan.mjs';
 import { openReferralManager } from './canopy-referral-manager.mjs';
 import { mountReferralRelease } from './referral-release.mjs';
+import { personHtml } from './wallet-display.mjs';
 import { CANOPY_REFERRAL_SPLIT } from './vendor/busking/canopy-referral-split.mjs';
 import { ENS_GIFT_DEFAULT_CAP_ETH, ENS_GIFT_ID, ENS_GIFT_MIN_LENGTH, checkEnsGiftName, directGiftReady, ensAdminHtml, ensGiftCardHtml,
   ensGiftEthText, ensGiftFor, ensGiftKey, ensGiftNeedsAnswer, ensGiftReady, ensGiftRows, myEnsGifts, registerEnsGift } from './canopy-ens-gift.mjs';
@@ -295,9 +295,27 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
 
   const picture = value => { try { return win.DecentCreatorImages?.imageUrl(value) || ''; } catch { return ''; } };
   const creatorFor = address => creatorIndex?.creators?.find(c => lower(c.record?.wallet) === lower(address)) || null;
-  const person = address => {
-    const record = creatorFor(address)?.record, art = record?.avatar ? picture(record.avatar) : '';
-    return `<span class="cc-person">${art ? `<img src="${esc(art)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<span aria-hidden="true">🌱</span>'}${esc(record?.name || short(address))}</span>`;
+  // A creator's name wins, then a resolved ENS name, then the Decent wallet display (first 6 · four breathing icons · last 4).
+  // detail adds the ENS name or wallet beside a creator name and looks the ENS name up, for payout views where the address matters.
+  const ensNames = new Map();
+  const nameOf = address => creatorFor(address)?.record?.name || ensNames.get(lower(address)) || short(address);
+  const markup = (address, detail) => {
+    const wallet = lower(address), record = creatorFor(wallet)?.record;
+    return personHtml({ wallet, name: record?.name, ens: ensNames.get(wallet), art: record?.avatar ? picture(record.avatar) : '', detail });
+  };
+  function askEns(wallet) {
+    if (ensNames.has(wallet) || !/^0x[0-9a-f]{40}$/.test(wallet)) return;
+    void ensNameOf(win, wallet).then(found => {
+      const name = lower(found);
+      if (!isEnsName(name)) return;
+      ensNames.set(wallet, name);
+      for (const node of doc.querySelectorAll(`[data-person="${wallet}"]`)) node.innerHTML = markup(wallet, node.hasAttribute('data-person-detail'));
+    });
+  }
+  const person = (address, detail = false) => {
+    const wallet = lower(address);
+    if (detail) askEns(wallet);
+    return `<span class="cc-person" data-person="${esc(wallet)}"${detail ? ' data-person-detail' : ''} title="${esc(wallet)}">${markup(wallet, detail)}</span>`;
   };
   // Referral links read `ref=name.eth` once the viewer's primary name is known; the wallet form works meanwhile.
   const linkNames = new Map();
@@ -487,8 +505,10 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
     catch (error) { return `<p class="cc-warn">⚠️ ${esc(error.message)}</p>`; }
     return items.map((item, index) => {
       const split = isSplitReferral(state.campaigns.find(c => c.id === claim.campaignId));
-      const label = (split ? `${item.wallet === claim.wallet.toLowerCase() ? 'Referrer' : 'New creator'} ${short(item.wallet)} · ` : '') + (item.kind === 'bonus'
-        ? split ? exactEth(item.amountUnits) : `${REWARD_ASSETS[item.asset].icon} ${campaignMoney(item.amountUnits, item.asset)}` : `✦ Supporter #${item.token.tokenId}`);
+      const role = split ? item.wallet === claim.wallet.toLowerCase() ? 'Referrer' : 'New creator' : '';
+      const what = item.kind === 'bonus'
+        ? split ? exactEth(item.amountUnits) : `${REWARD_ASSETS[item.asset].icon} ${campaignMoney(item.amountUnits, item.asset)}` : `✦ Supporter #${item.token.tokenId}`;
+      const label = `${role ? `${role} ${nameOf(item.wallet)} · ` : ''}${what}`;
       let saved, journalError = '';
       try { saved = rewardJournal(win.localStorage, item); } catch (error) { journalError = error.message; }
       const ready = ['approved', 'owed'].includes(item.status), complete = ['paid', 'delivered'].includes(item.status);
@@ -496,7 +516,7 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
       const hash = saved?.hash || item.txHash, supported = rewardSupported(state?.features, item);
       const panelId = `cc-reward-${encodeURIComponent(claim.id)}-${index}`, open = pending || !!saved || !!journalError;
       return `<section class="fp-settlement-row cc-reward-row" data-reward-index="${index}" aria-label="${esc(label)}">
-        <div class="fp-settlement-heading"><strong>${esc(label)}</strong><span>${esc(item.status)}</span>
+        <div class="fp-settlement-heading"><strong>${role ? `${esc(role)} ${person(item.wallet, true)} · ` : ''}${esc(what)}</strong><span>${esc(item.status)}</span>
           ${TX.test(hash || '') ? `<a href="https://basescan.org/tx/${esc(hash)}" target="_blank" rel="noopener noreferrer">↗</a>` : ''}
           ${!complete && item.status !== 'not-earned' ? `<button type="button" data-reward-action="send" ${!isOwner || !ready || saved || journalError || !supported ? 'disabled' : ''}>
             ${item.kind === 'bonus' ? '💸 Pay bonus' : '✦ Send gift'}</button>
@@ -543,7 +563,7 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
       const journaled = !!journal || !!journalError, knownHash = claim.txHash || journal?.hash;
       const panelId = `cc-pay-${encodeURIComponent(claim.id)}`, open = claim.status === 'payment-pending' || journaled;
       return `<article class="cc-claim" data-claim="${esc(claim.id)}">
-        <header class="cc-card-head"><span class="cc-kind" aria-hidden="true">${kind.icon}</span>${isSplitReferral(campaign) ? 'Referrer · ' : ''}${person(claim.wallet)}${claimBadge(claim)}
+        <header class="cc-card-head"><span class="cc-kind" aria-hidden="true">${kind.icon}</span>${isSplitReferral(campaign) ? 'Referrer · ' : ''}${person(claim.wallet, true)}${claimBadge(claim)}
           <span class="cc-amount">${esc(isSplitReferral(campaign) ? exactEth(claim.amountUnits) : campaignMoney(claim.amountUnits, campaign.asset))}</span></header>
         <p class="cc-meta">${esc(campaign.title)} · 🏦 ${esc(campaign.fund)}</p>
         <ul class="cc-evidence">${claimEvidence(claim).map(line => `<li><span aria-hidden="true">${line.icon}</span> ${line.href
@@ -644,22 +664,9 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
       if (!splitReady(state.features)) throw new Error('Split referral settlement is unavailable.');
       campaignRewards(state, claim.id); // Check both recipients and award amounts before opening the wallet.
     }
-    const amount = isSplitReferral(campaign) ? exactEth(claim.amountUnits) : campaignMoney(claim.amountUnits, campaign.asset);
-    if (!win.confirm(`Pay ${amount} from ${campaign.fund} to ${claim.wallet}?\nRecipient enablement (if needed) and the payout are separate wallet confirmations.`)) return;
-    if (!await enableFirstProjectRecipient({ w, settings, routerAbi: ROUTER_ABI, recipient: claim.wallet, status: payrollStatus, confirmAction: win.confirm.bind(win) })) return;
-    let reconciled;
-    await routerPayout({ w, routerAddress: settings.routerAddress, routerAbi: ROUTER_ABI, fund: campaign.fund,
-      asset: CAMPAIGN_ASSETS[campaign.asset], recipientWallet: claim.wallet, amountUnits: claim.amountUnits,
-      reference: claimPaymentReference(claim), repository: 'TheJollyLaMa/DecentCanopy',
-      key: payKey(claim), storage: win.localStorage, status: payrollStatus,
-      prepare: () => command({ action: 'prepare-payment', claimId: claim.id }),
-      confirmationTimeout: 120000,
-      reconcile: async txHash => {
-        if (reconciled?.claims.find(c => c.id === claim.id)?.status === 'paid') return reconciled;
-        reconciled = await command({ action: 'reconcile', claimId: claim.id, txHash });
-        return reconciled;
-      },
-      isPaid: result => result.claims.find(c => c.id === claim.id)?.status === 'paid' });
+    await payClaim({ w, settings, routerAbi: ROUTER_ABI, claim, fund: campaign.fund, asset: CAMPAIGN_ASSETS[campaign.asset],
+      amountUnits: claim.amountUnits, reference: claimPaymentReference(claim), key: payKey(claim), storage: win.localStorage,
+      status: payrollStatus, command });
   }
 
   function goPayouts(id) {
@@ -714,7 +721,7 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
       if (!item) throw new Error('Reward not found; refresh the campaign');
       const w = await wallet();
       const options = { state, item, w, owner, settings, routerAbi: ROUTER_ABI, command, storage: win.localStorage,
-        status: payrollStatus, confirmAction: win.confirm.bind(win), txHash: row.querySelector('[data-reward-hash]')?.value || '',
+        status: payrollStatus, txHash: row.querySelector('[data-reward-hash]')?.value || '',
         reason: row.querySelector('[data-reward-reason]')?.value || '',
         confirmNoBroadcast: row.querySelector('[data-reward-no-broadcast]')?.checked === true };
       try {
@@ -962,11 +969,12 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
   config = policy.firstProject; settings = assets;
   owner = accounts.contributors?.find(c => c.role === 'owner')?.walletAddress;
   if (!win.ethers?.isAddress(owner) || settings.chainId !== 8453 || !win.ethers.isAddress(settings.routerAddress)) throw new Error('Campaign owner/router configuration is invalid');
-  const releases = mountReferralRelease({ win, doc, root: payroll.querySelector('[data-referral-release]'), api, config: () => config, person, notice, run: guard, pay,
+  const releases = mountReferralRelease({ win, doc, root: payroll.querySelector('[data-referral-release]'), api, config: () => config, person,
+    payee: address => person(address, true), nameOf, notice, run: guard, pay,
     sendReward: async item => {
       if (!item) throw new Error('No gift is ready to send; ↻ refresh');
       await sendFirstProjectReward({ state, item, w: await wallet(), owner, settings, routerAbi: ROUTER_ABI, command, storage: win.localStorage,
-        status: payrollStatus, confirmAction: win.confirm.bind(win), txHash: '', reason: '', confirmNoBroadcast: false });
+        status: payrollStatus, txHash: '', reason: '', confirmNoBroadcast: false });
     } });
   win.addEventListener('decentcanopy:canopy-campaigns', () => void releases.detect());
   void import('./supporter-list-held.mjs').then(m => m.mountListNudge({ win, doc })).catch(error => console.warn('[Canopy list nudge]', error));

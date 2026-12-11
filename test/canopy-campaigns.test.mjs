@@ -16,6 +16,7 @@ import { campaignRewards, rewardSupported } from '../scripts/first-project-settl
 import { CANOPY_DIRECT_ENS_GIFT, CANOPY_ENS_GIFT, checkEnsGiftName, ensAdminHtml, ensGiftCardHtml, ensGiftFor, ensGiftKey, ensGiftRows,
   myEnsGifts, registerEnsGift } from '../scripts/canopy-ens-gift.mjs';
 import { ethers } from '../relay/node_modules/ethers/lib.esm/index.js';
+import { personHtml, walletHtml } from '../scripts/wallet-display.mjs';
 
 const A = '0x' + 'a1'.repeat(20), B = '0x' + 'b2'.repeat(20), C = '0x' + 'c3'.repeat(20), D = '0x' + 'd4'.repeat(20);
 const TX = '0x' + 'ef'.repeat(32);
@@ -498,4 +499,17 @@ test('direct .eth gifts reach For You and the steward section, and register with
     quote: async () => ({ available: true, baseWei: 10n ** 15n, premiumWei: 0n }) });
   assert.deepEqual(sent, [{ action: 'approve-ens-name', giftId: 'ens-0123456789abcdef', wallet: B }]);
   assert.deepEqual(ran, [[null, 'approved']]);
+});
+
+test('a person shows the creator name, else the ENS name, else first 6 · four breathing icons · last 4; payout views add the address beside a name', () => {
+  const wallet = '0x405bb3cdf23833bb27bad6629b7cd4f01688235f';
+  const plain = personHtml({ wallet });
+  assert.equal(plain, `<span aria-hidden="true">🌱</span>${walletHtml(wallet)}`);
+  assert.match(plain, /0x405b(<img[^>]+Ens_Eth_Breathe\.gif[^>]*>){4}235f<\/span>$/);
+  assert.match(personHtml({ wallet, ens: 'vacuum.eth' }), /🌱<\/span>vacuum\.eth$/);
+  assert.doesNotMatch(personHtml({ wallet, name: 'withinthevacuum' }), /cc-person-id|0x405b/);
+  assert.match(personHtml({ wallet, name: 'withinthevacuum', detail: true }),
+    /withinthevacuum <span class="cc-person-id"><span class="wallet-short"[^>]*>0x405b(<img[^>]+>){4}235f<\/span><\/span>/);
+  assert.match(personHtml({ wallet, name: 'withinthevacuum', ens: 'vacuum.eth', detail: true }), /<span class="cc-person-id">vacuum\.eth<\/span>/);
+  assert.match(personHtml({ wallet, name: '<b>x</b>', art: 'a"b.png' }), /^<img src="a&quot;b\.png"[^>]*>&lt;b&gt;x&lt;\/b&gt;$/);
 });

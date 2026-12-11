@@ -1,6 +1,6 @@
 // 🎁 Referral release: find the referred creator's first Supporter mint on Base, then walk claim → approve → pay → gifts.
 // The steward gets a badge and one Release button; the referrer and the new creator get a ✨ For You card to claim.
-import { isSplitReferral } from './canopy-referral-plan.mjs';
+import { exactEth, isSplitReferral } from './canopy-referral-plan.mjs';
 import { campaignRewards } from './first-project-settlement.mjs';
 
 const MULTICALL3 = '0xcA11bde05977b3631167028862bE2a173976CA11';
@@ -79,18 +79,57 @@ export async function findFirstMint({ ethers, provider, logProvider = provider, 
 
 const STEP = { claim: '🧾 File the claim', review: '👀 Approve', pay: '💸 Pay the referrer', rewards: '✦ Send the new creator’s gifts', pending: '🔎 Check receipts in Payouts' };
 const ROADMAP = ['claim', 'review', 'pay', 'rewards'];
+const DONE = ['paid', 'delivered'], WAITING = ['payment-pending', 'transfer-pending'], READY = ['approved', 'owed'];
+const MARKS = { done: ['✅', 'Sent'], pending: ['⏳', 'Sent, waiting for the receipt'], ready: ['🟢', 'Ready to send'],
+  later: ['⚪', 'Sends after the earlier steps'], blocked: ['⚠️', 'Not available yet'] };
+const markOf = status => DONE.includes(status) ? 'done' : WAITING.includes(status) ? 'pending' : READY.includes(status) ? 'ready' : status === 'unavailable' ? 'blocked' : 'later';
+const ethOf = units => { try { return exactEth(units); } catch { return ''; } };
+const giftName = reward => reward.kind === 'bonus' ? ethOf(reward.amountUnits) : `Supporter #${reward.token.tokenId}`;
+const toSend = rows => rows.filter(row => row.mark === 'ready' || row.mark === 'later').length;
+// The steward can move a referral unless it still waits for its referrer or new creator to file the claim.
+export const canRelease = (item, steward) => item.stage !== 'pending' && (item.stage !== 'claim' || [item.referrer, item.subject].includes(lower(steward)));
 
-export function releaseCard(item, { person, steward }) {
+// Every gift one release sends, in sending order, and where each stands. Until the referrer is paid the gifts show as still to come.
+export function basketRows(state, item) {
+  const { campaign, claim } = item, rows = [];
+  const referrerEth = ethOf(campaign.rewardUnits);
+  if (referrerEth) rows.push({ icon: '💸', role: 'Referrer', wallet: item.referrer, what: referrerEth, mark: claim ? markOf(claim.status) : 'later' });
+  let sent = null;
+  if (claim?.status === 'paid') try { sent = campaignRewards(state, claim.id); } catch { sent = null; }
+  if (sent) {
+    rows.push(...sent.map(reward => ({ icon: reward.kind === 'bonus' ? '💸' : '✦', role: lower(reward.wallet) === item.referrer ? 'Referrer' : 'New creator',
+      wallet: reward.wallet, what: giftName(reward), mark: markOf(reward.status) })));
+    return rows;
+  }
+  const creatorEth = ethOf(campaign.creatorRewardUnits);
+  if (creatorEth) rows.push({ icon: '💸', role: 'New creator', wallet: item.subject, what: creatorEth, mark: 'later' });
+  const to = [[item.subject, 'New creator'], ...(campaign.referrerGift ? [[item.referrer, 'Referrer']] : [])];
+  for (const [wallet, role] of to) for (const token of campaign.supporterRewards || []) rows.push({ icon: '✦', role, wallet, what: `Supporter #${token.tokenId}`, mark: 'later' });
+  return rows;
+}
+
+const basketHtml = (rows, payee) => rows.length ? `<ul class="rr-basket" aria-label="Gifts in this release">${rows.map(row => {
+  const [mark, label] = MARKS[row.mark];
+  return `<li class="rr-gift is-${row.mark}"><span class="rr-what"><span aria-hidden="true">${row.icon}</span> ${esc(row.what)}</span>` +
+    `<span class="rr-to">${esc(row.role)} · ${payee(row.wallet)}</span><span class="rr-mark" role="img" aria-label="${esc(label)}" title="${esc(label)}">${mark}</span></li>`;
+}).join('')}</ul>` : '';
+
+export function releaseCard(item, { person, payee = person, steward, state }) {
   const at = ROADMAP.indexOf(item.stage);
-  const canClaim = item.stage !== 'claim' || [item.referrer, item.subject].includes(lower(steward));
   const proof = item.mint?.mintTxHash ? `<a class="rr-link" href="https://basescan.org/tx/${esc(item.mint.mintTxHash)}" target="_blank" rel="noopener">✦ Supporter #${esc(item.mint.tokenId)} ↗</a>` : '';
   const steps = ROADMAP.map((s, i) => `<li class="${i < at ? 'done' : i === at ? 'current' : ''}">${STEP[s]}</li>`).join('');
+  const rows = state ? basketRows(state, item) : [], left = toSend(rows);
+  const infoId = `rr-info-${esc(item.campaign.id)}-${esc(item.subject)}`;
   const action = item.stage === 'pending' ? `<p class="fp-muted">${STEP.pending} below</p>`
-    : canClaim ? `<button type="button" class="toolbar-btn" data-referral-release="${esc(item.campaign.id)}|${esc(item.subject)}">🎁 Release</button>`
+    : canRelease(item, steward) ? `<div class="rr-actions"><button type="button" class="toolbar-btn" data-referral-release="${esc(item.campaign.id)}|${esc(item.subject)}">🎁 Release ${left > 1 ? `all ${left} gifts` : left === 1 ? '1 gift' : 'now'}</button>
+        <button type="button" class="fp-icon-btn" data-cc-info aria-controls="${infoId}" aria-expanded="false" aria-label="What Release does">ⓘ</button></div>
+        <div id="${infoId}" class="fp-info rr-info" hidden><p>🎁 One tap sends every gift above, in order.</p>
+          <p>✍️ Your wallet asks you to sign each step. Decline one and it stops safely; nothing is lost and the gift stays ready.</p>
+          <p>🔐 A new payee is enabled on the payout router once; that also lets other funds pay them.</p></div>`
       : `<p class="fp-muted">⏳ Waiting for ${person(item.referrer)} or ${person(item.subject)} to tap Claim in their ✨ For You</p>`;
   return `<article class="cc-card referral-release"><div class="cc-card-head"><span aria-hidden="true">🎁</span>
     <strong>${person(item.subject)} minted · referred by ${person(item.referrer)}</strong></div>
-    <p class="cc-meta">${esc(item.campaign.title)} ${proof}</p><ol class="rr-steps">${steps}</ol>${action}</article>`;
+    <p class="cc-meta">${esc(item.campaign.title)} ${proof}</p><ol class="rr-steps">${steps}</ol>${basketHtml(rows, payee)}${action}</article>`;
 }
 
 export function claimCard(item, me, { person }) {
@@ -101,7 +140,7 @@ export function claimCard(item, me, { person }) {
     <button type="button" class="toolbar-btn" data-referral-claim="${esc(item.campaign.id)}|${esc(item.subject)}">🎁 Claim</button></article>`;
 }
 
-export function mountReferralRelease({ win = window, doc = document, root, api, config, person, notice, run, pay, sendReward }) {
+export function mountReferralRelease({ win = window, doc = document, root, api, config, person, payee = person, nameOf = wallet => wallet, notice, run, pay, sendReward }) {
   const store = win.DecentForYouItems ||= new Map();
   const mints = new Map();
   let reading = null;
@@ -119,8 +158,11 @@ export function mountReferralRelease({ win = window, doc = document, root, api, 
   function render() {
     const state = api.state(), me = viewer(), isSteward = !!me && me === steward();
     const queue = state ? releaseQueue(state, mints) : [];
-    if (root) root.innerHTML = isSteward && queue.length ? `<h4>🎁 Referral rewards to release</h4>${queue.map(i => releaseCard(i, { person, steward: me })).join('')}` : '';
-    badge(isSteward ? queue.filter(i => i.stage !== 'pending').length : 0);
+    const moving = queue.filter(i => canRelease(i, me));
+    const gifts = moving.reduce((sum, i) => sum + toSend(basketRows(state, i)), 0);
+    const all = moving.length > 1 ? `<button type="button" class="toolbar-btn rr-all" data-referral-release-all>🎁 Release all ${moving.length} referrals${gifts ? ` · ${gifts} gifts` : ''}</button>` : '';
+    if (root) root.innerHTML = isSteward && queue.length ? `<h4>🎁 Referral rewards to release</h4>${all}${queue.map(i => releaseCard(i, { person, payee, steward: me, state })).join('')}` : '';
+    badge(isSteward ? moving.length : 0);
     const mine = queue.filter(i => i.stage === 'claim' && me && [i.referrer, i.subject].includes(me));
     store.set('referral-claim', mine.map(i => ({ wallet: me, key: `referral-claim:${i.campaign.id}:${i.subject}`,
       html: claimCard(i, me, { person }), ping: '🎁 Your referral reward is ready ✨' })));
@@ -153,37 +195,55 @@ export function mountReferralRelease({ win = window, doc = document, root, api, 
     await api.refresh();
     await api.command({ action: 'claim', campaignId, mintTxHash: item.mint.mintTxHash, subjectWallet: subject });
   }
-  // Each step opens its own wallet prompt. Stop as soon as a step makes no progress (cancelled or failed).
+  const signature = item => !item ? 'done' : `${item.stage}:${item.claim?.status}:${item.claim ? JSON.stringify(campaignRewards(api.state(), item.claim.id).map(i => i.status)) : ''}`;
+  // Names what the wallet is about to ask for, so every prompt is recognisable.
+  function doing(item, reward) {
+    if (reward) return `${reward.kind === 'bonus' ? '💸' : '✦'} Sending ${giftName(reward)} to ${nameOf(reward.wallet)}…`;
+    if (item.stage === 'pay') return `💸 Paying ${ethOf(item.claim.amountUnits) || 'the reward'} to ${nameOf(item.referrer)}…`;
+    if (item.stage === 'review') return `👀 Approving ${nameOf(item.subject)}’s first mint…`;
+    return '🧾 Filing the claim…';
+  }
+  // One referral, start to finish. Each step opens its own wallet prompt; a step that makes no progress (cancelled or failed) ends the run.
   async function release(campaignId, subject) {
-    for (let guard = 0; guard < 8; guard += 1) {
+    for (let step = 0; step < 16; step += 1) {
       const item = itemFor(campaignId, subject);
       if (!item || item.stage === 'pending') break;
-      const before = `${item.stage}:${item.claim?.status}:${item.claim ? JSON.stringify(campaignRewards(api.state(), item.claim.id).map(i => i.status)) : ''}`;
-      notice(`🎁 ${STEP[item.stage]}…`);
+      const before = signature(item);
+      const reward = item.stage === 'rewards' ? campaignRewards(api.state(), item.claim.id).find(i => READY.includes(i.status)) : null;
+      notice(doing(item, reward));
       if (item.stage === 'claim') await claim(campaignId, subject);
       else if (item.stage === 'review') {
         await api.refresh();
         await api.command({ action: 'review', claimId: item.claim.id, decision: 'approved', confirmParticipantReview: true,
           reason: `Released from the 🎁 referral card after checking Supporter #${item.mint.tokenId} (mint ${item.mint.mintTxHash}) on Base.` });
       } else if (item.stage === 'pay') await pay(item.claim);
-      else if (item.stage === 'rewards') {
-        const reward = campaignRewards(api.state(), item.claim.id).find(i => ['approved', 'owed'].includes(i.status));
-        await sendReward(reward);
-      }
+      else await sendReward(reward);
       await api.refresh();
-      const after = itemFor(campaignId, subject);
-      const now = after ? `${after.stage}:${after.claim?.status}:${after.claim ? JSON.stringify(campaignRewards(api.state(), after.claim.id).map(i => i.status)) : ''}` : 'done';
-      if (now === before) break;
+      if (signature(itemFor(campaignId, subject)) === before) break;
     }
-    const left = itemFor(campaignId, subject);
-    notice(!left ? '🎉 Referral released · everyone is paid' : left.stage === 'pending' ? '⏳ Sent · check the receipt below' : `Next: ${STEP[left.stage]}`);
+    const left = itemFor(campaignId, subject), outcome = !left ? 'done' : left.stage === 'pending' ? 'pending' : 'stalled';
+    notice(outcome === 'done' ? '🎉 Referral released · everyone is paid' : outcome === 'pending' ? '⏳ Sent · check the receipt below'
+      : `⏸ Stopped at ${STEP[left.stage]} for ${nameOf(left.subject)} · tap 🎁 Release to continue`);
+    return outcome;
+  }
+  // The one-tap path for a rush: every referral that can move, one after another. A stalled one stops the run instead of asking again.
+  async function releaseAll() {
+    const me = viewer(), todo = releaseQueue(api.state(), mints).filter(item => canRelease(item, me)), outcomes = [];
+    if (!todo.length) return notice('Nothing left to release · ↻ refresh to check');
+    for (const item of todo) {
+      const outcome = await release(item.campaign.id, item.subject);
+      if (outcome === 'stalled') return;
+      outcomes.push(outcome);
+    }
+    notice(`🎉 ${outcomes.length} referral${outcomes.length === 1 ? '' : 's'} released${outcomes.includes('pending') ? ' · receipts still confirming below' : ' · everyone is paid'}`);
   }
   doc.addEventListener('click', event => {
-    const button = event.target.closest('[data-referral-release], [data-referral-claim]');
+    const button = event.target.closest('button[data-referral-release], button[data-referral-release-all], button[data-referral-claim]');
     if (!button || button.disabled) return;
-    const [campaignId, subject] = (button.dataset.referralRelease || button.dataset.referralClaim).split('|');
     button.disabled = true;
     void run(async () => {
+      if (button.hasAttribute('data-referral-release-all')) return releaseAll();
+      const [campaignId, subject] = (button.dataset.referralRelease || button.dataset.referralClaim).split('|');
       if (button.dataset.referralRelease) await release(campaignId, subject);
       else { await claim(campaignId, subject); notice('🧾 Claimed · a steward releases the rewards.'); }
     }).finally(() => { button.disabled = false; render(); });
