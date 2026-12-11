@@ -822,13 +822,15 @@
   const projectEnsFields = (r, p) => ({ description: p.description, website: p.website, fallbackUrl: projectUrl(r.wallet, p.key),
     image: p.image, banner: p.banner ?? DecentCreatorRecords.projectBanner(r, p.key), wallet: p.wallet || r.wallet });
   // Names and Canopy values that CanopyEnsHome compares with live ENS records.
+  // `supporters` says whose editions feed the name's supporter lists; every entry knows all project keys so one chain scan serves the wallet.
   function ensEntries(owner) {
     const r = index.creators.find(e => e.record.wallet === owner)?.record;
     if (!r) return [];
-    const identity = DecentCreatorRecords.creatorIdentity(r);
-    return [{ key: 'creator', kind: 'creator', title: r.name, ens: identity.ens,
+    const identity = DecentCreatorRecords.creatorIdentity(r), projectKeys = r.projects.map(p => p.key);
+    return [{ key: 'creator', kind: 'creator', title: r.name, ens: identity.ens, supporters: { wallet: r.wallet, projectKeys },
       fields: { description: r.bio, website: r.website, fallbackUrl: panelUrl(r.wallet), image: r.avatar, banner: identity.header, wallet: r.wallet } },
-    ...r.projects.map(p => ({ key: p.key, kind: 'project', title: p.name, ens: p.ens || '', fields: projectEnsFields(r, p) }))];
+    ...r.projects.map(p => ({ key: p.key, kind: 'project', title: p.name, ens: p.ens || '', fields: projectEnsFields(r, p),
+      supporters: { wallet: r.wallet, key: p.key, projectKeys } }))];
   }
   const projectRow = key => [...byId('creator-projects').children].find(row => row.dataset.key === key);
   // Saves a newly created subname to the signed Canopy record (a free signature, reusing consent given in this session).
@@ -858,6 +860,7 @@
     const get = name => row.querySelector(`[data-field="${name}"]`)?.value.trim() || '';
     const owner = editingWallet, r = index.creators.find(e => e.record.wallet === owner)?.record || editingRecord || { wallet: owner, projects: [] };
     const entry = { key: row.dataset.key, kind: 'project', title: get('name') || 'this project', ens: get('ens').toLowerCase(),
+      supporters: { wallet: owner, key: row.dataset.key, projectKeys: [...new Set([...r.projects.map(p => p.key), row.dataset.key])] },
       fields: { ...projectEnsFields({ ...r, wallet: owner }, { key: row.dataset.key }), description: get('description'), website: get('website'),
         image: get('image'), banner: get('banner'), wallet: get('wallet') || owner } };
     const others = ensEntries(owner).filter(item => item.key !== entry.key);
