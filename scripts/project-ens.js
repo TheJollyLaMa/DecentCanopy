@@ -84,7 +84,8 @@
     if (!publication) return '<p role="status">Published ENS tree snapshot unavailable.</p>';
     const nodes = new Map((graph.projects || []).filter(node => node.officeProject).map(node => [node.officeProject.id, node]));
     return `<details class="creator-ens-tree"><summary>ENS project family · ${publication.projects.reduce((n,p) => n + p.names.length, 0)} published subnames</summary>
-      <p><a href="https://explorer.ens.domains/decentagency.eth/subnames" target="_blank" rel="noopener noreferrer">Browse all subnames in ENS Explorer ↗</a></p>
+      <p><a href="https://explorer.ens.domains/decentagency.eth/subnames" target="_blank" rel="noopener noreferrer">Browse all subnames in ENS Explorer ↗</a> ·
+        <a class="toolbar-btn" href="?ens-supporters=agency">Review Agency supporter records</a></p>
       <small>Published readback ${escape(publication.verifiedAt.slice(0,10))}. Namespace associations, not signed creator ownership.</small>
       <div class="creator-ens-grid">${publication.projects.flatMap(project => project.names.map(name => {
         const avatar = publishedProfile(name)?.artwork.avatar?.local, node = nodes.get(project.id);

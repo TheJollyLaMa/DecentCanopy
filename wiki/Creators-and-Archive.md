@@ -336,6 +336,10 @@ Project editors accept an optional ASCII `.eth` name, including subnames. It is 
 
 **🔑 Shared editing.** When a project's name is owned by another wallet (for example an agency name under `decentagency.eth` managed from a personal wallet), the popup shows it as 🔒 and offers **🔗 Copy approval link**. Opening that link with the owner wallet lists the names; ticking them and saving sends one Ethereum transaction to the resolver's per-name `approve(node, delegate, true)`. The delegate can then save records from Canopy, but cannot transfer, renew or make subnames. Untick and save to remove access. Ownership never moves.
 
+**Agency supporter records.** [Review the Agency batch](https://thejollylama.github.io/DecentCanopy/?ens-supporters=agency) with the name owner or an approved resolver delegate. It proposes only `SupporterTokenEditions` and `SupporterList` for the published Agency project names, their catalogued aliases and the Agency parent. The two OutReach session releases (#83 and #84) belong to DecentOutReach, not the DReach widget. W8W #85 belongs to its own creator. This batch never changes an address, avatar, website, token URI or name owner.
+
+The six-hour Base index tracks positive ERC-1155 receipts, not payments. Gifts count, past holders stay, and creator/platform wallets are excluded. The panel also checks recent blocks when the Base reader is available. The resolver does **not** receive a transaction on every sale: reopen the review and save accumulated changes on Ethereum (one transaction per resolver). A missing BaseScan image is separate: check the token's `uri(id)` and its metadata's `image`; if both retrieve the right bytes, sign into BaseScan and use **⋯ → Refresh Metadata** on that token. No remint or ENS update is needed to refresh a thumbnail.
+
 ### Project artwork on map blips and cards
 
 Signed artwork, curated project marks and exact project ENS records are resolved separately for

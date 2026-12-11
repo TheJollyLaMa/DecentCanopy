@@ -27,6 +27,25 @@ export function officeEdition(wallet, key) {
   const id = signedCatalogId(String(wallet || '').toLowerCase(), key);
   return id ? canopySupporters.find(e => emblemCatalog.get(e.project) === id) || null : null;
 }
+// Agency subnames can exist before a signed Canopy project does. Use published
+// project identities, not fuzzy names; the two OutReach sessions are not the DReach widget.
+export function agencySupporterEntries(publication) {
+  const parent = 'decentagency.eth';
+  if (publication?.parent !== parent) throw new Error('Agency ENS publication unavailable');
+  const byProject = new Map([['decent-outreach', [83, 84]]]);
+  for (const emblem of canopySupporters) {
+    const id = emblemCatalog.get(emblem.project);
+    if (id) byProject.set(id, [...(byProject.get(id) || []), Number(emblem.tokenId)]);
+  }
+  const entry = (ens, title, editionIds) => ({ key: ens, kind: 'project', ens, title, supporters: { wallet: JOLLY, editionIds } });
+  const entries = publication.projects.flatMap(project => {
+    const ids = byProject.get(project.id);
+    return ids ? project.names.filter(name => name.endsWith(`.${parent}`)).map(name => entry(name, project.name, ids)) : [];
+  });
+  if (!entries.length) throw new Error('No published Agency subnames match known Base editions');
+  const all = [...new Set(entries.flatMap(item => item.supporters.editionIds))];
+  return [entry(parent, 'A Decent Agency · all projects', all), ...entries];
+}
 const aliases = { artfi: 'ArtFi', 'jolly-sim-siddhi': 'JollySimSiddhi', asteroid: 'Asteroid' };
 const projectId = id => `office-project:${id}`;
 const keyFor = id => `office-${id}`;
@@ -152,7 +171,7 @@ export function adoptionDraft(node, wallet) {
 const read = officeReader();
 if (typeof window !== 'undefined') {
   window.CanopyOfficeProjects = {
-    emblemFor, signedCatalogId, officeEdition,
+    emblemFor, signedCatalogId, officeEdition, agencySupporterEntries,
     async overlay(graph) {
       const [agency, feed] = await Promise.all([getJSON('data/agency-map.json'), read()]);
       return officeOverlay(graph, agency, feed, window.DecentENS?.publication);

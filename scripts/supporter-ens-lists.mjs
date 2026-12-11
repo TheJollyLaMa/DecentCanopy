@@ -160,7 +160,7 @@ export async function verifiedNames(wallets, lookup = wallet => ensNameOf(global
 export async function supporterRecords(scope, live = {}, deps = {}) {
   if (!scope?.wallet) return {};
   const { index = loadHolders, editions = projectEditions, names = verifiedNames } = deps;
-  const [holders, tokens] = await Promise.all([index(deps), editions(scope, deps)]);
+  const [holders, tokens] = await Promise.all([index(deps), scope.editionIds ?? editions(scope, deps)]);
   const found = supportersOf(holders, tokens, [scope.wallet]), parsed = parseSupporters(live[SUPPORTER_LIST]);
   const listed = new Set(parsed?.entries.map(entry => entry.wallet));
   const fresh = found.filter(wallet => !listed.has(wallet)).slice(0, LOOKUPS);
