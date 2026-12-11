@@ -12,6 +12,14 @@ export async function mount(target,node) {
     return;
   }
   const retry = () => mount(target,node);
+  // The creator can list editions still in their wallet (e.g. a series minted without a listing).
+  const sellHeld = () => {
+    if (!valid) return;
+    const holder = element('div','','project-list-held');
+    target.append(holder);
+    void import('./supporter-list-held.mjs').then(mod => mod.mountListHeld(holder,{ wallet:record.wallet, projectKey:key, onListed:() => setTimeout(retry,4000) }))
+      .catch(err => console.warn('[Canopy list held editions]',err));
+  };
   try {
     const { rows, expiresAt, record: published } = await readOrbit(wallet);
     if (!target.isConnected) return;
@@ -20,7 +28,7 @@ export async function mount(target,node) {
       (emblem && projectEmblem(row)?.project === emblem.project && row.tokenId === emblem.tokenId &&
         row.collection.toLowerCase() === edition.collection.toLowerCase() && row.metadataURI === edition.metadataURI));
     target.replaceChildren();
-    if (!offers.length) { target.textContent = 'No verified editions for sale right now.'; return; }
+    if (!offers.length) { target.textContent = 'No verified editions for sale right now.'; sellHeld(); return; }
     let index = 0;
     const stage = element('div'), rail = element('div','','project-edition-pager');
     const back = element('button','←'), more = element('button','→'), pos = element('small');
@@ -34,11 +42,11 @@ export async function mount(target,node) {
     }
     back.onclick = () => { index--; paint(); }; more.onclick = () => { index++; paint(); };
     if (offers.length > 1) target.append(rail);
-    target.append(stage); paint();
+    target.append(stage); paint(); sellHeld();
   } catch (err) {
     if (!target.isConnected) return;
     console.warn('[Canopy project offers]',err);
     const check = element('button','Check offers','toolbar-btn'); check.onclick = retry;
-    target.replaceChildren(element('p','Current offers unavailable.'),check);
+    target.replaceChildren(element('p','Current offers unavailable.'),check); sellHeld();
   }
 }

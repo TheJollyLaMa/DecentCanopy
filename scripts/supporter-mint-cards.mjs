@@ -116,7 +116,7 @@ function transactionCard(s) {
   }
   if(!step) {
     title.textContent='Your series is ready';
-    return result+`<p>${j.completed.list?`Your listing of ${esc(terms.listQuantity)} at ${esc(ethers.formatUnits(terms.unitPrice,6))} USDC each was confirmed on Base.`:'The mint is confirmed. No listing was requested here.'}</p>`+
+    return result+`<p>${j.completed.list?`Your listing of ${esc(terms.listQuantity)} at ${esc(ethers.formatUnits(terms.unitPrice,6))} USDC each was confirmed on Base.`:'The mint is confirmed. To sell editions later, open your project panel · 🏷 List for sale.'}</p>`+
       (j.recipients?.length?`<p>${j.recipients.map((_,i)=>receipt(j.completed[`drop:${i}`].hash,`Gift ${i+1}`)).join(' · ')}</p>`:'')+
       action('archive','Start another series…',true);
   }
