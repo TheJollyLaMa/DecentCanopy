@@ -2,28 +2,28 @@
   "schema": "decentcanopy/pin-manifest/v1",
   "schemaVersion": 1,
   "chainId": 8453,
-  "generatedAt": "2026-12-11T12:50:29.308Z",
-  "entryCount": 193,
+  "generatedAt": "2026-12-11T18:45:48.180Z",
+  "entryCount": 201,
   "sources": {
     "decentbusking": {
       "status": "ok",
-      "attemptedAt": "2026-12-11T12:50:22.825Z",
+      "attemptedAt": "2026-12-11T18:45:35.155Z",
       "entries": 342
     },
     "dnft-registry": {
       "status": "ok",
-      "attemptedAt": "2026-12-11T12:50:22.825Z",
-      "tokens": 85,
+      "attemptedAt": "2026-12-11T18:45:35.155Z",
+      "tokens": 86,
       "unresolved": 0
     },
     "decentcanopy": {
       "status": "ok",
-      "attemptedAt": "2026-12-11T12:50:22.825Z"
+      "attemptedAt": "2026-12-11T18:45:35.155Z"
     }
   },
   "apps": {
-    "decentmarket": 154,
-    "decentcanopy": 17,
+    "decentmarket": 158,
+    "decentcanopy": 22,
     "decentjukebox": 2,
     "decenthead": 2,
     "decentagency": 4,
@@ -48,10 +48,10 @@
       "program": "live",
       "fund": "dcanopy-pinners",
       "holds": "Canopy records, creators, Supporter DNFTs, DecentMarket and project sites",
-      "entryCount": 193,
+      "entryCount": 201,
       "apps": {
-        "decentmarket": 154,
-        "decentcanopy": 17,
+        "decentmarket": 158,
+        "decentcanopy": 22,
         "decentjukebox": 2,
         "decenthead": 2,
         "decentagency": 4,
@@ -2112,6 +2112,28 @@
         "cids": [],
         "tokenId": "84",
         "kind": 0
+      },
+      {
+        "tokenId": "85",
+        "kind": 0,
+        "metadataCid": "bafkreigayqgjgyccxwc4w4sbcupxazeqdofp7375y2uef5n7rtdtrgtnye",
+        "name": "W8W Mandala Algorithm Supporter",
+        "project": "",
+        "cids": [
+          {
+            "cid": "bafkreidnftk6k43uhi6cjlmjukgpqdswpuqpoj633g6ax4d6cmukp57lxq",
+            "key": "image"
+          },
+          {
+            "cid": "bafkreih6yrq3igteknre4i6u2ejaiq2wbtvl5f7invw5mpjtpbwbr73qlq",
+            "key": "back_image"
+          },
+          {
+            "cid": "bafkreie7du3e7rqiro2euf2umnhkdsxhgy2w4brzof2y5uktnmytz6xzy4",
+            "key": "canopyProfileCid"
+          }
+        ],
+        "status": "resolved"
       }
     ]
   },
@@ -2673,6 +2695,22 @@
       ]
     },
     {
+      "cid": "bafkreicutpnk2qyfvpmd3vqvsyp4ynusfbmjdk54ioayjx4phyl5rwadeq",
+      "kinds": [
+        "creator-profile"
+      ],
+      "titles": [
+        "Withinthevacuum"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
       "cid": "bafkreicvzsqw6gyljorjts2mkaoxjukpebdjtgna2stdlsizhmgtum6hla",
       "kinds": [
         "dnft-metadata"
@@ -2836,6 +2874,22 @@
       ]
     },
     {
+      "cid": "bafkreidnftk6k43uhi6cjlmjukgpqdswpuqpoj633g6ax4d6cmukp57lxq",
+      "kinds": [
+        "dnft-image"
+      ],
+      "titles": [
+        "W8W Mandala Algorithm Supporter"
+      ],
+      "apps": [
+        "decentmarket"
+      ],
+      "projects": [],
+      "sources": [
+        "dnft-registry"
+      ]
+    },
+    {
       "cid": "bafkreidw3g6asodiyjikwdtck4gfbn2d7t32wxlssb4lhjesivzav52c5a",
       "kinds": [
         "dnft-metadata"
@@ -2914,6 +2968,22 @@
       ]
     },
     {
+      "cid": "bafkreie5cux7vd3tvrcz7e2lwpewjgsibgvrlshbdvm67k4vrsx6vhh7oi",
+      "kinds": [
+        "creator-media"
+      ],
+      "titles": [
+        "Withinthevacuum"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
       "cid": "bafkreie5kfhrit2eupeutk2djcytedqe54ruh5ke32ahlb5hkjd3udynli",
       "kinds": [
         "dnft-metadata"
@@ -2926,6 +2996,26 @@
       ],
       "projects": [],
       "sources": [
+        "dnft-registry"
+      ]
+    },
+    {
+      "cid": "bafkreie7du3e7rqiro2euf2umnhkdsxhgy2w4brzof2y5uktnmytz6xzy4",
+      "kinds": [
+        "creator-profile",
+        "dnft-image"
+      ],
+      "titles": [
+        "Withinthevacuum",
+        "W8W Mandala Algorithm Supporter"
+      ],
+      "apps": [
+        "decentcanopy",
+        "decentmarket"
+      ],
+      "projects": [],
+      "sources": [
+        "decentcanopy",
         "dnft-registry"
       ]
     },
@@ -3238,9 +3328,7 @@
       "kinds": [
         "creator-profile"
       ],
-      "titles": [
-        "Withinthevacuum"
-      ],
+      "titles": [],
       "apps": [
         "decentcanopy"
       ],
@@ -3304,6 +3392,22 @@
       ],
       "titles": [
         "610 bullet and a target"
+      ],
+      "apps": [
+        "decentmarket"
+      ],
+      "projects": [],
+      "sources": [
+        "dnft-registry"
+      ]
+    },
+    {
+      "cid": "bafkreigayqgjgyccxwc4w4sbcupxazeqdofp7375y2uef5n7rtdtrgtnye",
+      "kinds": [
+        "dnft-metadata"
+      ],
+      "titles": [
+        "W8W Mandala Algorithm Supporter"
       ],
       "apps": [
         "decentmarket"
@@ -3391,6 +3495,38 @@
       "projects": [],
       "sources": [
         "dnft-registry"
+      ]
+    },
+    {
+      "cid": "bafkreih6yrq3igteknre4i6u2ejaiq2wbtvl5f7invw5mpjtpbwbr73qlq",
+      "kinds": [
+        "dnft-image"
+      ],
+      "titles": [
+        "W8W Mandala Algorithm Supporter"
+      ],
+      "apps": [
+        "decentmarket"
+      ],
+      "projects": [],
+      "sources": [
+        "dnft-registry"
+      ]
+    },
+    {
+      "cid": "bafkreih7y3ap3apicauqvhtrz5vzdsr2xu2wriehxzavnikpdilk2hpf24",
+      "kinds": [
+        "project-media"
+      ],
+      "titles": [
+        "W8W Mandala Algorithm"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [],
+      "sources": [
+        "decentcanopy"
       ]
     },
     {
@@ -3535,6 +3671,24 @@
       ],
       "projects": [
         "a-decent-agency/decentjukebox"
+      ],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
+      "cid": "bafybeib4cvrdh7xd65usxwucp3ixlhkne3yecakzu43w4lh3rs3bzeskhq",
+      "kinds": [
+        "canopy-database"
+      ],
+      "titles": [
+        "DecentCanopy data backup"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [
+        "thejollylama/decentcanopy"
       ],
       "sources": [
         "decentcanopy"
@@ -3926,19 +4080,17 @@
       ]
     },
     {
-      "cid": "bafybeieowuykunz54mg7kip743y4hldcxsj5wn5d3l4ktbc2igpgockqdu",
+      "cid": "bafybeiervahwqlivdhroqw6l6wyq7sjwpng4pjcpebwk5ybubvqi2w5qkq",
       "kinds": [
-        "canopy-database"
+        "creator-media"
       ],
       "titles": [
-        "DecentCanopy data backup"
+        "Withinthevacuum"
       ],
       "apps": [
         "decentcanopy"
       ],
-      "projects": [
-        "thejollylama/decentcanopy"
-      ],
+      "projects": [],
       "sources": [
         "decentcanopy"
       ]
@@ -3978,6 +4130,24 @@
       "projects": [],
       "sources": [
         "dnft-registry"
+      ]
+    },
+    {
+      "cid": "bafybeieupibwlacckrvms54m7icopm464kkuns33agn5l7yx7kogn22vuu",
+      "kinds": [
+        "site"
+      ],
+      "titles": [
+        "DecentCanopy site"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [
+        "thejollylama/decentcanopy"
+      ],
+      "sources": [
+        "decentcanopy"
       ]
     },
     {
@@ -4206,24 +4376,6 @@
         "decentmarket"
       ],
       "projects": [],
-      "sources": [
-        "decentcanopy"
-      ]
-    },
-    {
-      "cid": "bafybeighigqzrtbcuqfcffldrporilbg4cn43tbtu2irlocoth7dpijeku",
-      "kinds": [
-        "site"
-      ],
-      "titles": [
-        "DecentCanopy site"
-      ],
-      "apps": [
-        "decentcanopy"
-      ],
-      "projects": [
-        "thejollylama/decentcanopy"
-      ],
       "sources": [
         "decentcanopy"
       ]
