@@ -157,6 +157,22 @@ test('approval queue counts other creators, keeps the steward own projects apart
   assert.deepEqual(approvedFor(projects, approvals, ''), []);
 });
 
+test('approved creators held to an older allowance get one lift-cap entry, counted with waiting projects', async () => {
+  const { approvalQueue, queueHtml, forYouApprovalCard, UNCAPPED_EDITIONS } = await import('../scripts/project-approval-queue.mjs');
+  const steward = `0x${'aa'.repeat(20)}`, capped = `0x${'bb'.repeat(20)}`, free = `0x${'cc'.repeat(20)}`, pending = `0x${'dd'.repeat(20)}`;
+  const p = (wallet, key) => ({ wallet, creator: `C${wallet.slice(2, 4)}`, key, name: key });
+  const projects = [p(capped, 'one'), p(capped, 'two'), p(free, 'three'), p(pending, 'four'), p(pending, 'five'), p(steward, 'mine')];
+  const approvals = new Map([[`${capped}:one`, true], [`${capped}:two`, true], [`${free}:three`, true],
+    [`${pending}:four`, true], [`${pending}:five`, false], [`${steward}:mine`, true]]);
+  const limits = new Map([[capped, 888n], [free, BigInt(UNCAPPED_EDITIONS)], [pending, 100n], [steward, 100n]]);
+  const queue = approvalQueue(projects, approvals, steward, limits);
+  assert.deepEqual(queue.others.map(x => [x.key, x.cap]), [['five', undefined], ['one', '888']]);
+  assert.deepEqual(queue.own.map(x => [x.key, x.cap]), [['mine', '100']]);
+  assert.match(queueHtml(queue, () => '#'), /capped at 888 per series[\s\S]*⇡ Lift cap/);
+  assert.match(forYouApprovalCard(p(capped, 'one'), 888n), /up to 888 editions per series/);
+  assert.match(forYouApprovalCard(p(free, 'three'), BigInt(UNCAPPED_EDITIONS)), /as many editions as you like/);
+});
+
 test('wrong Base deployment, revoked collection authority and changed Market terms stop the first signature', async () => {
   const { approveReviewedProject } = await import('../scripts/first-project-approval.mjs');
   for (const [change, error] of [
