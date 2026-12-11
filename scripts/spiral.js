@@ -259,7 +259,8 @@
       }
     });
     window.CanopyProjectArt.use(graphIdentity);
-    const fixed = {projects:allProjects, associations:allAssociations};
+    const fixed = {projects:allProjects, associations:allAssociations,
+      agencyWallet:window.DecentENS?.publishedProfile?.('decentagency.eth')?.records?.['addr(Base)']?.toLowerCase()};
     let editions = {projects:[],associations:[]}, references = [], graphKey = '', holderHistory, mintShares, routeEditions;
     let purchaseUntil = 0, expiryTimer, observationEpoch = 0, minReceiptRevision = 0;
     if (isCreatorMode) {
@@ -276,7 +277,7 @@
       treePurchaseThrough = navigator.onLine && purchaseUntil > time ? editions.through : null;
       treeReceiptCoverage = navigator.onLine && receiptUntil > time && window.CanopyLedgerThreads.revision() >= minReceiptRevision;
       const receipts = (treeReceiptCoverage ? window.CanopyLedgerThreads.edges() : window.CanopyLedgerThreads?.historical()) || [];
-      const extra = tree?.project(treePurchaseThrough != null ? editions : null, receipts, holderHistory, mintShares);
+      const extra = tree?.project(treePurchaseThrough != null ? editions : null, receipts, holderHistory, mintShares, references);
       treeBalanceBlocks = extra?.balanceBlocks;
       clearTimeout(expiryTimer);
       const until = Math.min(...[extra?.nextExpiry,purchaseUntil,receiptUntil].filter(t => t > time));
@@ -300,6 +301,8 @@
         if (editionNodes.size && ![...trackSel.options].some(o=>o.value==='edition')) trackSel.add(new Option('Supporter editions','edition'));
         buildLayout(false); scheduleRender();
         updateCreatorPaths();
+        if (selectedNode?.officeProject?.role==='umbrella')
+          window.CanopyProjectPanel.updateAgencySeries(detailsContentEl,selectedNode,{projects:allProjects,associations:allAssociations});
         const slot = detailsContentEl.querySelector('[data-edition-support]');
         if (slot && selectedNode?.kind === 'edition') {
           const links = supporterLinks(selectedNode);
@@ -582,7 +585,7 @@
       if (!allNeighborIds[edge.source] || !allNeighborIds[edge.target]) return;
       allNeighborIds[edge.source].add(edge.target);
       allNeighborIds[edge.target].add(edge.source);
-      if (edge.type === 'creator-path') for (const id of [edge.source,edge.target]) {
+      if (edge.type === 'creator-path' || edge.type === 'agency-path') for (const id of [edge.source,edge.target]) {
         if (!creatorRoutes.has(id)) creatorRoutes.set(id,new Set());
         for (const p of edge.paths) for (const hop of p.route) creatorRoutes.get(id).add(hop);
       }
@@ -1505,7 +1508,7 @@
       const touchesSelection = selectedNode && (source.id === selectedNode.id || target.id === selectedNode.id);
       const overview = isCreatorMode && zoom < FAR_LOD_ZOOM;
       if (overview && !touchesSelection &&
-          !['repository-link','repository-reference','contract-link','repo-contract','creator-associated','purchased-edition','held-edition','received-edition','agency-mint-share','supports-project','edition-of','issued-by','creator-path'].includes(type) && !type.startsWith('ledger-')) return;
+          !['repository-link','repository-reference','contract-link','repo-contract','creator-associated','purchased-edition','held-edition','received-edition','agency-mint-share','supports-project','edition-of','issued-by','creator-path','agency-path','office-context','office-project'].includes(type) && !type.startsWith('ledger-')) return;
       const inFocusContext = !focusContext || focusContext.has(source.id) || focusContext.has(target.id);
       if (focusMode && !touchesSelection && !inFocusContext) return;
 
@@ -1518,6 +1521,11 @@
       ctx.beginPath();
       ctx.moveTo(source.x, source.y);
       ctx.quadraticCurveTo(control.x, control.y, target.x, target.y);
+      if (isCreatorMode && ['agency-path','office-context','office-project'].includes(type)) {
+        ctx.strokeStyle = hexAlpha('#f1bd65', touchesSelection ? .94 : type==='office-context' ? .5 : .16);
+        ctx.lineWidth = (touchesSelection ? 1.8 : 1)/zoom;
+        ctx.setLineDash([2/zoom,5/zoom]); ctx.stroke(); return;
+      }
       if (isCreatorMode && ['creator-path','held-edition','received-edition','agency-mint-share','supports-project','edition-of','issued-by'].includes(type)) {
         ctx.strokeStyle = hexAlpha('#d9c69e', touchesSelection ? .95 : overview ? .27 : .5);
         ctx.lineWidth = (touchesSelection ? 2 : 1.25)/zoom;
@@ -2419,7 +2427,8 @@
   function showDetails(node) {
     const creator = node.kind === 'creator' && !!node.creatorRecord;
     const project = isProjectPanel(node);
-    const heading = creator ? 'Decent Creator' : project ? 'Decent Project' : node.contract ? 'Base contract' : node.github ? 'GitHub repository' : 'Project details';
+    const agency = project && node.officeProject?.role==='umbrella';
+    const heading = agency ? 'Agency creator' : creator ? 'Decent Creator' : project ? 'Decent Project' : node.contract ? 'Base contract' : node.github ? 'GitHub repository' : 'Project details';
     detailsPanel.querySelector('.details-header h3').textContent = heading;
     detailsPanel.setAttribute('aria-label', heading);
     document.getElementById('close-details').setAttribute('aria-label', `Close ${heading}`);
@@ -2433,6 +2442,8 @@
       detailsPanel.setAttribute('aria-hidden', 'false');
       window.CanopyProjectPanel.mount(detailsContentEl,node);
       window.CanopyProjectArt.mount(detailsContentEl,node);
+      if (agency) window.CanopyProjectPanel.updateAgencySeries(detailsContentEl,node,{projects:allProjects,associations:allAssociations});
+      if (treePanel && !node.creatorDraft) { treePanel.mountTreePanel(detailsContentEl,!agency); updateCreatorPaths(); }
       return;
     }
     showDetailsContent(node);
@@ -2470,6 +2481,9 @@
     }
     if (isArtizenMode) {
       showArtizenDetails(node, color);
+      if (treePanel && !node.creatorDraft && ['contract','repository','edition','fund'].includes(node.kind)) {
+        treePanel.mountTreePanel(detailsContentEl,true); updateCreatorPaths();
+      }
       return;
     }
     const progress = Math.round(progressPct(node));
@@ -2576,8 +2590,8 @@
     const status = [treePurchaseThrough != null ? `Purchases checked through Base block ${treePurchaseThrough}.` : 'Purchase history unknown or out of date.',
       treeReceiptCoverage ? 'Live project receipts: limited reader coverage.' : 'Live project receipts unavailable or out of date.',
       window.CanopyLedgerThreads?.historyNote() || 'Indexed payout history unavailable.',
-      block != null ? `Signer balances checked at Base block ${block}.` : 'Current signer holdings unknown.',
-      'Only editions identified in a recently opened creator panel can add holding paths.'].join(' ');
+      ...(section.hasAttribute('data-agency-network-tree') || section.hasAttribute('data-agency-only') ? [] : [block != null ? `Signer balances checked at Base block ${block}.` : 'Current signer holdings unknown.',
+      'Only editions identified in a recently opened creator panel can add holding paths.'])].join(' ');
     treePanel.updateTreePanel(section,selectedNode.id,allAssociations,allEntitiesById,status);
   }
   function supporterLinks(node) {
@@ -2974,7 +2988,7 @@
         '<div class="legend-item"><span class="legend-dot" style="background:#34d399"></span> Projects</div>' +
         '<div class="legend-item"><span class="legend-dot" style="background:#a78bfa"></span> Funds</div>' +
         '<div class="legend-item"><span class="legend-dot" style="background:#fbbf24"></span> Creators / curated links</div>' +
-        (isCreatorMode ? '<div class="legend-item"><span class="legend-dot" style="background:#73ebde"></span> Supporter → edition purchased</div>' : '') +
+        (isCreatorMode ? '<div class="legend-item"><span class="legend-dot" style="background:#f1bd65"></span> Gold dotted · Agency connection (follow the evidence)</div><div class="legend-item"><span class="legend-dot" style="background:#73ebde"></span> Supporter → edition purchased</div>' : '') +
         (isCreatorMode ? '<div class="legend-item"><span class="legend-dot" style="background:#d9c69e"></span> Dotted · creator paths &amp; edition support (not necessarily a purchase)</div>' : '') +
         (allProjects.some(node => node.kind === 'repository') ? '<div class="legend-item"><span class="legend-dot" style="background:#60a5fa"></span> Repositories · signed or Planning Office links</div>' : '') +
         (isCreatorMode ? '<div class="legend-item"><span class="legend-dot" style="background:#c4b5fd"></span> Base contracts · dashed links are declarations</div>' : '');

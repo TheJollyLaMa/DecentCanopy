@@ -128,7 +128,7 @@ export function catalog(agency, { snapshot, mode }, publication) {
         || (p.emblem ? '2026-12-05T18:24:56.879Z' : null),
       tasks: [...tasks.values()].sort(compareDates), status: p.portfolio?.status || (external ? 'Planning reference' : 'Project inventory'),
       external, role: p.id === 'decent-agency' ? 'umbrella' : external ? 'reference' : 'project',
-      adoptable: !external && /^[\w-]{1,43}$/.test(p.id),
+      adoptable: !external && p.id !== 'decent-agency' && /^[\w-]{1,43}$/.test(p.id),
       feedMode: mode, boardExportedAt: snapshot?.exportedAt || null, observedAt: bindWork && observation?.observedAt || null,
       checkedAt: snapshot?.checkedAt || null, partial: !!(bindWork && observation?.partial),
       ...(p.emblem ? { image: p.emblem.icon, edition: { chainId: 8453, collection: editionCollection,
@@ -164,8 +164,9 @@ export function officeOverlay(graph, agency, feed, publication) {
   const associations = graph.associations.slice(), umbrella = merged.get('decent-agency') || projectId('decent-agency');
   const link = (source, target, type, note) => associations.push({ source, target, type, note, sourceLabel: 'Public Agency planning catalog' });
   if (byId.has('decent-agency')) {
-    if (projects.some(p => p.kind === 'creator' && p.id === JOLLY_ID && p.creatorRecord?.wallet === JOLLY)) {
-      link(JOLLY_ID, umbrella, 'office-context', 'Public planning umbrella; not a signed ownership claim.');
+    const steward = agency.projects.find(p => p.id === 'decent-agency')?.stewardWallet;
+    if (projects.some(p => p.kind === 'creator' && !p.creatorDraft && p.creatorCid && p.id === `decent-creator:${steward}` && p.creatorRecord?.wallet === steward)) {
+      link(`decent-creator:${steward}`, umbrella, 'office-context', 'Current Agency steward. Separate identity; no signing authority is granted here.');
     }
     for (const p of rows) if (p.id !== 'decent-agency') {
       link(umbrella, merged.get(p.id) || projectId(p.id), p.external ? 'office-reference' : 'office-project',

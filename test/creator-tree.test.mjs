@@ -16,6 +16,31 @@ const tree = (graph,now) => createCreatorTree(graph,{records:R,weave:W,changed:(
 const pairs = graph => graph.associations.filter(e => e.type === 'creator-path');
 const of = (graph,a,b) => pairs(graph).find(e => [e.source,e.target].sort().join() === [creator(a),creator(b)].sort().join())?.paths || [];
 
+test('pyramid joins specific resources and actors, not an entire connected component; steward handoff preserves identity', async () => {
+  const f=await profiles({includeBundled:true}), catalog=structuredClone(require('../data/agency-map.json'));
+  const hub='office-project:decent-agency', reference=(from,to)=>({source:W.repoId(from),target:W.repoId(to),
+    type:'repository-reference',evidence:[{url:`https://github.com/${from}/issues/1`,label:'Public issue'}]});
+  const build=refs=>{
+    const fixed=W.project(officeOverlay(f.graph,catalog,{mode:'unavailable',snapshot:null}));
+    return {fixed, extra:tree(fixed).project(null,[],null,null,refs)};
+  };
+  const peerRef=reference('demo/studio','another/studio'), agencyRef=reference('thejollylama/decenthead','another/studio');
+  const paths=(g,w)=>g.associations.filter(e=>e.source===hub && e.target===creator(w)).flatMap(e=>e.paths);
+  const first=build([peerRef]).extra;
+  assert.ok(of(first,f.a,f.c).some(p=>p.kind==='reference'));
+  assert.ok(paths(first,f.a).some(p=>p.kind==='repository'));
+  assert.deepEqual(paths(first,f.c),[],'Ada’s connection to Busking does not make Cy an Agency connection');
+  const second=build([peerRef,agencyRef]).extra;
+  assert.equal(second.associations.filter(e=>e.source===hub && e.target===creator(f.c)).length,1);
+  assert.deepEqual(paths(second,f.c).map(p=>p.route),[[hub,'office-project:head',agencyRef.source,agencyRef.target,f.project(f.c),creator(f.c)]]);
+  assert.deepEqual(paths(second,f.c)[0].links.map(l=>l.url).includes(agencyRef.evidence[0].url),true);
+  catalog.projects.find(n=>n.id==='decent-agency').stewardWallet=f.c;
+  const handoff=build([]);
+  assert.deepEqual(handoff.fixed.associations.filter(e=>e.type==='office-context').map(e=>[e.source,e.target]),[[creator(f.c),hub]]);
+  assert.equal(handoff.fixed.projects.find(n=>n.id===hub).officeProject.adoptable,false);
+  assert.ok(paths(handoff.extra,f.a).some(p=>p.route.includes(W.BUSKING)),'catalogued project connections outlive a steward change');
+});
+
 test('indexed transfers connect the actual recipient to the exact issuer orbit and once per supported project', async () => {
   const {graph} = await profiles({includeBundled:true});
   const fixed = officeOverlay(graph,require('../data/agency-map.json'),{snapshot:null,mode:'unavailable'},require('../data/ens-publication.json'));

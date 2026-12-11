@@ -21,13 +21,61 @@
   const link = (label, url) => https(url) ? `<a href="${e(https(url))}" target="_blank" rel="noopener noreferrer">${e(label)} ↗</a>` : e(label);
   const section = (key, title, content, badge = '') => `<details class="project-leaf" name="project-panel-section" data-project-leaf="${key}"><summary>${e(title)}${badge}</summary><div class="project-leaf-body">${content}</div></details>`;
   const missing = (field, glyph) => tool(`data-construction="${field}" aria-haspopup="dialog" aria-controls="canopy-construction"`, `${field} not linked yet`, glyph);
+  const mapButton = n => `<button type="button" class="related-entity" data-related-node="${e(n.id)}">${e(n.name)}</button>`;
 
   function mintShares(node,graph) {
-    return (graph.associations || []).filter(a=>a.type==='agency-mint-share' && (a.source===node.id || a.projectId===node.id))
+    const rows = (graph.associations || []).filter(a=>a.type==='agency-mint-share' && (a.source===node.id || a.projectId===node.id))
       .map(a=>`<div class="weave-link"><button type="button" class="related-entity" data-related-node="${e(a.target)}">Agency mint share · edition #${e(a.target.split(':').at(-1))}</button>
         <small>${e(a.note)} ${link('Base receipt',`https://basescan.org/tx/${a.receipt}#eventlog`)}</small></div>`).join('');
+    return rows || (node.officeProject?.role==='umbrella' ? '<small>No verified mint allocation in the available evidence.</small>' : '');
+  }
+  function agencySeries(node,graph) {
+    const nodes = new Map((graph.projects || []).map(n=>[n.id,n]));
+    const edges=graph.associations || [], family=new Set(edges.filter(e=>e.source===node.id && e.type==='office-project').map(e=>e.target));
+    const editions = new Map(root.CanopyOfficeProjects?.agencyEditionOrigins([...nodes.values()]));
+    for (const edge of edges) {
+      if (edge.type!=='edition-of' || !family.has(edge.target) || nodes.get(edge.source)?.kind!=='edition') continue;
+      const token=/^supporter-edition:8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:(\d+)$/.exec(edge.source)?.[1];
+      if (token) editions.set(token,!editions.has(token) || editions.get(token)?.projectId===edge.target ? {projectId:edge.target} : null);
+    }
+    return [...editions].flatMap(([token,origin])=>{
+      const p = nodes.get(origin?.projectId);
+      if (!p) return [];
+      return `<div class="weave-link">${mapButton(p)}${link(`Edition #${token} on Base`,`https://basescan.org/nft/0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b/${token}`)}</div>`;
+    });
+  }
+  function updateAgencySeries(container,node,graph) {
+    const leaf=container.querySelector('[data-agency-series]');
+    if (!leaf) return;
+    const rows=agencySeries(node,graph), html=rows.join('') || 'No project editions identified in the available catalog.';
+    if (leaf.rendered===html) return;
+    const active=leaf.contains(document.activeElement) && document.activeElement;
+    leaf.innerHTML=html; leaf.rendered=html;
+    const summary=leaf.closest('details').querySelector('summary');
+    summary.textContent=`Project Supporter editions (${rows.length})`;
+    if (active) ([...leaf.querySelectorAll('button,a')].find(el=>el.tagName===active.tagName && el.textContent===active.textContent) || summary).focus({preventScroll:true});
+  }
+  function agencyPanel(node,graph) {
+    const nodes = new Map((graph.projects || []).map(n=>[n.id,n]));
+    const edges = graph.associations || [], manager = nodes.get(edges.find(a=>a.type==='office-context' && a.target===node.id)?.source);
+    const projects = edges.filter(a=>a.type==='office-project' && a.source===node.id).map(a=>nodes.get(a.target)).filter(Boolean);
+    const name = 'decentagency.eth';
+    const ens = root.DecentENS?.publishedSection(node,e,graph);
+    return `<article class="decent-project-panel agency-passport"><header class="project-passport">
+      <div class="project-hero"><img data-project-banner class="project-banner" hidden alt="">
+      <span class="project-mark">△<img data-project-avatar hidden alt="A Decent Agency pyramid"></span><span class="project-kicker">Ecosystem creator</span></div>
+      <div class="creator-tool-row project-tools" role="group" aria-label="Agency actions">${tool('','Open Agency ENS profile','◎',`https://explorer.ens.domains/${name}`)}
+      ${https(node.officeProject.repoURL) ? tool('','Open Agency repository',GITHUB,node.officeProject.repoURL) : ''}${tool('data-project-share','Share the Agency on the map','↗')}</div>
+      <h2 class="details-title">${e(node.name)}</h2><p class="project-lede">${name} · The projects, people and ledgers behind the Agency.</p>
+      <p>Current steward: ${manager ? mapButton(manager) : 'No published steward profile linked.'}</p></header>
+      <div data-agency-network></div>
+      ${section('portfolio',`Projects (${projects.length})`,`<div class="project-grove-list">${projects.map(mapButton).join(' ')}</div>`)}
+      ${section('editions','Project Supporter editions','<small>Catalogued by project, not the Agency wallet’s holdings or current listings.</small><div class="project-grove-list" data-agency-series></div>')}
+      <section><h3>Received at mint</h3><div data-project-mint-shares>${mintShares(node,graph)}</div></section>
+      ${ens ? section('ens','Agency ENS identity',ens) : ''}</article>`;
   }
   function render(node, graph = {}) {
+    if (node.id==='office-project:decent-agency' && node.officeProject?.role==='umbrella') return agencyPanel(node,graph);
     const planned = node.officeProject, r = node.creatorRecord, p = r?.projects.find(p => p.key === node.creatorProjectKey);
     const name = p?.name || planned?.name || node.name;
     const own = !!p && root.decentCanopyWallet?.address?.toLowerCase() === r.wallet;
@@ -65,7 +113,7 @@
     const urls = (p?.repositories || []).map(url => link(url.replace('https://github.com/',''), url));
     const about = [overview && `<p>${e(overview)}</p>`, p?.status && `<small>Progress: ${e(p.status)}</small>`,website && link('Website', website), ...urls, board].filter(Boolean).join('');
     const updates = (r?.journey || []).filter(j => p && j.projectKey === p.key && j.type !== 'artizen-experience' && !root.DecentCreatorRecords.isLedger(j) && activeText(j.note));
-    const connections = (graph.associations || []).filter(a => (a.source === node.id || a.target === node.id) && !['contract-link','creator-associated'].includes(a.type))
+    const connections = (graph.associations || []).filter(a => (a.source === node.id || a.target === node.id) && !['contract-link','creator-associated','agency-path'].includes(a.type))
       .map(a => ({a, other:graph.projects?.find(n => n.id === (a.source === node.id ? a.target : a.source))}))
       .filter(x => x.other && !/^(?:artizen-|curated-)/.test(x.other.id));
     const publishedEns = root.DecentENS?.publishedSection(node, e, graph) || '';
@@ -139,7 +187,7 @@
     panel.querySelector('[data-project-share]')?.addEventListener('click', () => document.getElementById('share-details-view').click());
     const offers = panel.querySelector('[data-project-edition-offers]');
     if (panel.querySelector('[data-ens-review-badge]')) root.DecentENS?.mount(panel);
-    void import('./project-panel-editions.mjs').then(mod => mod.mount(offers,node)).catch(err => {
+    if (offers) void import('./project-panel-editions.mjs').then(mod => mod.mount(offers,node)).catch(err => {
       console.warn('[Canopy project editions]',err); offers.textContent = 'Edition details unavailable.';
     });
     for (const leaf of panel.querySelectorAll('[data-project-leaf]')) leaf.addEventListener('toggle', () => {
@@ -149,8 +197,8 @@
       if (leaf.dataset.projectLeaf === 'ens') root.DecentENS?.mount(leaf);
       if (leaf.dataset.projectLeaf === 'activity') root.CanopyRepositoryActivityUI?.mount(leaf.querySelector('[data-project-activity]'),node);
     });
-    root.CanopyPublicSourceUI?.mount(panel.querySelector('[data-project-sources]'),node);
+    if (panel.querySelector('[data-project-sources]')) root.CanopyPublicSourceUI?.mount(panel.querySelector('[data-project-sources]'),node);
     panel.querySelector('[data-project-sources] > details')?.setAttribute('name','project-panel-section');
   }
-  root.CanopyProjectPanel = { render, mount, activeText, siteFavicons, mintShares };
+  root.CanopyProjectPanel = { render, mount, activeText, siteFavicons, mintShares, updateAgencySeries };
 }(typeof window === 'undefined' ? globalThis : window));

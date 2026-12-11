@@ -58,16 +58,43 @@ function publications(graph, R) {
   return { nodes, projects, creators };
 }
 
-function sharedPaths(graph, { nodes, projects }, W) {
+function agencyScope(graph, { nodes, creators }) {
+  const hub = nodes.get('office-project:decent-agency');
+  if (hub?.officeProject?.role !== 'umbrella' || hub.creatorDraft) return null;
+  const portfolio = new Set(), seeds = new Set([hub.id]), direct = new Set([hub.id]);
+  for (const e of graph.associations) {
+    if (e.type!=='office-reference' && (e.source === hub.id || e.target === hub.id)) direct.add(e.source === hub.id ? e.target : e.source);
+    if (e.target === hub.id && e.type === 'office-context' && creators.has(e.source)) seeds.add(e.source);
+    if (e.source === hub.id && e.type === 'office-project' && nodes.get(e.target)?.officeProject?.role === 'project' &&
+        !nodes.get(e.target).creatorDraft) portfolio.add(e.target);
+  }
+  const wallet = hub.officeProject.ens === 'decentagency.eth' && graph.agencyWallet;
+  if (wallet && creators.has(creatorId(wallet))) seeds.add(creatorId(wallet));
+  return {hub, portfolio, seeds, direct};
+}
+
+function sharedPaths(graph, { nodes, projects, creators }, W, agency) {
   const paths = [], resources = new Map(), references = new Map();
+  const resourcesInFamily = [];
   // Common currencies and collections in the reviewed Base inventory are not a
   // creator connection. Edition evidence must identify an individual series.
   const commonTokens = new Set([...Object.keys(W.assets), NFT, market.BASE.BNUT.toLowerCase(),
     market.BASE.DNFT_BUSKING.toLowerCase(), '0x4200000000000000000000000000000000000006']);
   for (const e of graph.associations) {
-    const a = projects.get(e.source), b = projects.get(e.target);
-    if (!a) continue;
-    if (e.type === 'collaboration' && b) {
+    const signed = projects.get(e.source), b = projects.get(e.target);
+    const planned = agency && (agency.portfolio.has(e.source) || e.source === agency.hub.id);
+    if (e.type === 'funding-pool' && e.claimedBy?.length) {
+      const owner = n => !n?.creatorDraft && creators.get(creatorId(n?.creatorRecord?.wallet));
+      const from = nodes.get(e.source), fund = nodes.get(e.target), left = owner(from), right = owner(fund);
+      if (left && right && left !== right && fund.creatorFundKey && (signed || from.id===left.id)) {
+        paths.push(path('fund', 'Declared funding relationship', [...new Set([left.id,from.id,fund.id,right.id])],
+          `${e.note} This declaration is not a payout receipt.`,
+          [left,right].filter(n=>e.claimedBy.includes(n.creatorRecord.wallet)).map(publication)));
+      }
+    }
+    if (!signed && !planned) continue;
+    if (e.type === 'collaboration' && signed && b) {
+      const a = signed;
       const claims = [[a,b], [b,a]].filter(([from,to]) => from.record.related?.includes(to.n.id));
       for (const [from,to] of claims) append(references, to.n.id, from);
       if (!claims.length || a.signer === b.signer) continue;
@@ -80,23 +107,34 @@ function sharedPaths(graph, { nodes, projects }, W) {
     }
     const resource = nodes.get(e.target);
     if (!resource || resource.creatorDraft) continue;
-    let links;
+    let links, a = signed;
     if (e.type === 'repository-link' && resource.kind === 'repository' && resource.github && resource.id === W.repoId(resource.github.fullName) &&
-        a.record.repositories?.includes(`https://github.com/${resource.github.fullName}`)) {
+        signed?.record.repositories?.includes(`https://github.com/${resource.github.fullName}`)) {
       links = [publication(a.signer)];
     } else if (e.type === 'contract-link' && resource.kind === 'contract' && resource.contract?.chainId === W.BASE &&
         resource.id === W.cid(resource.contract.address) && !commonTokens.has(resource.contract.address)) {
-      links = e.evidence?.filter(ev => ['signed','deployment'].includes(ev.kind) ||
-        ev.kind === 'catalog' && ev.projectId === a.n.id && ['use','deployment'].includes(ev.relation))
-        .map(ev => ({ label: `${a.n.name} · ${ev.role || ev.label}`, url: ev.url }));
+      links = e.evidence?.filter(ev => (signed && ev.kind === 'signed') || ev.kind === 'deployment' ||
+        ev.kind === 'catalog' && ev.projectId === e.source && ['use','deployment'].includes(ev.relation))
+        .map(ev => ({ label: `${nodes.get(e.source).name} · ${ev.role || ev.label}`, url: ev.url }));
+    } else if (planned && e.type === 'repository-link' && e.evidence?.some(ev=>ev.kind==='office') &&
+        resource.github && resource.id === W.repoId(resource.github.fullName) && nodes.get(e.source).officeProject.repoURL?.toLowerCase()===resource.repoUrl) {
+      a = null;
+      links = e.evidence.filter(ev=>ev.kind==='office').map(({label,url})=>({label,url}));
     }
-    if (links?.length) append(resources, resource.id, { ...a, links });
+    if (!links?.length) continue;
+    a ||= {n:nodes.get(e.source), signer:agency.hub};
+    append(resources, resource.id, { ...a, links });
+    if (planned || agency?.seeds.has(a.signer.id)) {
+      const route = [...new Set([agency.hub.id,...(planned ? [] : [a.signer.id]),a.n.id,resource.id])];
+      resourcesInFamily.push(path(resource.kind, resource.kind==='repository' ? 'Linked repository' : 'Linked Base contract',
+        route,'Documented project resource; not proof of control or payment.',links));
+    }
   }
   function join(groups, build) {
     for (const [via, legs] of groups) for (let i = 0; i < legs.length; i++) {
       for (const b of legs.slice(i+1)) if (b.signer !== legs[i].signer) {
         const a = legs[i];
-        paths.push(build(via, a, b, [a.signer.id, a.n.id, via, b.n.id, b.signer.id]));
+        paths.push(build(via, a, b, [...new Set([a.signer.id, a.n.id, via, b.n.id, b.signer.id])]));
       }
     }
   }
@@ -105,17 +143,53 @@ function sharedPaths(graph, { nodes, projects }, W) {
   join(resources, (via, a, b, route) => {
     const repo = nodes.get(via).kind === 'repository';
     return path(repo ? 'repository' : 'contract', repo ? 'Same repository' : 'Same Base contract', route,
-      repo ? 'Both signed project records link this exact repository.' : 'Both projects link this Base address. Each source describes its own role.',
+      repo ? 'Both projects link this exact repository. Each source identifies who made the link.' : 'Both projects link this Base address. Each source describes its own role.',
       [...a.links, ...b.links]);
   });
-  return paths;
+  function repoPaths(edges) {
+    const result = [];
+    for (const e of edges) {
+      if (e.type !== 'repository-reference' || !e.evidence?.length) continue;
+      const links = e.evidence.map(({label,url})=>({label,url}));
+      const detail = `${nodes.get(e.source)?.name} references ${nodes.get(e.target)?.name} on GitHub; not proof of personal contribution.`;
+      if ([e.source,e.target].some(id=>nodes.get(id)?.kind!=='repository' || nodes.get(id).creatorDraft)) continue;
+      if (agency) for (const [from,to] of [[e.source,e.target],[e.target,e.source]]) {
+        for (const a of resources.get(from) || []) {
+          if (!agency.portfolio.has(a.n.id) && !agency.seeds.has(a.signer.id)) continue;
+          result.push(path('reference','Public repository reference',
+            [...new Set([agency.hub.id,...(agency.portfolio.has(a.n.id) ? [] : [a.signer.id]),a.n.id,from,to])],detail,[...a.links,...links]));
+        }
+      }
+      for (const a of resources.get(e.source) || []) for (const b of resources.get(e.target) || []) {
+        if (a.signer === b.signer) continue;
+        result.push(path('reference','Public repository reference',
+          [...new Set([a.signer.id,a.n.id,e.source,e.target,b.n.id,b.signer.id])],
+          detail,
+          [...a.links,...links,...b.links]));
+      }
+    }
+    return result;
+  }
+  return {paths,resourcesInFamily,repoPaths};
 }
 
 // Reads nothing. Shelf visits feed only results that their normal, scoped readers
 // already checked; a later visit or offline transition invalidates late callbacks.
 export function createCreatorTree(fixed, { records, weave, changed, now = Date.now }) {
   const index = publications(fixed, records), { creators, projects } = index;
-  const shared = sharedPaths(fixed, index, weave), visits = new Map(), inventories = new Map();
+  const agency = agencyScope(fixed,index);
+  const shared = sharedPaths(fixed, index, weave, agency), visits = new Map(), inventories = new Map();
+  if (agency && creators.has(creatorId(fixed.agencyWallet))) {
+    const account=creators.get(creatorId(fixed.agencyWallet));
+    if (agency.seeds.has(account.id)) shared.resourcesInFamily.push(path('identity','Published Agency wallet',
+      [agency.hub.id,account.id],'This signing wallet matches the published Base address of decentagency.eth.',
+      [publication(account),{label:'Agency address records',url:'https://explorer.ens.domains/decentagency.eth/records'}]));
+  }
+  if (agency) for (const {n,signer} of projects.values()) {
+    if (agency.seeds.has(signer.id) && !agency.direct.has(n.id)) shared.resourcesInFamily.push(
+      path('project','Published project',[agency.hub.id,signer.id,n.id],
+        `${signer.name} published this project.`,[publication(signer)]));
+  }
   function visit(n) {
     if (creators.size < 2 || !creators.has(n.id) || n.creatorDraft || n.creatorCid !== creators.get(n.id).creatorCid) return;
     const view = { facts: new Map() }, wallet = creators.get(n.id).creatorRecord.wallet;
@@ -146,8 +220,9 @@ export function createCreatorTree(fixed, { records, weave, changed, now = Date.n
       }
     };
   }
-  function project(purchases, receipts = [], holderHistory, mintShares) {
-    const time = now(), paths = shared.slice(), heldNodes = new Map(), heldLinks = new Map(), origins = new Map();
+  function project(purchases, receipts = [], holderHistory, mintShares, references = []) {
+    const time = now(), paths = [...shared.paths,...shared.repoPaths(references)], heldNodes = new Map(), heldLinks = new Map(), origins = new Map();
+    const agencyPaths = shared.resourcesInFamily.slice();
     const balanceBlocks = new Map();
     let nextExpiry = Infinity;
     function origin(id, issuer, pid) {
@@ -176,6 +251,8 @@ export function createCreatorTree(fixed, { records, weave, changed, now = Date.n
       heldLinks.set(`${pyramid.id}|${id}`,{source:pyramid.id,target:id,type:'agency-mint-share',issuer:g.issuer,projectId:g.projectId,
         sourceLabel:'Agency mint share',note:`Received ${g.quantity} of ${g.total} at mint (not a purchase).`,receipt:g.txHash,logIndex:g.logIndex});
       heldLinks.set(`${id}|${g.projectId}`,{source:id,target:g.projectId,type:'edition-of',sourceLabel:'Signed project mint'});
+      agencyPaths.push(path('mint-share','Agency mint allocation',[pyramid.id,id,g.projectId,p.signer.id],
+        `The Agency received ${g.quantity} of ${g.total} at mint; not a purchase or a current balance.`,[txLink(g.txHash,`Mint receipt · log ${g.logIndex}`)]));
     }
     const bought = new Map();
     for (const e of purchases?.associations || []) {
@@ -277,10 +354,37 @@ export function createCreatorTree(fixed, { records, weave, changed, now = Date.n
       }
     }
     const pairs = new Map();
-    for (const p of paths) {
-      const [source,target] = [p.route[0], p.route.at(-1)].sort(), key = `${source}|${target}`;
-      if (!pairs.has(key)) pairs.set(key,{ source, target, type:'creator-path', sourceLabel:'Paths between published creators', paths:[] });
+    function pair(source,target,type,label,p) {
+      const key = `${source}|${target}|${type}`;
+      if (!pairs.has(key)) pairs.set(key,{source,target,type,sourceLabel:label,paths:[]});
       pairs.get(key).paths.push(p);
+    }
+    for (const p of paths) {
+      const [source,target] = [p.route[0], p.route.at(-1)].sort();
+      if (creators.has(source) && creators.has(target))
+        pair(source,target,'creator-path','Paths between published creators',p);
+      if (!agency) continue;
+      // Only a primary Agency/steward leg qualifies. A connected peer is never a new seed.
+      const reversed = [...p.route].reverse();
+      const hops = p.route.at(-1)===agency.hub.id ? reversed : [p.route,reversed].find(([start,leg])=>
+        agency.seeds.has(start) || agency.portfolio.has(leg) && projects.get(leg)?.signer.id===start);
+      if (!hops) continue;
+      const route = [agency.hub.id,...hops.slice(hops[0]===agency.hub.id || agency.portfolio.has(hops[1]) ? 1 : 0)];
+      agencyPaths.push({...p,route});
+    }
+    if (agency) {
+      const seen = new Set(), gifts = new Set([...heldLinks.values()].filter(e=>e.type==='agency-mint-share').map(e=>e.target));
+      for (const p of agencyPaths) for (const [i,target] of p.route.entries()) {
+        if (!i || agency.direct.has(target) || gifts.has(target)) continue;
+        // Intermediate hops already have their own route; never attach a payout to a repo,
+        // or every other project of a recipient. Only expose the specific peer project.
+        if (i!==p.route.length-1 && index.nodes.get(target)?.kind!=='project' && !heldNodes.has(target) &&
+            !purchases?.projects?.some(n=>n.id===target)) continue;
+        const key = JSON.stringify([target,p]);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        pair(agency.hub.id,target,'agency-path','Documented Agency connection',p);
+      }
     }
     return { projects:[...heldNodes.values()], associations:[...heldLinks.values(),...pairs.values()], nextExpiry, balanceBlocks };
   }

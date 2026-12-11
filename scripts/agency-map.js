@@ -19,6 +19,7 @@
     }</details>`;
     return `<p class="details-track">${e(node.kind)} · Focus: ${e(model.FOCUS[d.focus])}</p>
       <h2 class="details-title">${e(node.name)}</h2>
+      ${node.id==='agency-project:decent-agency' ? '<a class="toolbar-btn" href="?canopy=creators&amp;view=1&amp;focus=1&amp;details=1&amp;entity=office-project%3Adecent-agency">Explore decentagency.eth and its connections ↗</a>' : ''}
       <p class="data-provenance">Curated project map · Reviewed ${e(d.reviewedAt)}</p>
       <p class="details-muted">Planning notes below are dated source reviews, not live status. Public GitHub observations and current backlog links are shown separately in this panel; merged source does not establish deployment or financial readiness.</p>
       ${node.repoUrl ? `<p><a href="${e(node.repoUrl)}" target="_blank" rel="noopener noreferrer">Public source repository ↗</a></p>` : '<p>No public repository identity has been confirmed for this project. No source, activity or completion is invented.</p>'}
