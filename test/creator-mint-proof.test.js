@@ -22,13 +22,15 @@ test('a confirmed register-and-mint reveals the signed project even without a li
   const {verifyCreatorArrival} = await import('../scripts/creator-mint-proof.mjs');
   const proof = await verifyCreatorArrival(fixture().options);
   assert.deepEqual([proof.project.name,proof.projectId,proof.tokenId],['Porch music',id,'83']);
+  const relayed = fixture(); relayed.receipt.to = '0xdb9b1e94b5b69df7e401ddbede43491141047db3';
+  assert.equal((await verifyCreatorArrival(relayed.options)).tokenId, '83', 'a smart-account relayed mint still counts');
 });
 test('another project, missing edition delivery, failed receipts and orphaned blocks do not earn a branch',async()=>{
   const {verifyCreatorArrival} = await import('../scripts/creator-mint-proof.mjs');
   for (const change of [
     f=>{f.options.key='other';}, f=>{f.receipt.logs[0].address=creator;}, f=>{f.receipt.logs.pop();},
     f=>{f.receipt.status=0;}, f=>{f.receipt.blockHash=ethers.id('orphan');},
-    f=>{f.options.provider.getBlockNumber=async()=>7;}, f=>{f.receipt.to=collection;},
+    f=>{f.options.provider.getBlockNumber=async()=>7;},
     f=>{f.options.provider.getNetwork=async()=>({chainId:1});},
   ]) {
     const f=fixture(); change(f); await assert.rejects(verifyCreatorArrival(f.options));
