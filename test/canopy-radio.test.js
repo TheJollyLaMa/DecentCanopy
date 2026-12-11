@@ -2,13 +2,14 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const { WIDGET_URL, mountCanopyRadio, renderCanopyRadio } = require('../scripts/canopy-radio.js');
+const { WIDGET_URL, DBUSK_URL, mountCanopyRadio, renderCanopyRadio } = require('../scripts/canopy-radio.js');
 
 class Element extends EventTarget {
   constructor() {
     super(); this.children = []; this.textContent = '';
     this.attributes = {};
-    this.classList = { toggle() {} };
+    this.classNames = new Set();
+    this.classList = { toggle: (name, on) => { if (on) this.classNames.add(name); else this.classNames.delete(name); return on; } };
     this.ownerDocument = { createElement: () => new Element() };
   }
   append(...nodes) { this.children.push(...nodes); }
@@ -92,10 +93,11 @@ test('host renderer preserves original compact controls and makes extras opt-in 
   controls.volume.value = '0.08';
   let selected;
   const view = renderCanopyRadio({ element, document, controls, selectStation: (...args) => { selected = args; } });
-  const [row, status, details, audio] = element.children;
+  const [row, votes, status, details, audio] = element.children;
   assert.deepEqual(row.children, [controls.play, row.children[1], controls.volume]);
   assert.equal(audio, controls.audio);
   assert.equal(details.hidden, true);
+  assert.deepEqual(details.children.slice(0, 3), [controls.now, controls.status, controls.session]);
   assert.equal(controls.volume.title, 'Radio volume: 8%');
   view.update({ station: { id: 'wqxr' }, listening: false, status: '', now: 'WQXR · live stream' });
   assert.equal(row.children[1].textContent, '🎼 WQXR');
@@ -118,4 +120,43 @@ test('host renderer preserves original compact controls and makes extras opt-in 
   status.dispatchEvent(new Event('click'));
   assert.equal(selected, null);
   assert.equal(details.hidden, true);
+});
+
+test('thumbs and the DecentBusking link sit in the header row, and a greyed thumb says why', () => {
+  const element = new Element(), document = element.ownerDocument;
+  const controls = Object.fromEntries(['play', 'volume', 'audio', 'up', 'down', 'net', 'now', 'status', 'session'].map(key => [key, new Element()]));
+  controls.volume.value = '0.08';
+  const view = renderCanopyRadio({ element, document, controls, selectStation() {} });
+  const [, votes, status, details] = element.children;
+  const link = votes.children[3];
+  assert.deepEqual(votes.children.slice(0, 3), [controls.up, controls.down, controls.net]);
+  assert.equal(votes.attributes.role, 'group');
+  assert.equal(link.href, DBUSK_URL);
+  assert.equal(DBUSK_URL, 'https://thejollylama.github.io/DecentBusking/');
+  assert.equal(link.target, '_blank');
+  assert.match(link.rel, /noopener/);
+  assert.equal(votes.children.length, 4);
+  assert.ok(![controls.up, controls.down, controls.net].some(node => details.children.includes(node)));
+  assert.doesNotMatch(status.attributes['aria-controls'] + details.attributes['aria-label'], /voting/i);
+
+  const vote = (state, { disabled = true, pressed = '' } = {}) => {
+    controls.up.disabled = controls.down.disabled = disabled;
+    controls.up.setAttribute('aria-pressed', String(pressed === 'up'));
+    controls.down.setAttribute('aria-pressed', String(pressed === 'down'));
+    view.update({ status: '', now: 'A song — artist.eth', ...state });
+    return [controls.up.title, controls.down.title];
+  };
+  assert.match(vote({ station: { id: 'wqxr' }, listening: true })[0], /DecentBusking station/);
+  assert.equal(vote({ station: { id: 'dbusk' }, listening: false })[1], 'Press play to vote on this track');
+  assert.equal(vote({ station: { id: 'dbusk' }, listening: true })[0], 'Voting opens once this track is playing');
+  assert.deepEqual(vote({ station: { id: 'dbusk' }, listening: true }, { disabled: false }), ['Upvote this track', 'Downvote this track']);
+  assert.deepEqual(vote({ station: { id: 'dbusk' }, listening: true }, { pressed: 'up' }), ['Your vote is in for this track', 'Your vote is in for this track']);
+  view.update({ station: { id: 'dbusk' }, listening: true, status: 'Vote recorded', now: 'x' });
+  assert.equal(status.textContent, 'Vote recorded');
+  assert.equal(element.classNames.has('is-dbusk'), true);
+  view.update({ station: { id: 'wqxr' }, listening: false, status: '', now: '' });
+  assert.equal(element.classNames.has('is-dbusk'), false);
+  view.update({ station: { id: 'dbusk' }, listening: true, status: '', now: 'x' });
+  view.destroy();
+  assert.equal(element.classNames.has('is-dbusk'), false);
 });

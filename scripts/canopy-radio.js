@@ -2,6 +2,7 @@
   'use strict';
   // Immutable product commit; relative imports share this exact pin.
   const WIDGET_URL = 'https://cdn.jsdelivr.net/gh/A-Decent-Agency/DBuskRadio@1fe9ed0c2afc61552328fdda10d0f199bc3eaee9/widget.js';
+  const DBUSK_URL = 'https://thejollylama.github.io/DecentBusking/';
 
   // Presentation only: all audio, state, votes and subscriptions belong to the widget.
   function renderCanopyRadio({ element, document, controls, selectStation }) {
@@ -29,14 +30,22 @@
     details.id = 'canopy-radio-details';
     details.hidden = true;
     details.setAttribute('role', 'region');
-    details.setAttribute('aria-label', 'Radio details and voting');
-    const votes = make('div', 'canopy-radio-controls');
+    details.setAttribute('aria-label', 'Radio details');
+    const votes = make('div', 'canopy-radio-vote');
+    votes.setAttribute('role', 'group');
+    votes.setAttribute('aria-label', 'Vote on the current DecentBusking track');
+    const home = make('a', 'canopy-radio-link', 'DBusk ↗');
+    home.href = DBUSK_URL;
+    home.target = '_blank';
+    home.rel = 'noopener noreferrer';
+    home.title = 'Open DecentBusking';
+    home.setAttribute('aria-label', 'Open DecentBusking in a new tab');
     const close = make('button', '', 'Close radio details');
     close.type = 'button';
-    votes.append(controls.up, controls.down, controls.net);
-    details.append(controls.now, votes, controls.status, controls.session, close);
+    votes.append(controls.up, controls.down, controls.net, home);
+    details.append(controls.now, controls.status, controls.session, close);
     row.append(controls.play, station, controls.volume);
-    element.replaceChildren(row, status, details, controls.audio);
+    element.replaceChildren(row, votes, status, details, controls.audio);
     const toggleDetails = () => {
       details.hidden = !details.hidden;
       status.setAttribute('aria-expanded', String(!details.hidden));
@@ -49,6 +58,15 @@
     let selected = 'wqxr';
     const switchStation = () => selectStation(selected === 'wqxr' ? 'dbusk' : 'wqxr', { play: true });
     const volumeTitle = () => { controls.volume.title = `Radio volume: ${Math.round(Number(controls.volume.value) * 100)}%`; };
+    // The widget owns vote state (disabled / aria-pressed); the host only explains it.
+    const voteTitles = state => {
+      const voted = controls.up.getAttribute('aria-pressed') === 'true' || controls.down.getAttribute('aria-pressed') === 'true';
+      const why = state.station.id !== 'dbusk' ? 'Votes count on the DecentBusking station · switch with the station button'
+        : !state.listening ? 'Press play to vote on this track' : 'Voting opens once this track is playing';
+      for (const [button, verb] of [[controls.up, 'Upvote'], [controls.down, 'Downvote']]) {
+        button.title = !button.disabled ? `${verb} this track` : voted ? 'Your vote is in for this track' : why;
+      }
+    };
     const keydown = event => { if (event.key === 'Escape' && !details.hidden) closeDetails(); };
     station.addEventListener('click', switchStation);
     status.addEventListener('click', toggleDetails);
@@ -60,6 +78,7 @@
       update(state) {
         selected = state.station.id;
         const classical = selected === 'wqxr';
+        element.classList.toggle('is-dbusk', !classical);
         const next = classical ? 'DecentBusking' : 'WQXR classical';
         station.textContent = classical ? '🎼 WQXR' : '🎸 DecentBusking';
         station.setAttribute('aria-label', `Switch to ${next} radio`);
@@ -67,11 +86,13 @@
         controls.play.setAttribute('aria-label', `${state.listening ? 'Pause' : 'Play'} ${classical ? 'WQXR classical' : 'DecentBusking'} radio`);
         const label = state.status || (classical ? 'Classical · quiet' : state.now);
         status.textContent = label;
-        status.title = `${label} · Click for radio details and voting`;
-        status.setAttribute('aria-label', `${label} · Radio details and voting`);
+        status.title = `${label} · Click for radio details`;
+        status.setAttribute('aria-label', `${label} · Radio details`);
         status.classList.toggle('is-error', /unavailable|blocked|not recorded/i.test(label));
+        voteTitles(state);
       },
       destroy() {
+        element.classList.toggle('is-dbusk', false);
         station.removeEventListener('click', switchStation);
         status.removeEventListener('click', toggleDetails);
         close.removeEventListener('click', closeDetails);
@@ -129,7 +150,7 @@
     return { ready: load(), destroy };
   }
 
-  if (typeof module !== 'undefined' && module.exports) module.exports = { WIDGET_URL, mountCanopyRadio, renderCanopyRadio };
+  if (typeof module !== 'undefined' && module.exports) module.exports = { WIDGET_URL, DBUSK_URL, mountCanopyRadio, renderCanopyRadio };
   if (typeof document === 'undefined') return;
   let radio;
   function start() {
