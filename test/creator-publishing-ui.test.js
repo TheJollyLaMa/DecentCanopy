@@ -362,7 +362,8 @@ test('guided append signs one new project onto the published profile, not unrela
   assert.equal(h.element('creator-published-panel').hidden, true);
   h.timers.find(timer => timer.ms === 10000).fn(); await flush();
   assertUnlocked(h, 'success');
-  assert.equal(new URL(h.element('creator-published-panel').href).searchParams.get('entity'), `decent-creator:${wallet}`);
+  assert.equal(new URL(h.element('creator-published-panel').href).searchParams.get('entity'), `decent-project:${wallet}:two`);
+  assert.equal(JSON.parse(h.localState['decentcanopy-creator-recent-v1'])[wallet].message, JSON.parse(h.requests.find(r => r.url.endsWith('/requests')).options.body).message);
   const retained = JSON.parse(h.localState[draftKey])[wallet];
   assert.equal(retained.name, 'Unpublished name');
   assert.deepEqual(retained.projects.map(p => p.key), ['one','two']);

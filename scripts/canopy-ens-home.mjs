@@ -144,7 +144,10 @@ export async function ensRootChoices(wallet, names, { ethers, provider = ensGift
   const withParents = name => name.split('.').slice(0, -1).map((_, i, labels) => labels.slice(i).join('.') + '.eth');
   const candidates = [...new Set([...names, primary].map(lower).filter(validEnsName).flatMap(withParents))];
   const checks = await Promise.all(candidates.map(name => ensNameControl(name, wallet, { ethers, provider }).catch(() => null)));
-  return checks.filter(check => check?.controls);
+  // Default to the wallet's primary name, then the shortest root (jolly.eth before seeds.jolly.eth).
+  const rank = check => [check.name === lower(primary) ? 0 : 1, check.name.split('.').length];
+  return checks.filter(check => check?.controls)
+    .sort((a, b) => rank(a)[0] - rank(b)[0] || rank(a)[1] - rank(b)[1]);
 }
 
 async function mainnetSigner(win, wallet) {
