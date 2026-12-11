@@ -27,6 +27,9 @@ const RESOLVER_ABI = [
   'function contenthash(bytes32 node) view returns (bytes)',
   'function setContenthash(bytes32 node, bytes hash)',
   'function multicall(bytes[] data) returns (bytes[] results)',
+  'function isApprovedForAll(address account, address operator) view returns (bool)',
+  'function isApprovedFor(address owner, bytes32 node, address delegate) view returns (bool)',
+  'function approve(bytes32 node, address delegate, bool approved)',
 ];
 const CID = /^(Qm[1-9A-HJ-NP-Za-km-z]{44}|baf[a-z2-7]{20,100})$/;
 const BASE32 = 'abcdefghijklmnopqrstuvwxyz234567';
@@ -125,8 +128,33 @@ export async function ensNameControl(name, wallet, { ethers, provider = ensGiftR
   const [registryOwner, resolver] = await Promise.all([registry.owner(node), registry.resolver(node)]);
   const wrapped = lower(registryOwner) === ENS_MAINNET.nameWrapper;
   const owner = wrapped ? await new ethers.Contract(ENS_MAINNET.nameWrapper, WRAPPER_ABI, provider).ownerOf(BigInt(node)) : registryOwner;
-  return { name, node, wrapped, owner: ZERO.test(owner) ? '' : lower(owner), resolver: ZERO.test(resolver) ? '' : lower(resolver),
+  const control = { name, node, wrapped, owner: ZERO.test(owner) ? '' : lower(owner), resolver: ZERO.test(resolver) ? '' : lower(resolver),
     controls: !!wallet && lower(owner) === lower(wallet) };
+  // The owner can let another wallet edit records (resolver delegate) without giving the name away.
+  control.delegated = !control.controls && !!(wallet && control.owner && control.resolver) &&
+    await resolverDelegated(control, wallet, { ethers, provider });
+  control.editsRecords = control.controls || control.delegated;
+  return control;
+}
+async function resolverDelegated(control, wallet, { ethers, provider }) {
+  const resolver = new ethers.Contract(control.resolver, RESOLVER_ABI, provider);
+  const [all, one] = await Promise.all([resolver.isApprovedForAll(control.owner, wallet).catch(() => false),
+    resolver.isApprovedFor(control.owner, control.node, wallet).catch(() => false)]);
+  return Boolean(all || one);
+}
+// A link the name's owner opens to let `delegate` edit records on `names`; ownership never moves.
+export function ensDelegateUrl(base, delegate, names) {
+  const url = new URL('index.html', base);
+  url.searchParams.set('ens-delegate', lower(delegate));
+  url.searchParams.set('ens-names', [...new Set(names.map(lower))].join(','));
+  return url.href;
+}
+// changes: [{ resolver, node, approved }] → one resolver multicall per resolver (normally a single transaction).
+export function ensDelegateTransactions(ethers, delegate, changes) {
+  const resolver = new ethers.Interface(RESOLVER_ABI), groups = new Map();
+  for (const { resolver: to, node, approved } of changes) groups.set(to, [...(groups.get(to) || []),
+    resolver.encodeFunctionData('approve', [node, delegate, approved])]);
+  return [...groups].map(([to, calls]) => ({ to, data: resolver.encodeFunctionData('multicall', [calls]) }));
 }
 export async function readEnsRecords(control, { ethers, provider = ensGiftReadProvider(ethers) }) {
   if (!control.resolver) return { records: {}, addr: '', contenthash: '' };
@@ -250,10 +278,10 @@ export function openEnsHome({ win = window, wallet, entries, focusKey = '', onLi
     async function changesView(list, { fresh = false } = {}) {
       const rows = await Promise.all(list.filter(entry => validEnsName(entry.ens)).map(async entry => {
         // Public RPCs can lag a just-confirmed block, so a name we just created is trusted as ours.
-        const control = fresh ? { name: entry.ens, node: ethers.namehash(entry.ens), owner: wallet, controls: true, resolver: ENS_MAINNET.publicResolver }
+        const control = fresh ? { name: entry.ens, node: ethers.namehash(entry.ens), owner: wallet, controls: true, editsRecords: true, resolver: ENS_MAINNET.publicResolver }
           : await ensNameControl(entry.ens, wallet, { ethers }).catch(() => null);
         const live = control?.resolver && !fresh ? await readEnsRecords(control, { ethers }) : { records: {}, addr: '' };
-        return { entry, control, changes: control?.controls ? ensRecordChanges(desiredEnsRecords(entry.fields), live) : [] };
+        return { entry, control, changes: control?.editsRecords ? ensRecordChanges(desiredEnsRecords(entry.fields), live) : [] };
       }));
       const missing = offer ? [] : list.filter(entry => entry.kind === 'project' && !entry.ens);
       const total = rows.reduce((sum, row) => sum + row.changes.length, 0);
@@ -261,12 +289,15 @@ export function openEnsHome({ win = window, wallet, entries, focusKey = '', onLi
       const section = ({ entry, control, changes }, i) => `<section class="ens-home-entry">
         <h3>${entry.kind === 'creator' ? '👤' : '🌱'} ${escapeHtml(entry.title)} · ${ensLink(entry.ens)}</h3>
         ${!control ? '<p class="ens-home-note">⚠️ Couldn’t read this name right now.</p>'
-          : !control.controls ? '<p class="ens-home-note">🔒 This wallet doesn’t manage this name · update it in the ENS dashboard.</p>'
+          : !control.editsRecords ? `<p class="ens-home-note">🔒 Owned by ${control.owner ? walletHtml(control.owner) : 'another wallet'} · ask the owner to let this wallet edit</p>`
           : !control.resolver ? '<p class="ens-home-note">⚙️ Set a resolver for this name in the ENS dashboard first.</p>'
           : changes.length ? `<ul class="ens-home-changes">${changes.map((change, j) => `<li><label><input type="checkbox" checked data-ens-change="${i}:${j}">
               <span aria-hidden="true">${change.icon}</span><span><strong>${escapeHtml(change.label)}</strong><small>${change.key === 'addr' ? walletHtml(change.value) : escapeHtml(short(change.value))}</small></span></label></li>`).join('')}</ul>`
           : '<p class="ens-home-note">✅ Up to date</p>'}</section>`;
+      const locked = rows.filter(row => row.control?.owner && !row.control.editsRecords && row.control.resolver);
       $('[data-ens-body]').innerHTML = `${rows.map(section).join('')}
+        ${locked.length ? `<section class="ens-home-entry"><p class="ens-home-note">🔑 Open this link with the owner wallet to let this wallet edit ${locked.length === 1 ? 'that name' : `these ${locked.length} names`}. The names stay theirs.</p>
+          <button type="button" class="toolbar-btn" data-ens-ask>🔗 Copy approval link</button></section>` : ''}
         ${missing.map(entry => `<section class="ens-home-entry"><h3>🌱 ${escapeHtml(entry.title)}</h3>
           <button type="button" class="toolbar-btn" data-ens-make="${escapeHtml(entry.key)}">✨ Make an ENS home</button></section>`).join('')}
         ${!rows.length && !missing.length ? '<p class="ens-home-note">No ENS names yet · add one in your profile or <a href="https://app.ens.domains/" target="_blank" rel="noopener noreferrer">get one ↗</a></p>' : ''}
@@ -274,6 +305,11 @@ export function openEnsHome({ win = window, wallet, entries, focusKey = '', onLi
           <button type="button" class="toolbar-btn" data-ens-later>${total ? 'Later' : 'Done'}</button></div>
         ${total ? '<p class="ens-home-note">⛽ One Ethereum transaction for everything ticked</p>' : ''}`;
       $('[data-ens-later]').onclick = close;
+      $('[data-ens-ask]')?.addEventListener('click', async () => {
+        const link = ensDelegateUrl(win.location.href, wallet, locked.map(row => row.control.name));
+        try { await win.navigator.clipboard.writeText(link); say('📋 Link copied · open it with the owner wallet'); }
+        catch { say(link); }
+      });
       dialog.querySelectorAll('[data-ens-make]').forEach(button => { button.onclick = () => run(button, async () => {
         const entry = list.find(item => item.key === button.dataset.ensMake);
         const roots = await ensRootChoices(wallet, list.map(item => item.ens), { ethers });
@@ -314,11 +350,82 @@ export function openEnsHome({ win = window, wallet, entries, focusKey = '', onLi
   });
 }
 
+// The owner's side of an approval link: tick names to let `delegate` edit their records, untick to remove access.
+export function openEnsDelegate({ win = window, owner, delegate, names }) {
+  const doc = win.document, ethers = win.ethers;
+  owner = lower(owner); delegate = lower(delegate);
+  names = [...new Set(names.map(lower))].filter(validEnsName).slice(0, 50);
+  if (!ethers || !owner || !ethers.isAddress(delegate) || !names.length || owner === delegate) return Promise.resolve(false);
+  return new Promise(resolve => {
+    const dialog = doc.createElement('dialog');
+    dialog.className = 'inviter-prompt ens-home';
+    dialog.setAttribute('aria-label', 'Share ENS editing');
+    dialog.innerHTML = `<div class="inviter-card">
+      <button type="button" class="start-close" data-ens-close aria-label="Close">×</button>
+      <header class="ens-home-head"><span aria-hidden="true">🔑</span><h2>Share ENS editing</h2>
+        <button type="button" class="inviter-info" aria-expanded="false" aria-controls="ens-delegate-about" aria-label="About sharing ENS editing">ⓘ</button></header>
+      <div id="ens-delegate-about" class="inviter-info-text" hidden>
+        <p>🏛️ The names stay with this wallet. ${walletHtml(delegate)} can only change their details (website, artwork, description).</p>
+        <p>🚫 It can’t transfer them, make subnames or renew them. Untick a name and save to take access back.</p></div>
+      <p>Let ${walletHtml(delegate)} edit:</p>
+      <div data-ens-body><p class="ens-home-wait">🔎 Reading names…</p></div>
+      <p class="ens-home-status" data-ens-status role="status" aria-live="polite"></p></div>`;
+    const $ = selector => dialog.querySelector(selector);
+    const say = text => { $('[data-ens-status]').textContent = text; };
+    let busy = false, saved = false, signer = null;
+    const close = () => { if (!busy) dialog.close(); };
+    $('[data-ens-close]').onclick = close;
+    dialog.oncancel = event => { event.preventDefault(); close(); };
+    $('.inviter-info').onclick = event => {
+      const about = $('#ens-delegate-about'); about.hidden = !about.hidden;
+      event.currentTarget.setAttribute('aria-expanded', String(!about.hidden));
+    };
+    dialog.onclose = async () => {
+      dialog.remove();
+      if (signer) await switchInjectedChain(BASE_HEX, win.ethereum).catch(() => {});
+      resolve(saved);
+    };
+    async function render() {
+      const rows = await Promise.all(names.map(name => ensNameControl(name, delegate, { ethers }).catch(() => ({ name }))));
+      const mine = rows.filter(row => row.owner === owner && row.resolver);
+      $('[data-ens-body]').innerHTML = `<ul class="ens-home-changes">${rows.map(row => {
+        const i = mine.indexOf(row);
+        return i < 0 ? `<li><label><span aria-hidden="true">🔒</span><span><strong>${escapeHtml(row.name)}</strong><small>${row.owner ? 'Owned by another wallet' : 'Couldn’t read this name'}</small></span></label></li>`
+          : `<li><label><input type="checkbox" data-ens-pick="${i}" checked><span aria-hidden="true">${row.delegated ? '✅' : '🪪'}</span>
+            <span><strong>${escapeHtml(row.name)}</strong><small>${row.delegated ? 'Can edit now' : 'Not yet'}</small></span></label></li>`;
+      }).join('')}</ul>
+        <div class="participation-actions">${mine.length ? '<button type="button" class="inviter-confirm" data-ens-share>💾 Save</button>' : ''}
+          <button type="button" class="toolbar-btn" data-ens-done>Done</button></div>
+        ${mine.length ? '<p class="ens-home-note">⛽ One Ethereum transaction</p>' : '<p class="ens-home-note">🔁 Connect the wallet that owns these names</p>'}`;
+      $('[data-ens-done]').onclick = close;
+      $('[data-ens-share]')?.addEventListener('click', async () => {
+        if (busy) return;
+        const picks = [...dialog.querySelectorAll('[data-ens-pick]')].map(box => [mine[Number(box.dataset.ensPick)], box.checked]);
+        const grant = picks.filter(([row, on]) => on && !row.delegated).map(([row]) => row);
+        const revoke = picks.filter(([row, on]) => !on && row.delegated).map(([row]) => row);
+        if (!grant.length && !revoke.length) { say('Nothing changed'); return; }
+        busy = true; dialog.querySelectorAll('button, input').forEach(node => { node.disabled = true; });
+        try {
+          say('🔁 Switch your wallet to Ethereum, then approve…');
+          signer ||= await mainnetSigner(win, owner);
+          const changes = [...grant.map(row => ({ ...row, approved: true })), ...revoke.map(row => ({ ...row, approved: false }))];
+          for (const tx of ensDelegateTransactions(ethers, delegate, changes)) await send(signer, tx);
+          saved = true; say('✅ Saved · they can edit now');
+          await render();
+        } catch (error) { say(`⚠️ ${error.shortMessage || error.message}`); signer = null; }
+        finally { busy = false; dialog.querySelectorAll('button, input').forEach(node => { node.disabled = false; }); }
+      });
+    }
+    doc.body.append(dialog); dialog.showModal();
+    render().catch(error => say(`⚠️ ${error.message}`));
+  });
+}
+
 // Shows a dot on own-panel ENS buttons when the signed Canopy record differs from live ENS records.
 export async function ensPendingCount(wallet, entries, { ethers }) {
   const counts = await Promise.all(entries.filter(entry => validEnsName(entry.ens)).map(async entry => {
     const control = await ensNameControl(entry.ens, wallet, { ethers });
-    if (!control.controls || !control.resolver) return 0;
+    if (!control.editsRecords || !control.resolver) return 0;
     return ensRecordChanges(desiredEnsRecords(entry.fields), await readEnsRecords(control, { ethers })).length;
   }));
   return counts.reduce((a, b) => a + b, 0);
@@ -347,5 +454,15 @@ if (typeof document !== 'undefined') {
       onLinked: (projectKey, name) => window.DecentCreators?.linkProjectEns?.(projectKey, name) })
       .then(() => { button.removeAttribute('data-ens-mounted'); mount(button.parentElement); });
   });
-  window.CanopyEnsHome = { open: openEnsHome, mount };
+  // ?ens-delegate=<wallet>&ens-names=a.eth,b.eth opens the owner's approval once their wallet is connected.
+  let delegateAsked = false;
+  const askDelegate = () => {
+    const params = new URL(location.href).searchParams, owner = lower(window.decentCanopyWallet?.address);
+    if (delegateAsked || !params.get('ens-delegate') || !owner || !window.ethers) return;
+    delegateAsked = true;
+    openEnsDelegate({ owner, delegate: params.get('ens-delegate'), names: (params.get('ens-names') || '').split(',') });
+  };
+  window.addEventListener('decentcanopy:ready', askDelegate);
+  window.addEventListener('decentcanopy:wallet-change', askDelegate);
+  window.CanopyEnsHome = { open: openEnsHome, mount, delegate: openEnsDelegate };
 }

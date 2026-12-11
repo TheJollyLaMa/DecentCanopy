@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ethers } from '../relay/node_modules/ethers/lib.esm/index.js';
-import { checkSubname, contenthashUri, desiredEnsRecords, ensNameControl, ensRootChoices, ensRecordCalls, ensRecordChanges, ipfsContenthash, ipfsSiteUri,
+import { checkSubname, contenthashUri, desiredEnsRecords, ensDelegateTransactions, ensDelegateUrl, ensNameControl, ensRootChoices, ensRecordCalls, ensRecordChanges, ipfsContenthash, ipfsSiteUri,
   subnameLabel, subnameTransaction }
   from '../scripts/canopy-ens-home.mjs';
 import { ENS_MAINNET } from '../scripts/vendor/busking/ens-name-gift.mjs';
@@ -86,4 +86,36 @@ test('root choices default to the primary name, then the shortest root, never a 
     ['jolly.eth', 'artfi.jolly.eth', 'party.jolly.eth', 'hut.party.jolly.eth']);
   provider.lookupAddress = async () => 'party.jolly.eth';
   assert.equal((await ensRootChoices(WALLET, names, { ethers, provider }))[0].name, 'party.jolly.eth');
+});
+
+test('a resolver delegate edits records but never counts as the owner', async () => {
+  const RESOLVER = '0x3333333333333333333333333333333333333333';
+  const registry = new ethers.Interface(['function owner(bytes32) view returns (address)', 'function resolver(bytes32) view returns (address)']);
+  const resolver = new ethers.Interface(['function isApprovedForAll(address,address) view returns (bool)', 'function isApprovedFor(address,bytes32,address) view returns (bool)']);
+  const shared = ethers.namehash('dlang.agency.eth');
+  const provider = { async call({ to, data }) {
+    if (to.toLowerCase() === RESOLVER) {
+      const { name, args } = resolver.parseTransaction({ data });
+      return resolver.encodeFunctionResult(name, [name === 'isApprovedFor' && args[1] === shared && args[2].toLowerCase() === WALLET]);
+    }
+    const { name } = registry.parseTransaction({ data });
+    return registry.encodeFunctionResult(name, [name === 'owner' ? OTHER : RESOLVER]);
+  } };
+  const delegated = await ensNameControl('dlang.agency.eth', WALLET, { ethers, provider });
+  assert.deepEqual([delegated.controls, delegated.delegated, delegated.editsRecords], [false, true, true]);
+  const locked = await ensNameControl('canopy.agency.eth', WALLET, { ethers, provider });
+  assert.deepEqual([locked.controls, locked.editsRecords], [false, false]);
+});
+
+test('owner approval links and transactions batch every name into one resolver call', () => {
+  const url = new URL(ensDelegateUrl('https://x.test/DecentCanopy/index.html?canopy=creators', WALLET.toUpperCase().replace('0X', '0x'), ['DLang.agency.eth', 'dlang.agency.eth', 'canopy.agency.eth']));
+  assert.equal(url.pathname, '/DecentCanopy/index.html');
+  assert.deepEqual([url.searchParams.get('ens-delegate'), url.searchParams.get('ens-names')], [WALLET, 'dlang.agency.eth,canopy.agency.eth']);
+  const resolver = ENS_MAINNET.publicResolver, iface = new ethers.Interface(['function multicall(bytes[])', 'function approve(bytes32,address,bool)']);
+  const txs = ensDelegateTransactions(ethers, WALLET, [
+    { resolver, node: ethers.namehash('dlang.agency.eth'), approved: true }, { resolver, node: ethers.namehash('canopy.agency.eth'), approved: false }]);
+  assert.equal(txs.length, 1); assert.equal(txs[0].to, resolver);
+  const calls = iface.decodeFunctionData('multicall', txs[0].data)[0].map(call => iface.decodeFunctionData('approve', call));
+  assert.deepEqual(calls.map(c => [c[0], c[1].toLowerCase(), c[2]]),
+    [[ethers.namehash('dlang.agency.eth'), WALLET, true], [ethers.namehash('canopy.agency.eth'), WALLET, false]]);
 });
