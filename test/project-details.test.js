@@ -136,3 +136,13 @@ test('renderer ignores absent details and rejects executable links while escapin
   assert.doesNotMatch(html, /<img|javascript:|user:pass|http:\/\/example/);
   assert.match(html, /&lt;img onerror=alert\(1\)&gt;/);
 });
+
+test('DReach toolbar buttons show the favicon DReach itself declares', () => {
+  const favicon = read('dreach/web/index.html').match(/<link rel="icon"[^>]*href="\.\/([^"]+)"/)[1];
+  const src = `dreach/web/${favicon}`;
+  assert.ok(fs.existsSync(path.join(__dirname, '..', src)));
+  for (const file of ['scripts/project-panel.js', 'scripts/decent-creators.js']) {
+    const icons = [...read(file).matchAll(/data-dreach[^>]*><img[^>]*src="([^"]+)"|const DREACH = '<img[^>]*src="([^"]+)"/g)].map(m => m[1] || m[2]);
+    assert.ok(icons.length, file); assert.ok(icons.every(icon => icon === src), file);
+  }
+});
