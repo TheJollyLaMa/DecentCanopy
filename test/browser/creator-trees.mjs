@@ -48,9 +48,19 @@ try {
   const ctx = await browser.newContext({viewport:{width:1280,height:840},reducedMotion:'reduce',serviceWorkers:'block'});
   await ctx.addInitScript(()=>{
     localStorage.setItem('decentcanopy-tour-v1','done');
-    const {stroke} = CanvasRenderingContext2D.prototype;
+    const proto = CanvasRenderingContext2D.prototype, {stroke,clearRect,moveTo,quadraticCurveTo} = proto;
+    const screen = (ctx,x,y) => new DOMPoint(x,y).matrixTransform(ctx.getTransform());
+    proto.clearRect = function(...args) {
+      if (this.canvas.id==='spiral-canvas') window.sandEdges=[];
+      return clearRect.apply(this,args);
+    };
+    proto.moveTo = function(x,y) { this.edgeStart=screen(this,x,y); this.edgeEnd=null; return moveTo.call(this,x,y); };
+    proto.quadraticCurveTo = function(cx,cy,x,y) { this.edgeEnd=screen(this,x,y); return quadraticCurveTo.call(this,cx,cy,x,y); };
     CanvasRenderingContext2D.prototype.stroke = function(...args) {
-      if (this.canvas.id==='spiral-canvas' && /^rgba?\(217,\s*198,\s*158[,)]/.test(this.strokeStyle)) window.treeStrokes=(window.treeStrokes||0)+1;
+      if (this.canvas.id==='spiral-canvas' && /^rgba?\(217,\s*198,\s*158[,)]/.test(this.strokeStyle)) {
+        window.treeStrokes=(window.treeStrokes||0)+1;
+        if (this.edgeStart && this.edgeEnd) window.sandEdges.push([this.edgeStart,this.edgeEnd]);
+      }
       return stroke.apply(this,args);
     };
   });
@@ -76,6 +86,17 @@ try {
         return {...supportGraph(nodes,${JSON.stringify(proofs)},eth),through:${block+1}};
       }`);
     if (p==='/fixture-purchases') return route.fulfill({status:unavailable ? 503 : 200,body:''});
+    if (p.endsWith('/creator-sale-inventory.mjs') && !url.searchParams.has('fixture-real')) return js(`
+      export * from './creator-sale-inventory.mjs?fixture-real';
+      import {canopySupporters} from './canopy-emblems.mjs';
+      export async function readOrbit(wallet){
+        const record=${JSON.stringify(f.index.creators.map(c=>c.record))}.find(r=>r.wallet===wallet);
+        const rows=wallet==='${steward}' ? canopySupporters.filter(e=>['75','79'].includes(e.tokenId)).map(e=>({
+          collection:'${NFT}',tokenId:e.tokenId,metadataURI:'ipfs://'+e.cid,title:e.name,href:e.url,quantity:'1',symbol:'USDC',decimals:6,
+          market:new URL(e.url).searchParams.get('escrow'),listingId:new URL(e.url).searchParams.get('listingId'),
+          priceUnits:new URL(e.url).searchParams.get('priceUSDC'),source:'Official collection escrow'})) : [];
+        return {record,rows,expiresAt:Date.now()+90000};
+      }`);
     if (p.endsWith('/creator-history-reader.mjs')) return js(`
       export const releaseHints=async w=>({hints:w==='${f.b}'?[{tx:'${proofs[0].tx}',block:${block}}]:[]});
       export const recentWindow=async()=>({from:0,hints:[]}),indexedHints=async()=>[];
@@ -86,6 +107,8 @@ try {
     catch { return route.fulfill({status:404}); }
   });
   const page=await ctx.newPage(); page.on('pageerror',e=>errors.push(e.message));
+  const inventoryErrors=[];
+  page.on('console',msg=>{ if(msg.text().includes('[Canopy sale orbit]')) inventoryErrors.push(msg.text()); });
   page.setDefaultTimeout(9000);
   const open = id => page.goto(base+'/?'+new URLSearchParams({canopy:'creators',view:'1',focus:'1',details:'1',entity:id}),{waitUntil:'domcontentloaded'});
   const panel=page.locator('#details-panel.open'), tree=panel.locator('[data-creator-paths]');
@@ -128,8 +151,74 @@ try {
   assert.match(await peer(f.a).innerText(),/Explicit project association/);
   await open(creator(f.c)); await show();
   await tree.getByText(/No paths in the available evidence/).waitFor();
+  await page.setViewportSize({width:1440,height:1000});
+  await page.goto(base+'/?canopy=creators&view=1',{waitUntil:'domcontentloaded'});
+  const ring=page.getByRole('group',{name:'TheJollyLaMa sale orbit'});
+  const exactEndpoints=async () => page.waitForFunction(ids=>{
+    const center = el => {
+      const box=el?.getBoundingClientRect(), canvas=document.querySelector('#spiral-canvas').getBoundingClientRect();
+      return box && {x:box.x+box.width/2-canvas.x,y:box.y+box.height/2-canvas.y};
+    };
+    const near=(a,b)=>a && b && Math.hypot(a.x-b.x,a.y-b.y)<1.6;
+    const holder=center(document.querySelector('[aria-label="Withinthevacuum sale orbit"]'));
+    const issuer=center(document.querySelector('[aria-label="TheJollyLaMa sale orbit"]'));
+    return ids.every(id=>{
+      const coins=document.querySelectorAll(`[data-edition="${id}"]`), coin=center(coins[0]);
+      return coins.length===1 && window.sandEdges?.some(([a,b])=>near(a,holder)&&near(b,coin)) &&
+        window.sandEdges.some(([a,b])=>near(a,coin)&&near(b,issuer));
+    });
+  },['75','79','83'].map(edition));
+  await exactEndpoints();
+  const holder = creator('0x405bb3cdf23833bb27bad6629b7cd4f01688235f'), projects=[W.BUSKING,W.CANOPY,'office-project:decent-outreach'];
+  await page.evaluate(({holder,projects})=>{
+    const graph=window.CanopyRepositoryActivity, curve=graph.curve, ctx=document.querySelector('#spiral-canvas').getContext('2d');
+    window.projectCenters={};
+    graph.curve=(a,b,p)=>{
+      if (a.id===holder && projects.includes(b.id)) window.projectCenters[b.id]=new DOMPoint(b.x,b.y).matrixTransform(ctx.getTransform());
+      return curve(a,b,p);
+    };
+  },{holder,projects});
+  const canvas=page.locator('#spiral-canvas');
+  await canvas.scrollIntoViewIfNeeded();
+  const point=await canvas.evaluate(el=>{
+    for(let y=100;y<innerHeight-60;y+=40) for(let x=80;x<innerWidth-80;x+=80)
+      if ([0,20,40].every(d=>document.elementFromPoint(x+d,y)===el)) return {x,y};
+    throw new Error('No visible canvas drag area');
+  });
+  const position=()=>ring.evaluate(el=>el.style.transform);
+  const compactPosition=await position();
+  await page.mouse.move(point.x,point.y);
+  await page.mouse.down(); await page.mouse.move(point.x+40,point.y,{steps:4}); await page.mouse.up();
+  await page.waitForFunction(before=>document.querySelector('[aria-label="TheJollyLaMa sale orbit"]').style.transform!==before,compactPosition);
+  await exactEndpoints();
+  const panned=await position();
+  await page.mouse.wheel(0,-60);
+  await page.waitForFunction(before=>document.querySelector('[aria-label="TheJollyLaMa sale orbit"]').style.transform!==before,panned);
+  await exactEndpoints();
+  await ring.locator('.creator-sale-badge').focus();
+  await ring.locator('[aria-haspopup="dialog"][data-edition]').first().waitFor().catch(async error=>{
+    throw new Error(`Listed orbit: ${await ring.locator('button').evaluateAll(bs=>bs.map(b=>b.getAttribute('aria-label')))}; ${[...inventoryErrors,...errors].join('; ')}`,{cause:error});
+  });
+  await exactEndpoints();
+  await page.waitForFunction(ids=>{
+    const box=document.querySelector('[aria-label="Withinthevacuum sale orbit"]').getBoundingClientRect();
+    const canvas=document.querySelector('#spiral-canvas').getBoundingClientRect();
+    return ids.every(id=>window.projectCenters[id] && window.sandEdges.some(([a,b])=>
+      Math.hypot(a.x-box.x+canvas.x,a.y-box.y+canvas.y)<1.6 && Math.hypot(b.x-window.projectCenters[id].x,b.y-window.projectCenters[id].y)<1));
+  },projects);
+  assert.deepEqual(await page.evaluate(holder=>CanopyWeave.currentGraph().associations
+    .filter(e=>e.source===holder && e.type==='supports-project').map(e=>e.target).sort(),holder),
+    projects.sort());
+  await ring.locator(`[data-edition="${edition('79')}"]`).press('Enter');
+  await page.locator('.creator-sale-dialog[open] .creator-sale-buy').waitFor();
+  await page.keyboard.press('Escape');
+  await ring.locator(`[data-edition="${edition('83')}"]`).press('Enter');
+  await panel.getByRole('heading',{name:'Supporter #83',exact:true}).waitFor();
+  assert.equal(await page.locator('.creator-sale-dialog[open]').count(),0);
+  await page.locator('#spiral-track-filter').selectOption('edition');
+  await ring.locator(`[data-edition="${edition('83')}"]`).waitFor();
   missingProfiles=true; await open(creator(f.b)); await page.waitForFunction(()=>!!window.CanopyWeave?.currentGraph);
   assert.ok(await page.evaluate(()=>!CanopyWeave.currentGraph().associations.some(e=>e.type==='creator-path')));
   assert.deepEqual(errors,[]);
-  console.log('PASS: signed profiles, no-GitHub payee, both trees, repo/contract/project/edition hops, gift vs buy, keyboard focus, 360px, receipt outage, offline, missing profiles. All requests intercepted.');
+  console.log('PASS: creator evidence, gift vs buy, keyboard, 360px, offline; #75/#79/#83 lines meet their compact and expanded orbit coins, direct project links, sale vs evidence buttons. All requests intercepted.');
 } finally { await browser.close(); }

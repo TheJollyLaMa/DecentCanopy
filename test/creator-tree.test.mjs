@@ -7,14 +7,34 @@ import W from '../scripts/ledger-weave.js';
 import UI from '../scripts/ledger-thread-ui.js';
 import { NFT, SELLER, MINTER } from '../scripts/creator-history-index.mjs';
 import { supportGraph } from '../scripts/supporter-connections.mjs';
-import { officeOverlay } from '../scripts/office-projects.mjs';
-import { createCreatorTree } from '../scripts/creator-tree.mjs';
+import { agencyEditionOrigins, officeOverlay } from '../scripts/office-projects.mjs';
+import { createCreatorTree, editionRoutes } from '../scripts/creator-tree.mjs';
 import { profiles, trades, edition } from './fixtures/creator-trees.mjs';
 const require = createRequire(import.meta.url), {collect,publicScope} = require('../relay/ledger-threads');
 const creator = w => `decent-creator:${w}`;
 const tree = (graph,now) => createCreatorTree(graph,{records:R,weave:W,changed:()=>{},now});
 const pairs = graph => graph.associations.filter(e => e.type === 'creator-path');
 const of = (graph,a,b) => pairs(graph).find(e => [e.source,e.target].sort().join() === [creator(a),creator(b)].sort().join())?.paths || [];
+
+test('indexed transfers connect the actual recipient to the exact issuer orbit and once per supported project', async () => {
+  const {graph} = await profiles({includeBundled:true});
+  const fixed = officeOverlay(graph,require('../data/agency-map.json'),{snapshot:null,mode:'unavailable'},require('../data/ens-publication.json'));
+  const wallet = '0x405bb3cdf23833bb27bad6629b7cd4f01688235f', jolly = W.BUSKING.split(':')[1];
+  const project = 'office-project:decent-outreach';
+  const catalog = agencyEditionOrigins(fixed.projects), history = {catalog, index:{platform:[],holders:[
+    ['75',wallet,1],['79',wallet,2],['83',wallet,3],['85',wallet,4],['84',jolly,5]]}};
+  const projectRoutes = () => {
+    const extra = tree(fixed).project(null,[],history);
+    return editionRoutes([...fixed.projects,...extra.projects],extra.associations);
+  };
+  const { hosts, associations } = projectRoutes();
+  assert.deepEqual([...hosts.keys()].sort(),['75','79','83'].map(edition));
+  assert.deepEqual([...new Set(hosts.values())],[creator(jolly)]);
+  assert.deepEqual(associations.filter(e => e.source===creator(wallet)).map(e => e.target),[W.BUSKING,W.CANOPY,project]);
+  assert.equal(associations.filter(e => e.type==='issued-by' && e.target===creator(jolly)).length,3);
+  history.index.holders.push(['84',wallet,6]);
+  assert.deepEqual(projectRoutes().associations.filter(e => e.target===project).map(e => e.editions),[['83','84'].map(edition)]);
+});
 
 test('one edge explains distinct signed paths; same names, generic assets, Office references and drafts do not join people', async () => {
   for (const mutual of [false,true]) {

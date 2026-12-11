@@ -12,10 +12,12 @@ try {
   await page.addInitScript(() => localStorage.setItem('decentcanopy-tour-v1', 'done'));
   await page.clock.install();
   await page.goto(new URL('?canopy=creators&view=1&track=creator&entity=decent-creator:0x807061df657a7697c04045da7d16d941861caabc&focus=1', base).href, { waitUntil: 'domcontentloaded' });
-  const orbit = page.locator('.creator-sale-orbit').first(), badge = orbit.locator('.creator-sale-badge');
-  const coins = orbit.locator('.creator-sale-coin');
+  const orbit = page.getByRole('group',{name:'TheJollyLaMa sale orbit'}), badge = orbit.locator('.creator-sale-badge');
+  const coins = orbit.locator('.creator-sale-coin[aria-haspopup="dialog"]');
   const dialog = page.locator('.creator-sale-dialog');
+  await badge.focus();
   await coins.first().waitFor({ timeout: 40000 });
+  await badge.blur();
   // No injected wallet on load. Trap any wallet call while browsing/inspecting.
   await page.evaluate(() => {
     window.orbitWalletCalls = [];
@@ -26,7 +28,9 @@ try {
   const center = () => orbit.evaluate(el => { const r = el.getBoundingClientRect(); return { x: r.x, y: r.y }; });
   const p = await center();
   await page.mouse.move(p.x, p.y);
-  await page.waitForFunction(() => document.querySelector('.creator-sale-orbit')?.classList.contains('expanded'));
+  await orbit.locator('button').first().evaluate(el => {
+    if (!el.closest('.creator-sale-orbit').classList.contains('expanded')) throw new Error('Hover did not expand the issuer orbit.');
+  });
   assert.ok((await coins.first().boundingBox()).width > compact);
   if (shots) await page.screenshot({ path: `${shots}/creator-sale-orbit.png`,
     clip: { x: Math.max(0, Math.min(920, p.x - 260)), y: Math.max(0, Math.min(620, p.y - 190)), width: 520, height: 380 } });

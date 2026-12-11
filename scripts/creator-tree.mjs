@@ -12,6 +12,28 @@ const releaseWindow = 12 * 3600000; // Two scheduled Supporter inventory interva
 const txLink = (tx, label) => ({ label, url: `https://basescan.org/tx/${tx}#eventlog` });
 const publication = n => ({ label: `${n.name} · signed profile`, url: `https://gateway.pinata.cloud/ipfs/${n.creatorCid}` });
 const path = (kind, label, route, detail, links) => ({ kind, label, route, detail, links });
+export function editionRoutes(nodes, edges) {
+  const kinds = new Map(nodes.map(n => [n.id,n.kind])), hosts = new Map(), projects = new Map(), links = new Map();
+  const evidence = edges.filter(e => ['held-edition','received-edition','purchased-edition'].includes(e.type) &&
+    kinds.get(e.source) === 'creator' && kinds.get(e.target) === 'edition' && kinds.get(creatorId(e.issuer)) === 'creator');
+  function identify(map, id, value) { map.set(id, map.has(id) && map.get(id) !== value ? null : value); }
+  for (const e of evidence) {
+    identify(hosts, e.target, creatorId(e.issuer));
+    if (kinds.get(e.projectId) === 'project') identify(projects, e.target, e.projectId);
+  }
+  for (const [id, host] of hosts) if (!host) hosts.delete(id);
+  for (const e of evidence) {
+    const host = hosts.get(e.target), project = projects.get(e.target);
+    if (!host || !project || e.source === host) continue;
+    const key = `${e.source}|${project}`;
+    if (!links.has(key)) links.set(key,{ source:e.source, target:project, type:'supports-project', sourceLabel:'Supporter edition connection', editions:[] });
+    const editions = links.get(key).editions;
+    if (!editions.includes(e.target)) editions.push(e.target);
+  }
+  for (const [source, target] of hosts) links.set(source,{ source, target, type:'issued-by', sourceLabel:'Edition issuer' });
+  for (const e of edges) if (e.type === 'issued-by' && hosts.get(e.source) === e.target) links.delete(e.source);
+  return { hosts, associations:[...links.values()] };
+}
 function append(map, key, value) {
   if (!map.has(key)) map.set(key, []);
   map.get(key).push(value);
@@ -123,7 +145,7 @@ export function createCreatorTree(fixed, { records, weave, changed, now = Date.n
       }
     };
   }
-  function project(purchases, receipts = []) {
+  function project(purchases, receipts = [], holderHistory) {
     const time = now(), paths = shared.slice(), heldNodes = new Map(), heldLinks = new Map(), origins = new Map();
     const balanceBlocks = new Map();
     let nextExpiry = Infinity;
@@ -177,6 +199,10 @@ export function createCreatorTree(fixed, { records, weave, changed, now = Date.n
         if (o && (!sidecar || o.project)) remember(o);
       }
     }
+    for (const [token, known] of holderHistory?.catalog || []) {
+      const signer = known && creators.get(creatorId(known.issuer));
+      if (signer) remember({ id:editionId(token), signer, project:known.projectId });
+    }
     for (const [holder, {result, facts, releaseUntil}] of visits) {
       const wallet = creators.get(holder).creatorRecord.wallet;
       const obs = result?.observations?.find(o => o.chainId === 8453 && o.contract?.toLowerCase() === NFT && natural(o.block));
@@ -202,7 +228,7 @@ export function createCreatorTree(fixed, { records, weave, changed, now = Date.n
         if (!o || origins.get(id) === null || o.signer.id === holder || mintGift && creatorId(mintGift.giver) !== o.signer.id ||
             release && creatorId(issuer) !== o.signer.id) continue;
         const name = `Supporter #${token.tokenId}`;
-        heldNodes.set(id,{ id, kind:'edition', track:'Editions', status:'active', name, raised:null, goal:null });
+        heldNodes.set(id,{ id, kind:'edition', track:'Editions', status:'active', name, image:index.nodes.get(o.project)?.officeProject?.image, raised:null, goal:null });
         const links = [{ label:`Base balance · block ${block}`, url:`https://basescan.org/block/${block}` }];
         const types = new Set(), sale = bought.get(`${holder}|${id}`);
         if (sale && sale.block <= block) { types.add('purchase'); links.push(txLink(sale.receipt,'Purchase receipt')); }
@@ -214,9 +240,26 @@ export function createCreatorTree(fixed, { records, weave, changed, now = Date.n
         const detail = `${creators.get(holder).name} held ${quantity} at Base block ${block}. ` + (types.size ?
           `Separate receipt evidence: ${[...types].join(' and ')}. Individual copies are not tracked.` : 'How it was acquired is unknown.');
         const target = o.project || o.signer.id;
-        heldLinks.set(`${holder}|${id}`, { source:holder, target:id, type:'held-edition', sourceLabel:'Checked Base balance', note:detail });
+        heldLinks.set(`${holder}|${id}`, { source:holder, target:id, type:'held-edition', issuer:o.signer.creatorRecord.wallet, projectId:o.project, sourceLabel:'Checked Base balance', note:detail });
         heldLinks.set(`${id}|${target}`, { source:id, target, type:o.project ? 'edition-of' : 'issued-by', sourceLabel:'Edition origin', balanceOrigin:true });
         paths.push(path('holding', 'Observed edition holding', via(holder,o), detail, links));
+      }
+    }
+    if (holderHistory) {
+      const { index:history } = holderHistory, exclude = new Set(history.platform);
+      for (const [token, wallet, block] of history.holders) {
+        const holder = creatorId(wallet), id = editionId(token);
+        if (!creators.has(holder) || exclude.has(wallet) || heldLinks.has(`${holder}|${id}`) || bought.has(`${holder}|${id}`)) continue;
+        const o = origins.get(id);
+        if (!o?.signer || holder === o.signer.id) continue;
+        heldNodes.set(id,{ id, kind:'edition', track:'Editions', status:'active', name:`Supporter #${token}`,
+          image:index.nodes.get(o.project)?.officeProject?.image, raised:null, goal:null });
+        const detail = `Received this edition by Base block ${block}. Not proof of a purchase or current balance.`;
+        heldLinks.set(`${holder}|${id}`, { source:holder, target:id, type:'received-edition', issuer:o.signer.creatorRecord.wallet,
+          projectId:o.project, sourceLabel:'Base transfer history', note:detail });
+        const target = o.project || o.signer.id;
+        heldLinks.set(`${id}|${target}`, { source:id, target, type:o.project ? 'edition-of' : 'issued-by', sourceLabel:'Edition origin' });
+        paths.push(path('received','Received an edition',via(holder,o),detail,[{ label:`Base block ${block}`, url:`https://basescan.org/block/${block}` }]));
       }
     }
     const pairs = new Map();

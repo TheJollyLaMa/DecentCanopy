@@ -143,6 +143,7 @@
   let ctx;
   let tooltipEl;
   let syncSaleOrbits, syncContractMarks;
+  let editionHosts = new Map(), orbitMembers = new Map();
   let detailsPanel;
   let detailsContentEl;
   let assocBtn;
@@ -259,12 +260,13 @@
     });
     window.CanopyProjectArt.use(graphIdentity);
     const fixed = {projects:allProjects, associations:allAssociations};
-    let editions = {projects:[],associations:[]}, references = [], graphKey = '';
+    let editions = {projects:[],associations:[]}, references = [], graphKey = '', holderHistory, routeEditions;
     let purchaseUntil = 0, expiryTimer, observationEpoch = 0, minReceiptRevision = 0;
     if (isCreatorMode) {
       try {
         const [model, panel] = await Promise.all([import('./creator-tree.mjs'), import('./creator-tree-panel.mjs')]);
         tree = model.createCreatorTree(fixed,{records:window.DecentCreatorRecords,weave:window.CanopyWeave,changed:() => queueMicrotask(() => compose())});
+        routeEditions = model.editionRoutes;
         treePanel = panel;
         window.CanopyCreatorTree = {visit:node => navigator.onLine ? tree.visit(node) : null};
       } catch (err) { console.warn('[Canopy creator paths]',err); }
@@ -274,7 +276,7 @@
       const time = Date.now(), receiptUntil = window.CanopyLedgerThreads?.expiresAt() || 0;
       treePurchaseThrough = navigator.onLine && purchaseUntil > time ? editions.through : null;
       treeReceiptCoverage = navigator.onLine && receiptUntil > time && window.CanopyLedgerThreads.revision() >= minReceiptRevision;
-      const extra = tree?.project(treePurchaseThrough != null ? editions : null, treeReceiptCoverage ? receipts : []);
+      const extra = tree?.project(treePurchaseThrough != null ? editions : null, treeReceiptCoverage ? receipts : [], holderHistory);
       treeBalanceBlocks = extra?.balanceBlocks;
       clearTimeout(expiryTimer);
       const until = Math.min(...[extra?.nextExpiry,purchaseUntil,receiptUntil].filter(t => t > time));
@@ -288,6 +290,11 @@
       const editionsHave = new Set(editions.associations.map(e => `${e.source}|${e.target}|${e.type}`));
       allAssociations = [...fixed.associations,...editions.associations,...references,...receipts,
         ...(extra?.associations || []).filter(e => !editionsHave.has(`${e.source}|${e.target}|${e.type}`))];
+      if (routeEditions) {
+        const { hosts, associations } = routeEditions(allProjects, allAssociations);
+        editionHosts = hosts;
+        allAssociations.push(...associations);
+      }
       if (!initial) {
         buildGlobalNeighbors();
         if (editionNodes.size && ![...trackSel.options].some(o=>o.value==='edition')) trackSel.add(new Option('Supporter editions','edition'));
@@ -314,6 +321,16 @@
       });
       document.addEventListener('visibilitychange', () => { if (!document.hidden) compose(); });
     }
+    const sharedEdition = new URLSearchParams(location.search).get('entity')?.startsWith('supporter-edition:');
+    let historyReady;
+    if (tree && window.CanopyOfficeProjects) {
+      historyReady = (async () => {
+        const { checkHolders } = await import('./supporter-holders.mjs');
+        const response = await fetch('data/supporter-holders.json', { cache:'no-store', signal:AbortSignal.timeout(15000) });
+        if (!response.ok) throw new Error(`Base holder history HTTP ${response.status}`);
+        holderHistory = { index:checkHolders(await response.json()), catalog:window.CanopyOfficeProjects.agencyEditionOrigins(fixed.projects) };
+      })().catch(error => console.warn('[Canopy supporter transfer history]', error));
+    }
     let refreshSupport;
     if (isCreatorMode && allProjects.some(n => n.kind === 'creator' && n.creatorCid && !n.creatorDraft)) {
       let busy = false;
@@ -336,12 +353,12 @@
           if (note) note.textContent = 'Purchase check unavailable. Previously checked connections are not a live count.';
         } finally { busy = false; }
       };
-      if (new URLSearchParams(location.search).get('entity')?.startsWith('supporter-edition:')) await refreshSupport(true);
+      if (sharedEdition) await Promise.all([historyReady,refreshSupport(true)]);
       window.addEventListener('decentcanopy:purchase-confirmed', () => setTimeout(() => refreshSupport(), 8000));
     }
     if (tree) compose(true);
     buildGlobalNeighbors();
-    if (!archiveOnly) syncSaleOrbits = window.CanopyProjectSales?.createSaleOrbits(canvas.parentElement);
+    if (!archiveOnly) syncSaleOrbits = window.CanopyProjectSales?.createSaleOrbits(canvas.parentElement, undefined, scheduleRender);
     if (isCreatorMode) syncContractMarks = window.CanopyLedgerThreads?.marks(canvas.parentElement);
     updateCanopyDescription();
     populateFilters();
@@ -352,6 +369,7 @@
     updateBackButton();
     restoreSharedView();
     scheduleRender();
+    if (!sharedEdition) historyReady?.then(() => compose());
     if (isCreatorMode && window.CanopyLedgerThreads) {
       // Same graph the user sees, including the source evidence on each edge.
       window.CanopyWeave.currentGraph = () => structuredClone({projects:allProjects,associations:allAssociations});
@@ -600,6 +618,12 @@
 
   function buildLayout(refreshPanel = true) {
     const filtered = filteredProjects();
+    // Keep an edition in its issuer's ring even in the editions-only filter.
+    const visible = new Set(filtered.map(n => n.id));
+    for (const n of filtered.slice()) {
+      const host = editionHosts.get(n.id);
+      if (host && !visible.has(host)) { filtered.push(allEntitiesById[host]); visible.add(host); }
+    }
 
     if (filtered.length === 0) {
       nodes = [];
@@ -652,8 +676,14 @@
     });
 
     nodeMap = {};
+    orbitMembers = new Map();
     nodes.forEach((node) => {
       nodeMap[node.id] = node;
+      const host = editionHosts.get(node.id);
+      if (host) {
+        if (!orbitMembers.has(host)) orbitMembers.set(host, []);
+        orbitMembers.get(host).push(node);
+      }
     });
 
     adjacency = {};
@@ -679,7 +709,8 @@
           priority: associationPriority(edge.type),
           sourceLabel: edge.sourceLabel,
           relationshipState: edge.relationshipState,
-          decentClaim: edge.decentClaim
+          decentClaim: edge.decentClaim,
+          tokenShortcut: edge.type === 'creator-path' && edge.paths.every(p => ['received','holding','purchase'].includes(p.kind))
         };
       });
 
@@ -711,11 +742,12 @@
       const changed = signature !== connectionSignature;
       const old = new Map(nodes.map(n => [n.id, connectionPositions.get(n.id)]).filter(([, p]) => p));
       if (changed) {
-        connectionPositions = window.CanopyConnectionLayout.solve(allProjects, allAssociations, connectionPositions);
+        connectionPositions = window.CanopyConnectionLayout.solve(allProjects.filter(n => !editionHosts.has(n.id)),
+          allAssociations.filter(e => !editionHosts.has(e.source) && !editionHosts.has(e.target)), connectionPositions);
         connectionSignature = signature;
       }
       nodes.forEach(node => {
-        Object.assign(node, connectionPositions.get(node.id));
+        Object.assign(node, connectionPositions.get(editionHosts.get(node.id) || node.id));
         node.depth = 0;
         parentById[node.id] = null;
       });
@@ -1177,7 +1209,8 @@
     const t = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 1
       : Math.min(1, Math.max(0, (now - layoutTransition.startedAt) / 1200));
     nodes.forEach(node => {
-      const target = connectionPositions.get(node.id), from = layoutTransition.from.get(node.id) || target;
+      const id = editionHosts.get(node.id) || node.id;
+      const target = connectionPositions.get(id), from = layoutTransition.from.get(id) || target;
       Object.assign(node, window.CanopyConnectionLayout.interpolate(from, target, t));
     });
     if (t === 1) layoutTransition = null;
@@ -1198,6 +1231,7 @@
 
     if (!nodes.length) { syncSaleOrbits?.([]); syncContractMarks?.([]); return; }
 
+    positionSaleOrbits(lod, focusContext);
     ctx.save();
     ctx.translate(W / 2 + pan.x, H / 2 + pan.y);
     ctx.scale(zoom, zoom);
@@ -1447,12 +1481,13 @@
   function drawAssociationEdges(focusContext, world) {
     if (isArtizenMode && !isAgencyMode && !isCreatorMode && !selectedNode && zoom < 0.55) return;
     ctx.save();
-    relationEdges.forEach(({ source, target, type, priority, sourceLabel, decentClaim, relationshipState }) => {
+    relationEdges.forEach(({ source, target, type, priority, sourceLabel, decentClaim, relationshipState, tokenShortcut }) => {
+      if (tokenShortcut || type === 'edition-of' && editionHosts.has(source.id)) return;
       if (!edgeVisible(source, target, world)) return;
       const touchesSelection = selectedNode && (source.id === selectedNode.id || target.id === selectedNode.id);
       const overview = isCreatorMode && zoom < FAR_LOD_ZOOM;
       if (overview && !touchesSelection &&
-          !['repository-link','repository-reference','contract-link','repo-contract','creator-associated','purchased-edition','held-edition','creator-path'].includes(type) && !type.startsWith('ledger-')) return;
+          !['repository-link','repository-reference','contract-link','repo-contract','creator-associated','purchased-edition','held-edition','received-edition','supports-project','edition-of','issued-by','creator-path'].includes(type) && !type.startsWith('ledger-')) return;
       const inFocusContext = !focusContext || focusContext.has(source.id) || focusContext.has(target.id);
       if (focusMode && !touchesSelection && !inFocusContext) return;
 
@@ -1465,7 +1500,7 @@
       ctx.beginPath();
       ctx.moveTo(source.x, source.y);
       ctx.quadraticCurveTo(control.x, control.y, target.x, target.y);
-      if (isCreatorMode && (type === 'creator-path' || type === 'held-edition')) {
+      if (isCreatorMode && ['creator-path','held-edition','received-edition','supports-project','edition-of','issued-by'].includes(type)) {
         ctx.strokeStyle = hexAlpha('#d9c69e', touchesSelection ? .95 : overview ? .27 : .5);
         ctx.lineWidth = (touchesSelection ? 2 : 1.25)/zoom;
         ctx.setLineDash([2/zoom,4/zoom]); ctx.stroke(); return;
@@ -1514,10 +1549,29 @@
 
   // ---- Nodes --------------------------------------------------------------------
 
+  function positionSaleOrbits(lod, focusContext) {
+    if (!syncSaleOrbits) return;
+    const places = [];
+    for (const node of nodes) {
+      if (node.kind !== 'creator' || !node.creatorRecord) continue;
+      const editions = orbitMembers.get(node.id);
+      if (editions) for (const coin of editions) { coin.x = node.x; coin.y = node.y; }
+      if (focusMode && focusContext && !focusContext.has(node.id) && !editions?.some(n => focusContext.has(n.id))) continue;
+      const {x,y} = worldToScreen(node.x,node.y);
+      const margin = editions?.length ? 160 : 0;
+      if (x < -margin || x > cw()+margin || y < -margin || y > ch()+margin) continue;
+      const hovered = node.id === hoveredNode?.id;
+      const radius = node.size * zoom * (hovered || selectedNode?.id === node.id ? 1.28 : 1) * (lod === 'far' ? .9 : 1);
+      places.push({node,x,y,radius,hovered,editions});
+    }
+    for (const [id, point] of syncSaleOrbits(places) || []) Object.assign(nodeMap[id],screenToWorld(point.x,point.y));
+  }
+
   function drawNodes(lod, focusContext, world) {
     const labels = [], captions = [];
-    const salePlaces = [], contractPlaces = [];
+    const contractPlaces = [];
     const visibleNodes = nodes
+      .filter(node => !editionHosts.has(node.id))
       .filter((node) => pointInBounds(node.x, node.y, world, node.size + 18 / zoom))
       .filter((node) => isArtizenMode || lod !== 'far' || node.depth <= 1 || hoveredNode?.id === node.id || selectedNode?.id === node.id)
       .sort((a, b) => isAgencyMode ? compareNodePriority(a, b) : a.depth - b.depth || a.size - b.size);
@@ -1531,10 +1585,6 @@
       const alpha = isDimmed ? 0.16 : 1;
       const lodScale = lod === 'far' ? 0.9 : 1;
       const visSize = (isHovered || isSelected ? node.size * 1.28 : node.size) * lodScale;
-      if (syncSaleOrbits && node.kind === 'creator' && node.creatorRecord && !isDimmed) {
-        const { x, y } = worldToScreen(node.x, node.y);
-        if (x >= 0 && x <= cw() && y >= 0 && y <= ch()) salePlaces.push({ node, x, y, radius: visSize * zoom, hovered: isHovered });
-      }
 
       if ((isHovered || isSelected) && !isDimmed) {
         ctx.beginPath();
@@ -1611,7 +1661,6 @@
       if (labels.length >= budget) break;
       drawNodeLabel(c.node,c.visSize,lod,c.alpha,labels);
     }
-    syncSaleOrbits?.(salePlaces);
     syncContractMarks?.(contractPlaces);
   }
 
@@ -1726,6 +1775,7 @@
     let bestDist = Infinity;
 
     nodes.forEach((node) => {
+      if (editionHosts.has(node.id)) return; // The orbit button owns hit testing and keyboard focus.
       const dx = node.x - world.x;
       const dy = node.y - world.y;
       const dist = Math.sqrt(dx * dx + dy * dy);
@@ -2513,11 +2563,13 @@
   }
   function supporterLinks(node) {
     const supportEdges = allAssociations.filter(e => (['purchased-edition','edition-of','issued-by'].includes(e.type) && (!e.balanceOrigin || node.kind === 'edition') ||
-      node.kind === 'edition' && e.type === 'held-edition') && (e.source === node.id || e.target === node.id));
+      node.kind === 'edition' && ['held-edition','received-edition'].includes(e.type) || e.type === 'supports-project') && (e.source === node.id || e.target === node.id));
     return supportEdges.length ? `<section class="details-group"><h3>Supporter connections</h3><ul>${supportEdges.map(edge => {
       const outgoing = edge.source === node.id, other = allEntitiesById[outgoing ? edge.target : edge.source];
       const label = edge.type === 'purchased-edition' ? outgoing ? 'Bought' : 'Supported by' :
         edge.type === 'held-edition' ? outgoing ? 'Observed holding' : 'Held at last balance check by' :
+        edge.type === 'received-edition' ? 'Received by' :
+        edge.type === 'supports-project' ? outgoing ? 'Supports via edition' : 'Edition supporter' :
         outgoing ? edge.type === 'issued-by' ? 'Issued by' : 'Edition of' : 'Supporter edition';
       return `<li><button type="button" class="related-entity" data-related-node="${escHtml(other.id)}">${label} · ${escHtml(other.name)}</button></li>`;
     }).join('')}</ul></section>` : '';
@@ -2902,6 +2954,7 @@
         '<div class="legend-item"><span class="legend-dot" style="background:#a78bfa"></span> Funds</div>' +
         '<div class="legend-item"><span class="legend-dot" style="background:#fbbf24"></span> Creators / curated links</div>' +
         (isCreatorMode ? '<div class="legend-item"><span class="legend-dot" style="background:#73ebde"></span> Supporter → edition purchased</div>' : '') +
+        (isCreatorMode ? '<div class="legend-item"><span class="legend-dot" style="background:#d9c69e"></span> Dotted · creator paths &amp; edition support (not necessarily a purchase)</div>' : '') +
         (allProjects.some(node => node.kind === 'repository') ? '<div class="legend-item"><span class="legend-dot" style="background:#60a5fa"></span> Repositories · signed or Planning Office links</div>' : '') +
         (isCreatorMode ? '<div class="legend-item"><span class="legend-dot" style="background:#c4b5fd"></span> Base contracts · dashed links are declarations</div>' : '');
       legend.setAttribute('aria-label', isCreatorMode ? 'Decent Creators entity legend' : 'Artizen entity legend');
