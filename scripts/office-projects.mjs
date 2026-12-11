@@ -22,6 +22,11 @@ const emblemCatalog = new Map(Object.entries({
 const icons = new Map(canopySupporters.map(e => [emblemCatalog.get(e.project), e.icon]));
 export const emblemFor = id => icons.get(id) || '';
 export const signedCatalogId = (wallet,key) => wallet === JOLLY ? publications.get(key) || '' : '';
+// The Agency's catalogued Supporter emblem for one of Jolly's signed projects (minted before the creator minter existed).
+export function officeEdition(wallet, key) {
+  const id = signedCatalogId(String(wallet || '').toLowerCase(), key);
+  return id ? canopySupporters.find(e => emblemCatalog.get(e.project) === id) || null : null;
+}
 const aliases = { artfi: 'ArtFi', 'jolly-sim-siddhi': 'JollySimSiddhi', asteroid: 'Asteroid' };
 const projectId = id => `office-project:${id}`;
 const keyFor = id => `office-${id}`;
@@ -147,7 +152,7 @@ export function adoptionDraft(node, wallet) {
 const read = officeReader();
 if (typeof window !== 'undefined') {
   window.CanopyOfficeProjects = {
-    emblemFor, signedCatalogId,
+    emblemFor, signedCatalogId, officeEdition,
     async overlay(graph) {
       const [agency, feed] = await Promise.all([getJSON('data/agency-map.json'), read()]);
       return officeOverlay(graph, agency, feed, window.DecentENS?.publication);

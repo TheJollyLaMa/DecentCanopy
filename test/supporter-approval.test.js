@@ -203,3 +203,17 @@ test('a changed worker or signed publication between receipts does not authorize
     assert.equal(f.state.approved, false);
   }
 });
+
+test('the approved-project mint nudge skips projects that already have a series and can be dismissed', async () => {
+  const { mintNudges, forYouApprovalCard } = await import('../scripts/project-approval-queue.mjs');
+  const { officeEdition } = await import('../scripts/office-projects.mjs');
+  const jolly = '0x807061df657a7697c04045da7d16d941861caabc', other = '0x' + '5'.repeat(40);
+  const hash = (w, k) => id(`decent-project:${w}:${k}`);
+  const mine = [{ wallet: jolly, key: '0e78af11-6bb7-4907-aeb4-23f6ce3ed0e6', name: 'DecentCanopy' },
+    { wallet: other, key: 'minted', name: 'Minted' }, { wallet: other, key: 'hidden', name: 'Hidden' }, { wallet: other, key: 'fresh', name: 'Fresh' }];
+  assert.ok(officeEdition(jolly, mine[0].key), 'DecentCanopy carries its catalogued Supporter emblem');
+  const left = mintNudges(mine, { minted: new Set([hash(other, 'minted')]), dismissed: new Set(['hidden']),
+    hasOffice: (w, k) => !!officeEdition(w, k), hash });
+  assert.deepEqual(left.map(p => p.key), ['fresh']);
+  assert.match(forYouApprovalCard(mine[3]), /data-approval-dismiss="fresh"[^>]*>Not now/);
+});
