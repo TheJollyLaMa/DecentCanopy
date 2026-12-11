@@ -53,12 +53,30 @@ export function approvedFor(projects, approvals, viewer = '') {
   return me ? projects.filter(p => p.wallet === me && approvals.get(id(p.wallet, p.key)) === true) : [];
 }
 
+// Project hashes that already have a Supporter series on the creator minter (productProject), in one Multicall.
+export async function mintedProjects({ ethers, provider, minter, collection }) {
+  const minterIface = new ethers.Interface(['function productProject(uint256) view returns(bytes32)']);
+  const next = Number(await new ethers.Contract(collection, ['function nextTokenId() view returns(uint256)'], provider).nextTokenId());
+  const multi = new ethers.Contract(MULTICALL3,
+    ['function aggregate3((address target,bool allowFailure,bytes callData)[]) view returns((bool success,bytes returnData)[])'], provider);
+  const calls = Array.from({ length: next }, (_, i) => ({ target: minter, allowFailure: true, callData: minterIface.encodeFunctionData('productProject', [i]) }));
+  const results = calls.length ? await multi.aggregate3(calls) : [];
+  return new Set(results.filter(r => r.success).map(r => minterIface.decodeFunctionResult('productProject', r.returnData)[0])
+    .filter(hash => hash !== ethers.ZeroHash));
+}
+
+// The mint nudge is only for approved projects with no Supporter series yet and not dismissed by the creator.
+export function mintNudges(mine, { minted = new Set(), hasOffice = () => false, dismissed = new Set(), hash }) {
+  return mine.filter(p => !dismissed.has(p.key) && !hasOffice(p.wallet, p.key) && !minted.has(hash(p.wallet, p.key)));
+}
+
 export function forYouApprovalCard(p, limit) {
   const capped = limit !== undefined && BigInt(limit) < BigInt(UNCAPPED_EDITIONS);
   return `<article class="cc-card approval-for-you"><div class="cc-card-head"><span aria-hidden="true">✦</span>
     <strong>${esc(p.name)} is approved</strong></div>
     <p>Your project can mint Supporters now · ${capped ? `up to ${esc(limit)} editions per series` : 'as many editions as you like'}.</p>
-    <button type="button" class="toolbar-btn" data-approval-mint="${esc(p.key)}">✦ Mint a Supporter series</button></article>`;
+    <button type="button" class="toolbar-btn" data-approval-mint="${esc(p.key)}">✦ Mint a Supporter series</button>
+    <button type="button" class="mint-quiet" data-approval-dismiss="${esc(p.key)}">Not now</button></article>`;
 }
 
 function queueCard(p, link) {
@@ -74,9 +92,11 @@ export function queueHtml({ others, own }, link) {
   return list + mine;
 }
 
-export function mountApprovalQueue({ doc = document, win = window, root, minter, steward, viewer, approve, link, fetchIndex }) {
+export function mountApprovalQueue({ doc = document, win = window, root, minter, collection, steward, viewer, approve, link, fetchIndex }) {
   const store = win.DecentForYouItems ||= new Map();
-  let projects = [], approvals = new Map(), limits = new Map(), reading = null;
+  let projects = [], approvals = new Map(), limits = new Map(), minted = null, reading = null;
+  const dismissKey = me => `decentcanopy:approval-nudge-dismissed:${me}`;
+  const dismissed = me => { try { return new Set(JSON.parse(win.localStorage.getItem(dismissKey(me)) || '[]')); } catch { return new Set(); } };
   function badge(target, count) {
     if (!target) return;
     let node = target.querySelector(':scope > .approval-badge');
@@ -99,7 +119,10 @@ export function mountApprovalQueue({ doc = document, win = window, root, minter,
     const count = isSteward ? queue.others.length : 0;
     badge(doc.getElementById('admin-tree-button'), count);
     badge(doc.getElementById('approval-queue-title'), count);
-    const mine = approvedFor(projects, approvals, me);
+    // Until the series read finishes, show nothing rather than a nudge that may be wrong.
+    const mine = minted ? mintNudges(approvedFor(projects, approvals, me), { minted, dismissed: dismissed(me),
+      hasOffice: (wallet, key) => !!win.CanopyOfficeProjects?.officeEdition?.(wallet, key),
+      hash: (wallet, key) => win.ethers.id(`decent-project:${wallet}:${key}`) }) : [];
     store.set('project-approval', mine.map(p => ({ wallet: p.wallet, key: `approved:${p.wallet}:${p.key}`,
       html: forYouApprovalCard(p, limits.get(p.wallet)), ping: `✦ ${p.name} is approved · mint time ✨` })));
     win.dispatchEvent(new win.CustomEvent('decentcanopy:for-you-items'));
@@ -112,7 +135,8 @@ export function mountApprovalQueue({ doc = document, win = window, root, minter,
       try {
         const next = publishedProjects(await fetchIndex());
         const read = await readApprovals({ ethers, provider, minter, projects: next });
-        if (reading === run) { projects = next; ({ approvals, limits } = read); }
+        const series = ethers.isAddress(collection || '') ? await mintedProjects({ ethers, provider, minter, collection }) : null;
+        if (reading === run) { projects = next; ({ approvals, limits } = read); minted = series; }
       } catch (error) { console.warn('[Canopy approval queue]', error); }
       finally { provider.destroy(); if (reading === run) reading = null; render(); }
     })();
@@ -127,6 +151,12 @@ export function mountApprovalQueue({ doc = document, win = window, root, minter,
       try { if (await approve(button.dataset.approveWallet, button.dataset.approveProject)) await refresh(); }
       finally { render(); }
     })();
+  });
+  doc.addEventListener('click', event => {
+    const key = event.target.closest('[data-approval-dismiss]')?.dataset.approvalDismiss, me = viewer()?.toLowerCase() || '';
+    if (!key || !me) return;
+    try { win.localStorage.setItem(dismissKey(me), JSON.stringify([...dismissed(me), key].slice(-50))); } catch { /* private mode: hides until reload */ }
+    render();
   });
   doc.addEventListener('click', event => {
     const button = event.target.closest('[data-approval-mint]');

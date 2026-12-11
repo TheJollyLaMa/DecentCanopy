@@ -573,7 +573,7 @@ export async function mountFirstProject(admin, dialog) {
   owner = accounts.contributors?.find(c => c.role === 'owner')?.walletAddress;
   if (!window.ethers.isAddress(owner) || settings.chainId !== 8453 || !window.ethers.isAddress(settings.routerAddress)) throw new Error('First Project owner/router configuration is invalid');
   render();
-  mountApprovalQueue({ root: admin.querySelector('[data-approval-queue]'), minter: config?.minterAddress,
+  mountApprovalQueue({ root: admin.querySelector('[data-approval-queue]'), minter: config?.minterAddress, collection: config?.collectionAddress,
     steward: () => owner, viewer: () => window.decentCanopyWallet?.address || '', link: canopyProjectLink,
     fetchIndex: () => json('data/decent-creators.json'),
     approve: (creator, key) => new Promise(resolve => { let ok = false; void guard(async () => { ok = await approveProject(creator, key); }).then(() => resolve(ok)); }) });
