@@ -72,13 +72,9 @@ const topics={
     </ol>`},
   'sender-file':{kicker:'SENDING',title:'Send from your own mailbox',body:`
     <ol class="info-steps">
-      <li><b>${icon('mail')}</b><span><strong>A file on your computer.</strong> It names the mailbox your campaign is sent from. You choose it when you play, and it is used for that send only. This studio never saves it, and a reload forgets it.</span></li>
-      <li><b>${icon('book')}</b><span><strong>Make it once.</strong> <button type="button" class="mini" data-sender-template>Download the template</button>, then fill in your email and an app password. Keep it somewhere private: anyone holding it can send as you.</span></li>
-      <li><b>${icon('shield')}</b><span><strong>Gmail.</strong> Turn on ${link('https://support.google.com/accounts/answer/185839','2-Step Verification')}, then make an app password named <strong>DReach</strong> at ${link('https://myaccount.google.com/apppasswords','myaccount.google.com/apppasswords')}. Google shows it as four groups of four letters. It is not your usual password.</span></li>
-      <li><b>${icon('link')}</b><span><strong>Another provider?</strong> Add <code>"host"</code> (its SMTP server) and <code>"port"</code> (465 or 587) to the file.</span></li>
-      <li><b>${icon('reset')}</b><span><strong>Done sending? Remove it.</strong> After any send attempt, even a failed one, DReach links you back to the same Google page. Opening the link forgets the file in this tab; it does not revoke the password. Remove <strong>DReach</strong> at Google to stop that password working. Make a fresh one next time.</span></li>
-      <li><b>${icon('check')}</b><span><strong>No file?</strong> The studio’s own mailbox sends it, and replies come to your sign-in email.</span></li>
-      <li><b>${icon('arrow')}</b><span><strong>Or send them to me to forward.</strong> Tick it, and each contact’s finished email, voicemails attached, comes from the studio mailbox to your own sign-in inbox instead. Its subject names who it is for. Forward each one from your own account. No password or file needed. The studio records those contacts as sent, so they are not sent again.</span></li>
+      <li><b>${icon('mail')}</b><span>Link a verified Google email in Campaigns. This does not grant mail-sending access.</span></li>
+      <li><b>${icon('shield')}</b><span>Play requests send-only Gmail access for that account. The prepared message goes from your browser to Gmail, not through studio SMTP.</span></li>
+      <li><b>${icon('reset')}</b><span>Manage DReach access under ${link('https://myaccount.google.com/connections','Google Account connections')}.</span></li>
     </ol>`},
 };
 export function infoButton(topic,label){

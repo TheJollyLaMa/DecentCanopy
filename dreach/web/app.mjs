@@ -4,7 +4,7 @@ import { campaign, campaigns, channelFor, clipFor, compose, hold, isSeries, prof
 import { monthGrid } from './dcal.mjs';
 import { icon } from './icons.mjs';
 import { settingsView, mountSettings, leaveSettings, readingUrl, isRecording } from './settings.mjs';
-import { space, signedIn, gate, refreshGate, gateWallet, unlock, enteringByLink, landing, connectDialog, mountContactBook, editCard, contactActions, refreshProjectContacts, projectsView, mountProjects, campaignsBoardView, mountCampaignsBoard, connectionSettings,mountAccountVoices,mountAccessAdmin,studioKey,keyAccess,api } from './creator.mjs';
+import { space, signedIn, gate, refreshGate, gateWallet, unlock, sync, enteringByLink, landing, connectDialog, mountContactBook, editCard, contactActions, refreshProjectContacts, projectsView, mountProjects, campaignsBoardView, mountCampaignsBoard, connectionSettings,mountAccountVoices,mountAccessAdmin,studioKey,keyAccess,api } from './creator.mjs';
 import {draftBook} from './drafts.mjs';
 import {importDialog} from './contact-import.mjs';
 import { reviewView, mountReview } from './review.mjs';
@@ -12,6 +12,7 @@ import { mountAnkhs } from './ankh.mjs';
 import { mountHead, headWallet } from './head.mjs';
 import { supporterBuyURL, supporterScanURL, walletMark } from './links.mjs';
 import {wireApiResources} from './api-resources.mjs';
+import {activeHolder,googleEmail,holderPanel,hostIdentity,showHolderEntry,watchIdentity} from './holder-panel.mjs';
 
 const $ = selector => document.querySelector(selector);
 const main = $('#main'), modal = $('#modal'), gateBox = $('#gate');
@@ -48,14 +49,18 @@ const stamp = p => `<span class="stamp ${p.id}">${icon(p.id)}</span>`;
 const label = str => `<span class="eyebrow">${str}</span>`;
 const selected = id => members(store,id);
 document.querySelectorAll('[data-icon]').forEach(el => { el.innerHTML = icon(el.dataset.icon); });
-$('#connect-pyramid').onclick = () => connectDialog(dialog);
+$('#connect-pyramid').onclick = () => {
+  if(holderPanel()&&!signedIn){gateBox.scrollIntoView();return;}
+  connectDialog(dialog);
+};
 mountHead({about});
 const pyramidState=()=>{
-  const b=$('#connect-pyramid'),w=gateWallet(),on=!!w;
+  const b=$('#connect-pyramid'),identity=hostIdentity(),w=identity?.address||gateWallet(),on=!!w;
   b.classList.toggle('pyramid-connected',on);b.title=on?'Wallet connected':'Connect';
   b.setAttribute('aria-label',!signedIn?'Connect to creator workspace':on?'Wallet connected: workspace and wallet':'Workspace and wallet: connect wallet');
-  headWallet(on?w:'');
+  headWallet(on?w:'',identity?.ens);
 };
+if(hostIdentity())parent.addEventListener('dreach:identity',pyramidState);
 addEventListener('dreach:wallet',()=>{pyramidState();mountAnkhs();refreshGate();});
 modal.querySelector('.x').onclick = () => modal.close();
 
@@ -107,13 +112,18 @@ function enterStudio(){
   gateBox.hidden=true;gateBox.replaceChildren();main.hidden=false;
   if(!first&&!staleView){mountAnkhs();pyramidState();return;}
   painted=true;staleView=false;
-  if(first&&!location.hash){const saved=draftBook(space.user.id).get('page');if(['projects','outreach','review','settings'].includes(saved))tab=saved;}
+  if(first&&!location.hash&&!signedIn?.holder){const saved=draftBook(space.user.id).get('page');if(['projects','outreach','review','settings'].includes(saved))tab=saved;}
   try{render();}catch(err){main.textContent=`Cannot open studio: ${err.message}`;console.error(err);}
 }
 // Campaigns and Brainstorm each open with their own Supporter; without it the tab shows where to get the key.
-const lockedArea=()=>!gate?.open?'':tab==='outreach'&&!keyAccess().campaigns?'campaigns':tab==='review'&&!keyAccess().enter?'brainstorm':'';
+const lockedArea=()=>!gate?.open?'':signedIn?.holder&&['book','projects'].includes(tab)&&!keyAccess().studio?'studio':
+  tab==='outreach'&&!keyAccess().campaigns?'campaigns':tab==='outreach'&&signedIn?.holder&&!signedIn.email?'email':tab==='review'&&!keyAccess().enter?'brainstorm':'';
 let shownLock='';
 function keysView(area){
+  if(signedIn?.holder){
+    const id=gate.keys[area];
+    return `<section class="panel"><h2>${area==='studio'?'Contacts and Projects':area==='campaigns'?'Campaigns':'Brainstorm'}</h2><p>${id?`Supporter #${esc(id)} is required on Base.`:'The DReach Supporter has not been configured yet.'}</p>${id?gateOut(supporterBuyURL(id),`View Supporter #${esc(id)}`):''}</section>`;
+  }
   const k=gate.keys,a=keyAccess(),id=area==='campaigns'?k.campaigns:k.brainstorm;
   const say=area==='campaigns'?`Go get the keys: Supporter #${esc(id)} opens Campaigns. Contacts and Projects stay open with Supporter #${esc(k.studio)}.`
     :a.join?`You hold Supporter #${esc(k.join)}, so a brainstorm opens here when its host lets you in. Supporter #${esc(id)} opens the studio any time and starts sessions.`
@@ -133,7 +143,7 @@ function keyMarks(){
     const b=document.querySelector(`.head-tabs [data-tab=${t}]`);if(!b)continue;
     let m=b.querySelector('.tab-key');
     if(!m){m=document.createElement('span');m.className='tab-key';b.append(m);}
-    m.hidden=!need;m.innerHTML=need?`<span aria-hidden="true">☥${esc(id)}</span><span class="sr-only">, needs Supporter #${esc(id)}</span>`:'';
+    m.hidden=!need;m.innerHTML=need?(id?`<span aria-hidden="true">☥${esc(id)}</span><span class="sr-only">, needs Supporter #${esc(id)}</span>`:'<span>Coming soon</span>'):'';
   }
 }
 addEventListener('dreach:gate',()=>{
@@ -260,6 +270,7 @@ function render() {
   document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-current', b.dataset.tab === tab ? 'page' : 'false'));
   keyMarks();shownLock=lockedArea();
   if (shownLock) {
+    if(shownLock==='email'){void googleEmail(main,async()=>{const wallet=await activeHolder();if(!await unlock(wallet))throw Error('The active workspace changed. Reopen DReach.');await sync();render();});return;}
     main.innerHTML=keysView(shownLock);
     // A key not yet minted in the studio has no cover, so the studio pyramid stands in.
     main.querySelector('img[data-cover]')?.addEventListener('error',e=>{e.target.src='./assets/pyramid-connect.webp';},{once:true});
@@ -268,7 +279,10 @@ function render() {
   main.innerHTML = tab === 'book' ? bookView() : tab === 'projects' ? projectsView() : tab === 'outreach' ? campaignsBoardView() : tab === 'settings' ? connectionSettings() : tab === 'review' ? reviewView() : examplesView();
   if (tab === 'book') showContacts();
   if (tab === 'projects') mountProjects();
-  if (tab === 'outreach') mountCampaignsBoard();
+  if (tab === 'outreach') {
+    if(signedIn?.holder&&!keyAccess().studio)main.innerHTML='<section class="panel"><h2>Campaigns</h2><p>Your campaign email is linked. Supporter #83 opens the contacts and projects used to build a campaign.</p></section>';
+    else mountCampaignsBoard();
+  }
   if (tab === 'examples' && examplePage==='voice') mountSettings();
   if (tab === 'review') mountReview();
   if (tab === 'settings') { mountAccountVoices(); mountAccessAdmin(); }
@@ -465,9 +479,22 @@ document.addEventListener('drop', e => {
   if (day && getSeries(id)) { e.preventDefault(); day.classList.remove('over'); showPlan(id,day.dataset.id); }
 });
 try {
-  await unlock();
-  if(!signedIn)showGate();
-  if(enteringByLink)connectDialog(dialog);
+  if(holderPanel()){
+    const address=await activeHolder();watchIdentity();
+    const open=await unlock(address);
+    if(!open){
+      main.hidden=true;pyramidState();
+      await showHolderEntry(gateBox,async page=>{
+        tab=page;
+        if(!await refreshGate())throw Error(gate?.error||'Private workspace access was not verified.');
+        render();
+      });
+    }else if(!keyAccess().studio){await go(keyAccess().campaigns?'outreach':'review');}
+  }else{
+    await unlock();
+    if(!signedIn)showGate();
+    if(enteringByLink)connectDialog(dialog);
+  }
 } catch (err) {
-  main.textContent = `Cannot open studio: ${err.message}`; console.error(err);
+  (main.hidden?gateBox:main).textContent = `Cannot open studio: ${err.message}`; console.error(err);
 }

@@ -1,2 +1,2 @@
-// This pilot tunnel URL rotates when cloudflared restarts; update this value with it.
-globalThis.DREACH_STUDIO_ORIGIN ||= 'https://responding-diego-drinking-challenging.trycloudflare.com';
+// Set to the operator-verified managed studio origin at cutover. Never guess a Render hostname.
+globalThis.DREACH_STUDIO_ORIGIN ??= '';

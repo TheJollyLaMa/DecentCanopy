@@ -47,7 +47,7 @@
       ${officeUrl ? tool('', 'Open project planning source', '⌂', officeUrl) : ''}
       ${own && signed ? tool(`data-ens-home="${e(r.wallet)}" data-ens-project="${e(p.key)}" aria-haspopup="dialog"`, p.ens ? 'ENS home · save updates' : 'Give this project an ENS home', '🪪<span class="ens-pending-dot" data-ens-pending hidden></span>') : ''}
       ${!node.creatorDraft ? tool('data-project-share', 'Share this project and map location', '↗') : ''}
-      ${tool('data-dreach aria-haspopup="dialog" aria-controls="canopy-dreach"', 'Open Decent OutReach', DREACH)}
+      ${tool('data-dreach disabled aria-haspopup="dialog" aria-controls="canopy-dreach"', 'Open Decent OutReach', DREACH)}
       </div><h2 class="details-title">${e(name)}</h2>${excerpt ? `<p class="project-lede">${e(excerpt)}</p>` : ''}</header>`;
     const canAdopt = !p && planned?.adoptable && !planned.external && root.decentCanopyWallet?.address?.toLowerCase() === root.CanopyPlanningOffice?.JOLLY &&
       graph.projects?.some(n => n.kind === 'creator' && n.creatorCid && !n.creatorDraft && n.creatorRecord?.wallet === root.CanopyPlanningOffice.JOLLY);

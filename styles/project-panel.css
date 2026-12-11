@@ -42,6 +42,7 @@
 .dreach-panel-heading p { margin:.25rem 0 0; color:#c9e1cf; font-size:.82rem; }
 .dreach-panel-heading button { flex:none; color:#eff7e8; }
 #canopy-dreach-frame { flex:1; min-height:0; width:100%; border:0; background:#fff8ec; }
+[data-dreach]:disabled { opacity:.5; filter:grayscale(1); cursor:not-allowed; }
 @media(max-width:640px) { .project-dreach:not(.project-construction) { width:100vw; max-width:none; height:100dvh; max-height:none; border:0; border-radius:0; } }
 .project-construction { display:none; width:min(23rem,90vw); height:auto; max-height:86dvh; overflow:auto; padding:1.3rem; border:1px solid #779783; border-radius:18px;
   background:linear-gradient(140deg,#193d2e,#0c201c); color:#ecf7ef; }

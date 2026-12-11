@@ -17,6 +17,11 @@ const $ = s=>document.querySelector(s);
 export let space;
 // The device login, known even while the Supporter gate keeps the workspace closed.
 export let signedIn=null;
+export function acceptHolder(session,wallet){
+  if(!session?.holder||session.wallet?.toLowerCase()!==wallet)throw Error('The studio did not verify the selected wallet.');
+  storeEmbedSession(session);
+  signedIn=session;
+}
 // The server's last answer: {open, wallet, error, keys, access}. Only an open gate loads the workspace.
 export let gate=null;
 /** The Supporter edition that opens the studio, as the server last reported it. */
@@ -82,9 +87,12 @@ export function catalogProjects(preferred=[]){
   }
   return ordered;
 }
-export async function unlock() {
+export async function unlock(holderAddress) {
   if(enteringByLink)return false;
   signedIn=await api('session');
+  if(holderAddress!==undefined&&(!signedIn?.holder||!holderAddress||signedIn.wallet?.toLowerCase()!==holderAddress)){
+    clearEmbedSession();signedIn=null;
+  }
   if (!signedIn) return false;
   $('#connect-pyramid').setAttribute('aria-label','Workspace account');
   return refreshGate();
@@ -99,6 +107,12 @@ function field(name,title,value='',type='text',extra='') {
   return `<label class="field">${title}<input name="${name}" type="${type}" value="${esc(value)}" ${extra}></label>`;
 }
 export function connectDialog(dialog) {
+  if(signedIn?.holder){
+    dialog('Your workspace','WALLET VERIFIED',`<p>${walletMark(signedIn.wallet)}</p><p>${signedIn.email?esc(signedIn.email):'Link your campaign email in Campaigns.'}</p>
+      <button id="lock" class="btn">Lock private records</button>`);
+    $('#lock').onclick=async()=>{try{await api('lock',{});clearEmbedSession();location.reload();}catch(e){alertAt($('#modal-body'),e);}};
+    return;
+  }
   if (signedIn) {
     const w=gateWallet(),open=!!gate?.open,admin=open&&!!w&&w===space?.adminWallet.toLowerCase(),id=studioKey();
     const entry=`<a class="gate-link" href="${esc(supporterBuyURL(id))}" target="_blank" rel="noreferrer">Get Supporter #${id} on DecentMarket ↗</a>`;
