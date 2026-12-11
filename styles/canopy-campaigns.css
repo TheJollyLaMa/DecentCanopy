@@ -113,7 +113,7 @@
 .cc-claim-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 0; }
 .cc-invite { margin: 10px 0 4px; padding: 8px 12px; border-left: 2px solid #f2d17b; border-radius: 0 10px 10px 0; background: #f2d17b12; }
 .cc-person { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
-.cc-person img, .cc-person > span[aria-hidden] { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; display: inline-grid; place-items: center; background: #0e241b; }
+.cc-person > img, .cc-person > span[aria-hidden] { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; display: inline-grid; place-items: center; background: #0e241b; }
 .cc-link input { font-family: ui-monospace, monospace; font-size: .8rem; }
 .cc-referred-list { display: grid; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
 .cc-referred { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px dashed #759d7855; }
@@ -235,3 +235,20 @@
 .referral-release .rr-steps li.current { color:#ffd76a; font-weight:800; }
 .rr-link { color:#ffd76a; font-weight:700; text-decoration:none; border-bottom:1px dotted #ffd76a; }
 .rr-link:hover, .rr-link:focus-visible { color:#fff3c4; border-bottom-style:solid; }
+.rr-all { margin:.25rem 0 .6rem; }
+.cc-cards .rr-all, .referral-release .rr-actions .toolbar-btn { background:#ffd76a; color:#10261b; border-color:#ffd76a; font-weight:800; }
+.cc-cards .rr-all { justify-self:start; }
+.cc-cards .rr-all:hover, .cc-cards .rr-all:focus-visible, .referral-release .rr-actions .toolbar-btn:hover, .referral-release .rr-actions .toolbar-btn:focus-visible { background:#fff0b3; border-color:#fff0b3; outline:2px solid #fff3c4; outline-offset:2px; }
+.cc-cards .rr-all:disabled, .referral-release .rr-actions .toolbar-btn:disabled { opacity:.65; cursor:progress; }
+.referral-release .rr-actions { display:flex; align-items:center; gap:.5rem; margin-top:.6rem; }
+.referral-release .rr-info { margin-top:.5rem; }
+.rr-basket { list-style:none; margin:.55rem 0; padding:0; display:grid; gap:.3rem; }
+.rr-gift { display:grid; grid-template-columns:minmax(8.5rem,auto) 1fr auto; align-items:center; gap:.2rem .7rem; padding:.4rem .6rem; border:1px solid #1f4a37; border-radius:10px; background:#0e241b; }
+.rr-gift .rr-what { font-weight:800; color:#ffe9a8; white-space:nowrap; }
+.rr-gift .rr-to { display:flex; flex-wrap:wrap; align-items:center; gap:.2rem .5rem; min-width:0; color:#d6efe0; }
+.rr-gift .cc-person-id { display:inline-flex; align-items:center; font-weight:500; color:#b9d8c0; }
+.rr-gift .rr-mark { font-size:1.05rem; line-height:1; }
+.rr-gift.is-done { border-color:#2f7a55; }
+.rr-gift.is-done .rr-what { color:#7be0a8; }
+.rr-gift.is-blocked { border-color:#c9822b; }
+@media (max-width:520px) { .rr-gift { grid-template-columns:1fr auto; } .rr-gift .rr-to { grid-column:1 / -1; order:3; } }

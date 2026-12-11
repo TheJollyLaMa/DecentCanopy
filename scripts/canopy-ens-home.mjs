@@ -1,6 +1,7 @@
 // Creator-owned ENS homes: project subnames under a creator's own .eth name, and one-transaction record saves.
 // Everything is signed and paid by the creator's wallet on Ethereum mainnet; DecentCanopy never holds a name.
 import { ENS_MAINNET, ENS_GIFT_CHAIN_HEX, ensGiftReadProvider, switchInjectedChain } from './vendor/busking/ens-name-gift.mjs';
+import { walletHtml } from './wallet-display.mjs';
 
 const BASE_HEX = '0x2105';
 const ZERO = /^0x0{40}$/i;
@@ -194,9 +195,6 @@ async function send(signer, tx) {
 
 const ensLink = name => `<a href="https://app.ens.domains/${encodeURIComponent(name)}" target="_blank" rel="noopener noreferrer">${escapeHtml(name)} ↗</a>`;
 const short = value => value.length > 60 ? `${value.slice(0, 57)}…` : value;
-const breathe = '<img class="ens-home-breathe" src="assets/Ens_Eth_Breathe.gif" alt="" width="14" height="14">';
-// Decent wallet display: first 6, four breathing ENS icons, last 4.
-const walletHtml = address => `<span title="${escapeHtml(address)}">${escapeHtml(address.slice(0, 6))}${breathe.repeat(4)}${escapeHtml(address.slice(-4))}</span>`;
 
 // entries: [{ key, kind: 'creator'|'project', title, ens, fields }] (fields feed desiredEnsRecords). focusKey opens one project; onLinked(key, name) saves the new name to Canopy.
 export function openEnsHome({ win = window, wallet, entries, focusKey = '', onLinked = () => {}, offer = false }) {
