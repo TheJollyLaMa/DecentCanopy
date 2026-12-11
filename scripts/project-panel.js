@@ -42,6 +42,7 @@
       ${repo ? tool('', 'Open project repository', '&lt;/&gt;', repo) : missing('Repository','&lt;/&gt;')}
       ${officeUrl ? tool('', 'Open project planning source', '⌂', officeUrl) : ''}
       ${own ? tool(`data-creator-wallet="${e(r.wallet)}" data-creator-project-edit="${e(p.key)}"`, 'Edit this project', '✎') : ''}
+      ${own && signed ? tool(`data-ens-home="${e(r.wallet)}" data-ens-project="${e(p.key)}" aria-haspopup="dialog"`, p.ens ? 'ENS home · save updates' : 'Give this project an ENS home', '🪪<span class="ens-pending-dot" data-ens-pending hidden></span>') : ''}
       ${!node.creatorDraft ? tool('data-project-share', 'Share this project and map location', '↗') : ''}
       ${tool('data-dreach aria-haspopup="dialog" aria-controls="canopy-dreach"', 'DReach · planned connection', '☿🔊')}
       </div><h2 class="details-title">${e(name)}</h2>${excerpt ? `<p class="project-lede">${e(excerpt)}</p>` : ''}</header>`;

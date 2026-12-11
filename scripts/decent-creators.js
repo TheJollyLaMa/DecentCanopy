@@ -315,6 +315,7 @@
         + field('name', 'Project name', value.name) + field('description', 'What you are building', value.description, 'textarea')
         + '</section><section class="creator-editor-group" aria-label="Website and identity artwork"><h4>🌐 Website & identity</h4>'
         + field('ens', 'Project ENS (optional, e.g. yourproject.eth)', value.ens)
+        + '<button type="button" class="toolbar-btn creator-ens-home" data-ens-editor>🪪 ENS home</button>'
         + '<small data-identity-status role="status"></small>'
         + field('website', 'Project website (HTTPS)', value.website, 'url')
         + imageField('image', '…or paste an image link (HTTPS)', value.image, 'Upload project cover')
@@ -639,7 +640,10 @@
     const panelLink = byId('creator-published-panel');
     panelLink.href = panelUrl(selected);
     panelLink.hidden = false;
-    if (startingProject) window.CanopyProjectStart?.published(startingProject.key);
+    if (startingProject) {
+      if (!startingProject.ens) ensOffer = { wallet: selected, key: startingProject.key };
+      window.CanopyProjectStart?.published(startingProject.key);
+    }
     status(`Published at ipfs://${result.cid}. Open your creator panel to see the signed record. If indexing is still catching up, reload the Creators map later.${draftNotice}`);
   }
   function connections(node, e, link) {
@@ -687,6 +691,7 @@
         ${info('wallet', 'Wallet and signing record', icon('wallet'))}
         ${published ? `<span class="creator-tool-pair"><a class="creator-tool" href="https://gateway.pinata.cloud/ipfs/${e(node.creatorCid)}" target="_blank" rel="noopener noreferrer" aria-label="Open portable signed IPFS record" title="Open signed record">${icon('cabinet')}</a>${info('cabinet','About the signed record','i','corner right')}</span>` : ''}
         ${own ? `<button class="creator-tool" type="button" data-creator-open aria-label="Edit my creator profile" title="Edit my creator profile">${icon('edit')}</button>` : ''}
+        ${own && published ? `<button class="creator-tool" type="button" data-ens-home="${e(r.wallet)}" aria-haspopup="dialog" aria-label="My ENS names" title="My ENS names">🪪<span class="ens-pending-dot" data-ens-pending hidden></span></button>` : ''}
         ${roomVisible ? `<span class="creator-tool-pair"><a class="creator-tool" href="${e(room)}" target="_blank" rel="noopener noreferrer" aria-label="${own ? 'Open my Rabbit Hole' : 'Knock on this Rabbit Hole'}" title="Rabbit Hole">🐇</a>${info('rabbit','About the Rabbit Hole','i','corner left')}<button type="button" class="creator-tool corner right" data-copy-rabbit-hole="${e(room)}" aria-label="Copy Rabbit Hole invite" title="Copy invite">${icon('copy')}</button></span>` : ''}
         ${!node.creatorDraft ? `<button class="creator-tool" data-profile-share type="button" aria-label="Share creator panel and map location" title="Share panel and map location">${icon('share')}</button>` : ''}
         <button class="creator-tool" data-dreach type="button" aria-haspopup="dialog" aria-controls="canopy-dreach" aria-label="DReach · planned connection" title="DReach · planned connection">☿🔊</button>
@@ -781,7 +786,64 @@
       ${funding.length ? `<div class="details-group"><h3>Funding sources · self-reported</h3><ul>${funding.map(f => `<li><strong>${e(f.name)}</strong> · ${e(f.status)}${f.amount !== null ? ` · ${e(f.amount)} ${e(f.currency)}` : ''}<small>As of ${e(f.asOf)}${f.projectKey ? ` · ${e(r.projects.find(p => p.key === f.projectKey)?.name)}` : ''}${f.fundRef ? ` · via ${e(fundName(f.fundRef))}` : ''}</small><p>${e(f.note)}</p>${link(f.website, 'Source')}${f.txHash ? link(`${DecentLedgerProof.CHAINS[f.chain].explorer}/tx/${f.txHash}`, 'Payment transaction') : ''}</li>`).join('')}</ul><p class="details-muted">Exploring, applying, and pledges are not receipts. Only transfers checked on the public ledger are verified.</p></div>` : ''}
       ${journey.length ? `<div class="details-group"><h3>Journey &amp; progress</h3><ul>${journey.map(j => `<li><strong>${e(j.date)} · ${e(j.type)}</strong>${j.projectKey ? `<small>${e(r.projects.find(p => p.key === j.projectKey)?.name)}</small>` : ''}<p>${e(j.note)}</p>${link(j.evidence, 'Evidence / update')}</li>`).join('')}</ul></div>` : ''}</div>`;
   }
-  window.DecentCreators = { overlay, openEditor, renderDetails };
+  const projectUrl = (address, key) => {
+    const url = new URL(panelUrl(address));
+    url.searchParams.set('entity', `decent-project:${address}:${key}`);
+    return url.href;
+  };
+  const projectEnsFields = (r, p) => ({ description: p.description, website: p.website, fallbackUrl: projectUrl(r.wallet, p.key),
+    image: p.image, banner: p.banner ?? DecentCreatorRecords.projectBanner(r, p.key), wallet: p.wallet || r.wallet });
+  // Names and Canopy values that CanopyEnsHome compares with live ENS records.
+  function ensEntries(owner) {
+    const r = index.creators.find(e => e.record.wallet === owner)?.record;
+    if (!r) return [];
+    const identity = DecentCreatorRecords.creatorIdentity(r);
+    return [{ key: 'creator', kind: 'creator', title: r.name, ens: identity.ens,
+      fields: { description: r.bio, website: r.website, fallbackUrl: panelUrl(r.wallet), image: r.avatar, banner: identity.header, wallet: r.wallet } },
+    ...r.projects.map(p => ({ key: p.key, kind: 'project', title: p.name, ens: p.ens || '', fields: projectEnsFields(r, p) }))];
+  }
+  const projectRow = key => [...byId('creator-projects').children].find(row => row.dataset.key === key);
+  // Saves a newly created subname to the signed Canopy record (a free signature, reusing consent given in this session).
+  async function linkProjectEns(key, name) {
+    const owner = wallet();
+    if (!owner || publishing) return;
+    if (!(byId('creator-dialog').open && projectRow(key) && editingWallet === owner)) await openEditor(key);
+    const row = projectRow(key);
+    if (!byId('creator-dialog').open || !row || editingWallet !== owner) return;
+    row.querySelector('[data-field="ens"]').value = name;
+    signed = null;
+    updateProjectSummary(row);
+    if (byId('creator-public-consent').checked) byId('creator-form').requestSubmit(byId('creator-publish'));
+    else { status(`🪪 ${name} added. Tick consent and sign to show it on your panel; signing is free.`); byId('creator-public-consent').focus(); }
+  }
+  let ensOffer = null;
+  function offerProjectEns() {
+    const offer = ensOffer;
+    ensOffer = null;
+    if (!offer || offer.wallet !== wallet() || !window.CanopyEnsHome) return;
+    const entries = ensEntries(offer.wallet);
+    if (!entries.find(entry => entry.key === offer.key && !entry.ens)) return;
+    window.CanopyEnsHome.open({ wallet: offer.wallet, entries, focusKey: offer.key, offer: true, onLinked: linkProjectEns });
+  }
+  // The editor button works on unsaved values, so a new name only fills the field; the creator signs it with their other edits.
+  function editorEnsHome(row) {
+    const get = name => row.querySelector(`[data-field="${name}"]`)?.value.trim() || '';
+    const owner = editingWallet, r = index.creators.find(e => e.record.wallet === owner)?.record || editingRecord || { wallet: owner, projects: [] };
+    const entry = { key: row.dataset.key, kind: 'project', title: get('name') || 'this project', ens: get('ens').toLowerCase(),
+      fields: { ...projectEnsFields({ ...r, wallet: owner }, { key: row.dataset.key }), description: get('description'), website: get('website'),
+        image: get('image'), banner: get('banner'), wallet: get('wallet') || owner } };
+    const others = ensEntries(owner).filter(item => item.key !== entry.key);
+    const creatorEns = byId('creator-ens-name')?.value.trim().toLowerCase();
+    if (creatorEns && !others.some(item => item.ens === creatorEns)) others.push({ key: 'creator-draft', kind: 'creator', title: 'You', ens: creatorEns, fields: {} });
+    window.CanopyEnsHome?.open({ wallet: owner, entries: [entry, ...others], focusKey: entry.key, onLinked: (_key, name) => {
+      if (!row.isConnected) return;
+      row.querySelector('[data-field="ens"]').value = name;
+      signed = null;
+      updateProjectSummary(row);
+      status(`🪪 ${name} is yours. Sign & publish to show it on your panel.`);
+    } });
+  }
+  window.DecentCreators = { overlay, openEditor, renderDetails, ensEntries, linkProjectEns };
   document.addEventListener('DOMContentLoaded', () => {
     const form = byId('creator-form');
     document.addEventListener('click', event => {
@@ -822,6 +884,7 @@
     byId('creator-close').addEventListener('click', () => { if (!publishing) byId('creator-dialog').close(); });
     byId('creator-dialog').addEventListener('cancel', event => { if (publishing) event.preventDefault(); });
     byId('creator-publishing-dialog').addEventListener('cancel', event => { if (publishing) event.preventDefault(); });
+    byId('creator-publishing-dialog').addEventListener('close', () => { if (!publishing) offerProjectEns(); });
     byId('creator-publishing-done').addEventListener('click', () => {
       byId('creator-publishing-dialog').close();
       byId('creator-publish').focus();
@@ -837,6 +900,8 @@
     form.addEventListener('click', event => {
       const upload = event.target.closest('[data-image-upload]');
       if (upload) { upload.closest('[data-image-picker]').querySelector('[data-image-file]').click(); return; }
+      const ensHome = event.target.closest('[data-ens-editor]');
+      if (ensHome) { editorEnsHome(ensHome.closest('fieldset')); return; }
       const connectGitHub = event.target.closest('[data-github-connect], [data-github-more]');
       if (connectGitHub) { githubRepositories(connectGitHub.closest('fieldset'), connectGitHub); return; }
       const disconnect = event.target.closest('[data-github-disconnect]');

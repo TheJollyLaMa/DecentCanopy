@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { ethers } from '../relay/node_modules/ethers/lib.esm/index.js';
+import { checkSubname, desiredEnsRecords, ensNameControl, ensRecordCalls, ensRecordChanges, subnameLabel, subnameTransaction }
+  from '../scripts/canopy-ens-home.mjs';
+import { ENS_MAINNET } from '../scripts/vendor/busking/ens-name-gift.mjs';
+
+const WALLET = '0x1111111111111111111111111111111111111111';
+const OTHER = '0x2222222222222222222222222222222222222222';
+
+test('project names become valid ENS subname labels', () => {
+  assert.equal(subnameLabel('  My Big Café Project! '), 'my-big-cafe-project');
+  assert.equal(subnameLabel('x'.repeat(70)).length, 63);
+  assert.deepEqual(checkSubname('Seeds', 'jolly.eth'), { label: 'seeds', name: 'seeds.jolly.eth' });
+  assert.throws(() => checkSubname('a.b', 'jolly.eth'), /letters, numbers/);
+  assert.throws(() => checkSubname('seeds', 'jolly'), /root/);
+});
+
+test('record changes only set non-empty values that differ from ENS', () => {
+  const desired = desiredEnsRecords({ description: 'Seeds', website: '', fallbackUrl: 'https://canopy/p', image: 'https://img', wallet: WALLET });
+  const changes = ensRecordChanges(desired, { records: { description: 'Seeds', header: 'https://old-banner' }, addr: WALLET.toUpperCase().replace('0X', '0x') });
+  assert.deepEqual(changes.map(c => [c.key, c.value]), [['url', 'https://canopy/p'], ['avatar', 'https://img']]);
+  const node = ethers.namehash('seeds.jolly.eth'), resolver = new ethers.Interface(['function setText(bytes32,string,string)', 'function setAddr(bytes32,address)']);
+  const [url] = ensRecordCalls(ethers, node, changes);
+  assert.deepEqual([...resolver.decodeFunctionData('setText', url)], [node, 'url', 'https://canopy/p']);
+  const [addr] = ensRecordCalls(ethers, node, ensRecordChanges(desiredEnsRecords({ wallet: OTHER }), { addr: WALLET }));
+  assert.equal(resolver.decodeFunctionData('setAddr', addr)[1], ethers.getAddress(OTHER));
+});
+
+test('subnames mint through the NameWrapper only for wrapped parents', () => {
+  const node = ethers.namehash('jolly.eth');
+  const wrapped = subnameTransaction(ethers, { node, wrapped: true }, 'seeds', WALLET);
+  assert.equal(wrapped.to, ENS_MAINNET.nameWrapper);
+  const args = new ethers.Interface(['function setSubnodeRecord(bytes32,string,address,address,uint64,uint32,uint64)']).decodeFunctionData('setSubnodeRecord', wrapped.data);
+  assert.deepEqual([args[0], args[1], args[2].toLowerCase(), args[3].toLowerCase(), args[5]], [node, 'seeds', WALLET, ENS_MAINNET.publicResolver, 0n]);
+  const plain = subnameTransaction(ethers, { node, wrapped: false }, 'seeds', WALLET);
+  assert.equal(plain.to, ENS_MAINNET.registry);
+  const regArgs = new ethers.Interface(['function setSubnodeRecord(bytes32,bytes32,address,address,uint64)']).decodeFunctionData('setSubnodeRecord', plain.data);
+  assert.equal(regArgs[1], ethers.id('seeds'));
+});
+
+test('name control follows the NameWrapper owner and flags names held by others', async () => {
+  const registryOwner = { 'jolly.eth': ENS_MAINNET.nameWrapper, 'taken.jolly.eth': OTHER, 'free.jolly.eth': ethers.ZeroAddress };
+  const byNode = Object.fromEntries(Object.entries(registryOwner).map(([name, owner]) => [ethers.namehash(name), owner]));
+  const registry = new ethers.Interface(['function owner(bytes32) view returns (address)', 'function resolver(bytes32) view returns (address)']);
+  const wrapper = new ethers.Interface(['function ownerOf(uint256) view returns (address)']);
+  const provider = { async call({ to, data }) {
+    if (to.toLowerCase() === ENS_MAINNET.nameWrapper) return wrapper.encodeFunctionResult('ownerOf', [WALLET]);
+    const { name, args } = registry.parseTransaction({ data });
+    return registry.encodeFunctionResult(name, [name === 'owner' ? byNode[args[0]] : ENS_MAINNET.publicResolver]);
+  } };
+  const parent = await ensNameControl('jolly.eth', WALLET, { ethers, provider });
+  assert.equal(parent.wrapped, true); assert.equal(parent.controls, true);
+  const taken = await ensNameControl('taken.jolly.eth', WALLET, { ethers, provider });
+  assert.equal(taken.controls, false); assert.equal(taken.owner, OTHER);
+  assert.equal((await ensNameControl('free.jolly.eth', WALLET, { ethers, provider })).owner, '');
+});
