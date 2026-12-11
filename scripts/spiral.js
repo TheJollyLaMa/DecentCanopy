@@ -2564,6 +2564,7 @@
         supportLinks + window.DecentCreators.renderDetails(node, escHtml);
       window.DecentENS?.mount(detailsContentEl);
       window.CanopyEnsHome?.mount(detailsContentEl);
+      window.CanopyProjectPanel?.siteFavicons(detailsContentEl);
       if (creator) window.CanopyCreatorPortfolio?.mount(detailsContentEl);
       else {
         void window.CanopyProjectSales?.mount(detailsContentEl);

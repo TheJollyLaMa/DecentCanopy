@@ -56,7 +56,7 @@ try {
   assert.equal(await first.getByLabel('Edition name').inputValue(),'DecentCanopy Supporter');
   assert.equal(ctx.pages().length,1); assert.equal(page.url(),mapUrl);
   await first.getByRole('button',{name:'Close Supporter mint'}).click();
-  assert.ok(await panel.getByRole('button',{name:'Edit project avatar and banner'}).isVisible());
+  assert.ok(await panel.getByRole('button',{name:'Edit this project'}).isVisible());
   if (process.env.SCREENSHOT_DIR) {
     await mkdir(process.env.SCREENSHOT_DIR,{recursive:true});
     await panel.screenshot({path:`${process.env.SCREENSHOT_DIR}/project-owner.png`});
