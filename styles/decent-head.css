@@ -279,13 +279,29 @@
 .canopy-radio {
   grid-column: 2;
   min-width: 0;
-  display: grid;
-  justify-items: center;
-  gap: 2px;
-  max-width: 230px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px 8px;
+  max-width: 340px;
   position: relative;
 }
 .canopy-radio-controls { display: flex; align-items: center; gap: 5px; }
+.canopy-radio-vote { display: flex; align-items: center; justify-content: center; gap: 5px; }
+.canopy-radio-vote output { min-width: 1.7em; text-align: center; color: #b0c5c1; font: 700 10px/1.2 system-ui, sans-serif; }
+.canopy-radio a.canopy-radio-link {
+  padding: 3px 6px;
+  border: 1px solid rgba(122, 240, 198, .4);
+  border-radius: 7px;
+  color: #86efac;
+  background: rgba(4, 10, 25, .65);
+  font: 700 10px/1.2 system-ui, sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.canopy-radio a.canopy-radio-link:hover, .canopy-radio a.canopy-radio-link:focus-visible { color: #04210f; background: #86efac; border-color: #86efac; outline: 0; }
+.canopy-radio a.canopy-radio-link:focus-visible { box-shadow: 0 0 0 2px #040a19, 0 0 0 4px #86efac; }
 .canopy-radio button {
   padding: 3px 5px;
   border: 1px solid rgba(122, 240, 198, .18);
@@ -297,9 +313,12 @@
   white-space: nowrap;
 }
 .canopy-radio button:hover, .canopy-radio button:focus-visible { color: #86efac; border-color: #86efac; }
+.canopy-radio button:disabled { opacity: .5; cursor: not-allowed; }
+.canopy-radio button:disabled:hover { color: #b0c5c1; border-color: rgba(122, 240, 198, .18); }
 .canopy-radio button[aria-pressed="true"] { color: #86efac; }
 .canopy-radio input { width: 48px; height: 16px; margin: 0; accent-color: #6ee7b7; cursor: pointer; }
 .canopy-radio .canopy-radio-status {
+  flex: 0 0 100%;
   max-width: 100%;
   overflow: hidden;
   white-space: nowrap;
@@ -334,7 +353,10 @@
 @media (max-width: 620px) {
   .canopy-radio { max-width: 160px; }
   .canopy-radio-controls { gap: 3px; flex-wrap: wrap; justify-content: center; }
-  .canopy-radio button { font-size: 9px; padding: 3px; }
+  .canopy-radio-vote { gap: 3px; }
+  /* The phone header has no spare room: votes only appear where they work, and without the running total. */
+  .canopy-radio:not(.is-dbusk) .canopy-radio-vote, .canopy-radio-vote output { display: none; }
+  .canopy-radio button, .canopy-radio a.canopy-radio-link { font-size: 9px; padding: 3px; }
   .canopy-radio input { width: 36px; }
   .canopy-radio .canopy-radio-status { font-size: 8px; padding: 0; }
 }
