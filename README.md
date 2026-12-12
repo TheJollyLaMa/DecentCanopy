@@ -76,10 +76,12 @@ colors, spacing, play/pause, 🎼 WQXR / 🎸 DecentBusking station-switch butto
 Unlike the old autoplay attempt, mounting stays silent until a user gesture.
 The product's public `render` adapter moves shared native controls into
 Canopy's light DOM; it does not duplicate radio polling, voting or gateway logic.
-No product panel, theme chooser, compact toolbar or permanently visible thumbs
-are imposed on the header. Click/tab to the quiet status line for **Radio details
-and voting** (also described in its tooltip); the optional panel exposes full
-show/title/artist, thumbs, tally, session and error status. Escape or Close returns
+No product panel, theme chooser or compact toolbar is imposed on the header.
+Thumbs, the running tally and a word-free link to the DecentBusking landing page
+(the circular `decentbusking.decentagency.eth` avatar plus ↗) appear only while the
+🎸 DecentBusking station is selected; WQXR classical shows none of them. Click/tab
+to the quiet status line for **Radio details** (also described in its tooltip);
+the optional panel exposes full show/title/artist, session and error status. Escape or Close returns
 focus to the disclosure. Station-switch behavior still starts the chosen station.
 The default product shadow view remains independently themeable through CSS
 tokens and `::part`; other hosts may supply their own render adapter.

@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const { WIDGET_URL, DBUSK_URL, mountCanopyRadio, renderCanopyRadio } = require('../scripts/canopy-radio.js');
+const { WIDGET_URL, DBUSK_URL, DBUSK_AVATAR, mountCanopyRadio, renderCanopyRadio } = require('../scripts/canopy-radio.js');
 
 class Element extends EventTarget {
   constructor() {
@@ -122,19 +122,27 @@ test('host renderer preserves original compact controls and makes extras opt-in 
   assert.equal(details.hidden, true);
 });
 
-test('thumbs and the DecentBusking link sit in the header row, and a greyed thumb says why', () => {
+test('thumbs, tally and the avatar-only DecentBusking link appear only on the DecentBusking station', () => {
   const element = new Element(), document = element.ownerDocument;
   const controls = Object.fromEntries(['play', 'volume', 'audio', 'up', 'down', 'net', 'now', 'status', 'session'].map(key => [key, new Element()]));
   controls.volume.value = '0.08';
   const view = renderCanopyRadio({ element, document, controls, selectStation() {} });
   const [, votes, status, details] = element.children;
   const link = votes.children[3];
+  assert.equal(votes.hidden, true);
   assert.deepEqual(votes.children.slice(0, 3), [controls.up, controls.down, controls.net]);
   assert.equal(votes.attributes.role, 'group');
   assert.equal(link.href, DBUSK_URL);
   assert.equal(DBUSK_URL, 'https://thejollylama.github.io/DecentBusking/');
   assert.equal(link.target, '_blank');
   assert.match(link.rel, /noopener/);
+  assert.equal(link.children.length, 2);
+  assert.equal(link.attributes['aria-label'], 'Open DecentBusking in a new tab');
+  const [avatar, arrow] = link.children;
+  assert.equal(avatar.src, DBUSK_AVATAR);
+  assert.ok(fs.existsSync(require.resolve(`../${DBUSK_AVATAR}`)));
+  assert.equal(avatar.alt, '');
+  assert.equal(arrow.textContent, '↗');
   assert.equal(votes.children.length, 4);
   assert.ok(![controls.up, controls.down, controls.net].some(node => details.children.includes(node)));
   assert.doesNotMatch(status.attributes['aria-controls'] + details.attributes['aria-label'], /voting/i);
@@ -146,8 +154,10 @@ test('thumbs and the DecentBusking link sit in the header row, and a greyed thum
     view.update({ status: '', now: 'A song — artist.eth', ...state });
     return [controls.up.title, controls.down.title];
   };
-  assert.match(vote({ station: { id: 'wqxr' }, listening: true })[0], /DecentBusking station/);
+  vote({ station: { id: 'wqxr' }, listening: true });
+  assert.equal(votes.hidden, true);
   assert.equal(vote({ station: { id: 'dbusk' }, listening: false })[1], 'Press play to vote on this track');
+  assert.equal(votes.hidden, false);
   assert.equal(vote({ station: { id: 'dbusk' }, listening: true })[0], 'Voting opens once this track is playing');
   assert.deepEqual(vote({ station: { id: 'dbusk' }, listening: true }, { disabled: false }), ['Upvote this track', 'Downvote this track']);
   assert.deepEqual(vote({ station: { id: 'dbusk' }, listening: true }, { pressed: 'up' }), ['Your vote is in for this track', 'Your vote is in for this track']);
@@ -156,7 +166,9 @@ test('thumbs and the DecentBusking link sit in the header row, and a greyed thum
   assert.equal(element.classNames.has('is-dbusk'), true);
   view.update({ station: { id: 'wqxr' }, listening: false, status: '', now: '' });
   assert.equal(element.classNames.has('is-dbusk'), false);
+  assert.equal(votes.hidden, true);
   view.update({ station: { id: 'dbusk' }, listening: true, status: '', now: 'x' });
   view.destroy();
   assert.equal(element.classNames.has('is-dbusk'), false);
+  assert.equal(votes.hidden, true);
 });

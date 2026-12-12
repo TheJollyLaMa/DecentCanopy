@@ -3,6 +3,7 @@
   // Immutable product commit; relative imports share this exact pin.
   const WIDGET_URL = 'https://cdn.jsdelivr.net/gh/A-Decent-Agency/DBuskRadio@1fe9ed0c2afc61552328fdda10d0f199bc3eaee9/widget.js';
   const DBUSK_URL = 'https://thejollylama.github.io/DecentBusking/';
+  const DBUSK_AVATAR = 'assets/ens-projects/decentbusking-avatar.webp';
 
   // Presentation only: all audio, state, votes and subscriptions belong to the widget.
   function renderCanopyRadio({ element, document, controls, selectStation }) {
@@ -31,10 +32,19 @@
     details.hidden = true;
     details.setAttribute('role', 'region');
     details.setAttribute('aria-label', 'Radio details');
+    // Thumbs, tally and the DecentBusking link only belong to the DecentBusking station.
     const votes = make('div', 'canopy-radio-vote');
+    votes.hidden = true;
     votes.setAttribute('role', 'group');
     votes.setAttribute('aria-label', 'Vote on the current DecentBusking track');
-    const home = make('a', 'canopy-radio-link', 'DBusk ↗');
+    const home = make('a', 'canopy-radio-link');
+    const avatar = make('img');
+    avatar.src = DBUSK_AVATAR;
+    avatar.alt = '';
+    avatar.width = avatar.height = 16;
+    const arrow = make('span', '', '↗');
+    arrow.setAttribute('aria-hidden', 'true');
+    home.append(avatar, arrow);
     home.href = DBUSK_URL;
     home.target = '_blank';
     home.rel = 'noopener noreferrer';
@@ -61,8 +71,7 @@
     // The widget owns vote state (disabled / aria-pressed); the host only explains it.
     const voteTitles = state => {
       const voted = controls.up.getAttribute('aria-pressed') === 'true' || controls.down.getAttribute('aria-pressed') === 'true';
-      const why = state.station.id !== 'dbusk' ? 'Votes count on the DecentBusking station · switch with the station button'
-        : !state.listening ? 'Press play to vote on this track' : 'Voting opens once this track is playing';
+      const why = !state.listening ? 'Press play to vote on this track' : 'Voting opens once this track is playing';
       for (const [button, verb] of [[controls.up, 'Upvote'], [controls.down, 'Downvote']]) {
         button.title = !button.disabled ? `${verb} this track` : voted ? 'Your vote is in for this track' : why;
       }
@@ -79,6 +88,7 @@
         selected = state.station.id;
         const classical = selected === 'wqxr';
         element.classList.toggle('is-dbusk', !classical);
+        votes.hidden = classical;
         const next = classical ? 'DecentBusking' : 'WQXR classical';
         station.textContent = classical ? '🎼 WQXR' : '🎸 DecentBusking';
         station.setAttribute('aria-label', `Switch to ${next} radio`);
@@ -93,6 +103,7 @@
       },
       destroy() {
         element.classList.toggle('is-dbusk', false);
+        votes.hidden = true;
         station.removeEventListener('click', switchStation);
         status.removeEventListener('click', toggleDetails);
         close.removeEventListener('click', closeDetails);
@@ -150,7 +161,7 @@
     return { ready: load(), destroy };
   }
 
-  if (typeof module !== 'undefined' && module.exports) module.exports = { WIDGET_URL, DBUSK_URL, mountCanopyRadio, renderCanopyRadio };
+  if (typeof module !== 'undefined' && module.exports) module.exports = { WIDGET_URL, DBUSK_URL, DBUSK_AVATAR, mountCanopyRadio, renderCanopyRadio };
   if (typeof document === 'undefined') return;
   let radio;
   function start() {
