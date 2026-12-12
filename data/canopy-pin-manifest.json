@@ -2,23 +2,23 @@
   "schema": "decentcanopy/pin-manifest/v1",
   "schemaVersion": 1,
   "chainId": 8453,
-  "generatedAt": "2026-12-12T06:52:41.638Z",
+  "generatedAt": "2026-12-12T12:47:51.845Z",
   "entryCount": 201,
   "sources": {
     "decentbusking": {
       "status": "ok",
-      "attemptedAt": "2026-12-12T06:52:32.935Z",
+      "attemptedAt": "2026-12-12T12:47:40.589Z",
       "entries": 342
     },
     "dnft-registry": {
       "status": "ok",
-      "attemptedAt": "2026-12-12T06:52:32.935Z",
+      "attemptedAt": "2026-12-12T12:47:40.589Z",
       "tokens": 86,
       "unresolved": 0
     },
     "decentcanopy": {
       "status": "ok",
-      "attemptedAt": "2026-12-12T06:52:32.935Z"
+      "attemptedAt": "2026-12-12T12:47:40.589Z"
     }
   },
   "apps": {
@@ -3761,6 +3761,24 @@
       ]
     },
     {
+      "cid": "bafybeibt3begvquqtj2rqp2z7iqowlprqz7mizinid4vukaoqbuv4brbxu",
+      "kinds": [
+        "site"
+      ],
+      "titles": [
+        "DecentCanopy site"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [
+        "thejollylama/decentcanopy"
+      ],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
       "cid": "bafybeibxcfbzj2y3t5gdcjim3v6wzj4ylypn74wmynpjgtuqknjb4k3odm",
       "kinds": [
         "ens-avatar",
@@ -4249,24 +4267,6 @@
       ],
       "projects": [
         "a-decent-agency/dbuskradio"
-      ],
-      "sources": [
-        "decentcanopy"
-      ]
-    },
-    {
-      "cid": "bafybeifptigre4rkkry74uiktkiytjsde5keg6zjldqdfuakumxobzeu4a",
-      "kinds": [
-        "site"
-      ],
-      "titles": [
-        "DecentCanopy site"
-      ],
-      "apps": [
-        "decentcanopy"
-      ],
-      "projects": [
-        "thejollylama/decentcanopy"
       ],
       "sources": [
         "decentcanopy"
