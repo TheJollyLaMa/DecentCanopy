@@ -2,23 +2,23 @@
   "schema": "decentcanopy/pin-manifest/v1",
   "schemaVersion": 1,
   "chainId": 8453,
-  "generatedAt": "2026-12-11T18:45:48.180Z",
+  "generatedAt": "2026-12-12T00:59:57.406Z",
   "entryCount": 201,
   "sources": {
     "decentbusking": {
       "status": "ok",
-      "attemptedAt": "2026-12-11T18:45:35.155Z",
+      "attemptedAt": "2026-12-12T00:59:46.949Z",
       "entries": 342
     },
     "dnft-registry": {
       "status": "ok",
-      "attemptedAt": "2026-12-11T18:45:35.155Z",
+      "attemptedAt": "2026-12-12T00:59:46.949Z",
       "tokens": 86,
       "unresolved": 0
     },
     "decentcanopy": {
       "status": "ok",
-      "attemptedAt": "2026-12-11T18:45:35.155Z"
+      "attemptedAt": "2026-12-12T00:59:46.949Z"
     }
   },
   "apps": {
@@ -2285,9 +2285,11 @@
     {
       "cid": "bafkreiaoxs262oeloihgwcyo2wvdabwyp37w7fbzl4n46yj42dmkbqfx6u",
       "kinds": [
+        "agency-site",
         "dnft-image"
       ],
       "titles": [
+        "Base Supporter #83, #84 and #85: original metadata and artwork",
         "Decent Supporter · OutReach Brainstorm 2026-12-06"
       ],
       "apps": [
@@ -2823,9 +2825,11 @@
     {
       "cid": "bafkreidiiouirprodpupulsgh44scd43lnczfbdqizh25zc27xp5vs6tqu",
       "kinds": [
+        "agency-site",
         "dnft-metadata"
       ],
       "titles": [
+        "Base Supporter #83, #84 and #85: original metadata and artwork",
         "Decent OutReach brainstorm 2026-12-08 · session Supporter"
       ],
       "apps": [
@@ -2876,9 +2880,11 @@
     {
       "cid": "bafkreidnftk6k43uhi6cjlmjukgpqdswpuqpoj633g6ax4d6cmukp57lxq",
       "kinds": [
+        "agency-site",
         "dnft-image"
       ],
       "titles": [
+        "Base Supporter #83, #84 and #85: original metadata and artwork",
         "W8W Mandala Algorithm Supporter"
       ],
       "apps": [
@@ -2886,6 +2892,7 @@
       ],
       "projects": [],
       "sources": [
+        "decentcanopy",
         "dnft-registry"
       ]
     },
@@ -3182,9 +3189,11 @@
     {
       "cid": "bafkreiettfjly3krd6tnq6wutcr6c3eegtkfuaoozkuqwc3kc24u66gh7u",
       "kinds": [
+        "agency-site",
         "dnft-metadata"
       ],
       "titles": [
+        "Base Supporter #83, #84 and #85: original metadata and artwork",
         "Decent Supporter · OutReach Brainstorm 2026-12-06",
         "Decent OutReach brainstorm 2026-12-08 · session Supporter"
       ],
@@ -3404,9 +3413,11 @@
     {
       "cid": "bafkreigayqgjgyccxwc4w4sbcupxazeqdofp7375y2uef5n7rtdtrgtnye",
       "kinds": [
+        "agency-site",
         "dnft-metadata"
       ],
       "titles": [
+        "Base Supporter #83, #84 and #85: original metadata and artwork",
         "W8W Mandala Algorithm Supporter"
       ],
       "apps": [
@@ -3414,6 +3425,7 @@
       ],
       "projects": [],
       "sources": [
+        "decentcanopy",
         "dnft-registry"
       ]
     },
@@ -3677,24 +3689,6 @@
       ]
     },
     {
-      "cid": "bafybeib4cvrdh7xd65usxwucp3ixlhkne3yecakzu43w4lh3rs3bzeskhq",
-      "kinds": [
-        "canopy-database"
-      ],
-      "titles": [
-        "DecentCanopy data backup"
-      ],
-      "apps": [
-        "decentcanopy"
-      ],
-      "projects": [
-        "thejollylama/decentcanopy"
-      ],
-      "sources": [
-        "decentcanopy"
-      ]
-    },
-    {
       "cid": "bafybeibg25gr546vjschobyka5lvvf5mrdins4o3x7lgsdejzngbowgjci",
       "kinds": [
         "project-site"
@@ -3798,6 +3792,24 @@
       ],
       "projects": [
         "a-decent-agency/dhearse"
+      ],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
+      "cid": "bafybeic3kxsoawefiivjpqg3pr2npe7gcvlenvnp4t7zou4mp3vamgjp5q",
+      "kinds": [
+        "canopy-database"
+      ],
+      "titles": [
+        "DecentCanopy data backup"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [
+        "thejollylama/decentcanopy"
       ],
       "sources": [
         "decentcanopy"
@@ -4133,24 +4145,6 @@
       ]
     },
     {
-      "cid": "bafybeieupibwlacckrvms54m7icopm464kkuns33agn5l7yx7kogn22vuu",
-      "kinds": [
-        "site"
-      ],
-      "titles": [
-        "DecentCanopy site"
-      ],
-      "apps": [
-        "decentcanopy"
-      ],
-      "projects": [
-        "thejollylama/decentcanopy"
-      ],
-      "sources": [
-        "decentcanopy"
-      ]
-    },
-    {
       "cid": "bafybeif5cua7utcpnodvvleaut36y2ulbqpiqqivpp4n33pru27mi3nnwa",
       "kinds": [
         "project-site"
@@ -4335,6 +4329,24 @@
       ]
     },
     {
+      "cid": "bafybeig4b4bqcjnpd4jtdmnvmbhdkg57s6rfybgvghkb34c6tlazupdfyy",
+      "kinds": [
+        "site"
+      ],
+      "titles": [
+        "DecentCanopy site"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [
+        "thejollylama/decentcanopy"
+      ],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
       "cid": "bafybeig5el3o7xt57lgwbz2lz5ek7kqjzqlaswfp77liics4fypiwypqbu",
       "kinds": [
         "agency-site"
@@ -4367,9 +4379,11 @@
     {
       "cid": "bafybeiggc2rz4xwczlgbvk5iuajcymma4wqbojjaxl67frn36iawjym7ae",
       "kinds": [
+        "agency-site",
         "dnft-image"
       ],
       "titles": [
+        "Base Supporter #83, #84 and #85: original metadata and artwork",
         "Decent Supporter · OutReach Brainstorm 2026-12-06"
       ],
       "apps": [
