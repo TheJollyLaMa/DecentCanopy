@@ -2,23 +2,23 @@
   "schema": "decentcanopy/pin-manifest/v1",
   "schemaVersion": 1,
   "chainId": 8453,
-  "generatedAt": "2026-12-25T00:51:16.396Z",
+  "generatedAt": "2026-12-25T06:47:05.130Z",
   "entryCount": 219,
   "sources": {
     "decentbusking": {
       "status": "ok",
-      "attemptedAt": "2026-12-25T00:51:05.968Z",
+      "attemptedAt": "2026-12-25T06:46:43.822Z",
       "entries": 345
     },
     "dnft-registry": {
       "status": "ok",
-      "attemptedAt": "2026-12-25T00:51:05.968Z",
+      "attemptedAt": "2026-12-25T06:46:43.822Z",
       "tokens": 86,
       "unresolved": 0
     },
     "decentcanopy": {
       "status": "ok",
-      "attemptedAt": "2026-12-25T00:51:05.968Z"
+      "attemptedAt": "2026-12-25T06:46:43.822Z"
     }
   },
   "apps": {
@@ -81,8 +81,8 @@
       "entryCount": 345,
       "kinds": {
         "audio": 327,
-        "album": 17,
-        "playlist-checkpoint": 1
+        "playlist-checkpoint": 1,
+        "album": 17
       },
       "sharedApps": {
         "decentmarket": 62
@@ -4298,24 +4298,6 @@
       ]
     },
     {
-      "cid": "bafybeielhzqnv5kqp3s6wxem62lgtzn62yrxmyweh5v37ebjn56ym6uzma",
-      "kinds": [
-        "site"
-      ],
-      "titles": [
-        "DecentCanopy site"
-      ],
-      "apps": [
-        "decentcanopy"
-      ],
-      "projects": [
-        "thejollylama/decentcanopy"
-      ],
-      "sources": [
-        "decentcanopy"
-      ]
-    },
-    {
       "cid": "bafybeielwfnbxm3mc73lvaote6mmwyf6r5ch4j7mwn3wnkehwd5jrvgp4e",
       "kinds": [
         "project-site"
@@ -4801,6 +4783,24 @@
       ],
       "titles": [
         "DecentCanopy broadcast continuity site for decentcanopy.eth and decentcanopy.decentagency.eth"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [
+        "thejollylama/decentcanopy"
+      ],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
+      "cid": "bafybeihjuu6bw5a2at6rb74igzrc7us7ck67rf6ba67t5krmmsgglas3dq",
+      "kinds": [
+        "site"
+      ],
+      "titles": [
+        "DecentCanopy site"
       ],
       "apps": [
         "decentcanopy"
