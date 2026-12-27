@@ -204,15 +204,7 @@ export function openReferralManager({ api, doc = document, campaign = null, star
     ensCap.inputMode = 'decimal';
     const refs = field('Allowed referrer wallets (optional)', (saved?.curatedReferrers || []).join(', '));
     refs.placeholder = 'Separate Base addresses with commas';
-    const suggestions = el('div', 'cc-row');
-    for (const p of people.filter(p => p.wallet && p.name)) {
-      suggestions.append(button(`＋ ${p.name}`, () => {
-        const entries = refs.value.trim().toLowerCase().split(/[\s,;]+/).filter(Boolean);
-        if (!entries.includes(p.wallet)) refs.value = [...entries, p.wallet].join(', ');
-        sync();
-      }));
-    }
-    body.append(suggestions, el('p', 'rc-help', 'An empty list allows any joined referrer. With a list, only those wallets may refer. Prior Busking musicians can qualify once as new Canopy creators. Join through the recorded inviter before publishing.'));
+    body.append(el('p', 'rc-help', 'An empty list allows any joined referrer. With a list, only those wallets may refer. Prior Busking musicians can qualify once as new Canopy creators. Join through the recorded inviter before publishing.'));
     const total = el('p', 'rc-allocation'), stock = el('p', 'rc-help'); total.setAttribute('aria-live', 'polite'); body.append(total, stock);
     const date = (input, original) => original && original.slice(0, 16) === input.value ? original : iso(Date.parse(`${input.value}Z`));
     const payload = () => splitReferralPayload({ title: name.value, rewardUnits: contributionUnits(ref.value, 'eth').toString(),
