@@ -2,23 +2,23 @@
   "schema": "decentcanopy/pin-manifest/v1",
   "schemaVersion": 1,
   "chainId": 8453,
-  "generatedAt": "2026-12-26T18:44:13.843Z",
+  "generatedAt": "2026-12-27T00:52:21.415Z",
   "entryCount": 219,
   "sources": {
     "decentbusking": {
       "status": "ok",
-      "attemptedAt": "2026-12-26T18:43:56.932Z",
+      "attemptedAt": "2026-12-27T00:52:11.635Z",
       "entries": 345
     },
     "dnft-registry": {
       "status": "ok",
-      "attemptedAt": "2026-12-26T18:43:56.932Z",
+      "attemptedAt": "2026-12-27T00:52:11.635Z",
       "tokens": 86,
       "unresolved": 0
     },
     "decentcanopy": {
       "status": "ok",
-      "attemptedAt": "2026-12-26T18:43:56.932Z"
+      "attemptedAt": "2026-12-27T00:52:11.635Z"
     }
   },
   "apps": {
@@ -81,8 +81,8 @@
       "entryCount": 345,
       "kinds": {
         "audio": 327,
-        "album": 17,
-        "playlist-checkpoint": 1
+        "playlist-checkpoint": 1,
+        "album": 17
       },
       "sharedApps": {
         "decentmarket": 62
@@ -3952,6 +3952,24 @@
       ]
     },
     {
+      "cid": "bafybeibpv6q4kic7jr2rqkt6uw7wlssq3ozkev6cofacd5m3bulae45ztq",
+      "kinds": [
+        "site"
+      ],
+      "titles": [
+        "DecentCanopy site"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [
+        "thejollylama/decentcanopy"
+      ],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
       "cid": "bafybeibxcfbzj2y3t5gdcjim3v6wzj4ylypn74wmynpjgtuqknjb4k3odm",
       "kinds": [
         "ens-avatar",
@@ -4346,24 +4364,6 @@
         "decentcanopy"
       ],
       "projects": [],
-      "sources": [
-        "decentcanopy"
-      ]
-    },
-    {
-      "cid": "bafybeiesq7huimakxtfhhaw3yf6zmuwgjrjqhcoad66uoobqzkbqud2xia",
-      "kinds": [
-        "site"
-      ],
-      "titles": [
-        "DecentCanopy site"
-      ],
-      "apps": [
-        "decentcanopy"
-      ],
-      "projects": [
-        "thejollylama/decentcanopy"
-      ],
       "sources": [
         "decentcanopy"
       ]
