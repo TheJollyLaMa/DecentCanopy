@@ -217,7 +217,12 @@ import { ensNameOf, ensWalletOf } from './primary-ens.mjs';
 export { ensNameOf, ensWalletOf };
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const day = iso => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+// The year shows only outside the current one, so a year-long ongoing offer reads Dec 28 → Dec 28, 2027.
+const day = iso => {
+  const date = new Date(iso);
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC',
+    ...(date.getUTCFullYear() !== new Date().getUTCFullYear() && { year: 'numeric' }) });
+};
 const deadline = iso => new Date(iso).toLocaleString('en-US', { month:'short', day:'numeric', hour:'numeric', minute:'2-digit', timeZone:'America/New_York', timeZoneName:'short' });
 const tipSlot = (lines, label) => `<span data-cc-tip="${esc(JSON.stringify([].concat(lines)))}" data-cc-tip-label="${esc(label)}"></span>`;
 const chipList = campaign => isSplitReferral(campaign)
