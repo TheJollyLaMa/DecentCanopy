@@ -160,7 +160,7 @@ test('referral invites explain worker join rules before anyone signs', () => {
   assert.match(referralInvite(state, invite, C, NOW).problem, /new to Canopy/);
   assert.match(referralInvite(state, { campaignId: c.id, referrer: B }, D, NOW).problem, /has not joined/);
   assert.match(referralInvite({ ...state, members: [...state.members, { campaignId: c.id, wallet: B, referrer: '' }] },
-    { campaignId: c.id, referrer: A }, D, NOW).problem, /different inviter/);
+    { campaignId: c.id, referrer: A }, D, NOW).problem, /Another inviter is saved/);
   assert.match(referralInvite(state, invite, B, Date.parse('2026-11-21T00:00:00Z')).problem, /joining is closed/);
   assert.match(referralInvite(state, { campaignId: 'missing', referrer: A }, B, NOW).problem, /not live/);
   assert.equal(referralInvite(state, null, B, NOW), null);
@@ -328,7 +328,7 @@ test('returning Busking musician can follow the original inviter in the new offe
   assert.match(problem(old.id), /new to Canopy and Busking/);
   assert.equal(problem(c.id), '');
   assert.deepEqual(inviteChoices(state, { campaignId: c.id, referrer: A }, B, NOW), [A, C]);
-  assert.match(problem(c.id, C), /different inviter/);
+  assert.match(problem(c.id, C), /Another inviter is saved/);
   assert.match(problem(c.id, D), /not on the offer/);
   assert.match(problem(c.id, B), /own link/);
   c.remainingAwards = 0;
@@ -370,7 +370,7 @@ test('a migrated wallet joins fresh but only through the inviter recorded for it
     profileLinks: { [B]: link, [D]: link } };
   const problem = (wallet, referrer, at = state) => referralInvite(at, { campaignId: c.id, referrer }, wallet, NOW).problem;
   assert.equal(problem(D, A), '', 'the new wallet is not treated as already joined');
-  assert.match(problem(D, C), /different inviter is already recorded/);
+  assert.match(problem(D, C), /Another inviter is saved for you/);
   assert.equal(problem(D, C, { ...state, profileLinks: {} }), '', 'an unlinked wallet may pick any listed referrer');
   assert.equal(recordedInviter(state, D).referrer, A);
 });

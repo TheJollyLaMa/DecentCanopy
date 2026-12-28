@@ -121,6 +121,34 @@ export function openReferralManager({ api, doc = document, campaign = null, star
       say(pick ? `🪪 ${pick.name} approved · press 🪪 Register in Payroll.` : '🪪 Gift offered · they pick a name in Campaigns.');
     })));
   }
+  // A newcomer whose saved inviter is not on this offer's list cannot join; move that shared record to a listed referrer.
+  function moveInviter(referrers, display) {
+    const valid = w => /^0x[0-9a-f]{40}$/.test(w);
+    const who = field('🧭 Newcomer wallet', ''); who.placeholder = '0x…'; who.spellcheck = false;
+    const wrap = el('label', 'cc-manage-field'), to = el('select');
+    for (const w of referrers) { const o = el('option', '', display(w)); o.value = w; to.append(o); }
+    const steward = String(api.owner() || '').toLowerCase();
+    to.value = referrers.includes(steward) ? steward : referrers[0];
+    wrap.append(el('span', '', 'Joins through'), to); body.append(wrap);
+    const saved = el('p', 'rc-help'); body.append(saved);
+    const show = () => {
+      const w = who.value.trim().toLowerCase(), r = valid(w) ? api.inviterOf(w) : null;
+      saved.textContent = !valid(w) ? 'Paste the wallet of a newcomer who sees “Another inviter is saved for you”.'
+        : r ? `Saved inviter: ${display(r.referrer)}` : 'No saved inviter yet · they can pick on the referral link';
+    };
+    who.addEventListener('input', show); show();
+    body.append(button('🧭 Sign inviter move', action(async () => {
+      const wallet = who.value.trim().toLowerCase(), referrer = to.value, before = api.inviterOf(wallet)?.referrer;
+      if (!valid(wallet)) throw new Error('Paste the newcomer’s 0x wallet.');
+      if (wallet === referrer) throw new Error('A newcomer cannot invite themselves.');
+      if (before && before !== referrer && !win.confirm(`Move ${display(wallet)}’s inviter from ${display(before)} to ${display(referrer)}?\n` +
+        'This replaces their saved inviter in every Decent app; the old one stays in its history.')) return;
+      const check = await api.correctInviter({ campaignId: source.id, wallet, referrer,
+        reason: `Steward moved this inviter in DecentCanopy so the newcomer can join “${source.title}” through ${referrer}` });
+      show();
+      say(check.problem ? `Inviter saved · ${check.problem}` : `✅ ${display(wallet)} can now pick ${display(referrer)} on the referral link.`, !!check.problem);
+    })));
+  }
   function active() {
     body.replaceChildren(); footer.replaceChildren(); say(); title.textContent = source.title;
     row('Offer', source.status);
@@ -167,6 +195,7 @@ export function openReferralManager({ api, doc = document, campaign = null, star
       })));
     }
     if (['published', 'paused', 'closed'].includes(source.status) && ensGiftReady(snapshot.features)) giftName();
+    if (isSplitReferral(source) && ['published', 'paused'].includes(source.status) && limit.length) moveInviter(limit, display);
     const setStatus = (status, prompt, done) => button(status === 'closed' ? '◼ Close offer' : '⌂ Archive offer', action(async () => {
       await refresh(true);
       const c = snapshot.campaigns.find(c => c.id === source.id);
