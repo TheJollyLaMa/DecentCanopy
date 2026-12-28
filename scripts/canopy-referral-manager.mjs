@@ -1,10 +1,11 @@
 // Published-offer rows, explicit fund top-ups and a prospective editor, adapted from
 // DecentBusking's campaign-management.mjs and referral-campaign-editor.mjs at 7aa7780.
 import { splitGiftCopies } from './vendor/busking/canopy-referral-split.mjs';
-import { CANOPY_GIFT, REFERRAL_FUND, exactEth, isSplitReferral, referralPrizes, splitCoverage, splitReady, splitReferralPayload } from './canopy-referral-plan.mjs';
+import { CANOPY_GIFT, REFERRAL_FUND, canopyWideReady, exactEth, isSplitReferral, ongoingDates, referralPrizes, splitCoverage, splitReady, splitReferralPayload } from './canopy-referral-plan.mjs';
 import { contributionUnits, ROUTER_FUND_ABI, SETTLEMENT_ROUTER } from './canopy-funds.mjs';
 import { CAMPAIGN_ASSETS, promotionMoney } from './vendor/busking/campaign-rules.mjs';
 import { ENS_GIFT_DEFAULT_CAP_ETH, ENS_GIFT_MIN_LENGTH, checkEnsGiftName, ensGiftEthText, ensGiftReady, ENS_STATUS } from './canopy-ens-gift.mjs';
+import { infoTip } from './vendor/busking/pinner-tip.mjs';
 
 const DAY = 86400000;
 const iso = ms => new Date(ms).toISOString();
@@ -12,11 +13,12 @@ const short = w => `${w.slice(0, 6)}…${w.slice(-4)}`;
 const dateText = v => new Date(v).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 const signedFields = c => JSON.stringify([c.title, c.criteria, c.terms, c.asset, c.rewardUnits, c.budgetUnits, c.creatorRewardUnits,
   c.creatorBudgetUnits, c.maxAwards, c.startsAt, c.endsAt, c.claimDeadline, [...(c.curatedReferrers || [])].sort(), !!c.referrerGift,
-  c.ensNameGift ? [c.ensNameGift.capAsset, c.ensNameGift.capUnits, c.ensNameGift.minLength] : null]);
+  c.ensNameGift ? [c.ensNameGift.capAsset, c.ensNameGift.capUnits, c.ensNameGift.minLength] : null, !!c.canopyReferrers]);
 const TOKEN_ABI = ['function supportsInterface(bytes4) view returns(bool)', 'function balanceOf(address,uint256) view returns(uint256)'];
 let current;
 
-async function coverage(api, state, draft) {
+// The referral fund's spendable ETH (its allocation, capped by what the router holds) and the steward's #79 stock.
+export async function referralStock(api) {
   const w = await api.wallet();
   if (!api.isAdmin()) throw new Error('Connect the steward on Base to check gift stock.');
   const tag = { blockTag: await w.provider.getBlockNumber() };
@@ -29,7 +31,12 @@ async function coverage(api, state, draft) {
   ]);
   await w.check();
   if (!fund.exists || !fund.active || paused || !allowed || !erc1155) throw new Error('The Base referral fund or the #79 collection is not available.');
-  return splitCoverage(draft, { campaigns: state.campaigns, balanceUnits: allocated < actual ? allocated : actual, walletCopies, excludeId: draft.id });
+  return { balanceUnits: allocated < actual ? allocated : actual, walletCopies };
+}
+
+async function coverage(api, state, draft) {
+  const { balanceUnits, walletCopies } = await referralStock(api);
+  return splitCoverage(draft, { campaigns: state.campaigns, balanceUnits, walletCopies, excludeId: draft.id });
 }
 
 export function openReferralManager({ api, doc = document, campaign = null, startsAt, payouts, people = [] }) {
@@ -149,6 +156,24 @@ export function openReferralManager({ api, doc = document, campaign = null, star
       say(check.problem ? `Inviter saved · ${check.problem}` : `✅ ${display(wallet)} can now pick ${display(referrer)} on the referral link.`, !!check.problem);
     })));
   }
+  // One signature turns a curated offer into the ongoing one: anyone with a published Canopy profile refers with their own link.
+  function ongoing() {
+    const tip = infoTip(doc, ['🌳 Anyone with a published Canopy profile refers with their own 🔗 link · no sign-up',
+      '⏳ Runs a year · extend any time', '🎯 Rates, slots and joins stay as they are', '♾ Can’t be switched back'], 'About ongoing referrals');
+    const go = button('♾ Make it ongoing · anyone on the Canopy refers', action(async () => {
+      const { endsAt, claimDeadline } = ongoingDates(source);
+      say('✍️ Sign once in your wallet…');
+      await refresh();
+      const c = snapshot.campaigns.find(c => c.id === source.id);
+      if (!c || signedFields(c) !== signedFields(source)) throw new Error('The offer changed. Reopen it to review.');
+      snapshot = await api.command({ action: 'expand-canopy-referral', campaignId: source.id, addSlots: 0, canopyReferrers: true,
+        ...(endsAt === source.endsAt ? {} : { endsAt, claimDeadline }), revision: snapshot.revision });
+      source = snapshot.campaigns.find(c => c.id === source.id); active();
+      say(`♾ Ongoing until ${dateText(source.endsAt)} · every creator on the Canopy has their 🔗 link now.`);
+    }), 'rc-run');
+    const wrap = el('div', 'cc-manage-row');
+    wrap.append(go, tip); body.append(wrap);
+  }
   function active() {
     body.replaceChildren(); footer.replaceChildren(); say(); title.textContent = source.title;
     row('Offer', source.status);
@@ -157,12 +182,14 @@ export function openReferralManager({ api, doc = document, campaign = null, star
     for (const text of referralPrizes(source)) { const [label, value] = text.split(': '); row(label, value); }
     const limit = source.curatedReferrers || [], members = (snapshot.members || []).filter(m => m.campaignId === source.id);
     const display = w => people.find(p => p.wallet === w)?.name || short(w);
-    row('Referrers', limit.length ? limit.map(display).join(' · ') : `Open enrollment · ${members.length} joined`);
+    row('Referrers', source.canopyReferrers ? `🌳 Anyone on the Canopy · no sign-up${limit.length ? ` · ${limit.map(display).join(' · ')}` : ''}`
+      : limit.length ? limit.map(display).join(' · ') : `Open enrollment · ${members.length} joined`);
     row('Award slots', `${source.remainingAwards ?? 'Unknown'} of ${source.maxAwards} remaining`);
     row('Budget', isSplitReferral(source) ? exactEth(BigInt(source.budgetUnits) + BigInt(source.creatorBudgetUnits)) :
       [{ asset: source.asset, budgetUnits: source.budgetUnits }, ...(source.extraRewards || [])].map(x => promotionMoney(x.budgetUnits, CAMPAIGN_ASSETS[x.asset])).join(' + '));
     row('Allocation', REFERRAL_FUND);
     body.append(el('p', 'rc-allocation', 'A top-up adds funds, not prize money per person. To change who earns what, prepare a new offer. Existing joins and claims stay with this one.'));
+    if (isSplitReferral(source) && !source.canopyReferrers && ['published', 'paused'].includes(source.status) && canopyWideReady(snapshot.features)) ongoing();
     if (source.status !== 'archived' && snapshot.features?.campaignManagement === 'campaign-management-v1') {
       const name = field('Campaign name', source.title); name.maxLength = 100;
       body.append(button('Save name', action(async () => {
@@ -215,10 +242,12 @@ export function openReferralManager({ api, doc = document, campaign = null, star
     title.textContent = saved ? 'Edit split referral' : 'New creator referral';
     body.replaceChildren(); footer.replaceChildren(); say(); uncertain = false;
     const start = Math.max(Date.parse(startsAt || '') || 0, Math.ceil(Date.now() / 900000) * 900000);
+    // A new offer is ongoing by default once the worker supports it: a year long, anyone on the Canopy refers.
+    const ongoingDefault = !saved && canopyWideReady(snapshot?.features);
     const name = field('Offer title', saved?.title || 'Bring a Canopy creator'); name.maxLength = 100;
     const from = field('Start (UTC)', (saved?.startsAt || iso(start)).slice(0, 16), 'datetime-local');
-    const end = field('Mint end (UTC)', (saved?.endsAt || iso(start + 7 * DAY)).slice(0, 16), 'datetime-local');
-    const deadline = field('Claims close (UTC)', (saved?.claimDeadline || iso(start + 14 * DAY)).slice(0, 16), 'datetime-local');
+    const end = field('Mint end (UTC)', (saved?.endsAt || iso(start + (ongoingDefault ? 365 : 7) * DAY)).slice(0, 16), 'datetime-local');
+    const deadline = field('Claims close (UTC)', (saved?.claimDeadline || iso(start + (ongoingDefault ? 379 : 14) * DAY)).slice(0, 16), 'datetime-local');
     const ethInput = (label, amt) => { const input = field(label, amt ? exactEth(amt).split(' ')[0] : ''); input.inputMode = 'decimal'; input.placeholder = 'Choose exact ETH'; return input; };
     const ref = ethInput('Referrer · ETH per referral', saved?.rewardUnits), creator = ethInput('New creator · ETH per referral', saved?.creatorRewardUnits);
     row('New creator gift', '1 × DecentCanopy v0.1.0 Supporter #79 on Base');
@@ -231,19 +260,26 @@ export function openReferralManager({ api, doc = document, campaign = null, star
     ensWrap.append(ens, el('span', '', '🪪 Also offer each #79 recipient a .eth name for 1 year · they pick one or decline')); body.append(ensWrap);
     const ensCap = field('Max per .eth name (ETH, on Ethereum)', saved?.ensNameGift ? exactEth(saved.ensNameGift.capUnits).split(' ')[0] : ENS_GIFT_DEFAULT_CAP_ETH);
     ensCap.inputMode = 'decimal';
+    const wideWrap = el('label', 'cc-manage-field cc-manage-check'), wide = el('input');
+    wide.type = 'checkbox'; wide.checked = saved ? !!saved.canopyReferrers : ongoingDefault;
+    wideWrap.append(wide, el('span', '', '🌳 Anyone on the Canopy refers · ♾ ongoing, no sign-up')); body.append(wideWrap);
     const refs = field('Allowed referrer wallets (optional)', (saved?.curatedReferrers || []).join(', '));
     refs.placeholder = 'Separate Base addresses with commas';
-    body.append(el('p', 'rc-help', 'An empty list allows any joined referrer. With a list, only those wallets may refer. Prior Busking musicians can qualify once as new Canopy creators. Join through the recorded inviter before publishing.'));
+    const help = el('p', 'rc-help'); body.append(help);
     const total = el('p', 'rc-allocation'), stock = el('p', 'rc-help'); total.setAttribute('aria-live', 'polite'); body.append(total, stock);
     const date = (input, original) => original && original.slice(0, 16) === input.value ? original : iso(Date.parse(`${input.value}Z`));
     const payload = () => splitReferralPayload({ title: name.value, rewardUnits: contributionUnits(ref.value, 'eth').toString(),
       creatorRewardUnits: contributionUnits(creator.value, 'eth').toString(), maxAwards: Number(cap.value), curatedReferrers: refs.value, referrerGift: gift.checked,
+      canopyReferrers: wide.checked,
       ensNameGift: ens.checked ? { capAsset: 'eth', capUnits: contributionUnits(ensCap.value, 'eth').toString(), minLength: ENS_GIFT_MIN_LENGTH } : null,
       startsAt: date(from, saved?.startsAt), endsAt: date(end, saved?.endsAt), claimDeadline: date(deadline, saved?.claimDeadline) });
     function sync() {
       stock.textContent = '';
-      const ensReady = ensGiftReady(snapshot?.features);
+      const ensReady = ensGiftReady(snapshot?.features), wideReady = canopyWideReady(snapshot?.features);
       ens.disabled = !ensReady && !ens.checked;
+      wide.disabled = !wideReady && !wide.checked;
+      help.textContent = wide.checked ? '🌳 Anyone with a published Canopy profile refers with their own link. Listed wallets may refer without one. New creators join through a referrer before publishing.'
+        : 'An empty list allows any joined referrer. With a list, only those wallets may refer. Prior Busking musicians can qualify once as new Canopy creators. Join through the recorded inviter before publishing.';
       ensCap.closest('label').hidden = !ens.checked;
       let p;
       try {
@@ -252,9 +288,10 @@ export function openReferralManager({ api, doc = document, campaign = null, star
         total.textContent = `${p.maxAwards} × (${exactEth(p.rewardUnits)} + ${exactEth(p.creatorRewardUnits)}) = ${exactEth(BigInt(p.budgetUnits) + BigInt(p.creatorBudgetUnits))} and up to ${splitGiftCopies(p)} × #79${names}.`;
       }
       catch (e) { total.textContent = 'Choose both ETH amounts, slots and dates to see the total. ' + e.message; }
-      const ready = splitReady(snapshot?.features) && (!ens.checked || ensReady);
+      const ready = splitReady(snapshot?.features) && (!ens.checked || ensReady) && (!wide.checked || wideReady);
       if (!splitReady(snapshot?.features)) stock.textContent = 'Preview only. The deployed worker does not yet support this split. No transfer or signature is requested.';
       else if (ens.checked && !ensReady) stock.textContent = 'Preview only. The deployed worker does not yet support .eth name gifts.';
+      else if (wide.checked && !wideReady) stock.textContent = 'Preview only. The deployed worker does not yet support ongoing Canopy-wide referrals.';
       save.disabled = !ready || !p || uncertain || !!saved && signedFields(p) === signedFields(saved);
       publish.disabled = !ready || !p || !saved || uncertain || signedFields(p) !== signedFields(saved);
       check.disabled = !p;
@@ -307,6 +344,7 @@ export function openReferralManager({ api, doc = document, campaign = null, star
     for (const input of [name, from, end, deadline, ref, creator, cap, refs, ensCap]) input.addEventListener('input', sync);
     gift.addEventListener('change', sync);
     ens.addEventListener('change', sync);
+    wide.addEventListener('change', sync);
     body.append(check);
     if (source && source.status !== 'draft') footer.append(button('Back', active));
     const topUp = button('⚸ Top up fund', () => openFund('eth'));

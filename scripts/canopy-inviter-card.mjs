@@ -7,7 +7,7 @@ import { rewardChips } from './first-project-campaigns.mjs';
 import { canopyCampaigns, campaignPhase, referralInvite, referralProgress, recordedInviter, sameInviter, referralWalletTarget, ensNameOf } from './canopy-campaigns.mjs';
 import { walletProvider } from './canopy-wallet.mjs';
 import { walletHtml } from './wallet-display.mjs';
-import { assertSplitTerms, canonicalGift, exactEth, isSplitReferral, referralPrizes } from './canopy-referral-plan.mjs';
+import { assertSplitTerms, canonicalGift, canopyWide, canRefer, exactEth, isSplitReferral, referralPrizes } from './canopy-referral-plan.mjs';
 import { campaignRewards } from './first-project-settlement.mjs';
 import { walletAppRow } from './wallet-app-links.mjs';
 
@@ -40,11 +40,15 @@ export function referralLegs(c) {
 }
 
 /** Referrers registered in the linked open Canopy referral offer; the link's own referrer comes first.
- * The viewer is left out unless `includeSelf` (a referrer previewing the card newcomers see). */
+ * The viewer is left out unless `includeSelf` (a referrer previewing the card newcomers see).
+ * On an ongoing (canopyReferrers) offer the link's referrer is always offered: the join check explains one not on the Canopy. */
 export function inviteChoices(state, invite, viewer = '', now = Date.now(), { includeSelf = false } = {}) {
   const campaign = invite?.campaignId ? canopyCampaigns(state).find(c => c.id === invite.campaignId && c.template === 'supporter-referral') : null;
   if (!campaign || campaignPhase(campaign, now) !== 'open') return [];
   const me = lower(viewer), ref = lower(invite.referrer);
+  if (canopyWide(campaign)) return [...new Set([...(/^0x[0-9a-f]{40}$/.test(ref) ? [ref] : []), ...campaign.curatedReferrers || [],
+    ...(state.members || []).filter(m => m.campaignId === campaign.id && m.enrollment === 'canopy-referrer').map(m => lower(m.wallet))])]
+    .filter(w => includeSelf || w !== me);
   if (isSplitReferral(campaign) && campaign.curatedReferrers?.length) return campaign.curatedReferrers
     .filter(w => includeSelf || w !== me).sort((a, b) => Number(b === ref) - Number(a === ref));
   // A referee can share their own link too, so the link's referrer counts when they are any member of this offer.
@@ -281,14 +285,16 @@ export function mountInviterCard({ doc = document, invite, campaigns, resumeFor 
       canCloseAsk = true;
       skip.hidden = false;
       const listed = [...chipBox.children].some(chip => chip.dataset.wallet === me);
+      const unpublished = canopyWide(offer) && creatorIndex && !canRefer(offer, me, { index: creatorIndex, members: state?.members || [] });
       confirm.textContent = '👀 Preview';
       confirm.disabled = true;
-      status.textContent = !state ? '⏳' : chosen === me ? '🙂 That’s you · newcomers tap this to choose you'
+      status.textContent = !state ? '⏳' : unpublished ? '🌳 Publish your creator profile · then this link works'
+        : chosen === me ? '🙂 That’s you · newcomers tap this to choose you'
         : listed ? '👀 Your link · newcomers see this' : '🤝 Join 🎁 Campaign first · then newcomers can pick you';
       return;
     }
     const target = chosen || lower(invite.referrer);
-    const inv = referralInvite(state, { campaignId: invite.campaignId, referrer: target }, me, now);
+    const inv = referralInvite(state, { campaignId: invite.campaignId, referrer: target }, me, now, creatorIndex);
     const closed = !inv.campaign || campaignPhase(inv.campaign, now) !== 'open';
     const problem = !state ? (loading ? '⏳' : '⚠️ Campaign service unavailable · try again soon')
       : !target && chipBox.children.length && !closed ? '' : inv.problem;

@@ -236,11 +236,13 @@
 .rr-link { color:#ffd76a; font-weight:700; text-decoration:none; border-bottom:1px dotted #ffd76a; }
 .rr-link:hover, .rr-link:focus-visible { color:#fff3c4; border-bottom-style:solid; }
 .rr-all { margin:.25rem 0 .6rem; }
-.cc-cards .rr-all, .referral-release .rr-actions .toolbar-btn { background:#ffd76a; color:#10261b; border-color:#ffd76a; font-weight:800; }
+.cc-cards .rr-all, .referral-release .rr-actions .toolbar-btn, .referral-ongoing .rr-actions .toolbar-btn { background:#ffd76a; color:#10261b; border-color:#ffd76a; font-weight:800; }
 .cc-cards .rr-all { justify-self:start; }
-.cc-cards .rr-all:hover, .cc-cards .rr-all:focus-visible, .referral-release .rr-actions .toolbar-btn:hover, .referral-release .rr-actions .toolbar-btn:focus-visible { background:#fff0b3; border-color:#fff0b3; outline:2px solid #fff3c4; outline-offset:2px; }
-.cc-cards .rr-all:disabled, .referral-release .rr-actions .toolbar-btn:disabled { opacity:.65; cursor:progress; }
-.referral-release .rr-actions { display:flex; align-items:center; gap:.5rem; margin-top:.6rem; }
+.cc-cards .rr-all:hover, .cc-cards .rr-all:focus-visible, .referral-release .rr-actions .toolbar-btn:hover, .referral-release .rr-actions .toolbar-btn:focus-visible,
+.referral-ongoing .rr-actions .toolbar-btn:hover, .referral-ongoing .rr-actions .toolbar-btn:focus-visible { background:#fff0b3; border-color:#fff0b3; outline:2px solid #fff3c4; outline-offset:2px; }
+.cc-cards .rr-all:disabled, .referral-release .rr-actions .toolbar-btn:disabled, .referral-ongoing .rr-actions .toolbar-btn:disabled { opacity:.65; cursor:progress; }
+.referral-release .rr-actions, .referral-ongoing .rr-actions { display:flex; align-items:center; gap:.5rem; margin-top:.6rem; }
+#admin-tree-button > .referral-ongoing-badge { top:auto; bottom:-6px; }
 .referral-release .rr-info { margin-top:.5rem; }
 .rr-basket { list-style:none; margin:.55rem 0; padding:0; display:grid; gap:.3rem; }
 .rr-gift { display:grid; grid-template-columns:minmax(8.5rem,auto) 1fr auto; align-items:center; gap:.2rem .7rem; padding:.4rem .6rem; border:1px solid #1f4a37; border-radius:10px; background:#0e241b; }

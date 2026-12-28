@@ -11,9 +11,10 @@ import { CANOPY_CAMPAIGN_KINDS, CAMPAIGN_ASSETS, isCanopyCampaign, referralLink,
 import { openCanopyCampaignEditor } from './canopy-campaign-editor.mjs';
 import { BASE_RPC, FUND_ASSET_ORDER, contributionUnits, readCanopyFunds, formatFundUnits } from './canopy-funds.mjs';
 import { renderCampaignPayrollTrail } from './campaign-payroll.mjs';
-import { assertSplitTerms, canRefer, exactEth, isSplitReferral, referralPrizes, splitReady } from './canopy-referral-plan.mjs';
+import { assertSplitTerms, canopyWide, canRefer, exactEth, isSplitReferral, referralPrizes, splitReady } from './canopy-referral-plan.mjs';
 import { openReferralManager } from './canopy-referral-manager.mjs';
 import { mountReferralRelease } from './referral-release.mjs';
+import { mountReferralOngoing } from './referral-ongoing.mjs';
 import { personHtml } from './wallet-display.mjs';
 import { CANOPY_REFERRAL_SPLIT } from './vendor/busking/canopy-referral-split.mjs';
 import { ENS_GIFT_DEFAULT_CAP_ETH, ENS_GIFT_ID, checkEnsGiftName, directGiftReady, ensAdminHtml, ensGiftCardHtml,
@@ -124,13 +125,14 @@ export function referralWalletTarget(state, campaignId, wallet, index, now = Dat
 }
 
 // Mirrors the worker's join checks so a bad invite explains itself before anyone signs.
-export function referralInvite(state, invite, wallet, now = Date.now()) {
+// Until the creator index loads, an ongoing offer's inviter is left to the worker's profile check.
+export function referralInvite(state, invite, wallet, now = Date.now(), index = null) {
   if (!invite?.campaignId) return null;
   const campaign = canopyCampaigns(state).find(c => c.id === invite.campaignId && c.template === 'supporter-referral') || null;
   const me = lower(wallet), referrer = lower(invite.referrer), members = state?.members || [];
   const recorded = recordedInviter(state, me);
   const phase = campaign && campaignPhase(campaign, now);
-  const split = isSplitReferral(campaign), curated = split && campaign.curatedReferrers?.includes(referrer);
+  const split = isSplitReferral(campaign), wide = canopyWide(campaign), curated = split && campaign.curatedReferrers?.includes(referrer);
   const canopyRefs = new Set(split ? state.campaigns.filter(c => c.application === 'decentcanopy' && c.template === 'supporter-referral').map(c => c.id) : []);
   const counted = split && state.claims?.some(claim => claim.subjectWallet === me && claim.status !== 'rejected' && canopyRefs.has(claim.campaignId));
   const previouslyReferred = split && members.some(m => m.wallet === me && m.referrer && canopyRefs.has(m.campaignId));
@@ -145,8 +147,9 @@ export function referralInvite(state, invite, wallet, now = Date.now()) {
     : counted ? 'This creator already has a Canopy referral claim'
     : previouslyReferred ? 'This creator already joined a Canopy referral through an inviter'
     : split && campaign.remainingAwards === 0 ? 'No referral slots are available in this offer'
-    : split && !canRefer(campaign, referrer) ? 'This inviter is not on the offer’s referrer list'
-    : !curated && !members.some(m => m.campaignId === campaign.id && m.wallet === referrer) ? '🤝 Your inviter has not joined this offer yet'
+    : split && !wide && !canRefer(campaign, referrer) ? 'This inviter is not on the offer’s referrer list'
+    : wide && index && !canRefer(campaign, referrer, { index, members }) ? '🌳 Your inviter isn’t on the Canopy yet · they publish a creator profile first'
+    : !wide && !curated && !members.some(m => m.campaignId === campaign.id && m.wallet === referrer) ? '🤝 Your inviter has not joined this offer yet'
     : recorded && !sameInviter(state, recorded.referrer, referrer, split) ? '🧭 Another inviter is saved for you · ask the steward to move it'
     : '';
   return { campaignId: invite.campaignId, referrer, campaign, problem };
@@ -227,6 +230,9 @@ const PINNER_STEPS = need => ['① 🌱 Publish your Canopy creator', '② 📡 
   `③ 📅 ${need} full New York day${need === 1 ? '' : 's'} · 20+ checks a day · 90%+ passing`, '④ 🎁 First finishers · 👀 steward review → paid from 📌 dcanopy-pinners'];
 const REFERRAL_STEPS = ['① ✍️ Join → 🔗 copy your link', '② 🌱 A new creator joins through it, publishes and gets ⚸ approval',
   '③ ✦ They mint their own Supporter series in Canopy', '④ 🧾 Either of you submits the mint · 👀 review → paid from 🤝 dcanopy-referral'];
+const ONGOING_STEPS = ['① 🌳 On the Canopy? 🔗 copy your link · no sign-up', '② 🌱 A new creator joins through it, publishes and gets ⚸ approval',
+  '③ ✦ They mint their own Supporter series in Canopy', '④ 🧾 Either of you submits the mint · 👀 review → paid from 🤝 dcanopy-referral',
+  '♾ Ongoing · each new creator gets their own link once their profile is published'];
 
 export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
   const win = doc.defaultView;
@@ -326,10 +332,11 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
     if (isSplitReferral(campaign)) {
       assertSplitTerms(campaign);
       if (!splitReady(state.features)) throw new Error('The split referral worker is unavailable.');
-      if (!referrer && !canRefer(campaign, viewer())) throw new Error('Join through an allowed referrer’s link before publishing.');
+      if (!referrer && (canopyWide(campaign) || !canRefer(campaign, viewer()))) throw new Error(canopyWide(campaign)
+        ? 'Referrers need no sign-up on this offer · share your 🔗 link' : 'Join through an allowed referrer’s link before publishing.');
     }
     if (referrer) {
-      const invite = referralInvite(state, { campaignId, referrer }, viewer());
+      const invite = referralInvite(state, { campaignId, referrer }, viewer(), Date.now(), creatorIndex);
       if (invite.problem) throw new Error(invite.problem);
     }
     await command({ action: 'join', campaignId: campaign.id, acceptTerms: true, termsVersion: campaign.version,
@@ -512,19 +519,22 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
     const phase = campaignPhase(c, now), r = referralProgress(state, c.id, me);
     const target = referralWalletTarget(state, c.id, me, creatorIndex, now);
     const invite = storedInvite(win.sessionStorage);
-    const inv = invite?.campaignId === c.id ? referralInvite(state, invite, me, now) : null;
+    const inv = invite?.campaignId === c.id ? referralInvite(state, invite, me, now, creatorIndex) : null;
     const left = Number.isInteger(c.remainingAwards) ? c.remainingAwards : c.maxAwards;
+    // An ongoing offer needs no sign-up: a published creator gets their link straight away.
+    const wide = canopyWide(c), mayRefer = !!me && canRefer(c, me, { index: creatorIndex, members: state?.members || [] });
     let body = '';
     if (!me) body = `<p class="fp-muted">👛 Connect on Base to join${inv ? ` · invited by ${person(inv.referrer)}` : ''}</p>`;
     else if (target) body = `<p class="fp-muted">👛 Connect your current wallet ${person(target, true)} on Base to continue this referral.</p>`;
-    else if (r.role === 'none') {
+    else if (r.role === 'none' && !(wide && mayRefer)) {
       const invited = inv && !inv.problem;
       body = `${inv ? `<p class="cc-invite">${invited ? `🌱 Invited by ${person(inv.referrer)}` : esc(inv.problem)}</p>` : ''}
-        ${phase === 'open' && !inv?.problem && (invited || canRefer(c, me)) ? `<div class="cc-row"><button type="button" class="toolbar-btn" data-cc-join="${esc(c.id)}"${invited ? ` data-cc-ref="${esc(inv.referrer)}"` : ''}>
-          ${invited ? '✍️ Join via invite' : '✍️ Join · get my link'}</button></div>` : ''}`;
+        ${phase === 'open' && !inv?.problem && (invited || !wide && canRefer(c, me)) ? `<div class="cc-row"><button type="button" class="toolbar-btn" data-cc-join="${esc(c.id)}"${invited ? ` data-cc-ref="${esc(inv.referrer)}"` : ''}>
+          ${invited ? '✍️ Join via invite' : '✍️ Join · get my link'}</button></div>` : ''}${wide && !invited ? `<p class="fp-muted">${creatorIndex
+          ? '🌱 New here? Open a Canopy creator’s link to join · 🌳 creators on the Canopy get their own 🔗 link here' : '⏳ Checking the Canopy…'}</p>` : ''}`;
     } else {
       let link = '';
-      if (canRefer(c, me)) try { link = referralLink(c.id, me, win.location.href, linkName(me)); } catch {}
+      if (mayRefer) try { link = referralLink(c.id, me, win.location.href, linkName(me)); } catch {}
       const record = creatorFor(me)?.record;
       const published = !!record?.projects?.length;
       const mint = pendingMint?.campaignId === c.id ? pendingMint.mintTxHash : '';
@@ -545,11 +555,11 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
         ${item.claim ? claimBadge(item.claim) : claimsOpen(c, now) ? `<label class="fp-compact">🧾<span class="sr-only">Their Supporter mint transaction</span><input data-cc-mint maxlength="66" placeholder="their mint tx 0x…"></label>
           <button type="button" class="fp-icon-btn" data-cc-claim-referral="${esc(c.id)}" data-cc-subject="${esc(item.wallet)}" aria-label="Submit their mint">🧾</button>` : '<span class="fp-muted">⏳</span>'}</li>`).join('');
       body = `${referee}${link ? `<div class="cc-row cc-link"><label class="fp-compact">🔗<span class="sr-only">My referral link</span><input readonly value="${esc(link)}" data-cc-link></label>
-        <button type="button" class="fp-icon-btn" data-cc-copy aria-label="Copy my referral link">📋</button></div>` : ''}
+        <button type="button" class="fp-icon-btn" data-cc-copy aria-label="Copy my referral link">📋</button></div>` : wide && r.role === 'referee' ? '<p class="fp-muted">🔗 Your own link appears here once your creator profile is published</p>' : ''}
         <p class="cc-meta">🤝 ${r.referred.length} referred · 🎁 ${r.earned} earned</p>${referred ? `<ul class="cc-referred-list">${referred}</ul>` : ''}${ensBlock(c, me)}`;
     }
-    return `<article class="cc-card" data-cc-campaign="${esc(c.id)}" data-template="supporter-referral">${header(c, phase, REFERRAL_STEPS)}
-      ${chipList(c)}<p class="cc-meta">🎯 ${esc(left)}/${esc(c.maxAwards)} left · Mint before ${esc(deadline(c.endsAt))} · Claim by ${esc(deadline(c.claimDeadline))}</p>${body}</article>`;
+    return `<article class="cc-card" data-cc-campaign="${esc(c.id)}" data-template="supporter-referral">${header(c, phase, wide ? ONGOING_STEPS : REFERRAL_STEPS)}
+      ${chipList(c)}<p class="cc-meta">${wide ? '♾ Ongoing · ' : ''}🎯 ${esc(left)}/${esc(c.maxAwards)} left · Mint before ${esc(deadline(c.endsAt))} · Claim by ${esc(deadline(c.claimDeadline))}</p>${body}</article>`;
   }
 
   function rewardReceipts(claim) {
@@ -1069,7 +1079,7 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
   // Only an explicit invite link should open the campaign dialog if the card cannot load.
   async function showInviterCard(invite, resumeFor = '') {
     try {
-      const { mountInviterCard } = await import('./canopy-inviter-card.mjs?v=20261229-ambire');
+      const { mountInviterCard } = await import('./canopy-inviter-card.mjs?v=20261229-ongoing');
       if (resumeFor) {
         const index = await loadCreators();
         const pending = pendingInvite(resumeFor);
@@ -1100,6 +1110,8 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
         status: payrollStatus, txHash: '', reason: '', confirmNoBroadcast: false });
     } });
   win.addEventListener('decentcanopy:canopy-campaigns', () => void releases.detect());
+  mountReferralOngoing({ win, doc, root: admin.querySelector('[data-referral-ongoing]'), api, person, progress: referralProgress,
+    linkName, creators: loadCreators, notice, run: guard });
   void import('./supporter-list-held.mjs').then(m => m.mountListNudge({ win, doc })).catch(error => console.warn('[Canopy list nudge]', error));
   void import('./supporter-payouts.mjs').then(m => m.mountSaleInbox({ win, doc })).catch(error => console.warn('[Canopy sale inbox]', error));
   const linkedInvite = rememberInvite(win.sessionStorage, win.location.search);
