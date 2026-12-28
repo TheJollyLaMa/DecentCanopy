@@ -550,11 +550,16 @@ export function mountCanopyPinners({ dialog, doc = document, fetchImpl = fetch }
       item.style.setProperty('--i', String(index));
       const picture = /^(?:assets\/|https:\/\/)/.test(icon);
       const badge = el('span', picture ? undefined : icon, 'cp-flow-icon');
-      if (picture) badge.append(img(icon));
+      if (picture) {
+        const image = img(icon);
+        if (label === 'your wallet') image.dataset.walletIcon = '';
+        badge.append(image);
+      }
       item.append(badge, el('small', label));
       strip.append(item);
       if (index < steps.length - 1) strip.append(el('li', index === steps.length - 2 ? '=' : '+', 'cp-flow-op'));
     });
+    win.CanopyWalletAccounts?.paintIcons?.(strip);
     return strip;
   }
 

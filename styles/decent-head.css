@@ -91,6 +91,11 @@
   filter: drop-shadow(0 0 8px rgba(246, 133, 27, 0.48));
 }
 
+/* Wallet artwork follows the selected wallet's icon (Ambire, MetaMask, …), which may be square. */
+img[data-wallet-icon] {
+  object-fit: contain;
+}
+
 .ipfs-orb {
   animation: ipfs-orbit-glow 4s ease-in-out infinite;
 }
@@ -915,6 +920,22 @@
   height: 24px;
   border-radius: 6px;
   object-fit: contain;
+}
+
+.inviter-confirm.wallet-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.wallet-choice[aria-busy="true"] {
+  box-shadow: 0 0 0 2px #7ff3e6, 0 0 14px rgba(127, 243, 230, 0.45);
+}
+
+.wallet-choice-mark {
+  margin-inline-start: auto;
+  color: #7ff3e6;
+  font-size: 0.75rem;
 }
 
 .wallet-picker [role="status"] {

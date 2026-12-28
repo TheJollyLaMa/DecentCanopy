@@ -1,6 +1,6 @@
 import market from './vendor/market/market-buy.mjs';
 import { editionRain } from './edition-rain.mjs';
-import { walletProvider } from './canopy-wallet.mjs';
+import { walletProvider, walletName, NO_WALLET } from './canopy-wallet.mjs';
 function makeCheckout(host) {
   const eth = globalThis.ethers;
   const rpcUrls = ['https://mainnet.base.org', 'https://base-rpc.publicnode.com'];
@@ -54,18 +54,8 @@ function makeCheckout(host) {
     throw new Error('Base could not verify the price and stock. Try again before buying.');
   }
 
-  let announced;
-  if (!host) {
-    window.addEventListener('eip6963:announceProvider', e => {
-      if (e.detail?.info?.rdns === 'io.metamask' && e.detail.provider?.request) announced = e.detail.provider;
-    });
-    window.dispatchEvent(new Event('eip6963:requestProvider'));
-  }
-  function checkoutWallet() {
-    if (host) return walletProvider();
-    const legacy = window.ethereum;
-    return announced || (legacy?.providers || [legacy]).find(p => p?.isMetaMask && p.request && !p.isRabby && !p.isBraveWallet && !p.isCoinbaseWallet);
-  }
+  // Every checkout uses the wallet chosen in the Canopy header (Ambire, MetaMask or any EIP-1193 wallet).
+  const checkoutWallet = () => walletProvider();
   async function walletState(raw) {
     const [accounts, chain] = await Promise.all([raw.request({ method: 'eth_accounts' }), raw.request({ method: 'eth_chainId' })]);
     return { account: accounts?.[0], base: BigInt(chain) === 8453n };
@@ -75,7 +65,7 @@ function makeCheckout(host) {
     guard();
     const authorized = await raw.request({ method: 'eth_accounts' });
     const [account] = authorized.length ? authorized : await raw.request({ method: 'eth_requestAccounts' });
-    if (!eth.isAddress(account)) throw new Error('MetaMask did not return an account.');
+    if (!eth.isAddress(account)) throw new Error('The wallet did not return an account.');
     if (!(await walletState(raw)).base) {
       const switchBase = () => { guard(); return raw.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0x2105' }] }); };
       try { await switchBase(); } catch (err) {
@@ -181,7 +171,7 @@ function makeCheckout(host) {
   }
   function retry(s, err) {
     if (!isOpen(s) || terminal(s)) return;
-    const text = refused(err) ? `You declined the request in ${host ? 'your wallet' : 'MetaMask'}.` : (err?.shortMessage || err?.message || 'Checkout is unavailable.');
+    const text = refused(err) ? `You declined the request in ${walletName()}.` : (err?.shortMessage || err?.message || 'Checkout is unavailable.');
     const note = s.record?.approval ? ' An approval may remain even without a purchase.' : '';
     update(s, text + note, 'Check listing again', () => load(s));
   }
@@ -190,14 +180,15 @@ function makeCheckout(host) {
     const raw = checkoutWallet();
     if (host && (!raw || raw !== s.raw)) return retry(s, new Error('Reconnect the wallet you checked on Base.'));
     if (!raw) {
-      update(s, location.protocol === 'file:' ? 'No MetaMask in this preview browser. A wallet-enabled browser is needed to buy.' :
-        'Enable the MetaMask extension, or open this page in MetaMask’s mobile browser.', 'Check for MetaMask', () => load(s));
+      update(s, location.protocol === 'file:' ? 'No wallet in this preview browser. A wallet-enabled browser is needed to buy.' :
+        NO_WALLET, 'Check for a wallet', () => load(s));
       return;
     }
     busy = s;
     try {
       if (connecting) {
-        update(s, 'Connect to Base in MetaMask. Connecting does not buy anything.', 'Waiting for MetaMask…');
+        const name = walletName(window, raw);
+        update(s, `Connect to Base in ${name}. Connecting does not buy anything.`, `Waiting for ${name}…`);
         s.account = await connect(raw, () => isOpen(s)); s.raw = raw;
         if (isOpen(s)) ready(s);
       } else {
@@ -226,8 +217,9 @@ function makeCheckout(host) {
         `Buy #${s.item.tokenId} · ${format(s.listing.priceAmount)}`, () => proceed(s, false));
       return;
     }
-    update(s, connected ? 'MetaMask will ask for a spending approval first if needed.' : 'Connect to review in MetaMask. Nothing is spent by connecting.',
-      connected ? 'Buy in MetaMask' : 'Connect MetaMask', () => proceed(s, !connected));
+    const name = walletName();
+    update(s, connected ? `A spending approval comes first in ${name} if needed.` : `Connect to review in ${name}. Nothing is spent by connecting.`,
+      connected ? `Buy in ${name}` : `Connect ${name}`, () => proceed(s, !connected));
   }
   async function load(s, direct = false) {
     if (!isOpen(s)) return;
