@@ -10,8 +10,10 @@
   const WALLET_APPS_MODULE = new URL('wallet-app-links.mjs', document.currentScript?.src || new URL('scripts/', location.href)).href;
   const ensNames = new Map();
   const providerKey = 'decentcanopy:wallet-provider';
+  // EIP-6963 icons must be data URIs; only raster or SVG images are shown, and only through <img>.
+  const WALLET_ICON = /^data:image\/(?:png|svg\+xml|webp|jpeg|gif)[;,]/i;
   const announced = [];
-  let active, detach, preferred = '', discovering = false;
+  let active, detach, preferred = '', discovering = false, restored = false;
   let wallet = null, walletRead = 0;
   try { preferred = sessionStorage.getItem(providerKey) || ''; }
   catch (error) { console.warn('[Canopy wallet] Cannot read wallet preference', error); }
@@ -22,11 +24,26 @@
     const injected = window.ethereum;
     const legacy = Array.isArray(injected?.providers) && injected.providers.length ? injected.providers : [injected];
     for (const provider of legacy) {
-      if (typeof provider?.request !== 'function' || options.some(item => item.provider === provider)) continue;
+      if (typeof provider?.request !== 'function' || options.some(item => item.provider === provider) ||
+          (provider.isAmbire && options.some(isAmbireEntry))) continue;
       const name = provider.isAmbire ? 'Ambire' : provider.isRainbow ? 'Rainbow' : provider.isMetaMask ? 'MetaMask' : 'Browser wallet';
-      options.push({ provider, name, rdns: '' });
+      options.push({ provider, name, rdns: '', icon: '' });
     }
     return options;
+  }
+
+  function isAmbireEntry(entry) {
+    return /^com\.ambire[.-]/.test(entry.rdns);
+  }
+
+  // The browser's default wallet among the options. Ambire returns a fresh window.ethereum proxy on every read, so identity can't match it to its announcement.
+  function injectedEntry(options) {
+    const injected = window.ethereum;
+    if (typeof injected?.request !== 'function') return null;
+    const same = options.find(entry => entry.provider === injected);
+    if (same || !injected.isAmbire) return same || null;
+    const ambire = options.filter(isAmbireEntry);
+    return ambire.length === 1 ? ambire[0] : null;
   }
 
   function announce({ detail }) {
@@ -34,10 +51,11 @@
     if (typeof provider?.request !== 'function' || typeof info?.uuid !== 'string' || !info.uuid ||
         typeof info.name !== 'string' || !info.name.trim() ||
         announced.some(entry => entry.provider === provider || entry.uuid === info.uuid)) return;
-    // The icon is only shown through <img src> after wallet-app-links.mjs walletIcon() accepts it.
-    announced.push({ provider, uuid: info.uuid, name: info.name.trim(), rdns: typeof info.rdns === 'string' ? info.rdns : '',
-      icon: typeof info.icon === 'string' ? info.icon : '' });
+    const icon = typeof info.icon === 'string' && info.icon.length < 200000 && WALLET_ICON.test(info.icon) ? info.icon : '';
+    announced.push({ provider, uuid: info.uuid, name: info.name.trim(), rdns: typeof info.rdns === 'string' ? info.rdns : '', icon });
     if (!active && !discovering) restoreProvider();
+    else if (restored && !wallet) void adoptLinkedWallet();
+    paintWalletIcons();
     window.dispatchEvent(new Event('decentcanopy:wallet-options'));
   }
 
@@ -45,18 +63,69 @@
     const options = available();
     const matches = options.filter(entry => entry.rdns === preferred);
     const provider = preferred ? (matches.length === 1 && matches[0].provider) :
-      (window.ethereum?.request ? window.ethereum : options[0]?.provider);
+      (injectedEntry(options)?.provider || (window.ethereum?.request ? window.ethereum : options[0]?.provider));
     if (provider) {
       watch(provider);
-      syncWalletState().catch(error => showWalletMessage(`Could not read wallet state: ${error.message}`));
+      syncWalletState().then(adoptLinkedWallet, error => showWalletMessage(`Could not read wallet state: ${error.message}`));
     } else paintWallet();
+  }
+
+  // Silent check, no popup: has this person already connected this wallet to Canopy?
+  function sharesAccount(entry) {
+    return Promise.race([
+      entry.provider.request({ method: 'eth_accounts' }).then(accounts => Array.isArray(accounts) && accounts.length > 0),
+      new Promise(resolve => setTimeout(resolve, 1500, false)),
+    ]).catch(() => false);
+  }
+
+  // Not connected through the browser's default wallet: adopt the one other wallet already connected to Canopy (e.g. Ambire beside MetaMask).
+  async function adoptLinkedWallet() {
+    restored = true;
+    if (wallet || preferred) return;
+    const read = walletRead, others = available().filter(entry => entry.provider !== active);
+    const shared = await Promise.all(others.map(sharesAccount));
+    const linked = others.filter((entry, index) => shared[index]);
+    if (linked.length !== 1 || wallet || read !== walletRead) return;
+    const next = await readAccount(linked[0].provider).catch(() => null);
+    if (!next || wallet || read !== walletRead) return;
+    watch(linked[0].provider);
+    publishWalletState(next);
+  }
+
+  // The wallet this person uses: this tab's last choice, else the one already connected to Canopy, else the browser's default.
+  async function detectWallet(options) {
+    const remembered = options.filter(entry => preferred && entry.rdns === preferred);
+    if (remembered.length === 1) return remembered[0];
+    const shared = await Promise.all(options.map(sharesAccount));
+    const linked = options.filter((entry, index) => shared[index]);
+    if (linked.length === 1) return linked[0];
+    const injected = injectedEntry(options);
+    return injected && (!linked.length || linked.includes(injected)) ? injected : null;
   }
 
   function shortAddress(address) {
     return address ? `${address.slice(0, 6)}…${address.slice(-4)}` : '';
   }
 
+  // Wallet artwork shows the selected wallet's own icon (Ambire, MetaMask, …); each image's original asset is the fallback.
+  function paintWalletIcons(root = document) {
+    const icon = available().find(option => option.provider === active)?.icon;
+    root.querySelectorAll('img[data-wallet-icon]').forEach(img => {
+      img.dataset.walletIcon ||= img.getAttribute('src') || '';
+      const src = icon || img.dataset.walletIcon;
+      if (img.getAttribute('src') !== src) img.src = src;
+    });
+  }
+
+  function walletChoice(button, entry) {
+    button.classList.add('wallet-choice');
+    button.replaceChildren();
+    if (entry.icon) button.append(Object.assign(new Image(24, 24), { src: entry.icon, alt: '', referrerPolicy: 'no-referrer' }));
+    button.append(Object.assign(document.createElement('span'), { textContent: entry.name }));
+  }
+
   function paintWallet() {
+    paintWalletIcons();
     const button = document.getElementById('wallet-connect-button');
     const label = document.getElementById('wallet-button-label');
     const address = document.getElementById('wallet-address-label');
@@ -252,36 +321,43 @@
         const group = picker.querySelector('[data-wallet-options]');
         const status = picker.querySelector('[role="status"]');
         const lifetime = new AbortController();
-        const { walletIcon } = await import(WALLET_APPS_MODULE).catch(error => {
-          console.warn('[Canopy wallet] Wallet icons unavailable', error);
-          return { walletIcon: () => '' };
-        });
+        const current = wallet ? options.find(entry => entry.provider === active) : null;
+        let attempt = null;
         picker.addEventListener('close', () => lifetime.abort(), { once: true });
         status.textContent = '';
         group.inert = false;
-        group.replaceChildren(...options.map(entry => {
+        // Other wallets stay pressable while one connects; the newest press wins and a stale answer is ignored.
+        const connectWith = async (entry, choice, detected = false) => {
+          if (choice.getAttribute('aria-busy') === 'true') return;
+          attempt?.abort();
+          const run = attempt = new AbortController();
+          lifetime.signal.addEventListener('abort', () => run.abort(), { once: true });
+          group.querySelectorAll('button').forEach(item => item.setAttribute('aria-busy', String(item === choice)));
+          status.textContent = detected ? `🔎 ${entry.name} detected · connecting… · or pick another wallet` : `Connecting to ${entry.name}…`;
+          try {
+            await useWallet(entry, '', { signal: run.signal });
+            if (!run.signal.aborted) picker.close();
+          } catch (error) {
+            if (!run.signal.aborted) {
+              status.textContent = error.code === 4001 ? `✋ ${entry.name} cancelled · pick a wallet` : error.message || 'Wallet connection cancelled.';
+              choice.setAttribute('aria-busy', 'false');
+            }
+          }
+        };
+        const choices = options.map(entry => {
           const choice = document.createElement('button');
           choice.type = 'button';
-          choice.className = 'toolbar-btn wallet-choice';
-          const icon = walletIcon(entry.icon);
-          if (icon) choice.append(Object.assign(new Image(24, 24), { src: icon, alt: '', referrerPolicy: 'no-referrer' }));
-          choice.append(Object.assign(document.createElement('span'), { textContent: entry.name }));
-          choice.onclick = async () => {
-            status.textContent = `Connecting to ${entry.name}…`;
-            group.inert = true;
-            try {
-              await useWallet(entry, '', { signal: lifetime.signal });
-              if (!lifetime.signal.aborted) picker.close();
-            } catch (error) {
-              if (!lifetime.signal.aborted) {
-                status.textContent = error.message || 'Wallet connection cancelled.';
-                group.inert = false;
-              }
-            }
-          };
+          choice.className = 'toolbar-btn';
+          walletChoice(choice, entry);
+          if (entry === current) choice.append(Object.assign(document.createElement('small'), { className: 'wallet-choice-mark', textContent: '✓ connected' }));
+          choice.onclick = () => connectWith(entry, choice);
           return choice;
-        }));
+        });
+        group.replaceChildren(...choices);
         picker.showModal();
+        // Not connected yet: one press starts the wallet this person already uses.
+        const detected = current ? null : await detectWallet(options);
+        if (detected && !attempt && !lifetime.signal.aborted) void connectWith(detected, choices[options.indexOf(detected)], true);
       }
     } catch (error) {
       showWalletMessage(`Wallet connection failed: ${error.message || 'request rejected'}`);
@@ -299,7 +375,8 @@
     }
     await syncWalletState();
   }
-  window.CanopyWalletAccounts = { selectAccount, available, useWallet, refresh: syncWalletState, get provider() { return active; } };
+  window.CanopyWalletAccounts = { selectAccount, available, useWallet, walletChoice, paintIcons: paintWalletIcons,
+    refresh: syncWalletState, get provider() { return active; } };
 
   function linePathsWithTrees(scene) {
     if (!scene) return;

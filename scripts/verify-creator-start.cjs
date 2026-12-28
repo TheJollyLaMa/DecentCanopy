@@ -131,8 +131,8 @@ async function main() {
     assert.equal(await page.locator('#wallet-address-label').getAttribute('title'),old);
     await page.evaluate(address=>{window.allow=address;},me);
     await connect.click();
-    await invite.getByRole('button',{name:/Switch to Base/}).click();
-    await invite.locator('[data-view=ask] [type=submit]:enabled').waitFor();
+    // One press: the card moves the connected wallet to Base by itself.
+    await invite.locator('[data-view=ask] [type=submit]:enabled',{hasText:'That’s them'}).waitFor();
     assert.deepEqual(await page.evaluate(()=>window.prompts),['eth_requestAccounts','eth_requestAccounts','wallet_requestPermissions','wallet_switchEthereumChain']);
     await invite.getByText('Not now').click();
     await page.locator('#wallet-connect-button').click();

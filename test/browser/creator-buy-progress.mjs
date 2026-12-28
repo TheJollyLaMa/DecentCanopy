@@ -88,7 +88,7 @@ try {
     if (resale) await gallery.getByText('Per copy: seller 9.972 · creator royalty 0.554 · Agency 0.554 USDC. Base gas extra.').waitFor();
     await gallery.getByRole('button', { name: 'Buy', exact: true }).click();
     if (mode === 'buy' || mode === 'recover') {
-      await progress.getByText('Approve the exact amount in MetaMask.').waitFor({ timeout: 5000 }).catch(async error => {
+      await progress.getByText('Approve the exact amount in your wallet.').waitFor({ timeout: 5000 }).catch(async error => {
         throw new Error(`Missing approval prompt: ${await progress.innerText()}; page errors: ${errors.join('; ')}`, { cause: error });
       });
       assert.equal(await progress.locator('button:visible').count(), 0);
@@ -96,10 +96,10 @@ try {
       assert.equal(await progress.evaluate(el => el.matches(':modal') && el.scrollWidth <= el.clientWidth + 1), true);
       await page.evaluate(() => window.answer(true));
     }
-    await progress.getByText('Confirm your purchase in MetaMask.').waitFor();
+    await progress.getByText('Confirm your purchase in your wallet.').waitFor();
     await page.evaluate(ok => window.answer(ok), mode !== 'reject');
     if (mode === 'reject') {
-      await progress.getByText(/Request declined in MetaMask/).waitFor();
+      await progress.getByText(/Request declined in your wallet/).waitFor();
       await progress.getByRole('button', { name: 'Back to editions' }).click();
       assert.equal(await gallery.locator('.buy-receipt').count(), 0);
     } else {

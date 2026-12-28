@@ -186,7 +186,7 @@ export function mountInviterCard({ doc = document, invite, campaigns, resumeFor 
   const confirm = $('[data-view="ask"] .inviter-confirm'), askActions = $('[data-view="ask"]'), pathActions = $('[data-view="path"]');
   const listeners = new AbortController();
   const walletChoices = $('[data-inviter-wallets]'), walletApps = $('[data-wallet-apps]'), accounts = win.CanopyWalletAccounts;
-  let recoveryFrom = '', searching, connecting = '';
+  let recoveryFrom = '', searching, connecting = '', baseAfterConnect = false, switching = false;
   let view = '', preview = false, chosen = '', touched = false, busy = false, lastError = '', chipKey = null, pathKey = '', aboutKey = '', legsKey = '';
   let canCloseAsk = false;
   let creatorIndex = null, creatorLoaded = false, loading = false;
@@ -300,8 +300,9 @@ export function mountInviterCard({ doc = document, invite, campaigns, resumeFor 
     if (noWallet && !walletApps.childElementCount) walletApps.replaceChildren(walletAppRow(doc));
     confirm.hidden = noWallet;
     confirm.textContent = me ? '👽 That’s them' : wallet?.address ? '⛓️ Switch to Base' : '👛 Connect on Base';
-    confirm.disabled = busy || !state || closed || (!!me && (!chosen || !!problem));
-    status.textContent = busy ? '✍️ Joining… Open your wallet if the signature prompt does not appear.' : lastError || problem;
+    confirm.disabled = busy || switching || !state || closed || (!!me && (!chosen || !!problem));
+    status.textContent = busy ? '✍️ Joining… Open your wallet if the signature prompt does not appear.'
+      : switching ? '⛓️ Switching to Base · approve in your wallet if it asks' : lastError || problem;
   }
 
   function step(item, mark, icon, content, tip) {
@@ -382,14 +383,19 @@ export function mountInviterCard({ doc = document, invite, campaigns, resumeFor 
       button.type = 'button';
       button.className = 'inviter-confirm';
       button.disabled = !!connecting;
-      button.textContent = entry.name;
+      if (accounts.walletChoice) accounts.walletChoice(button, entry);
+      else button.textContent = entry.name;
       button.onclick = async () => {
         searching?.abort();
         connecting = entry.name;
         lastError = '';
+        baseAfterConnect = true;
         render();
         try { await accounts.useWallet(entry, target, { signal: listeners.signal }); }
-        catch (error) { lastError = error.code === 4001 ? 'Connection cancelled. Choose your current wallet to continue.' : error.message; }
+        catch (error) {
+          baseAfterConnect = false;
+          lastError = error.code === 4001 ? 'Connection cancelled. Choose your current wallet to continue.' : error.message;
+        }
         finally { connecting = ''; if (!listeners.signal.aborted) render(); }
       };
       walletChoices.append(button);
@@ -461,12 +467,20 @@ export function mountInviterCard({ doc = document, invite, campaigns, resumeFor 
     const wallet = win.decentCanopyWallet, raw = walletProvider(win);
     // Without any wallet the card shows the wallet-app row instead of this button.
     if (!raw && !accounts?.available?.().length) { lastError = wallet?.address ? 'No browser wallet found' : ''; render(); return; }
-    if (!wallet?.address) { doc.getElementById('wallet-connect-button')?.click(); return; }
+    if (!wallet?.address) { baseAfterConnect = true; doc.getElementById('wallet-connect-button')?.click(); return; }
+    await toBase(raw);
+  }
+
+  // "Connect on Base" stays one press: a wallet that connects on another chain (Ambire opens new sites on Ethereum) moves to Base right away.
+  async function toBase(raw) {
+    switching = true;
+    render();
     try {
       await raw.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0x2105' }] });
       if (raw === walletProvider(win) && !campaigns.viewer()) await accounts?.refresh?.();
     }
-    catch (error) { lastError = `⛓️ ${error.shortMessage || error.message || 'Switch to Base in your wallet'}`; render(); }
+    catch (error) { lastError = `⛓️ ${error.shortMessage || error.message || 'Switch to Base in your wallet'}`; }
+    finally { switching = false; if (!listeners.signal.aborted) render(); }
   }
 
   $('.inviter-info').addEventListener('click', event => {
@@ -525,6 +539,11 @@ export function mountInviterCard({ doc = document, invite, campaigns, resumeFor 
     if (resumeFor && campaigns.viewer() !== resumeFor) { finish(true); return; }
     lastError = '';
     touched = false;
+    const wallet = win.decentCanopyWallet;
+    if (baseAfterConnect && wallet?.address) {
+      baseAfterConnect = false;
+      if (wallet.chainId !== 0x2105 && walletProvider(win)) { void toBase(walletProvider(win)); return; }
+    }
     render();
   }, { signal: listeners.signal });
   win.addEventListener('decentcanopy:wallet-options', () => {

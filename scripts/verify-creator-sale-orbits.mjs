@@ -70,7 +70,7 @@ try {
   await dialog.getByRole('button', { name: 'Buy', exact: true }).click();
   const checkout = page.locator('.creator-start-offer[open]');
   await checkout.waitFor();
-  await checkout.getByText(/Enable the MetaMask extension|No MetaMask/).waitFor({ timeout: 25000 });
+  await checkout.getByText(/Enable a browser wallet such as Ambire or MetaMask|No wallet in this preview/).waitFor({ timeout: 25000 });
   assert.deepEqual(await page.evaluate(() => window.orbitWalletCalls), []);
   await checkout.getByRole('button', { name: 'Back to edition', exact: false }).click();
   // An isolated browser with no wallet extension. Emulate a funded, authorized
@@ -88,7 +88,8 @@ try {
       'function allowance(address,address) view returns(uint256)']);
     const buyer = `0x${'12'.repeat(20)}`;
     window.mockSends = [];
-    window.ethereum = { isMetaMask: true, request: async ({ method, params = [] }) => {
+    // Announced like the Ambire extension (EIP-6963), so the header adopts it and the checkout names it.
+    const wallet = { on() {}, removeListener() {}, request: async ({ method, params = [] }) => {
       window.orbitWalletCalls.push(method);
       if (method === 'eth_accounts') return [buyer];
       if (method === 'eth_chainId') return '0x2105';
@@ -110,9 +111,12 @@ try {
       }
       throw new Error(`Unexpected mock wallet method ${method}`);
     } };
+    window.ethereum = wallet;
+    window.dispatchEvent(new CustomEvent('eip6963:announceProvider', { detail: Object.freeze({ provider: wallet,
+      info: { uuid: crypto.randomUUID(), name: 'Ambire', rdns: 'com.ambire.wallet', icon: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22/%3E' } }) }));
   });
   await dialog.getByRole('button', {name:'Buy',exact:true}).click();
-  await checkout.getByText(/declined the request/).waitFor({ timeout: 25000 }).catch(async error => {
+  await checkout.getByText(/declined the request in Ambire/).waitFor({ timeout: 25000 }).catch(async error => {
     throw new Error(`Mock handoff: ${await checkout.innerText()}; methods: ${await page.evaluate(() => window.orbitWalletCalls.join(','))}`, { cause: error });
   });
   assert.deepEqual(await page.evaluate(() => window.mockSends), [true]);

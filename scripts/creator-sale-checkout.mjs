@@ -2,6 +2,7 @@ import { projectEmblem } from './canopy-emblems.mjs';
 import { editionRain } from './edition-rain.mjs';
 import { loadPublishedCreator } from './published-creator.mjs';
 import { SELLER_LISTINGS_ABI } from './vendor/market/supporter-listings.mjs';
+import { walletProvider, walletName, NO_WALLET } from './canopy-wallet.mjs';
 
 const same = (a, b) => typeof a === 'string' && typeof b === 'string' && a.toLowerCase() === b.toLowerCase();
 const base = Object.freeze({ chainId: 8453, collectionAddress: '0xe63EC9f8228720bAAC2fD528C0A6d06B3Dc5439B',
@@ -116,8 +117,8 @@ export function openProjectCheckout(creator, row, trigger, pending = null, quant
   }
   function progress(step, phase) {
     if (phase === 'checking') stage(2, 'Approval confirmed. Rechecking your purchase…');
-    else if (step === 'approve') stage(1, phase === 'wallet' ? 'Approve the exact amount in MetaMask.' : 'Waiting for Base to confirm the approval…');
-    else stage(phase === 'wallet' ? 2 : 3, phase === 'wallet' ? 'Confirm your purchase in MetaMask.' : 'Purchase submitted. Verifying the Base receipt…');
+    else if (step === 'approve') stage(1, phase === 'wallet' ? `Approve the exact amount in ${walletName(window, raw)}.` : 'Waiting for Base to confirm the approval…');
+    else stage(phase === 'wallet' ? 2 : 3, phase === 'wallet' ? `Confirm your purchase in ${walletName(window, raw)}.` : 'Purchase submitted. Verifying the Base receipt…');
   }
   async function check() {
     const [accounts, chain] = await Promise.all([raw.request({ method: 'eth_accounts' }), raw.request({ method: 'eth_chainId' })]);
@@ -133,7 +134,7 @@ export function openProjectCheckout(creator, row, trigger, pending = null, quant
     try { await fn(); }
     catch (err) {
       status.textContent = err.code === 'ACTION_REJECTED' || err.code === 4001
-        ? 'Request declined in MetaMask. No purchase confirmed.' : err.shortMessage || err.message;
+        ? `Request declined in ${walletName(window, raw)}. No purchase confirmed.` : err.shortMessage || err.message;
       try {
         const session = client?.read({ address: buyer }).session;
         if (session?.pending) showPending(session);
@@ -192,15 +193,15 @@ export function openProjectCheckout(creator, row, trigger, pending = null, quant
     receipt.focus({ preventScroll: true });
   }
   async function connect() {
-    const legacy = window.ethereum;
-    raw = (legacy?.providers || [legacy]).find(p => p?.isMetaMask && !p.isRabby && !p.isBraveWallet && !p.isCoinbaseWallet);
-    if (!raw) throw new Error('Enable MetaMask or open this page in its mobile browser.');
+    // The wallet chosen in the Canopy header (Ambire, MetaMask or any EIP-1193 wallet) buys.
+    raw = walletProvider();
+    if (!raw?.request) throw new Error(NO_WALLET);
     if (!navigator.locks) throw new Error('Use a browser with cross-tab purchase locking.');
     const accounts = await raw.request({ method: 'eth_accounts' });
     const [address] = accounts.length ? accounts : await raw.request({ method: 'eth_requestAccounts' });
-    if (!window.ethers.isAddress(address)) throw new Error('Select your buyer account in MetaMask and retry.');
+    if (!window.ethers.isAddress(address)) throw new Error(`Select your buyer account in ${walletName(window, raw)} and retry.`);
     if (BigInt(await raw.request({ method: 'eth_chainId' })) !== 8453n) {
-      stage(0, 'Switch to Base in MetaMask.');
+      stage(0, `Switch to Base in ${walletName(window, raw)}.`);
       await raw.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0x2105' }] });
     }
     if (pending && !same(pending.buyer, address)) throw new Error('Select the original buyer wallet to reconcile.');
@@ -218,7 +219,7 @@ export function openProjectCheckout(creator, row, trigger, pending = null, quant
     await check();
   }
   async function start() {
-    stage(0, 'Connecting to MetaMask on Base…');
+    stage(0, `Connecting to ${walletName()} on Base…`);
     await connect();
     await locked(async () => {
       const session = client.read({ address: buyer }).session;
