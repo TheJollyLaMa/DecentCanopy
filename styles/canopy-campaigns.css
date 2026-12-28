@@ -60,13 +60,14 @@
 .rc-status:empty { display: none; }
 .rc-status[data-tone=error] { color: #ffb5ae; }
 .rc-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 10px 14px 14px; }
-.rc-run { padding: 11px 22px; border: 0; border-radius: 999px; background: linear-gradient(135deg, #f2d17b, #7ff3e6); color: #0e241b; font-weight: 800; cursor: pointer; box-shadow: 0 4px 16px #f2d17b44; }
+.rc-run, .canopy-campaign-blob .rc-run { padding: 11px 22px; border: 0; border-radius: 999px; background: linear-gradient(135deg, #f2d17b, #7ff3e6); color: #0e241b; font-weight: 800; cursor: pointer; box-shadow: 0 4px 16px #f2d17b44; }
 .rc-run:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
 .cc-manager .cc-manage-row, .cc-manager .cc-manage-field {
   display: grid; grid-template-columns: minmax(7rem, .8fr) minmax(0, 1.2fr); gap: .6rem; align-items: center;
   padding: .45rem .65rem; border-radius: 14px; background: #ffffff09; font-size: .88rem; overflow-wrap: anywhere;
 }
 .cc-manager .cc-manage-row strong, .cc-manager .cc-manage-field span { color: var(--rc-soft); }
+.cc-manager .cc-manage-action { grid-template-columns: minmax(0, 1fr) auto; }
 .cc-manager .cc-manage-field input, .cc-manager .cc-manage-field select {
   box-sizing: border-box; min-width: 0; width: 100%; padding: .42rem .55rem; color-scheme: dark;
   border: 1px solid #759d78; border-radius: .8rem; background: #0b1c14;

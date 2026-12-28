@@ -160,7 +160,7 @@ export function openReferralManager({ api, doc = document, campaign = null, star
   function ongoing() {
     const tip = infoTip(doc, ['🌳 Anyone with a published Canopy profile refers with their own 🔗 link · no sign-up',
       '⏳ Runs a year · extend any time', '🎯 Rates, slots and joins stay as they are', '♾ Can’t be switched back'], 'About ongoing referrals');
-    const go = button('♾ Make it ongoing · anyone on the Canopy refers', action(async () => {
+    const go = button('♾ Make it ongoing', action(async () => {
       const { endsAt, claimDeadline } = ongoingDates(source);
       say('✍️ Sign once in your wallet…');
       await refresh();
@@ -171,7 +171,7 @@ export function openReferralManager({ api, doc = document, campaign = null, star
       source = snapshot.campaigns.find(c => c.id === source.id); active();
       say(`♾ Ongoing until ${dateText(source.endsAt)} · every creator on the Canopy has their 🔗 link now.`);
     }), 'rc-run');
-    const wrap = el('div', 'cc-manage-row');
+    const wrap = el('div', 'cc-manage-row cc-manage-action');
     wrap.append(go, tip); body.append(wrap);
   }
   function active() {
