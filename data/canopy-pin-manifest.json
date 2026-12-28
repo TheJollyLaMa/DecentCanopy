@@ -2,27 +2,27 @@
   "schema": "decentcanopy/pin-manifest/v1",
   "schemaVersion": 1,
   "chainId": 8453,
-  "generatedAt": "2026-12-28T12:44:59.363Z",
-  "entryCount": 219,
+  "generatedAt": "2026-12-28T18:44:13.111Z",
+  "entryCount": 220,
   "sources": {
     "decentbusking": {
       "status": "ok",
-      "attemptedAt": "2026-12-28T12:44:50.804Z",
+      "attemptedAt": "2026-12-28T18:44:03.074Z",
       "entries": 345
     },
     "dnft-registry": {
       "status": "ok",
-      "attemptedAt": "2026-12-28T12:44:50.804Z",
-      "tokens": 86,
+      "attemptedAt": "2026-12-28T18:44:03.074Z",
+      "tokens": 87,
       "unresolved": 0
     },
     "decentcanopy": {
       "status": "ok",
-      "attemptedAt": "2026-12-28T12:44:50.804Z"
+      "attemptedAt": "2026-12-28T18:44:03.074Z"
     }
   },
   "apps": {
-    "decentmarket": 162,
+    "decentmarket": 165,
     "decentcanopy": 34,
     "decentvoyager": 3,
     "decentjukebox": 2,
@@ -48,9 +48,9 @@
       "program": "live",
       "fund": "dcanopy-pinners",
       "holds": "Canopy records, creators, Supporter DNFTs, DecentMarket and project sites",
-      "entryCount": 219,
+      "entryCount": 220,
       "apps": {
-        "decentmarket": 162,
+        "decentmarket": 165,
         "decentcanopy": 34,
         "decentvoyager": 3,
         "decentjukebox": 2,
@@ -2134,6 +2134,24 @@
           }
         ],
         "status": "resolved"
+      },
+      {
+        "tokenId": "86",
+        "kind": 0,
+        "metadataCid": "bafkreifgwnfuob5eewm2hskosjetbky56qdsuoyhskckmuabdhub7k5mna",
+        "name": "Impact Concerts Supporter",
+        "project": "",
+        "cids": [
+          {
+            "cid": "bafkreiaxa5gm2enlcs2tczxwid6onhbxdhx23ow27ldvd2oaap4374cunu",
+            "key": "image"
+          },
+          {
+            "cid": "bafkreibyw2cl2rovf2p775tu7yklchh64yndm2njxrdprbz3m46yir4zzu",
+            "key": "canopyProfileCid"
+          }
+        ],
+        "status": "resolved"
       }
     ]
   },
@@ -2335,17 +2353,21 @@
     {
       "cid": "bafkreiaxa5gm2enlcs2tczxwid6onhbxdhx23ow27ldvd2oaap4374cunu",
       "kinds": [
+        "dnft-image",
         "project-media"
       ],
       "titles": [
-        "Impact Concerts"
+        "Impact Concerts",
+        "Impact Concerts Supporter"
       ],
       "apps": [
-        "decentcanopy"
+        "decentcanopy",
+        "decentmarket"
       ],
       "projects": [],
       "sources": [
-        "decentcanopy"
+        "decentcanopy",
+        "dnft-registry"
       ]
     },
     {
@@ -2557,17 +2579,21 @@
     {
       "cid": "bafkreibyw2cl2rovf2p775tu7yklchh64yndm2njxrdprbz3m46yir4zzu",
       "kinds": [
-        "creator-profile"
+        "creator-profile",
+        "dnft-image"
       ],
       "titles": [
-        "Joseph Goats"
+        "Joseph Goats",
+        "Impact Concerts Supporter"
       ],
       "apps": [
-        "decentcanopy"
+        "decentcanopy",
+        "decentmarket"
       ],
       "projects": [],
       "sources": [
-        "decentcanopy"
+        "decentcanopy",
+        "dnft-registry"
       ]
     },
     {
@@ -3377,6 +3403,22 @@
       ]
     },
     {
+      "cid": "bafkreifgwnfuob5eewm2hskosjetbky56qdsuoyhskckmuabdhub7k5mna",
+      "kinds": [
+        "dnft-metadata"
+      ],
+      "titles": [
+        "Impact Concerts Supporter"
+      ],
+      "apps": [
+        "decentmarket"
+      ],
+      "projects": [],
+      "sources": [
+        "dnft-registry"
+      ]
+    },
+    {
       "cid": "bafkreifjyqslj4csqcm2s4e6wkst2qc6jb5ltp6hekbufhjgjsn66qi53i",
       "kinds": [
         "dnft-metadata"
@@ -3772,6 +3814,24 @@
         "decentcanopy"
       ],
       "projects": [],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
+      "cid": "bafybeia6nsnyapcotcznj75tkmzhzvayvovtiut3grkd7aib4nu6m4hzty",
+      "kinds": [
+        "site"
+      ],
+      "titles": [
+        "DecentCanopy site"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [
+        "thejollylama/decentcanopy"
+      ],
       "sources": [
         "decentcanopy"
       ]
@@ -4194,6 +4254,24 @@
       ]
     },
     {
+      "cid": "bafybeictwx6fbkvj4ndic2h7qrpyhq2g46uiqlhu62dgotu4y57lau7zsu",
+      "kinds": [
+        "canopy-database"
+      ],
+      "titles": [
+        "DecentCanopy data backup"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [
+        "thejollylama/decentcanopy"
+      ],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
       "cid": "bafybeid7n2d6bnznsxqzqjfi6nsurs6wynes45oaedjnajpwuu3o7vxawm",
       "kinds": [
         "dnft-image"
@@ -4317,24 +4395,6 @@
       ]
     },
     {
-      "cid": "bafybeierg6yy56a3p4whhtgkgyigq2nrpgnwyoppp3wjndv7siyal55mzm",
-      "kinds": [
-        "canopy-database"
-      ],
-      "titles": [
-        "DecentCanopy data backup"
-      ],
-      "apps": [
-        "decentcanopy"
-      ],
-      "projects": [
-        "thejollylama/decentcanopy"
-      ],
-      "sources": [
-        "decentcanopy"
-      ]
-    },
-    {
       "cid": "bafybeiervahwqlivdhroqw6l6wyq7sjwpng4pjcpebwk5ybubvqi2w5qkq",
       "kinds": [
         "creator-media"
@@ -4416,24 +4476,6 @@
       ],
       "projects": [
         "thejollylama/decentvoyager"
-      ],
-      "sources": [
-        "decentcanopy"
-      ]
-    },
-    {
-      "cid": "bafybeifbnrekbek5b2j7li7rf2ngtuqglwfb5xkc3twzdzdi4dkew3njji",
-      "kinds": [
-        "site"
-      ],
-      "titles": [
-        "DecentCanopy site"
-      ],
-      "apps": [
-        "decentcanopy"
-      ],
-      "projects": [
-        "thejollylama/decentcanopy"
       ],
       "sources": [
         "decentcanopy"
