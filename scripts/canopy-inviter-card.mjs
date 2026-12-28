@@ -4,7 +4,7 @@
 // campaign join in canopy-campaigns.mjs for direct links and unfinished invitations on a migrated wallet.
 import { infoTip } from './vendor/busking/pinner-tip.mjs';
 import { rewardChips } from './first-project-campaigns.mjs';
-import { canopyCampaigns, campaignPhase, referralInvite, referralProgress, recordedInviter, referralWalletTarget, ensNameOf } from './canopy-campaigns.mjs';
+import { canopyCampaigns, campaignPhase, referralInvite, referralProgress, recordedInviter, sameInviter, referralWalletTarget, ensNameOf } from './canopy-campaigns.mjs';
 import { walletProvider } from './canopy-wallet.mjs';
 import { walletHtml } from './wallet-display.mjs';
 import { isSplitReferral, referralPrizes } from './canopy-referral-plan.mjs';
@@ -235,8 +235,9 @@ export function mountInviterCard({ doc = document, invite, campaigns, resumeFor 
     prizes.hidden = !split;
     // One prize per line: who gets what reads at a glance.
     if (split) prizes.replaceChildren(...referralPrizes(offer).map(line => Object.assign(doc.createElement('span'), { textContent: line })));
-    renderChips(inviteChoices(state, invite, me, now, { includeSelf: preview }), preview ? me : '',
-      preview ? '' : recordedInviter(state, me)?.referrer || '');
+    const choices = inviteChoices(state, invite, me, now, { includeSelf: preview });
+    const saved = preview ? '' : recordedInviter(state, me)?.referrer || '';
+    renderChips(choices, preview ? me : '', choices.find(w => sameInviter(state, saved, w, split)) || saved);
     skip.textContent = preview ? '✓ Close' : 'Close referral';
     // The link's owner sees exactly what newcomers see, without a join button that would only refuse them.
     if (preview) {

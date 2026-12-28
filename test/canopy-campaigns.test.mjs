@@ -375,6 +375,16 @@ test('a migrated wallet joins fresh but only through the inviter recorded for it
   assert.equal(recordedInviter(state, D).referrer, A);
 });
 
+test('a newcomer saved under a migrated inviter may choose only that profile’s current listed wallet', () => {
+  const link = { recordWallet: A, currentWallet: D }, c = splitOffer({ curatedReferrers: [C, D] }), state = { features,
+    campaigns: [c], members: [], claims: [], inviters: [{ wallet: B, referrer: A }], profileLinks: { [A]: link, [D]: link } };
+  const problem = (referrer, at = state) => referralInvite(at, { campaignId: c.id, referrer }, B, NOW).problem;
+  assert.equal(problem(D), '');
+  assert.match(problem(C), /Another inviter is saved/);
+  assert.match(problem(D, { ...state, profileLinks: { [A]: link } }), /Another inviter is saved/, 'both link rows must agree');
+  assert.match(problem(D, { ...state, profileLinks: {} }), /Another inviter is saved/);
+});
+
 test('homepage recovery waits for a connected newcomer, not a referrer or existing Canopy member', () => {
   const c = splitOffer(), other = offer('pinner'), invite = { campaignId: c.id, referrer: A };
   const state = { features, campaigns: [c, other], members: [{ campaignId: other.id, wallet: D }], claims: [] };
