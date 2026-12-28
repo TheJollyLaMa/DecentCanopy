@@ -4,7 +4,7 @@
 import { CANOPY_APPLICATION, CANOPY_PINNER_FUND, CANOPY_REFERRAL_FUND, CANOPY_REFERRAL_VERSION, PINNER_CAMPAIGN_VERSION,
   CAMPAIGN_ASSETS, pinnerCampaignAmounts, campaignRewardAmounts, pinnerCampaignFullDays, pinnerDefaultQualifyingDays,
   pinnerCampaignTerms, supporterReferralTerms, formatAssetUnits } from './vendor/busking/campaign-rules.mjs';
-import { isSplitReferral, referralPrizes, creatorEthRemaining } from './canopy-referral-plan.mjs';
+import { canopyWide, isSplitReferral, referralPrizes, creatorEthRemaining } from './canopy-referral-plan.mjs';
 
 export { CAMPAIGN_ASSETS, formatAssetUnits };
 const DAY = 86400000;
@@ -218,13 +218,14 @@ export function canopyCampaignEntries(campaigns = []) {
       ? [`📌 Pin Canopy data ${c.qualifyingDays} full day${Number(c.qualifyingDays) === 1 ? '' : 's'} → ${gifts} · first ${max}.`,
         `🏦 From ${c.fund} · earmarked on Base, not escrowed.`,
         '① Publish your creator profile · ② run an approved IPFS node · ③ stay 90%+ available · ④ steward review → Payroll.']
-      : isSplitReferral(c) ? [...referralPrizes(c), `First Canopy profile, first project and first approved mint · up to ${max} reviewed referrals.`,
+      : isSplitReferral(c) ? [...(canopyWide(c) ? ['♾ Ongoing · anyone on the Canopy refers with their own link · no sign-up'] : []), ...referralPrizes(c),
+        `First Canopy profile, first project and first approved mint · up to ${max} reviewed referrals.`,
         'Join through your recorded referrer before publishing. Prior Busking participation is allowed. Gifts and payouts settle separately on Base.']
       : [`🤝 Refer a creator who mints a Supporter series → ${gifts} to the referrer · up to ${max}.`,
         `🏦 From ${c.fund} · earmarked on Base, not escrowed.`,
         '① Join · ② share your link · ③ they join + mint · ④ claim · ⑤ steward review → Payroll.'];
     return { id: `worker:${c.id}`, campaignId: c.id, kind: 'campaign', template: kind.template, icon: kind.icon, source: 'worker',
-      title: `${c.title} · signed offer`, status: map[c.status], workerStatus: c.status,
+      title: `${c.title} · ${canopyWide(c) ? '♾ ongoing' : 'signed offer'}`, status: map[c.status], workerStatus: c.status,
       startUtc: c.startsAt, endUtc: c.endsAt, claimDeadlineUtc: c.claimDeadline, description: '', link: '', details,
       ...(remaining === null || !max ? {} : { progress: { value: max - remaining, max,
         label: `${max - remaining} of ${max} awards reserved · ${remaining} left` } }) };

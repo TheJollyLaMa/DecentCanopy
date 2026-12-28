@@ -13,7 +13,22 @@ const nzWallet = w => wallet.test(w) && !/^0x0{40}$/.test(w);
 const reserves = c => ['published', 'paused', 'closed'].includes(c.status);
 export const canonicalGift = t => t?.chainId === 8453 && t.contract?.toLowerCase() === CANOPY_GIFT.contract &&
   t.tokenId === CANOPY_GIFT.tokenId && t.quantity === 1;
-export const canRefer = (c, w) => !isSplitReferral(c) || !c.curatedReferrers?.length || c.curatedReferrers.includes(w);
+// A canopyReferrers offer is ongoing: nobody signs up to refer.
+export const canopyWide = c => isSplitReferral(c) && c.canopyReferrers === true;
+export const canopyWideReady = features => features?.canopyReferrers === 'canopy-referrers-v1';
+// An ongoing window ends a year out (on a quarter hour) and keeps the offer's gap between mint end and claim deadline.
+export function ongoingDates(c, now = Date.now()) {
+  const end = Math.ceil((now + 365 * 86400000) / 900000) * 900000;
+  if (end <= Date.parse(c.endsAt)) return { endsAt: c.endsAt, claimDeadline: c.claimDeadline };
+  return { endsAt: new Date(end).toISOString(), claimDeadline: new Date(end + Date.parse(c.claimDeadline) - Date.parse(c.endsAt)).toISOString() };
+}
+// Mirrors the worker: exactly one signed creator entry in the public index.
+export const onCanopy = (index, w) => (index?.creators || []).filter(c => String(c.record?.wallet || '').toLowerCase() === String(w || '').toLowerCase()).length === 1;
+// On a canopyWide offer: curated, already verified, or one published profile. Other members are checked like anyone else.
+export const canRefer = (c, w, { index = null, members = [] } = {}) => !isSplitReferral(c) || (canopyWide(c)
+  ? !!c.curatedReferrers?.includes(w) || onCanopy(index, w) ||
+    members.some(m => m.campaignId === c.id && m.wallet === w && m.enrollment === 'canopy-referrer')
+  : !c.curatedReferrers?.length || c.curatedReferrers.includes(w));
 export function referrerWallets(input) {
   const wallets = (Array.isArray(input) ? input : String(input || '').split(/[\s,;]+/)).filter(Boolean)
     .map(w => String(w).trim().toLowerCase());
@@ -22,7 +37,7 @@ export function referrerWallets(input) {
   return wallets;
 }
 
-export function splitReferralPayload({ title, rewardUnits, creatorRewardUnits, maxAwards, startsAt, endsAt, claimDeadline, curatedReferrers, referrerGift = false, ensNameGift = null }) {
+export function splitReferralPayload({ title, rewardUnits, creatorRewardUnits, maxAwards, startsAt, endsAt, claimDeadline, curatedReferrers, referrerGift = false, canopyReferrers = false, ensNameGift = null }) {
   if (!title?.trim() || title.trim().length > 100) throw new Error('Enter a title of 1–100 characters.');
   if (![startsAt, endsAt, claimDeadline].every(v => typeof v === 'string' && v.endsWith('Z') && Number.isFinite(Date.parse(v))) ||
       Date.parse(startsAt) >= Date.parse(endsAt) || Date.parse(endsAt) > Date.parse(claimDeadline)) {
@@ -36,7 +51,7 @@ export function splitReferralPayload({ title, rewardUnits, creatorRewardUnits, m
     title: title.trim(), fund: REFERRAL_FUND, asset: 'eth', ...referrer, creatorRewardUnits: creator.rewardUnits,
     creatorBudgetUnits: creator.budgetUnits, maxAwards, curatedReferrers: referrerWallets(curatedReferrers),
     startsAt, endsAt, claimDeadline, extraRewards: [], supporterRewards: [{ ...CANOPY_GIFT }], ...(referrerGift ? { referrerGift: true } : {}),
-    ...(ens ? { ensNameGift: ens } : {}),
+    ...(canopyReferrers ? { canopyReferrers: true } : {}), ...(ens ? { ensNameGift: ens } : {}),
     criteria: 'Join through your recorded inviter before publishing your first Canopy creator profile and project. Mint its first approved Supporter edition on Base inside the offer window; both participants are reviewed.' };
   return { ...c, terms: supporterReferralSplitTerms(c) };
 }
@@ -103,4 +118,18 @@ export function splitCoverage(proposed, { campaigns, balanceUnits, walletCopies,
   const freeEth = free(balanceUnits, otherEth), freeCopies = free(walletCopies, otherCopies);
   const missingEth = free(needed + otherEth, balanceUnits), missingCopies = free(BigInt(splitGiftCopies(proposed)) + otherCopies, walletCopies);
   return { needed, otherEth, otherCopies, freeEth, freeCopies, missingEth, missingCopies, covered: !missingEth && !missingCopies };
+}
+
+// Adding slots to a live split offer, as the worker's expand check sees it: this offer's unpaid budget and undelivered
+// #79 copies after the expansion, plus everything the other offers still hold.
+export function expansionCoverage(c, addSlots, { campaigns, balanceUnits, walletCopies }) {
+  const maxAwards = c.maxAwards + addSlots, scale = rate => String(units(rate) * BigInt(maxAwards));
+  const grown = { ...c, maxAwards, budgetUnits: scale(c.rewardUnits), creatorBudgetUnits: scale(c.creatorRewardUnits) };
+  const others = splitCoverage({ ...grown, terms: supporterReferralSplitTerms(grown) }, { campaigns, balanceUnits, walletCopies, excludeId: c.id });
+  const delivered = (c.supporterToken?.deliveries || []).filter(d => d.status === 'delivered' && d.tokenKey === `${CANOPY_GIFT.contract}:79`).length;
+  const creatorOwed = c.creatorPaidUnits === undefined ? creatorEthRemaining(grown) : owed(grown.creatorBudgetUnits, c.creatorPaidUnits);
+  const short = (need, have) => need > units(have) ? need - units(have) : 0n;
+  const missingEth = short(owed(grown.budgetUnits, c.paidUnits ?? '0') + creatorOwed + others.otherEth, balanceUnits);
+  const missingCopies = short(owed(String(splitGiftCopies(grown)), String(delivered)) + others.otherCopies, walletCopies);
+  return { missingEth, missingCopies, covered: !missingEth && !missingCopies };
 }

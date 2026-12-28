@@ -99,11 +99,11 @@ export function mountApprovalQueue({ doc = document, win = window, root, minter,
   const dismissed = me => { try { return new Set(JSON.parse(win.localStorage.getItem(dismissKey(me)) || '[]')); } catch { return new Set(); } };
   function badge(target, count) {
     if (!target) return;
-    let node = target.querySelector(':scope > .approval-badge');
+    let node = target.querySelector(':scope > .approval-queue-badge');
     if (!node && !count) return;
     if (!node) {
       node = doc.createElement('span');
-      node.className = 'approval-badge';
+      node.className = 'approval-badge approval-queue-badge';
       node.setAttribute('role', 'status');
       target.append(node);
     }
