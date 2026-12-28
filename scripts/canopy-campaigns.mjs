@@ -139,9 +139,16 @@ export function referralInvite(state, invite, wallet, now = Date.now()) {
     : split && campaign.remainingAwards === 0 ? 'No referral slots are available in this offer'
     : split && !canRefer(campaign, referrer) ? 'This inviter is not on the offer’s referrer list'
     : !curated && !members.some(m => m.campaignId === campaign.id && m.wallet === referrer) ? '🤝 Your inviter has not joined this offer yet'
-    : recorded && recorded.referrer !== referrer ? '🧭 A different inviter is already recorded for you'
+    : recorded && recorded.referrer !== referrer ? '🧭 Another inviter is saved for you · ask the steward to move it'
     : '';
   return { campaignId: invite.campaignId, referrer, campaign, problem };
+}
+
+// Inviter records are shared by every Decent app, so the worker accepts a steward's
+// correction only in its app-neutral signed form, never as a DecentCanopy command.
+export function sharedInviterAuthorization({ address, origin, issuedAt, command }) {
+  return ['DecentBusking Promotions authorization v1', `Wallet: ${address.toLowerCase()}`,
+    `Origin: ${origin}`, `Issued: ${issuedAt}`, `Command: ${JSON.stringify(command)}`].join('\n');
 }
 
 export function pinnerProgress(state, campaign, wallet, now = Date.now()) {
@@ -348,7 +355,24 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
       if (event.detail) externalBusy.add(name); else externalBusy.delete(name);
     });
   }
-  const api = { refresh, command, withBusy, wallet, isAdmin, owner: () => owner, state: () => state };
+  // Moves a newcomer's saved inviter to one of this offer's referrers, then rechecks their join with the worker's rules.
+  async function correctInviter({ campaignId, wallet: member, referrer, reason }) {
+    const w = await wallet();
+    if (lower(w.address) !== lower(owner)) throw new Error('Connect the Canopy admin wallet on Base');
+    const fresh = await request();
+    if (recordedInviter(fresh, member)?.referrer !== lower(referrer)) {
+      const body = { address: w.address, origin: win.location.origin, issuedAt: new Date().toISOString(),
+        command: { action: 'correct-inviter', wallet: lower(member), referrer: lower(referrer), reason, revision: fresh.revision } };
+      body.signature = await w.signer.signMessage(sharedInviterAuthorization(body));
+      await w.check();
+      await request(body);
+      await w.check();
+    }
+    adopt(await request());
+    return referralInvite(state, { campaignId, referrer }, member);
+  }
+  const api = { refresh, command, correctInviter, inviterOf: w => recordedInviter(state, w), withBusy, wallet, isAdmin,
+    owner: () => owner, state: () => state };
   const requireAdmin = () => { if (!isAdmin()) throw new Error('Connect the Canopy admin wallet on Base'); };
 
   const picture = value => { try { return win.DecentCreatorImages?.imageUrl(value) || ''; } catch { return ''; } };

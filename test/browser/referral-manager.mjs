@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { Interface, Wallet, getBytes, id, verifyMessage } from '../../relay/node_modules/ethers/lib.esm/index.js';
 import { firstProjectAuthorization } from '../../scripts/first-project-campaigns.mjs';
+import { sharedInviterAuthorization } from '../../scripts/canopy-campaigns.mjs';
 import { CANOPY_GIFT, isSplitReferral, assertSplitTerms } from '../../scripts/canopy-referral-plan.mjs';
 import { supporterReferralSplitTerms } from '../../scripts/vendor/busking/canopy-referral-split.mjs';
 import { ROUTER_FUND_ABI, SETTLEMENT_ROUTER } from '../../scripts/canopy-funds.mjs';
@@ -16,10 +17,10 @@ const old = { id: 'initial', title: 'Original offer', template: 'supporter-refer
   budgetUnits: '30000000000000', paidUnits: '0', version: 1, status: 'published', maxAwards: 1, remainingAwards: 1,
   terms: 'Original terms for the referrer.', startsAt: date(-1), endsAt: date(2), claimDeadline: date(9) };
 const legacy = structuredClone(old), features = { campaignManagement: 'campaign-management-v1', supporterReferral: old.qualificationVersion };
-const offers = [old], members = [], commands = [], calls = [], errors = [];
+const offers = [old], members = [], inviters = [], commands = [], calls = [], errors = [];
 let revision = 1, balance = 0n, actual = 0n, stock = 1n, holdSignature;
 const snapshot = signed => ({ routerAddress: SETTLEMENT_ROUTER, viewerWallet: signed ? a : null, features, revision,
-  campaigns: offers.filter(c => signed || c.status !== 'draft'), members, claims: [], inviters: [] });
+  campaigns: offers.filter(c => signed || c.status !== 'draft'), members, claims: [], inviters });
 const registrar = new Interface(ENS_REGISTRAR_ABI), ensReads = [];
 const ethUsd = new Interface(['function latestRoundData() view returns (uint80, int256, uint256, uint256, uint80)']);
 const router = new Interface(ROUTER_FUND_ABI), nft = new Interface(['function supportsInterface(bytes4) view returns(bool)', 'function balanceOf(address,uint256) view returns(uint256)']);
@@ -50,7 +51,7 @@ try {
     if (method === 'personal_sign') {
       if (holdSignature) await holdSignature;
       assert.equal(params[1].toLowerCase(), a);
-      assert.match(Buffer.from(getBytes(params[0])).toString(), /^DecentCanopy Promotions authorization v1\n/);
+      assert.match(Buffer.from(getBytes(params[0])).toString(), /^Decent(?:Canopy|Busking) Promotions authorization v1\n/);
       return owner.signMessage(getBytes(params[0]));
     }
     if (method === 'eth_call') {
@@ -106,6 +107,16 @@ try {
     if (u.origin === service && path === 'api/promotions') {
       if (route.request().method() === 'GET') return json(snapshot(false));
       const body = route.request().postDataJSON(), cmd = body.command;
+      if (cmd.action === 'correct-inviter') {
+        // Shared inviter records only take the app-neutral form, without a Canopy campaign.
+        assert.equal(body.application, undefined); assert.equal(body.origin, home); assert.equal(cmd.revision, revision);
+        assert.equal(verifyMessage(sharedInviterAuthorization(body), body.signature).toLowerCase(), a);
+        assert.deepEqual(Object.keys(cmd).sort(), ['action','reason','referrer','revision','wallet']);
+        const record = inviters.find(i => i.wallet === cmd.wallet);
+        record.history.push({ at: date(0), reviewer: a, from: record.referrer, to: cmd.referrer, reason: cmd.reason });
+        record.referrer = cmd.referrer; commands.push(cmd.action); revision++;
+        return json(snapshot(true));
+      }
       assert.equal(body.application, 'decentcanopy'); assert.equal(body.origin, home);
       assert.equal(verifyMessage(firstProjectAuthorization(body), body.signature).toLowerCase(), a);
       commands.push(cmd.action);
@@ -233,11 +244,23 @@ try {
   assert.deepEqual(offers[0], legacy);
   assert.ok(await manager.evaluate(d => d.scrollWidth <= d.clientWidth && d.getBoundingClientRect().width <= innerWidth));
   await page.evaluate(() => { window.reannounce = true; window.walletEvents.length = 0; });
+  const newcomer = `0x${'33'.repeat(20)}`, stale = `0x${'44'.repeat(20)}`;
+  inviters.push({ wallet: newcomer, referrer: stale, at: date(-5), source: 'profile', history: [] });
   await page.getByLabel('Campaign name').fill('Seed Referral Campaign');
   await button('Save name').click();
   await manager.getByText('Name saved; accepted rewards are unchanged.').waitFor();
   assert.equal(offers[1].title, 'Seed Referral Campaign');
   assert.deepEqual(await page.evaluate(() => window.walletEvents), []); // The same account re-announced does not clear the wallet.
+  // A newcomer saved under someone off the list: the steward moves the inviter and the join is rechecked.
+  offers[1].startsAt = date(-1);
+  await page.getByLabel('🧭 Newcomer wallet').fill(newcomer);
+  await manager.getByText('Saved inviter: 0x4444…4444').waitFor();
+  assert.equal(await page.getByLabel('Joins through').inputValue(), a);
+  await page.getByLabel('Joins through').selectOption(b);
+  await button('🧭 Sign inviter move').click();
+  await manager.getByText('✅ 0x3333…3333 can now pick 0x2222…2222 on the referral link.').waitFor();
+  await manager.getByText('Saved inviter: 0x2222…2222').waitFor();
+  assert.deepEqual([inviters[0].referrer, inviters[0].history.map(h => [h.from, h.to])], [b, [[stale, b]]]);
   await button('Payouts').click();
   await page.getByText('No claims recorded for this offer.').first().waitFor();
   await page.evaluate(()=>dispatchEvent(new CustomEvent('decentcanopy:canopy-campaign-open',{detail:{campaignId:'initial'}})));
@@ -315,5 +338,5 @@ try {
   await button('Close referral manager').click();
   assert.ok(!calls.some(m => m === 'eth_sendTransaction' || m === 'eth_signTransaction'));
   assert.deepEqual(errors, []);
-  console.log('Passed: referral management, coverage, expansion, rename, consent across refresh, changed terms, pending wallet signature and the .eth name gift (check, choose, send back, decline, grant, opt-in) at 360px. Offline fixtures only.');
+  console.log('Passed: referral management, coverage, expansion, rename, inviter move, consent across refresh, changed terms, pending wallet signature and the .eth name gift (check, choose, send back, decline, grant, opt-in) at 360px. Offline fixtures only.');
 } finally { await browser.close(); }
