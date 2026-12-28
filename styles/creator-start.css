@@ -55,7 +55,6 @@
 .start-preview p { margin:0; }
 .start-preview article p { margin:0 12px 12px; overflow-wrap:anywhere; white-space:pre-line; }
 .start-preview [data-art-gate] { border:1px solid #b1a067; border-radius:12px; padding:12px; font-size:.84rem; }
-.start-preview [data-art-gate] label { display:flex; text-align:left; margin-top:7px; }
 .creator-start-film, .creator-start-offer { width:min(420px,calc(100vw - 30px)); max-height:calc(100dvh - 30px); overflow:auto;
   box-sizing:border-box; padding:18px; border:1px solid #8b9374; border-radius:22px; color:#ebf0de; background:#102a20; text-align:center; }
 .creator-start-film::backdrop, .creator-start-offer::backdrop { background:#03120ec4; }

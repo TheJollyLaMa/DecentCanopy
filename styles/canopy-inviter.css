@@ -121,11 +121,28 @@ dialog.inviter-prompt {
 .inviter-status { min-height: 1em; max-width: 100%; margin: 0; font-size: .78rem; color: #f2d17b; text-align: center; overflow-wrap: anywhere; }
 .inviter-status:empty { min-height: 0; margin-top: -14px; }
 .inviter-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-.cc-inviter [data-split-prizes] { flex-basis: 100%; margin: 0; color: #cfe3cf; text-align: center; font-size: .82rem; overflow-wrap: anywhere; }
-.cc-inviter [data-split-prizes] span { display: block; line-height: 1.5; }
+.cc-inviter [data-split-prizes] { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; flex-basis: 100%; margin: 0; color: #cfe3cf; text-align: center; font-size: .82rem; overflow-wrap: anywhere; }
+.cc-inviter .inviter-reward {
+  max-width: 100%;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(127, 243, 230, .1);
+  box-shadow: inset 0 0 0 1px rgba(127, 243, 230, .35);
+  color: #eff6ec;
+  font-size: .78rem;
+  line-height: 1.35;
+}
+.cc-inviter .inviter-reward-name { font-weight: 600; }
+.cc-inviter [data-wallet-apps] { flex-basis: 100%; }
 .inviter-prompt .inviter-skip { padding: 7px 16px; min-height: 0; border: 1px solid rgba(242, 209, 123, .3); background: transparent; opacity: .8; }
 .inviter-prompt .inviter-confirm { padding: 7px 18px; min-height: 0; border: 0; background: linear-gradient(135deg, #7ff3e6, #f2d17b); color: #0e241b; font-weight: 600; }
 .inviter-prompt .inviter-confirm:disabled { opacity: .4; cursor: default; }
+/* Secondary actions after joining stay small so 🌱 Start my project is the one button that glows. */
+.inviter-actions[data-view="path"] { gap: 6px; }
+.inviter-prompt .inviter-quiet { padding: 4px 9px; min-height: 0; border: 1px solid rgba(242, 209, 123, .25); background: transparent; color: #cfe3cf; font-size: .76rem; }
+.inviter-prompt .inviter-quiet:hover { border-color: rgba(127, 243, 230, .6); color: #eff6ec; }
+.inviter-info-text summary { cursor: pointer; color: #f2d17b; }
+.inviter-info-text details p { margin: 4px 0 0; }
 
 /* After joining: ✓ 🤝 joined via … → ① 🌱 → ② ⚸ → ③ ✦ → 🎁 */
 .inviter-via { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }

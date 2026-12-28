@@ -10,7 +10,8 @@ import {
   campaignPhase, claimsOpen, canopyCampaigns, referralProgress, referralInvite, recordedInviter, pinnerProgress, claimEvidence,
   storedInvite, rememberInvite, resolveInvite, landingInvite, homepageInvite, linkedReferralInvite, referralWalletTarget, INVITE_KEY,
 } from '../scripts/canopy-campaigns.mjs';
-import { inviteChoices, inviterCardMode, inviteePath, canCloseInviter, inviterInfoLines } from '../scripts/canopy-inviter-card.mjs';
+import { inviteChoices, inviterCardMode, inviteePath, canCloseInviter, inviterInfoLines, referralLegs } from '../scripts/canopy-inviter-card.mjs';
+import { walletAppLinks, walletIcon } from '../scripts/wallet-app-links.mjs';
 import { canopyPayrollClaims, canopyPayrollActions } from '../scripts/campaign-payroll.mjs';
 import { CANOPY_GIFT, splitReferralPayload, splitCoverage, referralPrizes } from '../scripts/canopy-referral-plan.mjs';
 import { campaignRewards, rewardSupported } from '../scripts/first-project-settlement.mjs';
@@ -456,10 +457,9 @@ test('two recipient ETH amounts and the newcomer gift remain distinct in the cal
     [B, '31', 'approved', B, '79', 'owed']);
   assert.ok(rewardSupported(features, creatorMoney));
   assert.equal(rewardSupported({ supporterReferral: 'canopy-supporter-referral-v1' }, creatorMoney), false);
-  const lines = referralPrizes(c);
-  for (const text of lines) {
-    assert.ok(inviterInfoLines(c).includes(text)); assert.ok(canopyCampaignEntries([c])[0].details.includes(text));
-  }
+  for (const text of referralPrizes(c)) assert.ok(canopyCampaignEntries([c])[0].details.includes(text));
+  // The invite card shows the two legs as 🌱 You / 👽 inviter chips straight from the campaign data.
+  assert.deepEqual(referralLegs(c), { newcomer: '0.000000000000000031 ETH + ✦ Supporter #79', referrer: '0.000000000000000012 ETH' });
   assert.ok(canopyPayrollActions(state).length);
   assert.equal(inviteePath(state, c.id, B).steps.at(-1).state, 'waiting');
   c.bonusAwards[0].status = 'paid';
@@ -732,4 +732,32 @@ test('joining a campaign is one press: no terms tick box on the join card or the
   // The worker still requires acceptance; pressing join is the acceptance, and the terms stay behind ⓘ.
   for (const file of ['scripts/canopy-campaigns.mjs', 'scripts/first-project-campaigns.mjs']) assert.match(read(file), /action: 'join'[^\n]*acceptTerms: true/);
   assert.match(page, /data-participant-terms/);
+});
+
+test('split referral ⓘ leaves rewards to the chips, counts referrals with the right plural and keeps the terms last', () => {
+  const one = inviterInfoLines(splitOffer({ maxAwards: 1 })), two = inviterInfoLines(splitOffer());
+  assert.ok(one.includes('🎯 1 approved referral max'));
+  assert.ok(two.includes('🎯 2 approved referrals max'));
+  assert.ok(one.at(-1).startsWith('📜 '));
+  assert.ok(!one.slice(0, -1).some(line => /Referrer:|New creator:|ETH/.test(line)));
+  assert.deepEqual(referralLegs(splitOffer({ referrerGift: true, ensNameGift: ensGift })), {
+    newcomer: '0.000000000000000031 ETH + ✦ Supporter #79 + 🪪 .eth name', referrer: '0.000000000000000012 ETH + ✦ Supporter #79 + 🪪 .eth name' });
+  assert.equal(referralLegs(offer('supporter-referral')), null);
+});
+
+test('no-wallet phones reopen the exact referral link inside MetaMask or Coinbase Wallet', () => {
+  const href = 'https://thejollylama.github.io/DecentCanopy/?canopyReferral=77c0d9b4-dadb-489d-b31a-ea151b7a6fcf&ref=0xe4fa0660aa101c000afd65fec97aa7ec7a544533';
+  const [metamask, coinbase] = walletAppLinks(href);
+  assert.equal(metamask.href, `https://link.metamask.io/dapp/${href.slice('https://'.length)}`);
+  assert.equal(new URL(coinbase.href).origin + new URL(coinbase.href).pathname, 'https://go.cb-w.com/dapp');
+  assert.equal(new URL(coinbase.href).searchParams.get('cb_url'), href);
+  assert.ok(coinbase.href.endsWith(encodeURIComponent(href)));
+  for (const bad of ['http://thejollylama.github.io/DecentCanopy/?ref=x', 'javascript:alert(1)', 'not a url']) assert.deepEqual(walletAppLinks(bad), []);
+});
+
+test('EIP-6963 wallet icons render only from data:image/ or https: URLs', () => {
+  for (const ok of ['data:image/svg+xml;base64,PHN2Zy8+', 'DATA:image/png;base64,AAAA', 'https://wallet.example/icon.png']) assert.equal(walletIcon(ok), ok);
+  for (const bad of ['javascript:alert(1)', 'http://wallet.example/icon.png', 'data:text/html,<svg onload=alert(1)>', '', null, 42, {}]) {
+    assert.equal(walletIcon(bad), '');
+  }
 });

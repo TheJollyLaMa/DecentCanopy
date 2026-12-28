@@ -1069,7 +1069,7 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
   // Only an explicit invite link should open the campaign dialog if the card cannot load.
   async function showInviterCard(invite, resumeFor = '') {
     try {
-      const { mountInviterCard } = await import('./canopy-inviter-card.mjs?v=20261228-migrated-inviter');
+      const { mountInviterCard } = await import('./canopy-inviter-card.mjs?v=20261228-onboarding-polish');
       if (resumeFor) {
         const index = await loadCreators();
         const pending = pendingInvite(resumeFor);
