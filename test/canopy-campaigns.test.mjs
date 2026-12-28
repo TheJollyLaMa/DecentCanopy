@@ -734,6 +734,18 @@ test('joining a campaign is one press: no terms tick box on the join card or the
   assert.match(page, /data-participant-terms/);
 });
 
+test('each page module loads once: its <script> tag and import-map pin share one URL', () => {
+  // A referral link imports the inviter card, which imports the campaigns module through the map; another tag URL mounts it twice.
+  const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const pins = JSON.parse(page.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports;
+  const tags = [...page.matchAll(/<script type="module" src="([^"]+)"><\/script>/g)].map(m => m[1]);
+  assert.ok(tags.some(src => src.startsWith('scripts/canopy-campaigns.mjs?')));
+  for (const src of tags) {
+    const pin = pins[`./${src.split('?')[0]}`];
+    if (pin) assert.equal(`./${src}`, pin, `${src} and its import-map pin would load two copies`);
+  }
+});
+
 test('split referral ⓘ leaves rewards to the chips, counts referrals with the right plural and keeps the terms last', () => {
   const one = inviterInfoLines(splitOffer({ maxAwards: 1 })), two = inviterInfoLines(splitOffer());
   assert.ok(one.includes('🎯 1 approved referral max'));
