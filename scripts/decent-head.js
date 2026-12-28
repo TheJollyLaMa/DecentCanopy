@@ -7,6 +7,7 @@
   const SITE_CID = /^baf[a-z2-7]{20,100}$/;
   // Resolved against this script, so the orb shares primary-ens.mjs and its lookup cache with the page's modules.
   const ENS_MODULE = new URL('primary-ens.mjs', document.currentScript?.src || new URL('scripts/', location.href)).href;
+  const WALLET_APPS_MODULE = new URL('wallet-app-links.mjs', document.currentScript?.src || new URL('scripts/', location.href)).href;
   const ensNames = new Map();
   const providerKey = 'decentcanopy:wallet-provider';
   const announced = [];
@@ -33,7 +34,9 @@
     if (typeof provider?.request !== 'function' || typeof info?.uuid !== 'string' || !info.uuid ||
         typeof info.name !== 'string' || !info.name.trim() ||
         announced.some(entry => entry.provider === provider || entry.uuid === info.uuid)) return;
-    announced.push({ provider, uuid: info.uuid, name: info.name.trim(), rdns: typeof info.rdns === 'string' ? info.rdns : '' });
+    // The icon is only shown through <img src> after wallet-app-links.mjs walletIcon() accepts it.
+    announced.push({ provider, uuid: info.uuid, name: info.name.trim(), rdns: typeof info.rdns === 'string' ? info.rdns : '',
+      icon: typeof info.icon === 'string' ? info.icon : '' });
     if (!active && !discovering) restoreProvider();
     window.dispatchEvent(new Event('decentcanopy:wallet-options'));
   }
@@ -229,7 +232,15 @@
     const button = document.getElementById('wallet-connect-button');
     const options = available();
     if (!options.length) {
-      showWalletMessage('No injected wallet detected. Install or enable your wallet to continue.');
+      // Phones get one-press links that reopen this exact page in a wallet app; desktops get an install hint.
+      showWalletMessage('');
+      try {
+        const { walletAppRow } = await import(WALLET_APPS_MODULE);
+        document.getElementById('wallet-status-message')?.replaceChildren(walletAppRow(document));
+      } catch (error) {
+        console.warn('[Canopy wallet] Wallet app links unavailable', error);
+        showWalletMessage('No browser wallet found. Install or enable one, then reload.');
+      }
       return;
     }
     if (button) button.disabled = true;
@@ -241,14 +252,20 @@
         const group = picker.querySelector('[data-wallet-options]');
         const status = picker.querySelector('[role="status"]');
         const lifetime = new AbortController();
+        const { walletIcon } = await import(WALLET_APPS_MODULE).catch(error => {
+          console.warn('[Canopy wallet] Wallet icons unavailable', error);
+          return { walletIcon: () => '' };
+        });
         picker.addEventListener('close', () => lifetime.abort(), { once: true });
         status.textContent = '';
         group.inert = false;
         group.replaceChildren(...options.map(entry => {
           const choice = document.createElement('button');
           choice.type = 'button';
-          choice.className = 'toolbar-btn';
-          choice.textContent = entry.name;
+          choice.className = 'toolbar-btn wallet-choice';
+          const icon = walletIcon(entry.icon);
+          if (icon) choice.append(Object.assign(new Image(24, 24), { src: icon, alt: '', referrerPolicy: 'no-referrer' }));
+          choice.append(Object.assign(document.createElement('span'), { textContent: entry.name }));
           choice.onclick = async () => {
             status.textContent = `Connecting to ${entry.name}…`;
             group.inert = true;

@@ -18,7 +18,8 @@
 .creator-start :is(.start-story,.start-preview,.start-body) { box-sizing:border-box; }
 .creator-start .start-story { padding:0; gap:0; overflow:hidden; }
 .start-canopy { position:relative; width:100%; height:clamp(248px,64vw,300px); border-bottom:1px solid #738c67;
-  background:#102a24 url('../assets/creator-canopy/canopy-art.webp') center bottom/cover no-repeat; }
+  background:radial-gradient(ellipse at 50% 0%,#2a5243 0%,transparent 70%),linear-gradient(170deg,#173a2b 0%,#10291f 55%,#0b1c15 100%); }
+.start-cover { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
 .creator-start .start-close, .creator-start .inviter-info { position:absolute; z-index:2; inset:6px auto auto 7px;
   width:38px; height:38px; border:1px solid #94a783; padding:0; background:#0b231ef2; color:#efe6c2; }
 .creator-start .inviter-info { left:auto; right:7px; }
@@ -55,7 +56,6 @@
 .start-preview p { margin:0; }
 .start-preview article p { margin:0 12px 12px; overflow-wrap:anywhere; white-space:pre-line; }
 .start-preview [data-art-gate] { border:1px solid #b1a067; border-radius:12px; padding:12px; font-size:.84rem; }
-.start-preview [data-art-gate] label { display:flex; text-align:left; margin-top:7px; }
 .creator-start-film, .creator-start-offer { width:min(420px,calc(100vw - 30px)); max-height:calc(100dvh - 30px); overflow:auto;
   box-sizing:border-box; padding:18px; border:1px solid #8b9374; border-radius:22px; color:#ebf0de; background:#102a20; text-align:center; }
 .creator-start-film::backdrop, .creator-start-offer::backdrop { background:#03120ec4; }

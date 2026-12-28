@@ -100,7 +100,7 @@ async function main() {
     await page.goto(`${home}/?canopy=creators`);
     await page.waitForFunction(() => window.CanopyProjectStart && window.GTPData);
     await page.evaluate(async address => {
-      const { mountInviterCard } = await import('./scripts/canopy-inviter-card.mjs?v=20261205-project-start');
+      const { mountInviterCard } = await import('./scripts/canopy-inviter-card.mjs?v=20261228-onboarding-polish');
       const a = '0x'+'22'.repeat(20), b = '0x'+'33'.repeat(20), c = { id:'ref', application:'decentcanopy',
         template:'supporter-referral', qualificationVersion:'canopy-supporter-referral-v1', fund:'dcanopy-referral',
         title:'Invite', status:'published', remainingAwards:1, asset:'eth', rewardUnits:'30000000000000',
@@ -134,7 +134,7 @@ async function main() {
     await invite.getByRole('button',{name:/Switch to Base/}).click();
     await invite.locator('[data-view=ask] [type=submit]:enabled').waitFor();
     assert.deepEqual(await page.evaluate(()=>window.prompts),['eth_requestAccounts','eth_requestAccounts','wallet_requestPermissions','wallet_switchEthereumChain']);
-    await invite.getByText('Close referral').click();
+    await invite.getByText('Not now').click();
     await page.locator('#wallet-connect-button').click();
     await page.locator('#canopy-wallet-picker').getByText('Ambire').click();
     await page.goto(url);
@@ -161,9 +161,11 @@ async function main() {
     await card.locator('[data-thumb]:visible').waitFor();
     await card.getByRole('button',{name:'Preview my project'}).click();
     await card.locator('[data-continue]').click();
-    await card.locator('[data-review-status]').filter({hasText:'Your draft is unchanged'}).waitFor();
+    await card.locator('[data-review-status]').filter({hasText:'Your draft is unchanged — press Create my panel to try again.'}).waitFor();
     assert.equal(await page.locator('#creator-dialog[open]').count(),0);
-    await card.locator('[data-omit]').check(); await card.locator('[data-continue]').click();
+    // After a failed upload, ← Edit → Remove selected image still publishes the draft without it.
+    await card.locator('[data-edit]').click(); await card.locator('[data-remove]').click();
+    await card.getByRole('button',{name:'Preview my project'}).click(); await card.locator('[data-continue]').click();
     await page.locator('#creator-name').fill('Porch Collective');
     assert.equal(await page.locator('#creator-bio').evaluate(el => el.validity.valueMissing),true);
     await page.locator('#creator-bio').fill('We make radio together on our porch.');

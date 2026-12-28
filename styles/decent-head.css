@@ -864,3 +864,108 @@
   filter: brightness(1.08);
   box-shadow: 0 0 0 3px rgba(122, 240, 198, 0.3);
 }
+
+/* Wallet chooser: icon + name per EIP-6963 wallet, × in the corner. */
+.participation-dialog.wallet-picker {
+  width: min(300px, calc(100vw - 2rem));
+  padding: 1rem;
+}
+
+.wallet-picker h2 {
+  padding-right: 2.2rem;
+  font-size: 1rem;
+}
+
+.wallet-picker form {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+}
+
+.participation-dialog .wallet-picker-close {
+  width: 2rem;
+  height: 2rem;
+  margin: 0;
+  padding: 0;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 50%;
+  color: #cbd5e1;
+  background: rgba(15, 23, 42, 0.76);
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.wallet-picker [data-wallet-options] {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.8rem;
+}
+
+.participation-dialog .wallet-choice {
+  justify-content: flex-start;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.9rem;
+}
+
+.wallet-choice img {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  object-fit: contain;
+}
+
+.wallet-picker [role="status"] {
+  margin: 0.6rem 0 0;
+  font-size: 0.8rem;
+}
+
+.wallet-picker [role="status"]:empty {
+  display: none;
+}
+
+/* No wallet: phones reopen this page in a wallet app; desktops see an install hint. */
+.wallet-status-message:has(.wallet-apps) {
+  grid-column: 1 / -1;
+  justify-self: center;
+  margin: 0;
+}
+
+.wallet-apps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  color: #d8e8de;
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.wallet-apps-label {
+  flex-basis: 100%;
+}
+
+a.wallet-app-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 36px;
+  padding: 0.3rem 0.85rem;
+  border: 1px solid #7ff3e6;
+  border-radius: 999px;
+  color: #f4fbf7;
+  background: rgba(127, 243, 230, 0.12);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+a.wallet-app-link:hover,
+a.wallet-app-link:focus-visible {
+  color: #0e241b;
+  background: #7ff3e6;
+  outline: 2px solid #f2d17b;
+  outline-offset: 2px;
+}

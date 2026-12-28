@@ -29,7 +29,7 @@
     <link rel="icon" href="assets/decentcanopy-ens-favicon.png" type="image/png" />
     <link rel="apple-touch-icon" href="assets/decentcanopy-ens-favicon.png" />
     <link rel="stylesheet" href="styles/spiral.css?v=radar-1" />
-    <link rel="stylesheet" href="styles/decent-head.css?v=20261212-radio-avatar" />
+    <link rel="stylesheet" href="styles/decent-head.css?v=20261228-onboarding-polish" />
     <link rel="stylesheet" href="styles/payroll.css?v=20261213-marketing-outlook" />
     <link rel="stylesheet" href="styles/participation.css" />
     <link rel="stylesheet" href="styles/onboarding.css" />
@@ -41,8 +41,8 @@
     <link rel="stylesheet" href="styles/canopy-dcal.css?v=20261212-worker-tank" />
     <link rel="stylesheet" href="styles/canopy-pinners.css" />
     <link rel="stylesheet" href="styles/canopy-campaigns.css?v=20261212-one-click-release" />
-    <link rel="stylesheet" href="styles/canopy-inviter.css?v=20261215-one-press-join" />
-    <link rel="stylesheet" href="styles/creator-start.css?v=20261214-checkbox-batches" />
+    <link rel="stylesheet" href="styles/canopy-inviter.css?v=20261228-onboarding-polish" />
+    <link rel="stylesheet" href="styles/creator-start.css?v=20261228-onboarding-polish" />
     <link rel="stylesheet" href="styles/radar.css?v=20261228-radar-access" />
     <script type="importmap">
       {"imports":{
@@ -53,7 +53,8 @@
         "./scripts/first-project-campaigns.mjs":"./scripts/first-project-campaigns.mjs?v=20261216-wallet-choice",
         "./scripts/first-project-settlement.mjs":"./scripts/first-project-settlement.mjs?v=20261212-one-click-release",
         "./scripts/project-approval-queue.mjs":"./scripts/project-approval-queue.mjs?v=20261211-nudge-editions",
-        "./scripts/canopy-campaigns.mjs":"./scripts/canopy-campaigns.mjs?v=20261228-migrated-inviter",
+        "./scripts/canopy-campaigns.mjs":"./scripts/canopy-campaigns.mjs?v=20261228-onboarding-polish",
+        "./scripts/wallet-app-links.mjs":"./scripts/wallet-app-links.mjs?v=20261228-onboarding-polish",
         "./scripts/creator-project-art.mjs":"./scripts/creator-project-art.mjs?v=20261210-art-panels",
         "./scripts/project-panel-editions.mjs":"./scripts/project-panel-editions.mjs?v=20261212-holder-resale",
         "./scripts/supporter-list-held.mjs":"./scripts/supporter-list-held.mjs?v=20261216-wallet-choice",
@@ -196,11 +197,11 @@
       <p id="wallet-status-message" class="wallet-status-message" role="status" aria-live="polite"></p>
     </header>
 
-    <dialog id="canopy-wallet-picker" class="participation-dialog" aria-labelledby="canopy-wallet-title">
+    <dialog id="canopy-wallet-picker" class="participation-dialog wallet-picker" aria-labelledby="canopy-wallet-title">
       <h2 id="canopy-wallet-title">Choose your wallet</h2>
       <div data-wallet-options></div>
       <p role="status"></p>
-      <form method="dialog"><button class="toolbar-btn">Close</button></form>
+      <form method="dialog"><button class="wallet-picker-close" aria-label="Close wallet chooser">×</button></form>
     </dialog>
 
     <dialog id="canopy-about-dialog" class="canopy-about-dialog" aria-labelledby="canopy-about-title">
@@ -1284,7 +1285,7 @@
     </dialog>
 
     <script src="https://cdn.jsdelivr.net/npm/ethers@6.14.4/dist/ethers.umd.min.js"></script>
-    <script src="scripts/decent-head.js?v=20261216-wallet-choice"></script>
+    <script src="scripts/decent-head.js?v=20261228-onboarding-polish"></script>
     <script src="scripts/canopy-radio.js?v=20261213-radio-broadcast"></script>
     <script src="scripts/payroll-admin.js?v=20261216-wallet-choice"></script>
     <script src="scripts/router-admin.js?v=20261216-wallet-choice"></script>
@@ -1339,7 +1340,7 @@
     <script src="scripts/decent-creators.js?v=radar-1"></script>
     <script type="module" src="scripts/radar-ui.mjs?v=20261228-radar-access"></script>
     <script type="module" src="scripts/dreach-panel.mjs"></script>
-    <script type="module" src="scripts/creator-project-start.mjs?v=radar-1"></script>
+    <script type="module" src="scripts/creator-project-start.mjs?v=20261228-onboarding-polish"></script>
     <script type="module" src="scripts/canopy-ens-home.mjs?v=20261216-wallet-choice"></script>
     <script src="scripts/onboarding.js?v=radar-1"></script>
     <script src="scripts/share-view.js"></script>
@@ -1353,6 +1354,6 @@
     <script type="module" src="scripts/project-supporter-sales.mjs?v=20261213-tokenomics"></script>
     <script type="module" src="scripts/canopy-pinners.mjs?v=20261216-wallet-choice"></script>
     <script type="module" src="scripts/canopy-fund-us.mjs?v=20261216-wallet-choice"></script>
-    <script type="module" src="scripts/canopy-campaigns.mjs?v=20261228-migrated-inviter"></script>
+    <script type="module" src="scripts/canopy-campaigns.mjs?v=20261228-onboarding-polish"></script>
   </body>
 </html>

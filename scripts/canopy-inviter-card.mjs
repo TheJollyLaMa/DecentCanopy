@@ -7,22 +7,36 @@ import { rewardChips } from './first-project-campaigns.mjs';
 import { canopyCampaigns, campaignPhase, referralInvite, referralProgress, recordedInviter, sameInviter, referralWalletTarget, ensNameOf } from './canopy-campaigns.mjs';
 import { walletProvider } from './canopy-wallet.mjs';
 import { walletHtml } from './wallet-display.mjs';
-import { isSplitReferral, referralPrizes } from './canopy-referral-plan.mjs';
+import { assertSplitTerms, canonicalGift, exactEth, isSplitReferral, referralPrizes } from './canopy-referral-plan.mjs';
 import { campaignRewards } from './first-project-settlement.mjs';
+import { walletAppRow } from './wallet-app-links.mjs';
 
 const lower = value => String(value || '').toLowerCase();
 const short = wallet => `${wallet.slice(0, 6)}…${wallet.slice(-4)}`;
 const day = iso => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 const reward = c => rewardChips(c).map(chip => `${chip.icon} ${chip.label}`).join(' + ');
+const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
+/** Short ⓘ lines. A split offer's rewards sit on the card as chips, so they are not repeated here;
+ * the published terms stay last (rendered collapsed) because joining accepts them. */
 export function inviterInfoLines(c) {
-  if (isSplitReferral(c)) return [`🤝 ${c.title}`, ...referralPrizes(c), 'Join before your first Canopy profile and project. Prior Busking participation is fine.',
-    'Mint the first approved edition for that project inside the window. The two ETH payments and #79 transfer have separate receipts.',
-    `⏳ ${day(c.endsAt)} · steward review`, `📜 ${c.terms}`];
+  if (isSplitReferral(c)) return [`🤝 ${c.title}`, '🌱 Join before your first Canopy project · Busking history is fine',
+    '✦ Publish it, then mint its first approved Supporter series on Base', `⏳ Until ${day(c.endsAt)} · 👀 steward review`,
+    ...(Number.isSafeInteger(c.maxAwards) ? [`🎯 ${count(c.maxAwards, 'approved referral')} max`] : []), `📜 ${c.terms}`];
   return [c ? `🤝 ${c.title}` : '🤝 Canopy referral', c ? `🎁 ${reward(c)} → 👽 your inviter` : '🎁 → 👽 your inviter',
     '① 👽 → ✍️ free signature on Base', '② 🌱 publish → ⚸ approval', '③ ✦ mint your Supporter series',
     ...(c ? [`⏳ ${day(c.endsAt)} · 👀 steward review`,
       ...(c.terms ? [`📜 ${c.terms}`] : [])] : [])];
+}
+
+/** A split offer's two legs from the published campaign: 🌱 the newcomer and 👽 the inviter. Null for other offers. */
+export function referralLegs(c) {
+  if (!isSplitReferral(c)) return null;
+  assertSplitTerms(c);
+  const gifts = (c.supporterRewards || []).filter(canonicalGift).map(t => `✦ Supporter #${t.tokenId}`);
+  const extras = [...gifts, ...(c.ensNameGift ? ['🪪 .eth name'] : [])];
+  return { newcomer: [exactEth(c.creatorRewardUnits), ...extras].join(' + '),
+    referrer: [exactEth(c.rewardUnits), ...(c.referrerGift ? extras : [])].join(' + ') };
 }
 
 /** Referrers registered in the linked open Canopy referral offer; the link's own referrer comes first.
@@ -156,13 +170,14 @@ export function mountInviterCard({ doc = document, invite, campaigns, resumeFor 
       <p class="inviter-status" role="status" aria-live="polite"></p>
       <div class="inviter-actions" data-view="ask">
         <p data-split-prizes hidden></p>
+        <span data-wallet-apps hidden></span>
         <button type="button" class="inviter-skip" hidden>Close</button>
         <button type="submit" class="inviter-confirm" disabled>👽 That’s them</button>
       </div>
       <div class="inviter-actions" data-view="path" hidden>
-        <button type="button" class="inviter-skip" data-inviter-done>✓ Got it</button>
-        <button type="button" class="inviter-skip" data-inviter-tour>🐇 Explore Canopy</button>
-        <button type="button" class="inviter-confirm" data-inviter-campaign>🎁 Campaign</button>
+        <button type="button" class="inviter-quiet" data-inviter-done>✓ Got it</button>
+        <button type="button" class="inviter-quiet" data-inviter-tour>🐇 Explore Canopy</button>
+        <button type="button" class="inviter-quiet" data-inviter-campaign>🎁 Campaign</button>
       </div>
     </form>`;
   const $ = selector => dialog.querySelector(selector);
@@ -170,9 +185,9 @@ export function mountInviterCard({ doc = document, invite, campaigns, resumeFor 
   const path = $('.inviter-path'), status = $('.inviter-status'), skip = $('[data-view="ask"] .inviter-skip');
   const confirm = $('[data-view="ask"] .inviter-confirm'), askActions = $('[data-view="ask"]'), pathActions = $('[data-view="path"]');
   const listeners = new AbortController();
-  const walletChoices = $('[data-inviter-wallets]'), accounts = win.CanopyWalletAccounts;
+  const walletChoices = $('[data-inviter-wallets]'), walletApps = $('[data-wallet-apps]'), accounts = win.CanopyWalletAccounts;
   let recoveryFrom = '', searching, connecting = '';
-  let view = '', preview = false, chosen = '', touched = false, busy = false, lastError = '', chipKey = null, pathKey = '', aboutKey = '';
+  let view = '', preview = false, chosen = '', touched = false, busy = false, lastError = '', chipKey = null, pathKey = '', aboutKey = '', legsKey = '';
   let canCloseAsk = false;
   let creatorIndex = null, creatorLoaded = false, loading = false;
   const creators = () => campaigns.creators();
@@ -183,7 +198,30 @@ export function mountInviterCard({ doc = document, invite, campaigns, resumeFor 
     const lines = inviterInfoLines(campaign());
     if (aboutKey === lines.join('\n')) return;
     aboutKey = lines.join('\n');
-    about.replaceChildren(...lines.map(line => Object.assign(doc.createElement('li'), { textContent: line })));
+    about.replaceChildren(...lines.map(line => {
+      const item = doc.createElement('li');
+      if (!line.startsWith('📜 ')) { item.textContent = line; return item; }
+      // The published terms are long: one tap away under ⓘ instead of a wall of text.
+      const terms = doc.createElement('details');
+      terms.append(Object.assign(doc.createElement('summary'), { textContent: '📜 Full terms' }),
+        Object.assign(doc.createElement('p'), { textContent: line.replace(/^📜 /u, '') }));
+      item.append(terms);
+      return item;
+    }));
+  }
+
+  // 🌱 You · … and 👽 <inviter> · … chips; the full wording stays in each chip's tooltip.
+  function renderLegs(box, c, inviterWallet) {
+    const legs = referralLegs(c), key = JSON.stringify([legs, inviterWallet]);
+    if (key === legsKey) return;
+    legsKey = key;
+    const [referrerText, newcomerText] = referralPrizes(c);
+    const you = Object.assign(doc.createElement('span'), { className: 'inviter-reward', title: newcomerText, textContent: `🌱 You · ${legs.newcomer}` });
+    const name = Object.assign(doc.createElement('span'), { className: 'inviter-reward-name', textContent: inviterWallet ? short(inviterWallet) : 'Your inviter' });
+    if (inviterWallet) void label(inviterWallet).then(found => { name.textContent = found.label; });
+    const them = Object.assign(doc.createElement('span'), { className: 'inviter-reward', title: referrerText });
+    them.append('👽 ', name, ` · ${legs.referrer}`);
+    box.replaceChildren(you, them);
   }
 
   function select(wallet, focus = false) {
@@ -233,12 +271,11 @@ export function mountInviterCard({ doc = document, invite, campaigns, resumeFor 
     const offer = campaign(), split = isSplitReferral(offer);
     const prizes = $('[data-split-prizes]');
     prizes.hidden = !split;
-    // One prize per line: who gets what reads at a glance.
-    if (split) prizes.replaceChildren(...referralPrizes(offer).map(line => Object.assign(doc.createElement('span'), { textContent: line })));
     const choices = inviteChoices(state, invite, me, now, { includeSelf: preview });
     const saved = preview ? '' : recordedInviter(state, me)?.referrer || '';
     renderChips(choices, preview ? me : '', choices.find(w => sameInviter(state, saved, w, split)) || saved);
-    skip.textContent = preview ? '✓ Close' : 'Close referral';
+    if (split) renderLegs(prizes, offer, chosen || lower(invite.referrer));
+    skip.textContent = preview ? '✓ Close' : 'Not now';
     // The link's owner sees exactly what newcomers see, without a join button that would only refuse them.
     if (preview) {
       canCloseAsk = true;
@@ -257,6 +294,11 @@ export function mountInviterCard({ doc = document, invite, campaigns, resumeFor 
       : !target && chipBox.children.length && !closed ? '' : inv.problem;
     canCloseAsk = split || canCloseInviter({ loading, state, closed, choices: chipBox.children.length, problem, walletAvailable: !!walletProvider(win) });
     skip.hidden = !canCloseAsk;
+    // No wallet here: one press reopens this exact link in a wallet app (phones) or shows an install hint.
+    const noWallet = !me && !wallet?.address && !walletProvider(win) && !accounts?.available?.().length;
+    walletApps.hidden = !noWallet;
+    if (noWallet && !walletApps.childElementCount) walletApps.replaceChildren(walletAppRow(doc));
+    confirm.hidden = noWallet;
     confirm.textContent = me ? '👽 That’s them' : wallet?.address ? '⛓️ Switch to Base' : '👛 Connect on Base';
     confirm.disabled = busy || !state || closed || (!!me && (!chosen || !!problem));
     status.textContent = busy ? '✍️ Joining… Open your wallet if the signature prompt does not appear.' : lastError || problem;
@@ -288,6 +330,8 @@ export function mountInviterCard({ doc = document, invite, campaigns, resumeFor 
     const key = JSON.stringify([me, journey.referrer, journey.steps, journey.claim?.status, c?.id, creatorLoaded, !!creatorIndex]);
     const first = !published && !journey.claim;
     $('[data-inviter-start]').hidden = !first;
+    // One glowing button: 🌱 Start my project while it shows, otherwise 🎁 Campaign.
+    $('[data-inviter-campaign]').className = first ? 'inviter-quiet' : 'inviter-confirm';
     if (key === pathKey) return;
     pathKey = key;
     $('[data-inviter-steps]').open = !first;
@@ -305,13 +349,14 @@ export function mountInviterCard({ doc = document, invite, campaigns, resumeFor 
       } else doc.querySelector('[data-creator-open]')?.click();
     });
     const until = c ? `⏳ Before ${day(c.endsAt)}` : '⏳ Inside the offer window';
+    const legs = referralLegs(c);
     const focused = [...path.querySelectorAll('button')].indexOf(doc.activeElement);
     path.replaceChildren(
       step(publish, '①', '🌱', publishButton, ['✍️ Sign your Canopy creator + a project', '🆓 Free · 📌 public on IPFS']),
       step(approve, '②', '⚸', 'Steward approval', ['👀 A steward checks your signed project', '⚸ They approve it on the creator minter', '✦ Mint from your project panel']),
       step(mint, '③', '✦', 'Mint your Supporter series', ['✦ Your project → mint your own Supporter series on Base', '🧾 Submit the mint in 🎁 Campaign', until]),
-      step(earn, '🎁', journey.referrer ? avatarNode(doc, inviter, true) : '👽', isSplitReferral(c) ? 'You and your inviter earn' : 'Your inviter earns',
-        [...(isSplitReferral(c) ? referralPrizes(c) : [c ? `🎁 ${reward(c)} → 👽 your inviter` : '🎁 → 👽 your inviter']), `👀 Steward review → 💸 from 🤝 ${c?.fund || 'dcanopy-referral'}`]),
+      step(earn, '🎁', journey.referrer ? avatarNode(doc, inviter, true) : '👽', legs ? 'You and your inviter earn' : 'Your inviter earns',
+        [...(legs ? [`🌱 You · ${legs.newcomer}`, `👽 Your inviter · ${legs.referrer}`] : [c ? `🎁 ${reward(c)} → 👽 your inviter` : '🎁 → 👽 your inviter']), `👀 Steward review → 💸 from 🤝 ${c?.fund || 'dcanopy-referral'}`]),
     );
     if (focused >= 0) path.querySelectorAll('button')[focused]?.focus();
     status.textContent = journey.claim?.status === 'rejected' ? '↩ Mint not accepted · ⓘ 🎁 Campaign'
@@ -322,7 +367,7 @@ export function mountInviterCard({ doc = document, invite, campaigns, resumeFor 
     title.innerHTML = `Continue with ${walletHtml(target)}`;
     canCloseAsk = true;
     skip.hidden = false;
-    skip.textContent = 'Close referral';
+    skip.textContent = 'Not now';
     const choices = accounts?.available?.() || [];
     status.textContent = !creatorLoaded ? 'Checking your invitation…' : !creatorIndex ? 'Creator status unavailable. Reload to try again.'
       : connecting ? `Connecting to ${connecting}…` : lastError || (choices.length === 1 ?
@@ -378,6 +423,7 @@ export function mountInviterCard({ doc = document, invite, campaigns, resumeFor 
     }
     askActions.hidden = view === 'path';
     confirm.hidden = view === 'wallet';
+    walletApps.hidden = true;
     $('[data-inviter-start]').hidden = true;
     $('[data-inviter-steps]').hidden = view !== 'path';
     path.hidden = pathActions.hidden = view !== 'path';
@@ -396,7 +442,7 @@ export function mountInviterCard({ doc = document, invite, campaigns, resumeFor 
   }
   function firstControl() {
     if (view === 'wallet') return walletChoices.querySelector('button') || skip;
-    return view === 'ask' ? chipBox.querySelector('[tabindex="0"]') || confirm :
+    return view === 'ask' ? chipBox.querySelector('[tabindex="0"]') || (confirm.hidden ? walletApps.querySelector('a') || skip : confirm) :
       $('[data-inviter-start]').hidden ? $('[data-inviter-steps] summary') : $('[name="project"]');
   }
 
@@ -413,7 +459,8 @@ export function mountInviterCard({ doc = document, invite, campaigns, resumeFor 
 
   async function connect() {
     const wallet = win.decentCanopyWallet, raw = walletProvider(win);
-    if (!raw && !accounts?.available?.().length) { lastError = 'No browser wallet found'; render(); return; }
+    // Without any wallet the card shows the wallet-app row instead of this button.
+    if (!raw && !accounts?.available?.().length) { lastError = wallet?.address ? 'No browser wallet found' : ''; render(); return; }
     if (!wallet?.address) { doc.getElementById('wallet-connect-button')?.click(); return; }
     try {
       await raw.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0x2105' }] });
@@ -481,10 +528,10 @@ export function mountInviterCard({ doc = document, invite, campaigns, resumeFor 
     render();
   }, { signal: listeners.signal });
   win.addEventListener('decentcanopy:wallet-options', () => {
-    if (view !== 'wallet' || connecting) return;
-    searching?.abort();
-    searching = null;
-    render();
+    if (connecting) return;
+    if (view === 'wallet') { searching?.abort(); searching = null; render(); }
+    // A wallet that announces late replaces the no-wallet row.
+    else if (view === 'ask' && !busy) render();
   }, { signal: listeners.signal });
   win.addEventListener('decentcanopy:canopy-campaigns', () => { if (!busy) render(); }, { signal: listeners.signal });
 

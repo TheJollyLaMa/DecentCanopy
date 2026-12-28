@@ -8,6 +8,7 @@ let active;
 export function open({ wallet = '', name = '', description = '', adding = false, giveth = null } = {}) {
   if (active) return;
   const dialog = document.createElement('dialog');
+  const continueLabel = adding ? 'Add to my panel' : 'Create my panel';
   active = dialog;
   dialog.className = 'inviter-prompt creator-start';
   dialog.setAttribute('aria-label', 'Start a Canopy project');
@@ -25,6 +26,7 @@ export function open({ wallet = '', name = '', description = '', adding = false,
     </form>
     <form data-step="story" class="inviter-card start-story" hidden>
       <header class="start-canopy">
+        <img class="start-cover" alt="" referrerpolicy="no-referrer" hidden>
         <button type="button" data-name class="start-close" aria-label="Edit project name or ENS">←</button>
         <button type="button" class="inviter-info" aria-label="About the canopy" aria-expanded="false" aria-controls="start-about">ⓘ</button>
         <div class="start-emblems" role="group" aria-label="Explore project Supporters on Base"></div>
@@ -55,15 +57,14 @@ export function open({ wallet = '', name = '', description = '', adding = false,
       <img class="start-ens-banner" data-proof-banner alt="Project ENS banner" referrerpolicy="no-referrer" hidden>
       <a class="toolbar-btn" data-proof-website target="_blank" rel="noopener noreferrer" hidden>Open project website ↗</a>
       <p>Still a draft. Sign to publish your creator panel and project. Minting an approved Supporter series is a separate step.</p>
-      <div data-art-gate hidden><p>📤 Your image uploads to public IPFS when you continue: one free wallet signature, no gas.</p>
-        <label><input type="checkbox" data-omit> Publish without this image instead</label></div>
+      <div data-art-gate hidden><p>📤 Your image uploads to public IPFS when you continue: one free wallet signature, no gas.</p></div>
       <div class="participation-actions"><button type="button" class="toolbar-btn" data-edit>← Edit</button>
-        <button type="button" class="inviter-confirm" data-continue>${adding ? 'Add to my panel' : 'Create my panel'} →</button></div>
+        <button type="button" class="inviter-confirm" data-continue>${continueLabel} →</button></div>
       <p data-review-status role="status"></p>
     </section>`;
   const $ = s => dialog.querySelector(s);
   const nameInput = $('[name="project"]'), story = $('[data-step="story"]'), desc = $('[name="description"]');
-  const host = $('.start-host'), artStatus = $('[data-art-status]'), url = $('[data-url]'), thumb = $('[data-thumb]');
+  const host = $('.start-host'), artStatus = $('[data-art-status]'), url = $('[data-url]'), thumb = $('[data-thumb]'), cover = $('.start-cover');
   const ensInput = $('[data-project-ens-name]'), avatar = $('[data-ens-avatar]'), banner = $('[data-ens-banner]'), website = $('[data-ens-website]');
   let fileUrl = '', blob = null, busy = false, step = '';
   const key = crypto.randomUUID();
@@ -99,8 +100,19 @@ export function open({ wallet = '', name = '', description = '', adding = false,
     $('[data-choose] span').textContent = blob || avatar.value ? 'Change project image' : 'Add project image';
     if (fileUrl) { thumb.src = fileUrl; $('[data-download]').href = fileUrl; }
     else { if (avatar.value) { thumb.referrerPolicy = 'no-referrer'; thumb.src = avatar.value; } else thumb.removeAttribute('src'); $('[data-download]').removeAttribute('href'); }
-    $('[data-omit]').checked = false;
+    showCover();
   }
+  // The creator's own image becomes the header once it loads; until then the header stays a plain dark gradient.
+  function showCover() {
+    let https = '';
+    try { https = publicImage(url.value); } catch { /* reported when previewing */ }
+    const src = fileUrl || https || avatar.value;
+    if (!src) { cover.hidden = true; cover.removeAttribute('src'); return; }
+    if (cover.getAttribute('src') !== src) { cover.hidden = true; cover.src = src; }
+  }
+  cover.onload = () => { cover.hidden = false; };
+  cover.onerror = () => { cover.hidden = true; };
+  url.addEventListener('change', showCover);
   window.DecentENS.bindIdentity(ensInput,{display:nameInput,description:desc,avatar,header:banner,website},$('[data-identity-status]'),()=>{
     nameInput.setCustomValidity(''); artControls();
   });
@@ -216,7 +228,7 @@ export function open({ wallet = '', name = '', description = '', adding = false,
     const note = $('[data-review-status]');
     const current = window.decentCanopyWallet?.address?.toLowerCase();
     if (wallet && current !== wallet) { note.textContent = 'Switch back to the wallet that started this project before continuing.'; return; }
-    if (blob && !url.value && !$('[data-omit]').checked) {
+    if (blob && !url.value) {
       const raw = walletProvider();
       if (!current || !raw) {
         note.textContent = '🔌 Connect your wallet to upload your image, then press continue again.';
@@ -230,7 +242,9 @@ export function open({ wallet = '', name = '', description = '', adding = false,
         if (!dialog.open || blob !== uploading) return;
         url.value = uploaded;
       } catch (error) {
-        note.textContent = `${error.message || 'Upload failed.'} Your draft is unchanged: try again, or tick “Publish without this image”.`;
+        // One action: retry with the same button. ← Edit still lands on an open "Remove selected image".
+        host.open = true;
+        note.textContent = `${error.message || 'Upload failed.'} Your draft is unchanged — press ${continueLabel} to try again.`;
         return;
       } finally { busy = false; preview.querySelectorAll('button, input').forEach(node => { node.disabled = false; }); }
       if (window.decentCanopyWallet?.address?.toLowerCase() !== current) { note.textContent = 'Wallet changed during the upload. Switch back, then continue.'; return; }
