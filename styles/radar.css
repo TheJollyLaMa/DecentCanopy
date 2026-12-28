@@ -1,6 +1,36 @@
+.spiral-shell[data-radar-locked] { visibility:hidden; }
+#radar-access:not([open]) ~ .spiral-shell[data-radar-locked] #spiral-loading { visibility:visible; }
+#radar-access {
+  box-sizing:border-box; width:min(26rem,calc(100vw - 2rem)); max-height:92dvh;
+  background:radial-gradient(ellipse at 50% 0,#16413e,transparent 65%),#0b1927;
+  border-color:#488d82; border-radius:1.5rem; text-align:center; overflow-wrap:anywhere;
+}
+#radar-access::backdrop { background:rgba(4,12,22,.88); }
+#radar-access [hidden], #radar-access p:empty { display:none; }
+#radar-access .radar-signal {
+  width:5rem; aspect-ratio:1; margin:.3rem auto 1rem; border-radius:50%; border:1px solid #7ee9d4;
+  background:radial-gradient(circle at 68% 28%,#ffd16a 4px,transparent 5px),
+    radial-gradient(circle at 28% 60%,#c4a5ff 4px,transparent 5px),
+    repeating-radial-gradient(circle,transparent 0 12px,#78e7d864 12px 13px),
+    conic-gradient(from -30deg,transparent,#77e5dc88 72deg,#bbffef 73deg,transparent 75deg);
+  box-shadow:0 0 2rem #68fad527;
+}
+#radar-access small { color:#91f2df; text-transform:uppercase; letter-spacing:.12em; }
+#radar-access h2 { font-size:1.65rem; color:#f5fffc; }
+#radar-access p { margin:.6rem auto 1rem; color:#d2e2e8; }
+#radar-access strong { color:#ffd98b; }
+#radar-access [role=status] { color:#bbd4de; font-size:.84rem; }
+#radar-access button { min-height:44px; border-radius:2rem; justify-content:center; white-space:normal; }
+#radar-access :is([data-access-action],[data-offer=action]) {
+  width:100%; margin:0; color:#08231f; font-weight:750; background:#91f2df; border-color:#91f2df; font-size:.95rem;
+}
+#radar-access :is([data-access-action],[data-offer=action]):hover { background:#cefff4; }
+#radar-access [data-offer=receipts] a { display:block; color:#a1ffec; font-weight:650; margin-bottom:.6rem; }
+.radar-access-options { display:flex; justify-content:center; margin-top:.6rem; }
+.radar-access-options button { color:#dcf5f0; background:transparent; border-color:transparent; }
 .spiral-toolbar:has(#radar-controls:not([hidden])) :is(#participation-open,#participation-replay,#globe-open,#tour-open,[data-creator-open]) { display:none; }
 @media (max-width:650px) {
-  .spiral-toolbar:has(#radar-controls:not([hidden])) :is(.mode-badge,.toolbar-filter,.toolbar-search,#toggle-focus,#toggle-assoc) { display:none; }
+  .spiral-toolbar:has(#radar-controls:not([hidden])) :is(.mode-badge,.toolbar-filter:not(:has(#spiral-track-filter)),.toolbar-search,#toggle-focus,#toggle-assoc) { display:none; }
 }
 #radar-controls:not([hidden]) { display:flex; align-items:center; gap:.4rem; }
 #radar-index { max-width:min(45vw,15rem); color:#dcfff7; background:#112c34; border:1px solid #58b3aa; border-radius:8px; padding:.45rem; }
@@ -13,6 +43,7 @@
 #radar-entry [data-radar-close] { justify-self:end; }
 .radar-panel { display:grid; gap:.8rem; overflow-wrap:anywhere; color:#dcf2f1; line-height:1.5; }
 .radar-panel p { margin:0; }
+.radar-panel .details-track { text-transform:none; letter-spacing:normal; font-size:.85rem; }
 .radar-panel [data-treasury] { white-space:pre-line; }
 .radar-panel img { max-height:12rem; width:100%; object-fit:cover; border-radius:14px; }
 .radar-panel small, #radar-entry small { color:#b6c9d6; }

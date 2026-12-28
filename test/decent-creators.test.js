@@ -194,6 +194,30 @@ test('failed or unauthorized publications cannot change the public index', async
   assert.equal(index.creators.length, 0);
   await assert.rejects(pinRecord({}, null), /PINATA_JWT/);
 });
+test('Radar additions and edits require the signing wallet to hold #79 before pinning, not ordinary profile edits or removals', async () => {
+  const { reportEntry, signedEntry } = await import('../scripts/radar.mjs');
+  const website = 'https://example.org/', name = 'Example';
+  const note = reportEntry({ websiteUrl: website, name }, 'learning', 'Open workshop', '');
+  const link = signedEntry({ website, name, role: 'spotted', kind: 'organization' }, require('../relay/node_modules/ethers'));
+  const index = { creators: [] }, pins = [];
+  const publish = async (journey, radarHolder) => {
+    const prior = index.creators[0];
+    const next = record({ journey, revision: (prior?.record.revision || 0) + 1, previousCid: prior?.cid || null });
+    return publishCreator({ index, envelope: await signed(next), verifyMessage, now: NOW, radarHolder,
+      pin: async value => { pins.push(value); return pins.length % 2 ? CID : CID2; } });
+  };
+  const noRead = () => assert.fail('No Radar balance needed');
+  await assert.rejects(publish([link], noRead), /profile before sharing/);
+  await publish([], noRead);
+  await assert.rejects(publish([link], async () => false), /Supporter #79/);
+  await assert.rejects(publish([note], async () => { throw Error('offline'); }), /could not verify/);
+  assert.equal(pins.length, 1);
+  await publish([link, note], async wallet => wallet === owner.address.toLowerCase());
+  await assert.rejects(publish([link, { ...note, note: note.note + ' today' }], async () => false), /Supporter #79/);
+  await publish([link, note, ...record().journey], noRead);
+  await publish([note], noRead);
+  assert.equal(pins.length, 4);
+});
 test('creator overlays leave the archive unchanged and do not imply fund membership', () => {
   const base = { projects: [{ id: 'artizen-project:one', kind: 'project', name: 'Historical project' }], associations: [], activity: [] };
   const before = JSON.stringify(base), r = record();

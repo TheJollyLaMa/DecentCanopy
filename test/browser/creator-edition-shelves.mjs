@@ -17,7 +17,7 @@ another.id = model.tokenKey(another);
 data.tokens = [data.tokens.find(t => t.chainId === 10), token, another];
 Object.assign(data, model.indexTokens(data.tokens));
 const emblem = canopySupporters.find(e => e.tokenId === '79');
-const official = { tokenId: '79', listingId: '17', market: model.CHAINS[8453].escrow, collection: token.contract,
+const official = { tokenId: '79', listingId: new URL(emblem.url).searchParams.get('listingId'), market: model.CHAINS[8453].escrow, collection: token.contract,
   source: 'Official collection escrow', href: emblem.url, metadataURI: `ipfs://${emblem.cid}`,
   quantity: '2', priceUnits: '10000000', decimals: 6, symbol: 'USDC', projectKey: 'published' };
 const liveOnly = { source: 'Creator project listing', title: 'Just minted', projectKey: 'published',

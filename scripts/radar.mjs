@@ -1,6 +1,42 @@
 import { HANDLER, projectSlug, projectUrl, readProject } from './giveth.mjs';
+import { NFT } from './supporter-connections.mjs';
+import { withBase } from './creator-history-reader.mjs';
+
+export const RADAR_TOKEN = '79';
+export async function holdsRadarToken(wallet, eth, provider) {
+  const read = async p => {
+    if ((await p.getNetwork()).chainId !== 8453n) throw new Error('Check your Supporter on Base.');
+    const nft = new eth.Contract(NFT,['function balanceOf(address,uint256) view returns (uint256)'],p);
+    const balance = await nft.balanceOf(wallet,RADAR_TOKEN);
+    if (typeof balance !== 'bigint' || balance < 0n) throw new Error('Invalid Supporter balance.');
+    return balance > 0n;
+  };
+  return provider ? read(provider) : withBase(eth,read);
+}
 
 const home = 'radar:giveth', contract = 'radar:giveth-handler';
+export const KNOWLEDGE = 'Intellectual wealth', FUNDING = 'Monetary funding';
+const directory = [
+  {id:'radar:precious-plastic',name:'Precious Plastic',track:KNOWLEDGE,websiteUrl:'https://www.preciousplastic.com/',
+    keywords:['Precious Plastics','recycling','knowledge'],
+    description:'Learn how to start a local plastic recycling workspace with open-source designs, material research and lessons from other recyclers.',
+    links:[['https://community.preciousplastic.com/academy/intro.html','Explore the recycling Academy'],
+      ['https://community.preciousplastic.com/map','Find nearby recyclers']]},
+  {id:'radar:one-army',name:'One Army',track:KNOWLEDGE,websiteUrl:'https://www.onearmy.earth/',
+    keywords:['open source','knowledge'],
+    description:'See how communities document local solutions and share what they learn so others can build on their work.',
+    links:[['https://www.onearmy.earth/community-platform','Community platform'],
+      ['https://www.onearmy.earth/project/precious-plastic','Precious Plastic at One Army']]},
+  {id:home,name:'Giveth',track:FUNDING,websiteUrl:'https://giveth.io/',
+    description:'Raise donations, meet creators and explore matching rounds. Canopy has verified the donation route on Base, not eligibility for a grant.',
+    links:[['https://giveth.io/projects','Meet projects']],
+    fundingEvidence:['https://docs.giveth.io/createproject','Find funding for your project']},
+  {id:'radar:gooddollar',name:'GoodDollar',track:FUNDING,websiteUrl:'https://www.gooddollar.org/',
+    description:'GoodDollar distributes digital basic income. Canopy is looking for evidence of project funding, such as a documented grant or payout.'}
+];
+// Match only reviewed homepages, never an organization name or an arbitrary page on its domain.
+const siteKey = url => url.replace(/^https:\/\/www\./,'https://');
+const sites = new Map(directory.map(n=>[siteKey(n.websiteUrl),n.id]));
 const seeds = [
   {id:'2961',name:'DIGITAL Street Musician Doing Free Live Concerts',website:projectUrl('digital-street-musician-doing-free-live-concerts')},
   {id:'3572',name:'Huottoja University Of Ancestral Knowledge',website:projectUrl('huottoja-university-of-ancestral-knowledge')}
@@ -20,7 +56,7 @@ export const roles = {
   spotted:'Spotted', supported:'Supported', code:'Contributed code to', introduced:'Made introductions for',
   helped:'Helped', participates:'Participates in', voted:'Voted in', funded:'Funded a pool on'
 };
-export const reports = {opportunity:'Funding opportunity',welcome:'Welcoming experience',changing:'Changes underway',
+export const reports = {opportunity:'Funding opportunity',learning:'Learning resource',welcome:'Welcoming experience',changing:'Changes underway',
   caution:'Concern',followup:'Follow-up'};
 const webId = (eth,url) => `radar:web:${eth.id(url)}`;
 export function report(entry) {
@@ -87,6 +123,11 @@ export function signedEntry(input,eth) {
   const entry = connection(input);
   return {...entry,key:`${entry.key}-${fingerprint(eth,entry.evidence)}`};
 }
+// A former holder can still edit their profile or remove a report without repurchasing.
+export function changesRadar(record, prior) {
+  return record.journey.some(j => (sighting(j) || report(j)) &&
+    !prior?.journey.some(old => JSON.stringify(old) === JSON.stringify(j)));
+}
 export function references(creators) {
   const refs = new Map(seeds.map(s=>[s.id,s]));
   for (const record of creators) for (const j of record.journey) {
@@ -124,7 +165,14 @@ export function projection(graph, projects, unknown, eth, radar, organizations =
   };
   const edge = (source,target,label) => edges.set(`${source}:${target}:${label}`,{source,target,type:'radar',sourceLabel:label});
   const timeline = [];
-  const targetFor = url => url === 'https://giveth.io/' ? home : webId(eth,url);
+  const targetFor = url => sites.get(siteKey(url)) || webId(eth,url);
+  if (radar) for (const {id,name,keywords = [],...source} of directory) {
+    const monetary = source.track === FUNDING;
+    const fundingStatus = monetary ? (source.fundingEvidence ? 'verified' : 'unverified') : 'not-identified';
+    add(id,'organization',name,{...source,fundingStatus,tags:['On The Radar',source.track,...keywords],
+      radarLabel:monetary ? `Funding · ${fundingStatus}` : source.track,
+      sourceLabel:`${source.track} · ${monetary ? fundingStatus : 'No funding identified'}`});
+  }
   if (radar) for (const org of organizations) add(targetFor(org.website),'organization',org.name,{
     organization:org,websiteUrl:org.website,sourceLabel:org.token ? 'Governance · Builder registry on Base' : 'Funding infrastructure · Base',
     description:org.description});
@@ -149,7 +197,7 @@ export function projection(graph, projects, unknown, eth, radar, organizations =
       const id = item?.id || link?.id;
       if (id && !projects.get(id)) continue;
       const target = id ? projectId(id) : targetFor(item.website);
-      if (!id && target!==home) add(target,item.kind,item.name,{websiteUrl:item.website,sourceLabel:'Community suggestion · not independently verified'});
+      if (!id) add(target,item.kind,item.name,{websiteUrl:item.website,sourceLabel:'Community suggestion · not independently verified'});
       if (item?.role === 'spotted') continue;
       add(node.id,'creator',node.name,{image:node.image,websiteUrl:`?view=1&entity=${node.id}&details=1`,
         sourceLabel:'Signed creator · self-reported connections',status:'published'});
@@ -157,8 +205,7 @@ export function projection(graph, projects, unknown, eth, radar, organizations =
     }
   }
   if (!radar) return {projects:list,associations:graph.associations};
-  add(home,'organization','Giveth',{sourceLabel:'Funding source · creator community',websiteUrl:'https://giveth.io/',
-    description:'Find donors, explore public goods and meet people building alongside you. Look for matching rounds or list your own project.'});
+  edge('radar:one-army','radar:precious-plastic','Lists as a project');
   add(contract,'contract','Giveth · Base donations',{sourceLabel:'Base · USDC donation handler',
     websiteUrl:`https://basescan.org/address/${HANDLER}`,description:'This contract routes a checkout to one or more recipients. Radar checks each donation against the corresponding USDC transfer, not an approval or a wallet login.'});
   edge(home,contract,'Routes donations through');

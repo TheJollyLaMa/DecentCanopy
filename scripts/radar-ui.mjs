@@ -1,10 +1,10 @@
 import {readProject, observe} from './giveth.mjs';
-import {attachment, catalog, linked, matches, projection, references, report, reportEntry, reports, roles, sighting, signedEntry, targetKey} from './radar.mjs';
+import {FUNDING, KNOWLEDGE, attachment, catalog, linked, matches, projection, references, report, reportEntry, reports, roles, sighting, signedEntry, targetKey} from './radar.mjs';
 import {explorer, organization, organizations, treasuryWindow} from './radar-organizations.mjs';
+import {radarAccess} from './radar-access.mjs';
 
 const byId = id => document.getElementById(id);
 const esc = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const viewer = () => window.decentCanopyWallet?.chainId === 8453 && window.decentCanopyWallet.address?.toLowerCase();
 const records = () => window.DecentCreators.publicRecords();
 const profile = me => records().find(r=>r.wallet === me);
 let refresh, snapshotRead, displayProjects, coverage = '';
@@ -26,23 +26,54 @@ async function readSnapshot() {
 }
 const snapshot = () => snapshotRead ||= readSnapshot();
 async function load(graph,radar) {
+  if (radar) await enter();
   if (!radar && !records().some(record=>record.journey.some(linked))) return graph;
   const [projects,{unknown,orgs}] = await Promise.all([sources(),radar ? snapshot() : {}]);
+  if (radar) await enter();
   const result = projection(graph,projects,unknown,window.ethers,radar,orgs);
   displayProjects = new Map(result.projects.filter(n=>n.giveth).map(n=>[n.id,n.giveth.display]));
   return result;
 }
-function controls(nodes,note) {
+// Give each resource group its own side of the map without inventing connections.
+function anchors(nodes) {
+  const positions = new Map();
+  for (const [track,x] of [[KNOWLEDGE,180],[FUNDING,-180]]) {
+    const group = nodes.filter(n=>n.track===track);
+    group.forEach((n,i)=>positions.set(n.id,{x,y:(i-(group.length-1)/2)*280}));
+  }
+  return positions;
+}
+function controls(nodes,note,colors) {
   byId('radar-controls').hidden = false;
-  const select = byId('radar-index');
-  select.options.length = 1;
-  for (const n of nodes) select.add(new Option(n.name,n.id));
-  note.textContent = coverage;
-  document.querySelector('.spiral-hint').textContent = 'Explore a blip · ? means the recipient is not identified yet';
-  document.querySelector('.spiral-legend').textContent = 'Public sources · member connections are signed self-reports';
+  const select = byId('radar-index'), filter = byId('spiral-track-filter');
+  select.replaceChildren(select.options[0]);
+  const groups = document.createElement('optgroup');
+  groups.label = 'By resource';
+  const legend = document.querySelector('.spiral-legend');
+  legend.setAttribute('aria-label','Radar resources');
+  legend.replaceChildren();
+  for (const track of [KNOWLEDGE,FUNDING,'Radar']) {
+    const group = document.createElement('optgroup');
+    group.label = track === 'Radar' ? 'Other discoveries' : track;
+    for (const n of nodes.filter(n=>n.track===track)) {
+      group.append(new Option(track === FUNDING ? `${n.name} · ${n.fundingStatus}` : n.name,n.id));
+    }
+    if (!group.childElementCount) continue;
+    select.append(group);
+    groups.append(new Option(group.label,track));
+    const item = document.createElement('div');
+    item.className = 'legend-item';
+    item.innerHTML = `<span class="legend-dot" style="background:${colors[track]}"></span>${esc(group.label)}`;
+    legend.append(item);
+  }
+  filter.setAttribute('aria-label','Filter Radar by resource or type');
+  filter.append(groups);
+  note.textContent = `${coverage}. Public sources and signed member reports. Reports do not verify funding.`;
+  document.querySelector('.spiral-hint').textContent = 'Filter by resource in View · ? = unidentified recipient';
 }
 const link = (href,label) => `<a class="radar-link" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`;
 function timeline(node) {
+  const initial = node.track === KNOWLEDGE ? 'learning' : 'opportunity';
   const list = (node.reports || []).map(r=>`<div class="radar-note">
     <strong>${esc(reports[r.tag])}</strong> · <time>${esc(r.date)}</time>
     <p>${esc(r.text)}</p>${link(`?view=1&entity=${r.authorId}&details=1`,r.author)}
@@ -50,7 +81,7 @@ function timeline(node) {
   return `<h3>Community history</h3><small>Signed experiences, newest first. A past report is not a safety rating.</small>
     ${list || '<p>No reports yet. Check the public sources before deciding.</p>'}
     <form class="reward-form" data-radar-report>
-      <label>What changed?<select name="tag">${Object.entries(reports).map(([key,title])=>`<option value="${key}">${title}</option>`).join('')}</select></label>
+      <label>What changed?<select name="tag">${Object.entries(reports).map(([key,title])=>`<option value="${key}"${key===initial ? ' selected' : ''}>${title}</option>`).join('')}</select></label>
       <textarea name="observation" aria-label="Your observation" maxlength="600" placeholder="What happened, who could participate, and what would help?" required></textarea>
       <input type="url" name="evidence" aria-label="Public evidence link" placeholder="Public evidence link (optional)">
       <small>Share your own experience. Your name and report will be public on IPFS.</small>
@@ -67,7 +98,6 @@ async function showTreasury(el,treasury) {
   } catch { el.textContent = 'Base USDC window unavailable. Check the treasury directly.'; }
 }
 function panel(root,node,nodes,edges) {
-  const giveth = node.id === 'radar:giveth';
   const related = edges.filter(e=>e.source===node.id || e.target===node.id).map(e=>{
     const other = nodes[e.source===node.id ? e.target : e.source];
     return `<button class="related-entity" type="button" data-related-node="${esc(other.id)}">${esc(other.name)}
@@ -78,8 +108,9 @@ function panel(root,node,nodes,edges) {
     ${node.image ? `<img src="${esc(node.image)}" alt="" referrerpolicy="no-referrer">` : ''}
     <h2 class="details-title" tabindex="-1">${esc(node.name)}</h2>
     ${node.description ? `<p>${esc(node.description)}</p>` : ''}
-    ${node.websiteUrl ? link(node.websiteUrl,giveth ? 'Explore Giveth' : node.kind==='contract' ? 'View on BaseScan' : node.kind==='creator' ? 'Creator panel' : 'Open public source') : ''}
-    ${giveth ? `${link('https://giveth.io/projects','Meet projects')}${link('https://docs.giveth.io/createproject','Find funding for your project')}` : ''}
+    ${node.websiteUrl ? link(node.websiteUrl,node.radarLabel ? `Explore ${node.name}` : node.kind==='contract' ? 'View on BaseScan' : node.kind==='creator' ? 'Creator panel' : 'Open public source') : ''}
+    ${(node.links || []).map(([href,title])=>link(href,title)).join('')}
+    ${node.fundingEvidence ? link(...node.fundingEvidence) : ''}
     ${node.source && !node.source.unavailable ? `<small>Giveth updated ${esc(node.source.updatedAt.slice(0,10))} · not a Canopy ownership claim</small>
       <button class="toolbar-btn" type="button" data-use-project>🌱 Use for my Canopy project</button>` : ''}
     ${node.kind==='mystery' ? '<button class="toolbar-btn" type="button" data-radar-add>＋ Suggest a Giveth project link</button>' : ''}
@@ -108,6 +139,7 @@ function panel(root,node,nodes,edges) {
   if (img) img.onerror = () => { img.replaceWith(document.createTextNode('Artwork unavailable')); };
 }
 function startProject(source) {
+  if (!viewer()) return;
   const prior = profile(viewer())?.journey.find(j=>linked(j)?.id===source.id);
   if (prior) return window.DecentCreators.openEditor(prior.projectKey);
   window.CanopyProjectStart.open({wallet:viewer() || '',giveth:source});
@@ -119,6 +151,7 @@ const submit = form.querySelector('[type=submit]');
 let source, lookup = 0, posting = false;
 for (const [value,label] of Object.entries(roles)) input.role.add(new Option(label,value));
 function openEntry(prefill) {
+  if (!viewer()) return;
   form.reset(); lookup++;
   status.textContent = '';
   source = prefill;
@@ -162,6 +195,8 @@ async function share(me, payload, progress) {
   if (!me || !profile(me)) throw new Error('Connect a published creator wallet on Base to share.');
   posting = true;
   try {
+    progress('Checking your Supporter on Base…');
+    await verify(me);
     progress('Checking your latest public profile…');
     const warning = await window.DecentCreators.publishRadar(me,payload,progress);
     progress(warning || 'Published. Reload the map to see your connection.');
@@ -256,11 +291,19 @@ inbox.addEventListener('click',async event=>{
     render(me,warning || (s && button.hasAttribute('data-share-support') ? 'Published your signed connection.' : 'Kept private on this browser.'));
   } catch (e) { note.textContent = e.message; button.disabled = false; }
 });
-window.addEventListener('decentcanopy:wallet-change',()=>check());
+const {enter, viewer, verify} = radarAccess(profile, () => {
+  if (!viewer()) {
+    lookup++;
+    dialog.close();
+    form.reset();
+    document.querySelector('[data-radar-report]')?.reset();
+  }
+  void check();
+});
 window.addEventListener('decentcanopy:ready',()=>check(true));
 inbox.addEventListener('toggle',()=>{
   if (inbox.open && Date.now()-checked>300000) { refresh = snapshotRead = null; check(true); }
   else if (viewer() && inboxNotice) render(viewer(),inboxNotice);
 });
-window.CanopyRadar = {load,controls,panel,attachment,linked,sighting,report,
+window.CanopyRadar = {enter,viewer,load,anchors,controls,panel,attachment,linked,sighting,report,
   display:(record,p)=>displayProjects?.get(`decent-project:${record.wallet}:${p.key}`)};

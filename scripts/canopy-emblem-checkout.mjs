@@ -1,6 +1,7 @@
 import market from './vendor/market/market-buy.mjs';
 import { editionRain } from './edition-rain.mjs';
-function makeCheckout() {
+import { walletProvider } from './canopy-wallet.mjs';
+function makeCheckout(host) {
   const eth = globalThis.ethers;
   const rpcUrls = ['https://mainnet.base.org', 'https://base-rpc.publicnode.com'];
   const nftABI = ['function uri(uint256) view returns(string)', 'function balanceOf(address,uint256) view returns(uint256)'];
@@ -54,11 +55,14 @@ function makeCheckout() {
   }
 
   let announced;
-  window.addEventListener('eip6963:announceProvider', e => {
-    if (e.detail?.info?.rdns === 'io.metamask' && e.detail.provider?.request) announced = e.detail.provider;
-  });
-  window.dispatchEvent(new Event('eip6963:requestProvider'));
-  function metamask() {
+  if (!host) {
+    window.addEventListener('eip6963:announceProvider', e => {
+      if (e.detail?.info?.rdns === 'io.metamask' && e.detail.provider?.request) announced = e.detail.provider;
+    });
+    window.dispatchEvent(new Event('eip6963:requestProvider'));
+  }
+  function checkoutWallet() {
+    if (host) return walletProvider();
     const legacy = window.ethereum;
     return announced || (legacy?.providers || [legacy]).find(p => p?.isMetaMask && p.request && !p.isRabby && !p.isBraveWallet && !p.isCoinbaseWallet);
   }
@@ -67,7 +71,7 @@ function makeCheckout() {
     return { account: accounts?.[0], base: BigInt(chain) === 8453n };
   }
   async function connect(raw, active) {
-    const guard = () => { if (!active() || metamask() !== raw) throw new Error('Wallet connection was interrupted.'); };
+    const guard = () => { if (!active() || checkoutWallet() !== raw) throw new Error('Wallet connection was interrupted.'); };
     guard();
     const authorized = await raw.request({ method: 'eth_accounts' });
     const [account] = authorized.length ? authorized : await raw.request({ method: 'eth_requestAccounts' });
@@ -94,7 +98,7 @@ function makeCheckout() {
     raw.on?.('accountsChanged', onChange); raw.on?.('chainChanged', onChange);
     const guard = async () => {
       const state = await walletState(raw);
-      if (changed || !active() || metamask() !== raw || !state.base || !same(state.account, account)) {
+      if (changed || !active() || checkoutWallet() !== raw || !state.base || !same(state.account, account)) {
         throw new Error('Checkout closed or wallet changed. No further request will be sent.');
       }
     };
@@ -105,7 +109,11 @@ function makeCheckout() {
       if (!same(await signer.getAddress(), account)) throw new Error('The signer is not the account you reviewed.');
       const nft = new eth.Contract(DNFT, nftABI, provider);
       const escrow = new eth.Contract(ESCROW, market.MARKET_ESCROW_ABI, signer), token = new eth.Contract(USDC, payABI, signer);
-      const beforeSend = async () => { checkURI(await nft.uri(p.tokenId), p.cid); await guard(); };
+      const beforeSend = async () => {
+        checkURI(await nft.uri(p.tokenId), p.cid);
+        if (host && await nft.balanceOf(account, p.tokenId) > 0n) throw new Error('You already hold this edition. Check your wallet again.');
+        await guard();
+      };
       // Keep Market's overlap, terms, allowance and Purchased-event checks; capture hashes before it waits for receipts.
       return await market.executeMarketPurchase({ listing, quantity, onConfirmed, method: 'token', provider, account, assertSession: guard, status,
         nftFor: () => nft,
@@ -133,16 +141,18 @@ function makeCheckout() {
     }
   }
 
-  const dialog = document.createElement('dialog');
-  dialog.className = 'creator-start-offer';
-  dialog.setAttribute('aria-labelledby', 'canopy-emblem-title');
-  dialog.innerHTML = `<img data-offer="art" alt=""><small>Canopy · Supporter edition</small>
+  const dialog = host || document.createElement('dialog');
+  if (!host) {
+    dialog.className = 'creator-start-offer';
+    dialog.setAttribute('aria-labelledby', 'canopy-emblem-title');
+    dialog.innerHTML = `<img data-offer="art" alt=""><small>Canopy · Supporter edition</small>
     <h2 id="canopy-emblem-title" data-offer="name" tabindex="-1"></h2>
     <p><span data-offer="count"></span> · <span data-offer="version"></span> · Base</p><strong data-offer="price"></strong>
     <p>Network fee paid in Base ETH</p><p role="status" data-offer="status"></p><div data-offer="receipts"></div>
     <button type="button" class="toolbar-btn" data-offer="action" hidden></button>
     <button type="button" class="toolbar-btn" data-offer="back"></button>`;
-  document.body.append(dialog);
+    document.body.append(dialog);
+  }
   const el = name => dialog.querySelector(`[data-offer="${name}"]`);
   const primary = el('action'), message = el('status'), receipts = el('receipts');
   const records = new Map();
@@ -166,18 +176,19 @@ function makeCheckout() {
   function terminal(s) {
     if (!s.record?.submitted && !s.record?.uncertain) return false;
     update(s, s.record.confirmed ? 'Purchase confirmed on Base. Thank you for supporting this project.' :
-      'Check the receipt or MetaMask Activity before trying again. No additional purchase will be requested here.', null);
+      'Check the receipt or wallet activity before trying again. No additional purchase will be requested here.', null);
     showReceipts(s); return true;
   }
   function retry(s, err) {
     if (!isOpen(s) || terminal(s)) return;
-    const text = refused(err) ? 'You declined the request in MetaMask.' : (err?.shortMessage || err?.message || 'Checkout is unavailable.');
+    const text = refused(err) ? `You declined the request in ${host ? 'your wallet' : 'MetaMask'}.` : (err?.shortMessage || err?.message || 'Checkout is unavailable.');
     const note = s.record?.approval ? ' An approval may remain even without a purchase.' : '';
     update(s, text + note, 'Check listing again', () => load(s));
   }
   async function proceed(s, connecting) {
     if (!isOpen(s) || busy || terminal(s)) return;
-    const raw = metamask();
+    const raw = checkoutWallet();
+    if (host && (!raw || raw !== s.raw)) return retry(s, new Error('Reconnect the wallet you checked on Base.'));
     if (!raw) {
       update(s, location.protocol === 'file:' ? 'No MetaMask in this preview browser. A wallet-enabled browser is needed to buy.' :
         'Enable the MetaMask extension, or open this page in MetaMask’s mobile browser.', 'Check for MetaMask', () => load(s));
@@ -197,7 +208,7 @@ function makeCheckout() {
             s.record[stage] = hash; if (stage === 'purchase') s.record.submitted = true; showReceipts(s);
           }, flag => { s.record.uncertain = flag; }, s.quantity, receipt=>{s.record.blockNumber=receipt.blockNumber;});
         s.record.purchase = hash; s.record.confirmed = true; terminal(s);
-        editionRain(dialog, s.item.icon);
+        if (!host) editionRain(dialog, s.item.icon);
         if (s.issuer) window.dispatchEvent(new CustomEvent('decentcanopy:listings-changed',{detail:{wallet:s.issuer,blockNumber:s.record.blockNumber}}));
         window.dispatchEvent(new CustomEvent('decentcanopy:purchase-confirmed',{detail:{creator:s.issuer,buyer:s.account,tokenId:s.item.tokenId}}));
       }
@@ -209,6 +220,12 @@ function makeCheckout() {
   }
   function ready(s) {
     const connected = !!s.account;
+    if (host) {
+      if (!connected || !same(s.expectedBuyer, s.account)) throw new OfferUnavailable('Reconnect the wallet you checked on Base.');
+      update(s, 'Plus Base gas. Approve the exact USDC amount if prompted.',
+        `Buy #${s.item.tokenId} · ${format(s.listing.priceAmount)}`, () => proceed(s, false));
+      return;
+    }
     update(s, connected ? 'MetaMask will ask for a spending approval first if needed.' : 'Connect to review in MetaMask. Nothing is spent by connecting.',
       connected ? 'Buy in MetaMask' : 'Connect MetaMask', () => proceed(s, !connected));
   }
@@ -216,17 +233,17 @@ function makeCheckout() {
     if (!isOpen(s)) return;
     showReceipts(s);
     if (terminal(s)) return;
-    if (busy) { update(s, 'Finish the open request in MetaMask first.', null); return; }
+    if (busy) { update(s, 'Finish the open wallet request first.', null); return; }
     update(s, 'Checking the edition and price on Base…', null); el('price').textContent = 'Checking price…';
     try {
       s.p = edition(s.item); s.listing = await quote(s.p);
       if (!isOpen(s)) return;
       if (s.listing.available < s.quantity) throw new OfferUnavailable('The listing no longer has the selected quantity.');
-      el('price').textContent = `${format(s.listing.priceAmount * s.quantity)} total`;
-      const raw = metamask(), state = raw && await walletState(raw);
+      el('price').textContent = host ? `${s.listing.available} available` : `${format(s.listing.priceAmount * s.quantity)} total`;
+      const raw = checkoutWallet(), state = raw && await walletState(raw);
       if (!isOpen(s)) return;
       if (state?.account && s.expectedBuyer && !same(s.expectedBuyer, state.account)) {
-        throw new OfferUnavailable('Canopy and MetaMask have different accounts. Select the connected account and reopen the edition.');
+        throw new OfferUnavailable('Your wallet and Canopy have different accounts. Select the connected account and reopen the edition.');
       }
       s.raw = raw; s.account = state?.base && eth.isAddress(state.account) ? state.account : null;
       if (direct && s.account) await proceed(s, false);
@@ -237,11 +254,18 @@ function makeCheckout() {
     }
   }
   function open(item, trigger, backLabel = '← Back to my project', direct = false, quantity = '1', issuer) {
-    if (dialog.open) return;
+    if (!host && dialog.open) return;
     if (!/^[1-9]\d{0,76}$/.test(quantity)) throw Error('Choose a positive whole quantity.');
-    const record = records.get(item.url) || {};
-    records.set(item.url, record);
-    const s = { item, issuer, quantity: BigInt(quantity), record, trigger, expectedBuyer: window.decentCanopyWallet?.address, generation: ++generation }; current = s;
+    const expectedBuyer = window.decentCanopyWallet?.address;
+    const key = host ? `${item.url}:${expectedBuyer?.toLowerCase()}` : item.url;
+    const record = records.get(key) || {};
+    records.set(key, record);
+    const s = { item, issuer, quantity: BigInt(quantity), record, trigger, expectedBuyer, generation: ++generation }; current = s;
+    if (host) {
+      el('price').textContent = record.submitted || record.uncertain ? 'Purchase activity' : 'Checking price…';
+      load(s);
+      return () => { if (current === s) { current = null; generation++; } };
+    }
     el('count').textContent = `${quantity} × #${item.tokenId}`;
     dialog.classList.toggle('sale-wallet-progress', direct);
     el('back').textContent = backLabel;
@@ -250,11 +274,17 @@ function makeCheckout() {
     el('price').textContent = record.confirmed ? 'Purchased' : record.submitted || record.uncertain ? 'Purchase activity' : 'Checking price…';
     dialog.showModal(); el('name').focus({ preventScroll: true }); load(s, direct);
   }
+  if (host) return open;
   el('back').onclick = () => dialog.close();
   dialog.addEventListener('close', () => {
     const trigger = current?.trigger; current = null; generation++; trigger?.focus({ preventScroll: true });
   });
   return open;
+}
+// A holder gate owns its dialog and wallet selection. Unmounting cancels any further wallet requests.
+export function connectedEmblemCheckout(dialog) {
+  const open = makeCheckout(dialog);
+  return item => open(item);
 }
 let checkout;
 export function openEmblemOffer(item, trigger, backLabel, direct, quantity, issuer) { (checkout ||= makeCheckout())(item, trigger, backLabel, direct, quantity, issuer); }

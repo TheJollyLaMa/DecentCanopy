@@ -2,14 +2,28 @@
 
 [Explore the map](https://thejollylama.github.io/DecentCanopy/?canopy=radar) · [Creators](Creators-and-Archive.md)
 
-Choose **Map → On The Radar**. Select a blip or use **Explore discoveries**. Giveth is a place to find funding and meet creators. Its donation contract is separate from the projects it serves. A **?** is a recipient we can't name yet, not a warning. A listing is not an endorsement.
+Choose **Map → On The Radar** and connect the Base wallet holding at least one [DecentCanopy Supporter #79](https://thejollylama.github.io/DecentMarket/?supporters=1&chainId=8453&nftContract=0xe63EC9f8228720bAAC2fD528C0A6d06B3Dc5439B&tokenId=79). A referral gift counts. Opening the map, including a shared view, needs no signature or creator profile.
+
+If the balance is zero, you can change accounts, buy one copy in the popup at the verified price plus Base gas, or return to Whole Canopy. A purchase may require a USDC approval. The map opens automatically after the balance check, not on an approval or receipt alone. A failed check offers a retry, not a purchase.
+
+This gates the interactive map and Radar reminders, **not** the public sources, snapshots or signed IPFS records. A published creator profile is still required to share. The publisher checks the signing wallet's Base balance before pinning new or changed Radar connections and reports. Keeping or removing existing entries, publishing an ordinary project and linking your own Giveth project in the creator editor do not require #79.
+
+Use **View** to isolate a group or **Explore discoveries** to open a blip. A listing is not an endorsement.
+
+| Group | What to look for |
+| --- | --- |
+| **Intellectual wealth** · violet | [Precious Plastic](https://www.preciousplastic.com/) shares a [recycling Academy](https://community.preciousplastic.com/academy/intro.html) and a [map of local recyclers](https://community.preciousplastic.com/map). [One Army](https://www.onearmy.earth/community-platform) shares tools for organizing communities and [lists Precious Plastic as a project](https://www.onearmy.earth/project/precious-plastic). Canopy hasn't identified a funding route for either. |
+| **Monetary funding** · gold | [Giveth](https://docs.giveth.io/createproject) is a verified route for project donations on Base, not a promise of a grant. [GoodDollar](https://www.gooddollar.org/) is an **unverified** project funding lead (dashed rim). |
+| **Other discoveries** · teal | Includes community suggestions, creators, governance, funding infrastructure and individual projects. Giveth's donation contract is separate from its projects. A **?** is an unidentified recipient, not a warning. |
+
+Grouping isn't a connection. The two funding sources aren't linked just because they're in the same group. The [Radar directory](../scripts/radar.mjs) keeps these public resources separate from the hourly scan. A new member, signed observation or wallet interaction alone cannot verify funding. Share public evidence of a project funding route for review before changing a lead to verified.
 
 ## Bring a project or a connection
 
 - **Your Giveth project:** use the project card or paste its public link in **Start a project**. For an existing Canopy project, paste the link in **Edit project**. Review and sign as usual. No extra account, write to Giveth or transfer of ownership is involved.
 - **Another project or organization:** use **+ Add** with its public HTTPS link. Choose **Spotted** to share a lead without claiming involvement. Code, introductions, support and participation are distinct connections. The public suggestion is part of your signed creator journey.
-- **For You:** connected published creators can check a possible match, suggest another link, keep it private on this browser or sign to share. Viewing or dismissing never publishes. The signature publishes a new version of your existing public profile, not an endorsement by the other party. IPFS copies can persist.
-- **Community history:** open an organization to share a dated opportunity, welcoming experience, change, concern or follow-up. Include a public source where possible. Describe what happened, not guesses about motives. Reports are signed accounts, not independent findings. The latest public profiles supply the timeline; editing or removing a journey entry can change it. A follow-up can sit alongside an earlier concern. There is no permanent safety score.
+- **For You:** connected holders with published profiles can check a possible match, suggest another link, keep it private on this browser or sign to share. Viewing or dismissing never publishes. The signature publishes a new version of your existing public profile, not an endorsement by the other party. IPFS copies can persist.
+- **Community history:** open an organization to share a learning resource, dated opportunity, welcoming experience, change, concern or follow-up. Include a public source where possible. Describe what happened, not guesses about motives. Reports are signed accounts, not independent findings. The latest public profiles supply the timeline; editing or removing a journey entry can change it. A follow-up can sit alongside an earlier concern. There is no permanent safety score.
 
 ## What updates
 
