@@ -64,6 +64,14 @@ export function recordedInviter(state, wallet) {
   return inviters.find(i => i.wallet === me) || inviters.find(i => linked.includes(i.wallet)) || null;
 }
 
+// The shared journal keeps a migrated inviter under their historical record wallet; a split
+// Canopy offer names that same profile's current wallet. The worker accepts exactly that pair.
+export function sameInviter(state, saved, referrer, split) {
+  const links = state?.profileLinks || {}, from = lower(saved), to = lower(referrer);
+  return !!from && from === to || !!split && !!to && links[from]?.recordWallet === from &&
+    links[from].currentWallet === to && links[to]?.recordWallet === from;
+}
+
 function previousReferral(state, wallet, campaignId) {
   const me = lower(wallet), link = state?.profileLinks?.[me];
   if (!me || link?.currentWallet !== me || !link.recordWallet || link.recordWallet === me) return null;
@@ -139,7 +147,7 @@ export function referralInvite(state, invite, wallet, now = Date.now()) {
     : split && campaign.remainingAwards === 0 ? 'No referral slots are available in this offer'
     : split && !canRefer(campaign, referrer) ? 'This inviter is not on the offer’s referrer list'
     : !curated && !members.some(m => m.campaignId === campaign.id && m.wallet === referrer) ? '🤝 Your inviter has not joined this offer yet'
-    : recorded && recorded.referrer !== referrer ? '🧭 Another inviter is saved for you · ask the steward to move it'
+    : recorded && !sameInviter(state, recorded.referrer, referrer, split) ? '🧭 Another inviter is saved for you · ask the steward to move it'
     : '';
   return { campaignId: invite.campaignId, referrer, campaign, problem };
 }
@@ -1061,7 +1069,7 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
   // Only an explicit invite link should open the campaign dialog if the card cannot load.
   async function showInviterCard(invite, resumeFor = '') {
     try {
-      const { mountInviterCard } = await import('./canopy-inviter-card.mjs?v=20261216-wallet-choice');
+      const { mountInviterCard } = await import('./canopy-inviter-card.mjs?v=20261228-migrated-inviter');
       if (resumeFor) {
         const index = await loadCreators();
         const pending = pendingInvite(resumeFor);
