@@ -43,9 +43,12 @@
     <link rel="stylesheet" href="styles/canopy-campaigns.css?v=20261212-one-click-release" />
     <link rel="stylesheet" href="styles/canopy-inviter.css?v=20261215-one-press-join" />
     <link rel="stylesheet" href="styles/creator-start.css?v=20261214-checkbox-batches" />
-    <link rel="stylesheet" href="styles/radar.css" />
+    <link rel="stylesheet" href="styles/radar.css?v=20261228-radar-access" />
     <script type="importmap">
       {"imports":{
+        "./scripts/radar.mjs":"./scripts/radar.mjs?v=20261228-radar-access",
+        "./scripts/radar-access.mjs":"./scripts/radar-access.mjs?v=20261228-radar-access",
+        "./scripts/canopy-emblems.mjs":"./scripts/canopy-emblems.mjs?v=20261228-canopy-25",
         "./scripts/canopy-wallet.mjs":"./scripts/canopy-wallet.mjs?v=20261216-wallet-choice",
         "./scripts/first-project-campaigns.mjs":"./scripts/first-project-campaigns.mjs?v=20261216-wallet-choice",
         "./scripts/first-project-settlement.mjs":"./scripts/first-project-settlement.mjs?v=20261212-one-click-release",
@@ -73,7 +76,7 @@
         "./scripts/creator-trade-history.mjs":"./scripts/creator-trade-history.mjs?v=20261212-holder-resale",
         "./scripts/creator-history-proofs.mjs":"./scripts/creator-history-proofs.mjs?v=20261212-holder-resale",
         "./scripts/supporter-connections.mjs":"./scripts/supporter-connections.mjs?v=20261212-holder-resale",
-        "./scripts/canopy-emblem-checkout.mjs":"./scripts/canopy-emblem-checkout.mjs?v=20261212-trade-quantities",
+        "./scripts/canopy-emblem-checkout.mjs":"./scripts/canopy-emblem-checkout.mjs?v=20261228-radar-access",
         "./scripts/creator-tree.mjs":"./scripts/creator-tree.mjs?v=20261212-holder-resale",
         "./scripts/creator-tree-panel.mjs":"./scripts/creator-tree-panel.mjs?v=20261215-supporter-orbits",
         "./scripts/canopy-referral-plan.mjs":"./scripts/canopy-referral-plan.mjs?v=20261212-for-you",
@@ -360,6 +363,24 @@
         <button class="toolbar-btn" type="submit" autofocus>Back to panel</button>
       </form>
     </dialog>
+    <dialog id="radar-access" class="participation-dialog" aria-labelledby="radar-access-title" aria-describedby="radar-access-intro">
+      <div class="radar-signal" aria-hidden="true"></div>
+      <small>DecentCanopy · Base</small>
+      <h2 id="radar-access-title" tabindex="-1" autofocus>On The Radar</h2>
+      <p id="radar-access-intro">Hold one <strong>DecentCanopy Supporter #79</strong> to explore shared knowledge, funding and community connections.</p>
+      <p role="status" data-access-status></p>
+      <button type="button" class="toolbar-btn" data-access-action hidden></button>
+      <div data-access-offer hidden>
+        <strong data-offer="price"></strong>
+        <p data-offer="status" role="status"></p>
+        <div data-offer="receipts"></div>
+        <button class="toolbar-btn" type="button" data-offer="action" hidden></button>
+      </div>
+      <div class="radar-access-options">
+        <button type="button" class="toolbar-btn" data-access-switch hidden>Change account</button>
+        <button type="button" class="toolbar-btn" data-access-back>← Whole Canopy</button>
+      </div>
+    </dialog>
     <dialog id="radar-entry" class="participation-dialog" aria-labelledby="radar-title">
       <form class="reward-form">
         <button type="button" class="toolbar-btn" data-radar-close>Close ×</button>
@@ -564,7 +585,7 @@
           <select id="canopy-map">
             <option value="agency">DecentAgency map</option>
             <option value="creators" selected>Whole Canopy · Decent Creators</option>
-            <option value="radar">◎ On The Radar</option>
+            <option value="radar">◎ On The Radar · Supporter #79</option>
             <option value="green-tea">Green Tea canopy</option>
             <option value="artizen">Artizen archive</option>
           </select>
@@ -1316,13 +1337,13 @@
     <script src="scripts/project-panel.js?v=radar-1"></script>
     <script type="module" src="scripts/supporter-mint-cards.mjs?v=20261216-wallet-choice"></script>
     <script src="scripts/decent-creators.js?v=radar-1"></script>
-    <script type="module" src="scripts/radar-ui.mjs"></script>
+    <script type="module" src="scripts/radar-ui.mjs?v=20261228-radar-access"></script>
     <script type="module" src="scripts/dreach-panel.mjs"></script>
     <script type="module" src="scripts/creator-project-start.mjs?v=radar-1"></script>
     <script type="module" src="scripts/canopy-ens-home.mjs?v=20261216-wallet-choice"></script>
     <script src="scripts/onboarding.js?v=radar-1"></script>
     <script src="scripts/share-view.js"></script>
-    <script src="scripts/spiral.js?v=radar-1"></script>
+    <script src="scripts/spiral.js?v=20261228-radar-access"></script>
     <script src="scripts/community-rewards-ui.js"></script>
     <script type="module" src="scripts/canopy-ipfs-ui.mjs"></script>
     <script type="module" src="scripts/creator-grove.mjs?v=20261211-relayed-mint"></script>

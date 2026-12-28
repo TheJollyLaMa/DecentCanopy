@@ -79,7 +79,7 @@ export const canopySupporters = [
     "tokenId": "79", "version": "v0.1.0", "cid": "QmQqQtuSeab78F3pdBcMbvSopYZLa51zJ4JxcodQ2ugy9d",
     "icon": "decentcanopy-avatar.webp",
     "role": "Project connections", "size": "large", "accent": "#86e694", "at": [63, 67], "fullBleed": true,
-    "url": "https://thejollylama.github.io/DecentMarket/supporter/buy.html?chainId=8453&escrow=0x31b07b83e99A9bdF379bf40225b8A80d3804C89d&listingId=17&priceUSDC=10000000"
+    "url": "https://thejollylama.github.io/DecentMarket/supporter/buy.html?chainId=8453&escrow=0x31b07b83e99A9bdF379bf40225b8A80d3804C89d&listingId=25&priceUSDC=10000000"
   },
   {
     "name": "Decent Voyager",

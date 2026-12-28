@@ -97,6 +97,34 @@ test('organization history keeps conflicting dated reports, supporting links and
   assert.equal(nodes[0].reports[1].evidence,'https://example.org/news');
   assert.throws(()=>reportEntry(item,'caution','Untrusted link','javascript:void(0)'));
 });
+test('Radar separates knowledge from funding without inventing donations or membership when no scans are available',()=>{
+  const base=graph(record([]));
+  const {projects,associations}=projection(base,new Map(),[],eth,true);
+  const resources=track=>projects.filter(n=>n.track===track).map(n=>[n.name,n.fundingStatus]);
+  assert.deepEqual(resources('Intellectual wealth'),[['Precious Plastic','not-identified'],['One Army','not-identified']]);
+  assert.deepEqual(resources('Monetary funding'),[['Giveth','verified'],['GoodDollar','unverified']]);
+  assert.deepEqual(associations.filter(e=>e.source==='radar:one-army').map(e=>[e.target,e.sourceLabel]),
+    [['radar:precious-plastic','Lists as a project']]);
+  assert.ok(!associations.some(e=>[e.source,e.target].includes('radar:gooddollar')));
+  assert.ok(!projects.some(n=>n.kind==='creator'));
+  assert.ok(!projection(base,new Map(),[],eth,false).projects.some(n=>n.radar));
+});
+test('signed reports and sightings join reviewed homepages without verifying a lead or trusting a matching name',()=>{
+  const journey=[
+    signedEntry({kind:'organization',role:'funded',name:'Good Dollar',website:'https://gooddollar.org'},eth),
+    reportEntry({name:'GoodDollar',websiteUrl:'https://www.gooddollar.org/'},'opportunity','New round.','https://example.org/round'),
+    reportEntry({name:'Precious Plastics',websiteUrl:'https://preciousplastic.com'},'learning','Shared workshop notes.',''),
+    signedEntry({kind:'organization',role:'spotted',name:'Giveth',website:'https://giveth.io.example.org/'},eth)
+  ];
+  const {projects,associations}=projection(graph(record(journey)),new Map(),[],eth,true);
+  const lead=projects.find(n=>n.id==='radar:gooddollar');
+  assert.equal(lead.fundingStatus,'unverified');
+  assert.equal(lead.reports[0].text,'New round.');
+  assert.ok(associations.some(e=>e.target===lead.id && e.sourceLabel==='Funded a pool on'));
+  assert.equal(projects.find(n=>n.id==='radar:precious-plastic').reports[0].tag,'learning');
+  assert.ok(!projects.some(n=>['Good Dollar','Precious Plastics'].includes(n.name)));
+  assert.equal(projects.find(n=>n.websiteUrl==='https://giveth.io.example.org/').fundingStatus,undefined);
+});
 test('Builder votes require registry linkage; Allo funding requires a matching direct call, not receipt activity alone',async()=>{
   const vote=event(other,2,'VoteCast',[payer,tx,1,2,'']), funded=event(ALLO,3,'PoolFunded',[5,100,2]);
   let registered=musician, amount=101;

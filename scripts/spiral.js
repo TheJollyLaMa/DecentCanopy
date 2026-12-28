@@ -22,6 +22,8 @@
     Contracts: '#c4b5fd',
     Editions: '#73ebde',
     Radar: '#77e5dc',
+    'Intellectual wealth': '#c4a5ff',
+    'Monetary funding': '#ffd16a',
     Initiatives: '#fbbf24'
   };
 
@@ -197,6 +199,16 @@
     loadingEl = document.getElementById('spiral-loading');
     emptyEl = document.getElementById('spiral-empty');
 
+    if (isRadarMode) {
+      if (!window.CanopyRadar?.enter) {
+        loadingEl.textContent = 'Radar access check unavailable. Reload Canopy to try again.';
+        return;
+      }
+      const label = loadingEl.lastElementChild;
+      label.textContent = 'Checking Supporter #79 on Base…';
+      await window.CanopyRadar.enter();
+      label.textContent = 'Loading constellation…';
+    }
     setupCanvas();
     bindEvents();
 
@@ -415,7 +427,8 @@
     });
     if (isCreatorMode && window.CanopyLedgerThreads) {
       // Same graph the user sees, including the source evidence on each edge.
-      window.CanopyWeave.currentGraph = () => structuredClone({projects:allProjects,associations:allAssociations});
+      window.CanopyWeave.currentGraph = () => isRadarMode && !window.CanopyRadar.viewer() ? null
+        : structuredClone({projects:allProjects,associations:allAssociations});
       if (!isRadarMode) window.CanopyLedgerThreads.start(fixed, () => {
         compose();
         const slot = detailsContentEl.querySelector('[data-ledger-receipts]');
@@ -788,8 +801,9 @@
       const changed = signature !== connectionSignature;
       const old = new Map(nodes.map(n => [n.id, connectionPositions.get(n.id)]).filter(([, p]) => p));
       if (changed) {
+        const previous = isRadarMode && !connectionPositions.size ? window.CanopyRadar.anchors(allProjects) : connectionPositions;
         connectionPositions = window.CanopyConnectionLayout.solve(allProjects.filter(n => !editionHosts.has(n.id)),
-          allAssociations.filter(e => !editionHosts.has(e.source) && !editionHosts.has(e.target)), connectionPositions);
+          allAssociations.filter(e => !editionHosts.has(e.source) && !editionHosts.has(e.target)), previous);
         connectionSignature = signature;
       }
       nodes.forEach(node => {
@@ -1128,6 +1142,7 @@
 
   function filteredProjects() {
     const search = filterSearch.trim().toLowerCase();
+    const radarTrack = isRadarMode && TRACK_ORDER.includes(filterTrack);
     const lensIds = isAgencyMode ? window.GTPAgencyDataAdapter.lensIds(allProjects, allAssociations, agencyLens) : null;
     const fundCanopyIds = fundCanopyId ? fundCanopyEntityIds(fundCanopyId) : null;
     let creatorContext = null;
@@ -1160,6 +1175,7 @@
       if (lensIds && !lensIds.has(project.id)) return false;
       if (fundCanopyIds && !fundCanopyIds.has(project.id)) return false;
       const okTrack = filterTrack === 'all'
+        || (radarTrack && project.track === filterTrack)
         || project.kind === filterTrack
         || (filterTrack === 'creator' && creatorContext.has(project.id))
         || contractContext.has(project.id);
@@ -1171,7 +1187,7 @@
       return okTrack && okStatus && (!search || haystack.includes(search));
     });
 
-    if (!isArtizenMode || !search || isAgencyMode) return matchingProjects;
+    if (!isArtizenMode || !search || isAgencyMode || radarTrack) return matchingProjects;
     const matchingIds = new Set(matchingProjects.map((project) => project.id));
     const visibleIds = new Set(matchingIds);
     for (const id of matchingIds) for (const hop of paymentRoutes.get(id) || []) visibleIds.add(hop);
@@ -1685,7 +1701,9 @@
       }
       ctx.strokeStyle = hexAlpha(color, alpha);
       ctx.lineWidth = (isSelected ? 2.2 : node.depth === 0 ? 1.6 : 1) / zoom;
+      if (node.fundingStatus === 'unverified') ctx.setLineDash([4 / zoom,3 / zoom]);
       ctx.stroke();
+      if (node.fundingStatus === 'unverified') ctx.setLineDash([]);
 
       if ((!isArtizenMode || node.funding) && lod !== 'far' && node.goal > 0 && alpha > 0.25) {
         const progress = Math.min(node.raised / node.goal, 1);
@@ -1707,11 +1725,13 @@
       }
 
       if (shouldDrawLabel(node, lod, isHovered, isSelected, isDimmed)) {
-        captions.push({node, visSize, alpha, priority: isHovered ? 3 : isSelected ? 2 : node.officeProject?.role === 'umbrella' || node.kind === 'creator' ? 1 : 0});
+        const priority = isHovered ? 4 : isSelected ? 3 : node.radarLabel ? 2
+          : node.officeProject?.role === 'umbrella' || node.kind === 'creator' ? 1 : 0;
+        captions.push({node, visSize, alpha, priority});
       }
     });
     // Paint labels last, so a later blip cannot cover the selected name.
-    const budget = Math.max(3, Math.floor(cw() * ch() / (zoom < NEAR_LOD_ZOOM ? 60000 : 19000)));
+    const budget = Math.max(isRadarMode ? 4 : 3, Math.floor(cw() * ch() / (zoom < NEAR_LOD_ZOOM ? 60000 : 19000)));
     captions.sort((a,b) => b.priority-a.priority || b.node.degree-a.node.degree);
     for (const c of captions) {
       if (labels.length >= budget) break;
@@ -1776,6 +1796,7 @@
     const nameSize = 11 / zoom, metaSize = 10 / zoom;
     const screen = worldToScreen(node.x, node.y);
     const lines = [node.radar && node.name.length > 28 && zoom < 2 ? `${node.name.slice(0,26)}…` : node.name];
+    if (node.radarLabel) lines.push(node.radarLabel);
 
     const nameOnly = isCreatorMode || isAgencyMode || isGreenTeaMode;
     if (!nameOnly && isArtizenMode && lod !== 'far' && zoom >= META_LOD_ZOOM) {
@@ -1808,7 +1829,8 @@
     if (!reserveLabel(bounds, labels)) return;
 
     lines.forEach((line, index) => {
-      ctx.fillStyle = hexAlpha(index === 0 ? '#f8fafc' : '#cbd5e1', alpha * (index === 0 ? 0.92 : 0.76));
+      ctx.fillStyle = index && node.radarLabel ? hexAlpha(TRACK_COLORS[node.track],alpha)
+        : hexAlpha(index === 0 ? '#f8fafc' : '#cbd5e1', alpha * (index === 0 ? 0.92 : 0.76));
       ctx.font = `${index === 0 ? '600' : '400'} ${index === 0 ? nameSize : metaSize}px Inter, system-ui, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
@@ -1852,7 +1874,7 @@
     document.getElementById('radar-index')?.addEventListener('change',event=>{
       const node = allEntitiesById[event.target.value];
       if (!node) return;
-      filterTrack = trackSel.value = 'all';
+      if (node.track !== filterTrack) filterTrack = trackSel.value = 'all';
       filterStatus = statusSel.value = 'all';
       filterSearch = searchInput.value = '';
       buildLayout();
@@ -2430,7 +2452,7 @@
     if (isArtizenMode) {
       tooltipEl.innerHTML =
         `<strong>${escHtml(node.name)}</strong>` +
-        `<span class="tip-track" style="color:${TRACK_COLORS[node.track] || '#94a3b8'}">${capitalize(node.kind)}</span>` +
+        `<span class="tip-track" style="color:${TRACK_COLORS[node.track] || '#94a3b8'}">${escHtml(node.radarLabel || capitalize(node.kind))}</span>` +
         `<span>${connCount} recorded connection${connCount === 1 ? '' : 's'}</span>`;
       tooltipEl.classList.add('visible');
       moveTooltip(mx, my);
@@ -2946,6 +2968,7 @@
       const option = document.createElement('option');
       option.value = track;
       option.textContent = track === 'project' ? 'Projects' : track === 'fund' ? 'Funds' : track === 'creator' ? 'Creators'
+        : track === 'organization' ? 'Organizations' : track === 'mystery' ? 'Unidentified recipients'
         : track === 'repository' ? 'Repositories' : track === 'contract' ? 'Base contracts' : track;
       trackSel.appendChild(option);
     });
@@ -2997,7 +3020,7 @@
       modeBadgeEl.querySelector('.artizen-logo').hidden = !archiveOnly;
       modeBadgeEl.querySelector('.mode-badge-label').textContent = isGreenTeaMode
         ? 'Green Tea Canopy · curated project cluster'
-        : isRadarMode ? 'On The Radar · funding & community' : isCreatorMode ? 'Whole Canopy · Decent Creators'
+        : isRadarMode ? 'On The Radar · knowledge & funding' : isCreatorMode ? 'Whole Canopy · Decent Creators'
         : archiveOnly ? 'Artizen archive · frozen historical records'
         : 'DecentCanopy · living creators + historical archive';
       modeBadgeEl.classList.remove('mode-badge--prototype');
@@ -3005,7 +3028,7 @@
     }
     if (!visionNoteEl) return;
     if (isRadarMode) {
-      window.CanopyRadar.controls(allProjects,visionNoteEl);
+      window.CanopyRadar.controls(allProjects,visionNoteEl,TRACK_COLORS);
       return;
     }
     if (fundCanopyId) {
