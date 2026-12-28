@@ -18,8 +18,7 @@
 .creator-start :is(.start-story,.start-preview,.start-body) { box-sizing:border-box; }
 .creator-start .start-story { padding:0; gap:0; overflow:hidden; }
 .start-canopy { position:relative; width:100%; height:clamp(248px,64vw,300px); border-bottom:1px solid #738c67;
-  background:radial-gradient(ellipse at 50% 0%,#2a5243 0%,transparent 70%),linear-gradient(170deg,#173a2b 0%,#10291f 55%,#0b1c15 100%); }
-.start-cover { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  background:#102a24 url('../assets/creator-canopy/canopy-art.webp') center bottom/cover no-repeat; }
 .creator-start .start-close, .creator-start .inviter-info { position:absolute; z-index:2; inset:6px auto auto 7px;
   width:38px; height:38px; border:1px solid #94a783; padding:0; background:#0b231ef2; color:#efe6c2; }
 .creator-start .inviter-info { left:auto; right:7px; }

@@ -26,7 +26,6 @@ export function open({ wallet = '', name = '', description = '', adding = false,
     </form>
     <form data-step="story" class="inviter-card start-story" hidden>
       <header class="start-canopy">
-        <img class="start-cover" alt="" referrerpolicy="no-referrer" hidden>
         <button type="button" data-name class="start-close" aria-label="Edit project name or ENS">←</button>
         <button type="button" class="inviter-info" aria-label="About the canopy" aria-expanded="false" aria-controls="start-about">ⓘ</button>
         <div class="start-emblems" role="group" aria-label="Explore project Supporters on Base"></div>
@@ -64,7 +63,7 @@ export function open({ wallet = '', name = '', description = '', adding = false,
     </section>`;
   const $ = s => dialog.querySelector(s);
   const nameInput = $('[name="project"]'), story = $('[data-step="story"]'), desc = $('[name="description"]');
-  const host = $('.start-host'), artStatus = $('[data-art-status]'), url = $('[data-url]'), thumb = $('[data-thumb]'), cover = $('.start-cover');
+  const host = $('.start-host'), artStatus = $('[data-art-status]'), url = $('[data-url]'), thumb = $('[data-thumb]');
   const ensInput = $('[data-project-ens-name]'), avatar = $('[data-ens-avatar]'), banner = $('[data-ens-banner]'), website = $('[data-ens-website]');
   let fileUrl = '', blob = null, busy = false, step = '';
   const key = crypto.randomUUID();
@@ -100,19 +99,7 @@ export function open({ wallet = '', name = '', description = '', adding = false,
     $('[data-choose] span').textContent = blob || avatar.value ? 'Change project image' : 'Add project image';
     if (fileUrl) { thumb.src = fileUrl; $('[data-download]').href = fileUrl; }
     else { if (avatar.value) { thumb.referrerPolicy = 'no-referrer'; thumb.src = avatar.value; } else thumb.removeAttribute('src'); $('[data-download]').removeAttribute('href'); }
-    showCover();
   }
-  // The creator's own image becomes the header once it loads; until then the header stays a plain dark gradient.
-  function showCover() {
-    let https = '';
-    try { https = publicImage(url.value); } catch { /* reported when previewing */ }
-    const src = fileUrl || https || avatar.value;
-    if (!src) { cover.hidden = true; cover.removeAttribute('src'); return; }
-    if (cover.getAttribute('src') !== src) { cover.hidden = true; cover.src = src; }
-  }
-  cover.onload = () => { cover.hidden = false; };
-  cover.onerror = () => { cover.hidden = true; };
-  url.addEventListener('change', showCover);
   window.DecentENS.bindIdentity(ensInput,{display:nameInput,description:desc,avatar,header:banner,website},$('[data-identity-status]'),()=>{
     nameInput.setCustomValidity(''); artControls();
   });
