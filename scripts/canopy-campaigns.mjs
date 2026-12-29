@@ -16,6 +16,7 @@ import { openReferralManager } from './canopy-referral-manager.mjs';
 import { mountReferralRelease } from './referral-release.mjs';
 import { mountReferralOngoing } from './referral-ongoing.mjs';
 import { personHtml } from './wallet-display.mjs';
+import { forYouSignal } from './for-you-signal.mjs';
 import { CANOPY_REFERRAL_SPLIT } from './vendor/busking/canopy-referral-split.mjs';
 import { ENS_GIFT_DEFAULT_CAP_ETH, ENS_GIFT_ID, checkEnsGiftName, directGiftReady, ensAdminHtml, ensGiftCardHtml,
   ensGiftEthText, ensGiftFor, ensGiftKey, ensGiftNeedsAnswer, ensGiftReady, ensGiftRows, giftEnsName, myEnsGifts, newerEnsRelease,
@@ -726,13 +727,11 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
         try { win.localStorage.setItem(seenKey(me), JSON.stringify([...seen].slice(-200))); } catch {}
       }
     }
-    const unseenGifts = gifts.filter(g => !seen.has(ensGiftKey(g))), unseenExtras = extras.filter(item => !seen.has(item.key));
-    const count = new Set([...unseenGifts, ...gifts.filter(ensGiftNeedsAnswer)]).size + unseenExtras.length;
+    const { count, unseen, lit, ping: pingText } = forYouSignal({ gifts, extras, seen, giftKey: ensGiftKey, giftNeedsAnswer: ensGiftNeedsAnswer });
     for (const badge of doc.querySelectorAll('[data-for-you-count]')) { badge.textContent = count ? String(count) : ''; badge.hidden = !count; }
-    const ankh = doc.querySelector('.ankh-right'), unseen = [...unseenGifts.map(ensGiftKey), ...unseenExtras.map(item => item.key)];
-    ankh?.toggleAttribute('data-for-you-new', unseen.length > 0);
-    const pingText = unseenGifts.length || !unseenExtras[0]?.ping ? '🎁 A gift is waiting for you ✨' : unseenExtras[0].ping;
-    for (const ping of doc.querySelectorAll('[data-for-you-ping]')) { ping.hidden = !unseen.length; if (unseen.length) ping.textContent = pingText; }
+    const ankh = doc.querySelector('.ankh-right');
+    ankh?.toggleAttribute('data-for-you-new', lit);
+    for (const ping of doc.querySelectorAll('[data-for-you-ping]')) { ping.hidden = !lit; if (lit) ping.textContent = pingText; }
     const signature = unseen.join(',');
     if (signature && signature !== sparkled && ankh) { sparkled = signature; sparkle(ankh); }
   }

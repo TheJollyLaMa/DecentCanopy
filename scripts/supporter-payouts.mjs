@@ -24,7 +24,7 @@ export function mountSaleInbox({ win = window, doc = document } = {}) {
       });
       for (const [i, amount] of amounts.entries()) if (amount > 0n) {
         const token = [CREATOR_USDC, NATIVE][i], value = money(eth, amount, token);
-        items.push({ wallet: me, key: `proceeds:${me}:${token}:${amount}`, ping: 'Sale proceeds ready',
+        items.push({ wallet: me, key: `proceeds:${me}:${token}:${amount}`, waiting: true, ping: `💰 ${value} from sales · tap to withdraw`,
           html: `<article class="cc-card"><strong>Sale proceeds · ${value}</strong><p>Credited on Base, not yet in your wallet. You can withdraw without waiting for sponsored delivery.</p>
             <button type="button" class="toolbar-btn" data-payout="${token}" data-payee="${me}">Withdraw ${value}</button><small role="status"></small></article>` });
       }
@@ -63,7 +63,11 @@ export function mountSaleInbox({ win = window, doc = document } = {}) {
     } catch (error) { status.textContent = error.shortMessage || error.message; }
     finally { provider?.destroy(); pending = b.disabled = false; }
   });
-  dialog?.addEventListener('toggle', () => { if (dialog.open && !pending) void refresh(); });
-  win.addEventListener('decentcanopy:wallet-change', () => { publish([]); void refresh(); });
-  void refresh();
+  let checkedAt = 0;
+  const check = () => { checkedAt = Date.now(); return refresh(); };
+  dialog?.addEventListener('toggle', () => { if (dialog.open && !pending) void check(); });
+  win.addEventListener('decentcanopy:wallet-change', () => { publish([]); void check(); });
+  // Sales made in A Decent Market credit the same contract; recheck when the tab returns, at most once a minute.
+  doc.addEventListener?.('visibilitychange', () => { if (doc.visibilityState === 'visible' && !pending && Date.now() - checkedAt > 60000) void check(); });
+  void check();
 }
