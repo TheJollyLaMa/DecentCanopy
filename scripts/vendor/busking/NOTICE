@@ -75,8 +75,10 @@ pinner-client.mjs adapts TheJollyLaMa/DecentBusking js/pinner-rewards.mjs and
 pinner-tip.mjs reuses js/pinner-tip.mjs unchanged, both at commit b8d7304
 (Canopy pinner network, PR #565).
 Copyright 2026 The Jolly LaMa (TheJollyLaMa) and A Decent Agency contributors.
-Modified for DecentCanopy: browser-only manifest pinning (no CAR packing),
-1,000-CID batches and the decentcanopy signing application. The Pinner Canopy
+Modified for DecentCanopy: browser-only manifest pinning (no upload CAR packing),
+1,000-CID batches, the decentcanopy signing application, gateway CAR copies
+raced against pin/add, and hash-checked gateway copies of only the blocks a
+node lacks, imported as one small CAR. The Pinner Canopy
 (scripts/canopy-pinners.mjs), Fund Us (scripts/canopy-fund-us.mjs,
 scripts/canopy-funds.mjs) and styles/canopy-pinners.css follow the same
 commit's js/pinner-rewards-ui.mjs, js/pinner-network-view.mjs,
