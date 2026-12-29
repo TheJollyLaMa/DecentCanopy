@@ -83,6 +83,8 @@ The storage session and host capability interface are pinned, unmodified DecentH
 
 ## Canopy pinner network
 
+> 📌 New to pinning? Start with the [Pinner's guide](Pinners-Guide.md): every step, the map and the rewards on one page.
+
 The header **IPFS orb** opens the 📡 **Pinner Canopy** directly (also in the right ankh menu and About; `?pinning=decentbusking` deep-links a branch). Every branch hangs from the trunk. The 🌳 hub is Canopy itself and shows how many CIDs it holds in total. Its card shows Canopy's own records (🌳) beside each app's share. Solid webs are what Canopy pinners hold: 🛍️ DecentMarket (Supporter DNFT metadata, art and media), Canopy's own creator records, ENS art and Agency sites. Dashed webs lead to branches with their own pinner programs, like 🎸 DecentBusking; dotted pink strands show CIDs a branch shares with a Canopy app (DBusk DNFT media listed on DecentMarket). Stars on the outer ring are community nodes, drawn from the Canopy and every live branch.
 
 ### Pinning branches

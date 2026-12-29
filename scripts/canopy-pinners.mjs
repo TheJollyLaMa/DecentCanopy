@@ -12,7 +12,7 @@ import { canopyCampaignEntries, buskingCampaignEntries } from './canopy-campaign
 export const CANOPY_MANIFEST_SCHEMA = 'decentcanopy/pin-manifest/v1';
 export const PINNER_PATH = '/api/canopy/pinners';
 export const LOCAL_IPFS_API = 'http://127.0.0.1:5001';
-export const PINNER_GUIDE = 'https://github.com/TheJollyLaMa/DecentCanopy/blob/main/wiki/IPFS-and-Pinning.md#canopy-pinner-network';
+export const PINNER_GUIDE = 'https://github.com/TheJollyLaMa/DecentCanopy/blob/main/wiki/Pinners-Guide.md';
 export const BRANCHES_URL = 'data/pinning-branches.json';
 export const BREATHE_IMAGE = 'assets/Ens_Eth_Breathe.gif';
 export const PIN_LANES = 6;
