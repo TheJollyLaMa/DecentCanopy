@@ -21,6 +21,8 @@ export const pinningCampaignEntries = (campaigns, now = Date.now()) =>
     .filter(c => c.template === 'pinner' && c.workerStatus === 'published' && Date.parse(c.endUtc) > now);
 // Pinata serves Canopy's own fresh uploads; Filebase still holds older DecentMarket media nobody advertises on the DHT.
 export const CANOPY_CAR_GATEWAYS = Object.freeze(['https://gateway.pinata.cloud', 'https://ipfs.filebase.io']);
+// Single blocks for new builds: Filebase answers bursts of block requests that Pinata rate-limits.
+export const CANOPY_BLOCK_GATEWAYS = Object.freeze(['https://ipfs.filebase.io', 'https://gateway.pinata.cloud']);
 const HEAVY_KINDS = new Set(['site', 'project-site', 'agency-site', 'code-archive', 'dnft-media', 'audio', 'album']);
 export const APP_ATLAS = Object.freeze({
   decentbusking: { label: 'DecentBusking', icon: '🎸', ens: 'decentbusking.decentagency.eth', url: 'https://thejollylama.github.io/DecentBusking/' },
@@ -732,10 +734,11 @@ export function mountCanopyPinners({ dialog, doc = document, fetchImpl = fetch }
     render();
     let result;
     try {
-      // Held CIDs return at once; after 6s a still-searching pin also tries a hash-verified gateway copy.
+      // Held CIDs return at once. A new build copies only the blocks this node lacks, hash-checked, without waiting;
+      // brand-new large DAGs get a 6s head start before the whole hash-verified gateway CAR.
       result = await pinInLanes(pinOrder(manifest.entries), entry => pinCommunityManifest({ manifest: { schemaVersion: 1, chainId: 8453, entries: [entry] },
-        provider: 'local', ipfsApiUrl: ipfsApiUrl(), fetchImpl, carGatewayUrl: CANOPY_CAR_GATEWAYS, gatewayAfterMs: 6000,
-        pinTimeoutMs: 2 * 60000, carTimeoutMs: 10 * 60000 }), { onProgress: ({ completed, active }) => {
+        provider: 'local', ipfsApiUrl: ipfsApiUrl(), fetchImpl, carGatewayUrl: CANOPY_CAR_GATEWAYS, blockGatewayUrl: CANOPY_BLOCK_GATEWAYS,
+        gatewayAfterMs: 6000, pinTimeoutMs: 2 * 60000, carTimeoutMs: 10 * 60000 }), { onProgress: ({ completed, active }) => {
         pinRun.done = completed;
         const meter = dialog.querySelector('.cp-mine meter[aria-label="Canopy CIDs pinned"]');
         if (meter) meter.value = completed;

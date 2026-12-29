@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { branchPinners, canopyWeb, dayStanding, imageSources, networkSummary, pinInLanes, pinnerHealth, pinningBranches, pinOrder, serviceBase,
   validateCanopyManifest, validatePinnerState, pinningCampaignEntries } from '../scripts/canopy-pinners.mjs';
 import { CANOPY_CAMPAIGN_KINDS } from '../scripts/canopy-campaign-rules.mjs';
@@ -113,6 +114,99 @@ test('a CID nobody advertises is copied from the next gateway instead of holding
   const repinned = await pinCommunityManifest({ ...options, fetchImpl: lost.fetchImpl, manifest: { schemaVersion: 1, entries: [{ cid: orphan }] } });
   assert.deepEqual(repinned.successes, [orphan], 'a pin missed under load is re-added from the local blocks');
   assert.equal(lost.calls.filter(call => call === '/api/v0/pin/add').length, 2);
+});
+
+// Real dag-pb/raw blocks with sha2-256 CIDv1s, so the client's hash checks run against genuine data.
+const B32 = 'abcdefghijklmnopqrstuvwxyz234567';
+const b32 = bytes => {
+  let out = '', bits = 0, value = 0;
+  for (const byte of bytes) { value = ((value << 8) | byte) & 0xfff; bits += 8; while (bits >= 5) out += B32[(value >> (bits -= 5)) & 31]; }
+  return bits ? out + B32[(value << (5 - bits)) & 31] : out;
+};
+const uvarint = n => { const out = []; for (; n >= 128; n = Math.floor(n / 128)) out.push((n % 128) | 128); return [...out, n]; };
+const readUvarint = (bytes, at) => { let value = 0, shift = 0, byte; do { byte = bytes[at++]; value += (byte & 127) * 2 ** shift; shift += 7; } while (byte >= 128); return [value, at]; };
+const field = (key, bytes) => [key, ...uvarint(bytes.length), ...bytes];
+const block = (codec, data, links = []) => {
+  const bytes = Uint8Array.of(1, codec, 0x12, 0x20, ...createHash('sha256').update(Uint8Array.from(data)).digest());
+  return { cid: `b${b32(bytes)}`, bytes, data: Uint8Array.from(data), links };
+};
+const raw = text => block(0x55, Buffer.from(text));
+const dir = entries => block(0x70, [...entries.flatMap(([child, name, tsize = child.data.length]) =>
+  field(0x12, [...field(0x0a, child.bytes), ...field(0x12, Buffer.from(name)), 0x18, ...uvarint(tsize)])), ...field(0x0a, [8, 1])], entries.map(([child]) => child));
+const dagOf = node => [node, ...node.links.flatMap(dagOf)];
+
+// A fake IPFS Desktop holding `local` blocks, with gateways serving `blocks`; `forge` lists CIDs a gateway corrupts.
+function blockNode({ blocks, local = [], forge = {} }) {
+  const calls = [], imported = [], pinned = new Set(), store = new Set(local.map(node => node.cid));
+  const known = new Map(blocks.map(node => [node.cid, node]));
+  const complete = cid => store.has(cid) && known.get(cid).links.every(child => complete(child.cid));
+  const fetchImpl = async (url, options = {}) => {
+    const { origin, pathname, search, searchParams } = new URL(url);
+    const arg = searchParams.get('arg'), api = origin === 'http://127.0.0.1:5001';
+    calls.push(api ? pathname : `${origin}${pathname}${search}`);
+    if (pathname === '/api/v0/block/stat') return store.has(arg) ? new Response('{}') : new Response('{"Message":"block was not found locally (offline)"}', { status: 500 });
+    if (pathname === '/api/v0/pin/add') {
+      if (complete(arg)) { pinned.add(arg); return new Response('{}'); }
+      return new Promise((resolve, reject) => options.signal.addEventListener('abort', () => reject(options.signal.reason)));
+    }
+    if (pathname.startsWith('/ipfs/')) {
+      const node = known.get(pathname.slice(6));
+      if (!node) return new Response('no', { status: 404 });
+      if (searchParams.get('format') === 'car') {
+        const sections = dagOf(node).flatMap(each => [...uvarint(36 + each.data.length), ...each.bytes, ...each.data]);
+        return new Response(Uint8Array.from([1, 0xa0, ...sections]), { headers: { 'content-type': 'application/vnd.ipld.car; version=1' } });
+      }
+      return new Response(forge[origin]?.includes(node.cid) ? Buffer.from('forged') : node.data, { headers: { 'content-type': 'application/vnd.ipld.raw' } });
+    }
+    if (pathname === '/api/v0/dag/import') {
+      const file = options.body.get('file'), bytes = new Uint8Array(await file.arrayBuffer());
+      let [length, at] = readUvarint(bytes, 0);
+      for (at += length; at < bytes.length; at += length) {
+        [length, at] = readUvarint(bytes, at);
+        const cid = bytes.subarray(at, at + 36), data = bytes.subarray(at + 36, at + length);
+        if (!createHash('sha256').update(data).digest().equals(cid.subarray(4))) return new Response('hash mismatch', { status: 500 });
+        store.add(`b${b32(cid)}`);
+        imported.push(`b${b32(cid)}`);
+      }
+      const root = file.name.replace(/\.car$/, '');
+      if (complete(root)) pinned.add(root);
+      return new Response(JSON.stringify({ Root: { Cid: { '/': root }, PinErrorMsg: pinned.has(root) ? '' : 'missing blocks' } }));
+    }
+    if (pathname === '/api/v0/pin/ls') return new Response(JSON.stringify({ Keys: pinned.has(arg) ? { [arg]: { Type: 'recursive' } } : {} }));
+    throw new Error(`unexpected ${url}`);
+  };
+  return { calls, imported, fetchImpl };
+}
+const blockOptions = { provider: 'local', pinTimeoutMs: 60000, carGatewayUrl: ['https://gateway.pinata.cloud', 'https://ipfs.filebase.io'],
+  blockGatewayUrl: ['https://ipfs.filebase.io', 'https://gateway.pinata.cloud'] };
+const pinOne = (node, cid, gatewayAfterMs) => pinCommunityManifest({ ...blockOptions, gatewayAfterMs, fetchImpl: node.fetchImpl,
+  manifest: { schemaVersion: 1, entries: [{ cid }] } });
+
+test('a new build copies only the blocks this node lacks, hash-checked, without waiting or the whole DAG', async () => {
+  assert.equal(raw('').cid, 'bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku', 'fixture CIDs match Kubo');
+  const [page, style, data, script] = ['<p>kept</p>', 'body{}', '{"v":2}', 'export {}'].map(raw);
+  const scripts = dir([[style, 'a.css'], [script, 'b.js']]);
+  const site = dir([[page, 'index.html'], [data, 'data.json'], [scripts, 'scripts']]);
+  const node = blockNode({ blocks: [site, scripts, page, style, data, script], local: [page, style], forge: { 'https://ipfs.filebase.io': [data.cid] } });
+  const started = Date.now();
+  assert.deepEqual((await pinOne(node, site.cid, 60000)).successes, [site.cid]);
+  assert.ok(Date.now() - started < 5000, 'no head start for a build nobody advertises yet');
+  assert.deepEqual(node.imported.sort(), [site, scripts, data, script].map(each => each.cid).sort(), 'held blocks are not copied');
+  assert.ok(!node.calls.some(call => call.includes('format=car')), 'no whole-DAG CAR');
+  assert.deepEqual(node.calls.filter(call => call.startsWith('https://gateway.pinata.cloud')), [`https://gateway.pinata.cloud/ipfs/${data.cid}?format=raw`],
+    'a forged block is refetched from the next gateway');
+});
+
+test('held builds never touch a gateway and brand-new large DAGs still stream as one CAR', async () => {
+  const [first, second] = ['first half', 'second half'].map(raw);
+  const video = dir([[first, '0', 3 * 2 ** 20], [second, '1', 3 * 2 ** 20]]);
+  const held = blockNode({ blocks: [video, first, second], local: [video, first, second] });
+  assert.deepEqual((await pinOne(held, video.cid, 5)).successes, [video.cid]);
+  assert.ok(!held.calls.some(call => call.includes('/ipfs/')));
+  const fresh = blockNode({ blocks: [video, first, second] });
+  assert.deepEqual((await pinOne(fresh, video.cid, 5)).successes, [video.cid]);
+  assert.deepEqual(fresh.calls.filter(call => call.includes('/ipfs/')),
+    [`https://ipfs.filebase.io/ipfs/${video.cid}?format=raw`, `https://gateway.pinata.cloud/ipfs/${video.cid}?format=car&dag-scope=all`]);
 });
 
 const registry = JSON.parse(readFileSync(new URL('../data/pinning-branches.json', import.meta.url), 'utf8'));

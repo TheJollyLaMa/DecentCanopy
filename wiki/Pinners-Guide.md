@@ -65,7 +65,7 @@ Joining is a free signature with no gas. It pins a tiny private *ownership marke
 
 ### 5 · 📌 Pin
 
-- 🌳 **📌 Pin the Canopy** pins every CID in the Canopy manifest. CIDs no node offers yet come from the Pinata or Filebase gateway, hash-checked by your node. Run it again when the checklist says *Canopy updated · pin again*.
+- 🌳 **📌 Pin the Canopy** pins every CID in the Canopy manifest. CIDs no node offers yet come from the Filebase or Pinata gateway, hash-checked by your node. When the Canopy updates, only the blocks your node lacks are fetched, so pinning again takes seconds. Run it again when the checklist says *Canopy updated · pin again*.
 - 🎸 **🎵 Pin the music → My node → Pin music to my node**, or run the [sync helper](https://github.com/TheJollyLaMa/DecentBusking/blob/main/wiki/Earn-by-Pinning.md#the-sync-helper) to pin new music every 15 minutes.
 
 ### 6 · ⚸ Get approved
