@@ -86,7 +86,8 @@ Licensed under Apache-2.0; see LICENSE.
 campaign-rules.mjs adapts the campaign amount, New York day and terms rules of
 TheJollyLaMa/DecentBusking js/promotions.mjs and js/payroll-week.mjs, and
 promotion-payout.mjs reuses js/promotion-payout.mjs unchanged, both at commit
-0963fb7 (Canopy pinner and Supporter referral campaigns).
+0963fb7 (Canopy pinner and Supporter referral campaigns). NFT escrow terms
+and campaign activation checks follow DecentBusking e4d34a7.
 Copyright 2026 The Jolly LaMa (TheJollyLaMa) and A Decent Agency contributors.
 Modified for DecentCanopy: Canopy funds, the decentcanopy application and the
 Supporter referral template. The campaign popout editor

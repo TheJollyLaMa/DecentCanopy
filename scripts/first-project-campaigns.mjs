@@ -1,4 +1,5 @@
 import { campaignWallet } from './canopy-wallet.mjs';
+import { giftLotLines, manageGiftLot, readGiftLots, withGiftEscrow } from './campaign-gift-escrow.mjs';
 import { creatorProjectId } from './published-creator.mjs';
 import { approveReviewedProject, matchingApprovalDeployment, readyApprovalMinter } from './first-project-approval.mjs';
 import { renderCampaignPayrollTrail } from './campaign-payroll.mjs';
@@ -65,7 +66,7 @@ export function firstProjectDraft(startsAt, endsAt, claimDeadline, extra = {}) {
     ? [{ chainId: 8453, contract: supporterContract.toLowerCase(), tokenId: supporterTokenId, quantity: 1 }] : [];
   const rewardTerms = [
     ...extraRewards.map(reward => `Plus ${formatRewardUnits(reward.rewardUnits, reward.asset)} per approved participant; this amount is fixed.`),
-    ...(supporterRewards.length ? [`Plus Supporter #${supporterTokenId} for each approved participant; twelve ERC-1155 copies must be available before publishing.`] : []),
+    ...(supporterRewards.length ? [`Plus Supporter #${supporterTokenId} for each approved participant; twelve ERC-1155 copies lock in Base escrow before publication.`] : []),
   ];
   return { application: 'decentcanopy', template: 'first-project', qualificationVersion: FIRST_PROJECT_VERSION,
     title: extra.title || 'First Project', asset: 'usdc', fund: FIRST_PROJECT_FUND,
@@ -145,8 +146,14 @@ export async function mountFirstProject(admin, dialog) {
   }
   async function command(input) {
     const w = await wallet();
+    const snapshot = state;
+    return withGiftEscrow({ input, state: snapshot, w, owner, storage: localStorage, onStep: notice,
+      submit: () => signCommand(input, w, snapshot.revision) });
+  }
+  async function signCommand(input, w, revision) {
+    if (state?.revision !== revision) throw new Error('Campaign records changed. Refresh and review this offer.');
     const body = { address: w.address, origin: location.origin, issuedAt: new Date().toISOString(),
-      application: 'decentcanopy', command: { revision: state.revision, ...input } };
+      application: 'decentcanopy', command: { revision, ...input } };
     body.signature = await w.signer.signMessage(firstProjectAuthorization(body));
     await w.check();
     state = await request(body);
@@ -304,6 +311,17 @@ export async function mountFirstProject(admin, dialog) {
       </section>`;
     }).join('');
   }
+  let giftProvider;
+  async function showGiftLots(snapshot, offers) {
+    if (!offers.some(c => c.supporterRewards?.length)) return;
+    giftProvider ||= new window.ethers.JsonRpcProvider(settings.rpcUrl, 8453, { staticNetwork: true, batchMaxCount: 1 });
+    const lots = await readGiftLots({ ethers: window.ethers, provider: giftProvider, features: snapshot.features, campaigns: offers });
+    if (snapshot !== state) return;
+    for (const node of admin.querySelectorAll('[data-fp-gift-lots]')) {
+      const campaign = offers.find(c => c.id === node.dataset.fpGiftLots);
+      if (campaign) node.innerHTML = giftLotLines(campaign, lots, escape, true);
+    }
+  }
   function render() {
     window.dispatchEvent(new CustomEvent('decentcanopy:first-project-campaigns', { detail: campaigns() }));
     const options = campaigns().filter(c => !['draft', 'archived'].includes(c.status));
@@ -319,10 +337,12 @@ export async function mountFirstProject(admin, dialog) {
       <p>${rewardChips(c).map(chip => `${escape(chip.icon)} ${escape(chip.label)}`).join(' · ')}</p>
       <p>${escape(c.startsAt)} to ${escape(c.endsAt)} · claim by ${escape(c.claimDeadline)}</p>
       <p>${escape(c.terms)}</p>
+      <div data-fp-gift-lots="${escape(c.id)}"></div>
       ${c.status === 'draft' ? `<button type="button" data-campaign-edit="${escape(c.id)}">Edit draft</button>` : ''}
       ${({ draft: ['published', 'archived'], published: ['paused', 'closed'], paused: ['published', 'closed'], closed: ['archived'], archived: [] }[c.status] || [])
         .map(next => `<button type="button" data-campaign-state="${next}" data-campaign-id="${escape(c.id)}" ${!isOwner || next === 'published' && !available ? 'disabled' : ''}>${next === 'published' ? 'Publish funded offer' : escape(next)}</button>`).join('')}
       ${!available ? '<p>Publication unavailable until the worker and creator contracts are configured.</p>' : ''}</article>`).join('');
+    if (isOwner) void showGiftLots(state, campaigns()).catch(error => notice(error.message));
     payroll.querySelector('[data-campaign-claims]').innerHTML = (state?.claims || []).filter(fpClaim).map(c => `<article data-claim="${escape(c.id)}">
       <p>${escape(c.wallet)} · ${escape(c.status)} · 5 USDC base reward</p><p>${escape(c.evidence)}</p>
       <a href="https://basescan.org/tx/${escape(c.qualification.mintTxHash)}" target="_blank" rel="noopener noreferrer">Mint receipt</a>
@@ -426,9 +446,15 @@ export async function mountFirstProject(admin, dialog) {
       document.getElementById('admin-fund-slug').focus();
       notice('Inspect the Canopy promotional allocation. Deposit the $60 USDC base budget and any ETH/Ommm bonus budgets shown above separately; Supporter gifts require 12 ERC-1155 copies. Nothing has been sent.');
     }
+    if (button.dataset.ccGiftLot) void guard(async () => {
+      const campaign = campaigns().find(c => c.id === button.dataset.ccId);
+      await manageGiftLot({ w: await wallet(), campaign, state, owner, storage: localStorage, onStep: notice, button });
+      await showGiftLots(state, campaigns());
+    });
     if (button.dataset.campaignState) void guard(async () => {
-      if (!confirm(`Set this offer to ${button.dataset.campaignState}? Publishing freezes its terms; no automatic funding or payout.`)) return;
+      if (button.dataset.campaignState !== 'published' && !confirm(`Set this offer to ${button.dataset.campaignState}?`)) return;
       await command({ action: 'status', campaignId: button.dataset.campaignId, status: button.dataset.campaignState });
+      if (button.dataset.campaignState === 'published') notice('✅ First Project offer published.');
     });
     if (button.dataset.rewardAction) void guard(async () => {
       const row = button.closest('[data-reward-index]'), claimId = row.closest('[data-claim]').dataset.claim;

@@ -355,6 +355,8 @@ test('the displayed ETH and NFT shortfall includes already-underfunded offers, i
     missingEth: 149n, missingCopies: 3n, covered: false });
   assert.ok(coverage(169n, 3n).covered);
   assert.ok(!coverage(169n, 2n).covered);
+  assert.equal(splitCoverage(p, { campaigns, balanceUnits: 169n, walletCopies: 0n,
+    locked: new Map([[other.id, 20n], [p.id, 1n]]) }).missingCopies, 1n, 'another lot cannot cover the new offer');
   campaigns.push({ ...other, id: 'archived', status: 'archived', supporterToken: { ...other.supporterToken, eligibleWallets: [B, C] } },
     { ...other, id: 'busking-escrow', fund: 'dbusk-referral', settlementVersion: 'mixed-asset-v2' });
   assert.equal(coverage(169n, 3n).missingEth, 31n, 'archived outstanding ETH; not the full archived budget');

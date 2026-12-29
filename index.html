@@ -50,12 +50,13 @@
         "./scripts/radar-access.mjs":"./scripts/radar-access.mjs?v=20261228-radar-access",
         "./scripts/canopy-emblems.mjs":"./scripts/canopy-emblems.mjs?v=20261228-canopy-25",
         "./scripts/canopy-wallet.mjs":"./scripts/canopy-wallet.mjs?v=20261229-ambire",
-        "./scripts/first-project-campaigns.mjs":"./scripts/first-project-campaigns.mjs?v=20261216-wallet-choice",
-        "./scripts/first-project-settlement.mjs":"./scripts/first-project-settlement.mjs?v=20261229-gift-escrow",
+        "./scripts/first-project-campaigns.mjs":"./scripts/first-project-campaigns.mjs?v=20261229-lock-first",
+        "./scripts/first-project-settlement.mjs":"./scripts/first-project-settlement.mjs?v=20261229-lock-first",
         "./scripts/project-approval-queue.mjs":"./scripts/project-approval-queue.mjs?v=20261229-ongoing",
-        "./scripts/canopy-campaigns.mjs":"./scripts/canopy-campaigns.mjs?v=20261229-gift-escrow",
-        "./scripts/canopy-campaign-editor.mjs":"./scripts/canopy-campaign-editor.mjs?v=20261229-gift-escrow",
-        "./scripts/campaign-gift-escrow.mjs":"./scripts/campaign-gift-escrow.mjs?v=20261229-gift-escrow",
+        "./scripts/canopy-campaigns.mjs":"./scripts/canopy-campaigns.mjs?v=20261229-lock-first",
+        "./scripts/canopy-campaign-editor.mjs":"./scripts/canopy-campaign-editor.mjs?v=20261229-lock-first",
+        "./scripts/campaign-gift-escrow.mjs":"./scripts/campaign-gift-escrow.mjs?v=20261229-lock-first",
+        "./scripts/vendor/busking/campaign-rules.mjs":"./scripts/vendor/busking/campaign-rules.mjs?v=20261229-lock-first",
         "./scripts/vendor/busking/nft-escrow.mjs":"./scripts/vendor/busking/nft-escrow.mjs?v=20261229-gift-escrow",
         "./scripts/wallet-app-links.mjs":"./scripts/wallet-app-links.mjs?v=20261228-onboarding-polish",
         "./scripts/creator-project-art.mjs":"./scripts/creator-project-art.mjs?v=20261210-art-panels",
@@ -67,9 +68,9 @@
         "./scripts/calendar-worker-gas.mjs":"./scripts/calendar-worker-gas.mjs?v=20261216-wallet-choice",
         "./scripts/creator-mint-proof.mjs":"./scripts/creator-mint-proof.mjs?v=20261229-ambire",
         "./scripts/supporter-mint-session.mjs":"./scripts/supporter-mint-session.mjs?v=20261216-wallet-choice",
-        "./scripts/canopy-referral-manager.mjs":"./scripts/canopy-referral-manager.mjs?v=20261229-ongoing2",
-        "./scripts/referral-ongoing.mjs":"./scripts/referral-ongoing.mjs?v=20261229-ongoing",
-        "./scripts/canopy-campaign-rules.mjs":"./scripts/canopy-campaign-rules.mjs?v=20261229-ongoing",
+        "./scripts/canopy-referral-manager.mjs":"./scripts/canopy-referral-manager.mjs?v=20261229-lock-first",
+        "./scripts/referral-ongoing.mjs":"./scripts/referral-ongoing.mjs?v=20261229-lock-first",
+        "./scripts/canopy-campaign-rules.mjs":"./scripts/canopy-campaign-rules.mjs?v=20261229-lock-first",
         "./scripts/referral-release.mjs":"./scripts/referral-release.mjs?v=20261212-one-click-release",
         "./scripts/creator-sale-checkout.mjs":"./scripts/creator-sale-checkout.mjs?v=20261229-ambire",
         "./scripts/creator-edition-shelves.mjs":"./scripts/creator-edition-shelves.mjs?v=20261213-tokenomics",
@@ -86,9 +87,9 @@
         "./scripts/canopy-emblem-checkout.mjs":"./scripts/canopy-emblem-checkout.mjs?v=20261229-ambire",
         "./scripts/creator-tree.mjs":"./scripts/creator-tree.mjs?v=20261212-holder-resale",
         "./scripts/creator-tree-panel.mjs":"./scripts/creator-tree-panel.mjs?v=20261215-supporter-orbits",
-        "./scripts/canopy-referral-plan.mjs":"./scripts/canopy-referral-plan.mjs?v=20261229-ongoing",
+        "./scripts/canopy-referral-plan.mjs":"./scripts/canopy-referral-plan.mjs?v=20261229-lock-first",
         "./scripts/canopy-ens-gift.mjs":"./scripts/canopy-ens-gift.mjs?v=f918a9deb07f",
-        "./scripts/vendor/busking/canopy-referral-split.mjs":"./scripts/vendor/busking/canopy-referral-split.mjs?v=20261229-ongoing",
+        "./scripts/vendor/busking/canopy-referral-split.mjs":"./scripts/vendor/busking/canopy-referral-split.mjs?v=20261229-lock-first",
         "./scripts/canopy-ens-home.mjs":"./scripts/canopy-ens-home.mjs?v=20261216-wallet-choice",
         "./scripts/agency-contract-names.mjs":"./scripts/agency-contract-names.mjs?v=20261216-wallet-choice",
         "./scripts/agency-ens-directory.mjs":"./scripts/agency-ens-directory.mjs?v=20261213-finish-ens",
@@ -935,7 +936,7 @@
             <legend>Optional Supporter gift</legend>
             <label>ERC-1155 contract<input name="supporterContract" inputmode="text" maxlength="42" placeholder="0x…"></label>
             <label>Token ID<input name="supporterTokenId" inputmode="numeric" maxlength="78" placeholder="75"></label>
-            <small>One gift per approved participant · twelve copies must be available in the admin wallet before publishing.</small>
+            <small>One per approved participant · publication locks twelve copies in Base escrow until claims close.</small>
           </fieldset>
           <p data-campaign-budget aria-live="polite">12 awards · $60 USDC</p>
           <button type="submit" class="toolbar-btn" data-campaign-save disabled>Sign &amp; save draft only</button>
@@ -951,8 +952,9 @@
         <ol id="cc-admin-info" class="fp-info" hidden>
           <li>🗓️ Drop 📌 or 🤝 on a day in the Admin DCal, or start one here</li>
           <li>🤝 Referrals: Manage the live offer, or save new terms as a separate draft. Check both ETH awards and the new creator’s #79, top up if needed, then sign to publish.</li>
-          <li>♾ Ongoing: one signature in Manage lets everyone on the Canopy refer with their own link · a ♾ alert appears here when slots run low</li>
+          <li>♾ Ongoing: Manage lets everyone on the Canopy refer with their own link · a ♾ alert appears here when slots run low</li>
           <li>📌 Pinners: sign the draft → fund any shortfall → activate.</li>
+          <li>🔒 Activation and expansion lock missing NFT copies on Base before the final signature. If interrupted, retry the same offer.</li>
           <li>📡 Approved pinner nodes join automatically; their claims file themselves</li>
           <li>👀 Review each claim → 💸 pay from its fund → Ξ 💵 🕉 ✦ extras separately</li>
         </ol>
@@ -1358,11 +1360,11 @@
     <script type="module" src="scripts/canopy-ipfs-ui.mjs"></script>
     <script type="module" src="scripts/creator-grove.mjs?v=20261211-relayed-mint"></script>
     <script type="module" src="scripts/creator-portfolio.mjs"></script>
-    <script type="module" src="scripts/first-project-campaigns.mjs?v=20261216-wallet-choice"></script>
+    <script type="module" src="scripts/first-project-campaigns.mjs?v=20261229-lock-first"></script>
     <script type="module" src="scripts/canopy-dcal.mjs?v=20261229-pinner-preset"></script>
     <script type="module" src="scripts/project-supporter-sales.mjs?v=20261213-tokenomics"></script>
     <script type="module" src="scripts/canopy-pinners.mjs?v=20261229-pinners-guide"></script>
     <script type="module" src="scripts/canopy-fund-us.mjs?v=20261216-wallet-choice"></script>
-    <script type="module" src="scripts/canopy-campaigns.mjs?v=20261229-gift-escrow"></script>
+    <script type="module" src="scripts/canopy-campaigns.mjs?v=20261229-lock-first"></script>
   </body>
 </html>

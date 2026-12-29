@@ -16,6 +16,10 @@ Search proportionately: inspect the likely donors first, broaden when necessary,
 
 ## Reuse decision and delivery evidence
 
+### NFT gifts before Canopy activation
+
+The [gift reserve](../scripts/campaign-gift-escrow.mjs) reuses Busking's [Base escrow helper](https://github.com/TheJollyLaMa/DecentBusking/blob/48130f8/js/nft-escrow.mjs) and adapts the campaign-management transaction journal. Canopy requires a verified lot rather than a wallet fallback. The [worker gate](https://github.com/TheJollyLaMa/DecentBusking/pull/730) must advertise `canopyGiftEscrow: before-publish-v1` before the client moves NFTs. [Reserve tests](../test/campaign-gift-escrow.test.mjs) cover retries, multiple tokens and deadline extensions; the [offline calendar fixture](../test/browser/referral-manager.mjs) exercises publication and expansion.
+
 ### Two-recipient Canopy referrals
 
 The Canopy [referral manager](../scripts/canopy-referral-manager.mjs) adapts [Busking’s live campaign manager](https://github.com/TheJollyLaMa/DecentBusking/blob/7aa778063e424fd9b944e7692e876b51c7f62033/js/campaign-management.mjs): separate a top-up from an amendment and keep the accepted per-person prizes intact. Busking’s musician conversion and gift recipients are **not** Canopy's publishing and mint criteria. The receiving app uses [the worker’s same split terms](../scripts/vendor/busking/canopy-referral-split.mjs), Canopy’s existing Fund Us receipt checks, and its separately journaled [settlement flow](../scripts/first-project-settlement.mjs). A deployment must advertise the new feature before this editor will sign a split offer. [Steward walkthrough](Admin-Playbook.md#pinner-and-referral-campaigns).

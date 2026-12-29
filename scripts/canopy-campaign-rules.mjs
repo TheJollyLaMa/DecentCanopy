@@ -94,6 +94,7 @@ export function canopyCampaignPayload(values) {
     ...amounts, maxAwards: values.maxAwards, fund: kind.fund, asset, qualificationVersion: kind.version,
     ...(pinner ? { qualifyingDays: values.qualifyingDays } : {}),
     extraRewards,
+    ...(supporter && { giftEscrow: true }),
     supporterRewards: supporter ? [{ chainId: 8453, contract: supporter.contract.toLowerCase(), tokenId: String(supporter.tokenId), quantity: 1 }] : [],
     curatedReferrers: [], startsAt: values.startsAt, endsAt: values.endsAt, claimDeadline: values.claimDeadline };
   return { ...campaign, terms: pinner ? pinnerCampaignTerms(campaign) : supporterReferralTerms(campaign) };

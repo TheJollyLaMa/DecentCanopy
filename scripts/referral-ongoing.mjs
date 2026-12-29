@@ -40,8 +40,8 @@ export function stewardCard(c, need) {
   const facts = [need.addSlots ? `🎯 ${plural(need.remaining, 'slot')} left · 🌱 ${need.waiting} waiting` : '', need.renew ? `⏳ Ends ${day(c.endsAt)}` : '']
     .filter(Boolean).join(' · ');
   const lines = [...(need.addSlots ? ['🎯 One slot for each newcomer waiting, plus one free for the next',
-    `⚸ Tops up 🤝 ${REFERRAL_FUND} only by what it is missing`, `🎁 Needs ${need.copies} × #79 in your wallet`] : []),
-  ...(need.renew ? ['♾ Keeps the offer open another year · claims keep their grace period'] : []), '✍️ One deposit if needed, then one signature'];
+    `⚸ Tops up 🤝 ${REFERRAL_FUND} only by what it is missing`, `🎁 Reserves ${need.copies} additional × #79`] : []),
+  ...(need.renew ? ['♾ Keeps the offer open another year · claims keep their grace period'] : []), '🔒 Lock missing copies or extend escrow, then sign'];
   return `<article class="cc-card referral-ongoing"><header class="cc-card-head"><span class="cc-kind" aria-hidden="true">♾</span>
     <strong>${need.addSlots ? 'Referral slots are running out' : 'Ongoing referrals end soon'}</strong>${tip(lines, 'What this press does')}</header>
     <p class="cc-meta">${esc(c.title)} · ${esc(facts)}</p>
@@ -110,7 +110,7 @@ export function mountReferralOngoing({ win = window, doc = document, root, api, 
     if (!need) return notice('♾ Nothing to add · ↻ refresh');
     if (need.addSlots) {
       notice('🔎 Checking the referral fund and your #79 stock…');
-      const plan = expansionCoverage(before, need.addSlots, { campaigns: api.state().campaigns, ...await stock(api) });
+      const plan = expansionCoverage(before, need.addSlots, { campaigns: api.state().campaigns, ...await stock(api, campaignId) });
       if (plan.missingCopies) throw new Error(`🎁 Your wallet needs ${plan.missingCopies} more DecentCanopy #79 · add them, then press again`);
       if (plan.missingEth) {
         notice(`⚸ Topping up ${exactEth(plan.missingEth)}…`);
@@ -125,7 +125,7 @@ export function mountReferralOngoing({ win = window, doc = document, root, api, 
     const c = api.state().campaigns.find(x => x.id === campaignId);
     if (!c || c.maxAwards !== before.maxAwards || c.endsAt !== before.endsAt || c.status !== before.status) throw new Error('The offer changed · press again');
     const dates = need.renew ? ongoingDates(c) : null;
-    notice('✍️ Sign once to open the slots…');
+    notice('🔒 Checking the NFT reserve…');
     await api.command({ action: 'expand-canopy-referral', campaignId, addSlots: need.addSlots,
       ...(dates && dates.endsAt !== c.endsAt ? dates : {}) });
     const after = api.state().campaigns.find(x => x.id === campaignId);
