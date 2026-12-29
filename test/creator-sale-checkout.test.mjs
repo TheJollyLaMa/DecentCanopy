@@ -93,6 +93,36 @@ test('canonical sidecar buyer: separate exact approval, atomic capped buy, event
   delete globalThis.ethers;
 });
 
+test('receipt-only recovery accepts a wallet-wrapped call only from the buyer at the saved nonce with the exact call inside', async () => {
+  globalThis.ethers = ethers;
+  try {
+    const { SupporterPurchase, purchaseJournalKey } = await import('../scripts/vendor/market/supporter-purchase.mjs');
+    const listings = new ethers.Interface(SELLER_LISTINGS_ABI), total = 10_000_000n, nonce = 7, storage = new Map();
+    const key = purchaseJournalKey(config, buyer, '5'), wrap = data => `0xcef6d209${'00'.repeat(64)}${data.slice(2)}${'00'.repeat(28)}`;
+    const call = listings.encodeFunctionData('purchaseWithToken', [5n, 1n, total]);
+    const session = JSON.stringify({ format: 'decentmarket-supporter-purchase', version: 2, chainId: 8453, buyer, creator, seller: creator,
+      projectKey, collection: config.collectionAddress, minter: config.minterAddress, listings: config.listingsAddress, listingId: '5',
+      quantity: '1', payToken: CREATOR_USDC, total: String(total), tokenId: '88', pending: { step: 'purchase', nonce, hash: ethers.id('wrapped') } });
+    const log = { ...listings.encodeEventLog('Purchased', [5n, buyer, creator, 1n, CREATOR_USDC, total]), address: config.listingsAddress };
+    const wrapped = { from: buyer, to: `0x${'db'.repeat(20)}`, nonce, value: 0n, data: wrap(call) };
+    let tx;
+    const client = new SupporterPurchase({ config, creator, projectKey, listingId: '5', quantity: '1' }, {
+      provider: { getNetwork: async () => ({ chainId: 8453n }), getTransaction: async () => tx, getBlockNumber: async () => 101,
+        getBlock: async () => ({ hash: 'canonical' }), getTransactionReceipt: async () => ({ status: 1, blockNumber: 100, blockHash: 'canonical', logs: [log] }) },
+      storage: { getItem: k => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, v), removeItem: k => storage.delete(k) },
+      getWallet: async () => ({ address: buyer, check: async () => {} }), confirm: () => false });
+    for (const change of [{ nonce: nonce + 1 }, { from: creator }, { data: wrap(listings.encodeFunctionData('purchaseWithToken', [5n, 2n, total])) }]) {
+      storage.set(key, session); tx = { ...wrapped, ...change };
+      await assert.rejects(client.reconcile(), /does not match/);
+    }
+    tx = wrapped;
+    const done = await client.reconcile();
+    assert.equal(done.completed, 'purchase');
+    assert.equal(done.totalPaid, String(total));
+    assert.equal(storage.has(key), false, 'the verified journal is archived');
+  } finally { delete globalThis.ethers; }
+});
+
 test('legacy escrow purchases multiple copies with one exact approval and one matching receipt', async () => {
   globalThis.ethers=ethers;
   try {
