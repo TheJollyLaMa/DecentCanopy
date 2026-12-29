@@ -152,7 +152,7 @@ If you switched wallets before setting up your creator, reopen your invite. If y
 
 For an open, usable invitation, the 🛸 card stays until the visitor joins with a referrer. The main ⓘ shows that offer's actual terms and rewards; the signed join accepts its terms version. If the offer is unavailable, closed or otherwise unusable, the visitor can close the card. After joining, the card shows the path to publish a creator and project, obtain steward approval, mint a Supporter series and submit the mint for review; the creator editor, campaign and optional Canopy tour are one tap away. Reopen the campaign from 🎁 Campaigns to continue the steps later.
 
-**Stewards** open 🗓️ **Admin DCal**. Pinner offers retain **Fund & Activate**. For referrals use **Manage** on the live offer, or open a prospective offer with different prizes. Funding, publication and payouts are separate confirmations. See the [referral and settlement steps](Admin-Playbook.md#pinner-and-referral-campaigns).
+**Stewards** open 🗓️ **Admin DCal** and press **📌 Pinning campaign** for a new pinner offer. Pinner offers retain **Fund & Activate**. For referrals use **Manage** on the live offer, or open a prospective offer with different prizes. Funding, publication and payouts are separate confirmations. See the [referral and settlement steps](Admin-Playbook.md#pinner-and-referral-campaigns).
 
 The flows are ported from DecentBusking's promotions (see [NOTICE](../scripts/vendor/busking/NOTICE)) and run on the same promotions worker under the `decentcanopy` application.
 

@@ -3,7 +3,7 @@
 // portals follow DecentBusking js/dbusk-calendar.mjs and
 // js/radio-programming-calendar.mjs (c91c0fc, Apache-2.0; see scripts/vendor/busking/NOTICE).
 import { utcDate, addDays, calendarRange, intervalSegments, validInterval } from './vendor/busking/dcal-core.mjs';
-import { newYorkDayPeriod } from './vendor/busking/campaign-rules.mjs';
+import { newYorkDay, newYorkDayPeriod } from './vendor/busking/campaign-rules.mjs';
 import { canopyCampaignEntries, buskingCampaignEntries } from './canopy-campaign-rules.mjs';
 
 import { mountWorkerGas } from './calendar-worker-gas.mjs';
@@ -27,6 +27,8 @@ export const SIGNED_PRESETS = Object.freeze({ 'canopy-pinners': 'pinner', 'suppo
 export function signedPresetStart(preset, date) {
   return SIGNED_PRESETS[preset] === 'pinner' ? newYorkDayPeriod(date).startAt : `${date}T15:00:00.000Z`;
 }
+// The one-press pinning button starts tomorrow in New York, so every day of the offer is a full qualifying day.
+export const nextPinnerDay = (now = Date.now()) => addDays(newYorkDay(now), 1);
 const PUBLIC = new Set(['tentative', 'published', 'cancelled']);
 const ID = /^[a-z0-9][a-z0-9:-]{0,99}$/;
 const UTC_ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?Z$/;
@@ -588,11 +590,20 @@ export function mountCanopyDcal(doc = document, { storage = globalThis.localStor
     }]] : [],
   });
 
+  const dragPreset = (id, event) => { event.dataTransfer.setData('text/plain', id); event.dataTransfer.effectAllowed = 'copy'; };
+  const pinning = button('📌 Pinning campaign', () => propose(nextPinnerDay(now()), 'canopy-pinners'),
+    'Pinning campaign: open a signed pinner offer starting at the next New York midnight, or drag onto a day');
+  pinning.className = 'dcal-chip dcal-quick';
+  pinning.title = 'One press: a signed pinner offer from the next New York midnight. Or drag it onto a day.';
+  pinning.draggable = true;
+  pinning.disabled = true;
+  pinning.setAttribute('data-dcal-admin-only', '');
+  pinning.addEventListener('dragstart', event => dragPreset('canopy-pinners', event));
   adminDialog.querySelector('[data-dcal-palette]').replaceChildren(
     presetControl(PRESETS, preset, 'Calendar preset', id => {
       preset = id;
       say(`${PRESETS.find(([key]) => key === id)[1]} chosen. Drop it on a day, or click a day number.`);
-    }, (id, event) => { event.dataTransfer.setData('text/plain', id); event.dataTransfer.effectAllowed = 'copy'; }));
+    }, dragPreset), pinning);
 
   form.elements.kind.addEventListener('change', syncKind);
   form.addEventListener('submit', event => {

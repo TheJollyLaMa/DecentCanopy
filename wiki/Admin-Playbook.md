@@ -78,7 +78,7 @@ In **Steward reviews & settlement**, each claim shows its ETH/Ommm bonuses and S
 
 ## Pinner and referral campaigns
 
-Use 🗓️ **Admin DCal** to drop 📌 *Canopy pinners* (starts at New York midnight) or 🤝 *Supporter referrals* on a day. For pinners, **Fund & Activate** sets the award cap, qualifying days and gifts and covers any shortfall in `dcanopy-pinners`.
+In 🗓️ **Admin DCal**, press **📌 Pinning campaign**: one press opens a signed pinner offer that starts at the next New York midnight. To start on another day, drag the button onto that day. For 🤝 *Supporter referrals*, pick it on the preset chip and drop it on a day. For pinners, **Fund & Activate** sets the award cap, qualifying days and gifts and covers any shortfall in `dcanopy-pinners`.
 
 For an existing **Canopy referral**, select **Manage**. Its two prize rows say what the referrer earns and what the new creator earns. A fund deposit alone never changes these terms. Use **Payouts** to see claims and receipts; legacy offers stay on their original rules.
 
