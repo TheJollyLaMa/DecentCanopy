@@ -2,27 +2,27 @@
   "schema": "decentcanopy/pin-manifest/v1",
   "schemaVersion": 1,
   "chainId": 8453,
-  "generatedAt": "2026-12-29T01:02:03.653Z",
-  "entryCount": 224,
+  "generatedAt": "2026-12-29T06:47:29.015Z",
+  "entryCount": 226,
   "sources": {
     "decentbusking": {
       "status": "ok",
-      "attemptedAt": "2026-12-29T01:01:51.543Z",
+      "attemptedAt": "2026-12-29T06:47:16.421Z",
       "entries": 345
     },
     "dnft-registry": {
       "status": "ok",
-      "attemptedAt": "2026-12-29T01:01:51.543Z",
-      "tokens": 87,
+      "attemptedAt": "2026-12-29T06:47:16.421Z",
+      "tokens": 88,
       "unresolved": 0
     },
     "decentcanopy": {
       "status": "ok",
-      "attemptedAt": "2026-12-29T01:01:51.543Z"
+      "attemptedAt": "2026-12-29T06:47:16.421Z"
     }
   },
   "apps": {
-    "decentmarket": 165,
+    "decentmarket": 169,
     "decentcanopy": 38,
     "decentvoyager": 3,
     "decentjukebox": 2,
@@ -48,9 +48,9 @@
       "program": "live",
       "fund": "dcanopy-pinners",
       "holds": "Canopy records, creators, Supporter DNFTs, DecentMarket and project sites",
-      "entryCount": 224,
+      "entryCount": 226,
       "apps": {
-        "decentmarket": 165,
+        "decentmarket": 169,
         "decentcanopy": 38,
         "decentvoyager": 3,
         "decentjukebox": 2,
@@ -2152,6 +2152,28 @@
           }
         ],
         "status": "resolved"
+      },
+      {
+        "tokenId": "87",
+        "kind": 0,
+        "metadataCid": "bafkreieij5zjs3f4khg7kxqyoj5jvicd4uce2vqnrnh4m5ozxn7epp3pqe",
+        "name": "Good Name Service Supporter",
+        "project": "",
+        "cids": [
+          {
+            "cid": "bafkreidgq2ven4k6lg7rcfgff5inprjhdbijbbr75gphnsev7i47bt36x4",
+            "key": "image"
+          },
+          {
+            "cid": "bafkreiaurflfclpfhqzwhmqsasqpegiictpvq6hwjunkqrhm3xjplbkjrq",
+            "key": "back_image"
+          },
+          {
+            "cid": "bafkreiconylxk23v4dbsqacboxsnkvymsp66hxbgm7ln5il4qaquxjxqfm",
+            "key": "canopyProfileCid"
+          }
+        ],
+        "status": "resolved"
       }
     ]
   },
@@ -2353,17 +2375,21 @@
     {
       "cid": "bafkreiaurflfclpfhqzwhmqsasqpegiictpvq6hwjunkqrhm3xjplbkjrq",
       "kinds": [
-        "creator-media"
+        "creator-media",
+        "dnft-image"
       ],
       "titles": [
-        "bertux"
+        "bertux",
+        "Good Name Service Supporter"
       ],
       "apps": [
-        "decentcanopy"
+        "decentcanopy",
+        "decentmarket"
       ],
       "projects": [],
       "sources": [
-        "decentcanopy"
+        "decentcanopy",
+        "dnft-registry"
       ]
     },
     {
@@ -2833,17 +2859,21 @@
     {
       "cid": "bafkreiconylxk23v4dbsqacboxsnkvymsp66hxbgm7ln5il4qaquxjxqfm",
       "kinds": [
-        "creator-profile"
+        "creator-profile",
+        "dnft-image"
       ],
       "titles": [
-        "bertux"
+        "bertux",
+        "Good Name Service Supporter"
       ],
       "apps": [
-        "decentcanopy"
+        "decentcanopy",
+        "decentmarket"
       ],
       "projects": [],
       "sources": [
-        "decentcanopy"
+        "decentcanopy",
+        "dnft-registry"
       ]
     },
     {
@@ -2998,6 +3028,22 @@
       "projects": [],
       "sources": [
         "decentcanopy"
+      ]
+    },
+    {
+      "cid": "bafkreidgq2ven4k6lg7rcfgff5inprjhdbijbbr75gphnsev7i47bt36x4",
+      "kinds": [
+        "dnft-image"
+      ],
+      "titles": [
+        "Good Name Service Supporter"
+      ],
+      "apps": [
+        "decentmarket"
+      ],
+      "projects": [],
+      "sources": [
+        "dnft-registry"
       ]
     },
     {
@@ -3279,6 +3325,22 @@
       ],
       "titles": [
         "576 us and them 2"
+      ],
+      "apps": [
+        "decentmarket"
+      ],
+      "projects": [],
+      "sources": [
+        "dnft-registry"
+      ]
+    },
+    {
+      "cid": "bafkreieij5zjs3f4khg7kxqyoj5jvicd4uce2vqnrnh4m5ozxn7epp3pqe",
+      "kinds": [
+        "dnft-metadata"
+      ],
+      "titles": [
+        "Good Name Service Supporter"
       ],
       "apps": [
         "decentmarket"
@@ -4129,6 +4191,24 @@
       ]
     },
     {
+      "cid": "bafybeic6u5tv6iiab4fb5oe4ftj3soq6lvn2urm4siln34r5vq5qg52fz4",
+      "kinds": [
+        "site"
+      ],
+      "titles": [
+        "DecentCanopy site"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [
+        "thejollylama/decentcanopy"
+      ],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
       "cid": "bafybeicggyf5c4stxhqs5ahyujge6im4jn2mg2oqxsnxvutqjne67vzwby",
       "kinds": [
         "dnft-image",
@@ -4771,24 +4851,6 @@
       ],
       "projects": [
         "a-decent-agency/dvert"
-      ],
-      "sources": [
-        "decentcanopy"
-      ]
-    },
-    {
-      "cid": "bafybeigs6t5taop3y7md3cjmjyl4nof7nxasa3lykou6p7z4qaa6g4whwy",
-      "kinds": [
-        "site"
-      ],
-      "titles": [
-        "DecentCanopy site"
-      ],
-      "apps": [
-        "decentcanopy"
-      ],
-      "projects": [
-        "thejollylama/decentcanopy"
       ],
       "sources": [
         "decentcanopy"
