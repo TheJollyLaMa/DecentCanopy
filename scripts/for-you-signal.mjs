@@ -8,6 +8,8 @@ export function forYouSignal({ gifts = [], extras = [], seen = new Set(), giftKe
   const count = new Set([...unseenGifts, ...gifts.filter(giftNeedsAnswer)]).size + new Set([...unseenExtras, ...waiting]).size;
   const unseen = [...unseenGifts.map(giftKey), ...unseenExtras.map(item => item.key)];
   const lit = unseen.length > 0 || waiting.length > 0;
-  const ping = unseenGifts.length ? GIFT_PING : unseenExtras.length ? unseenExtras[0].ping || GIFT_PING : waiting[0]?.ping || GIFT_PING;
+  // Receipts can arrive after the balance was seen. Count them without replacing the withdrawal amount.
+  const next = unseenExtras.find(item => !waiting.length || !item.key.startsWith('sale:')) || waiting[0];
+  const ping = unseenGifts.length ? GIFT_PING : next?.ping || GIFT_PING;
   return { count, unseen, lit, ping };
 }
