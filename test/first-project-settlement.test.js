@@ -154,6 +154,15 @@ test('a gift locked in the campaign NFT escrow is released from it with the work
   g.escrow = { ...f.escrow, held: async () => 0n };
   await g.api.sendFirstProjectReward(empty);
   assert.deepEqual(g.writes.map(w => w.name), ['transfer']);
+
+  const h = await fixture();
+  h.state.features.nftEscrow = NFT_ESCROW.version;
+  h.campaign.giftEscrow = true;
+  h.escrow = g.escrow;
+  await assert.rejects(h.api.sendFirstProjectReward(h.optionsFor('supporter')), /No verified NFT/);
+  h.escrow.held = async () => { throw new Error('Escrow offline'); };
+  await assert.rejects(h.api.sendFirstProjectReward(h.optionsFor('supporter')), /Escrow offline/);
+  assert.deepEqual(h.writes, []);
 });
 
 test('split Canopy Payroll routes the second ETH and #79 to the new creator without paying the referrer leg', async () => {
@@ -168,8 +177,16 @@ test('split Canopy Payroll routes the second ETH and #79 to the new creator with
   assert.equal(f.optionsFor('supporter').item.status, 'owed');
   const cashReceipt = f.hash;
   f.hash = '0x' + 'cd'.repeat(32);
+  const { NFT_ESCROW, nftEscrowId, supporterWorkLabel } = await import('../scripts/vendor/busking/nft-escrow.mjs');
+  f.state.features.nftEscrow = NFT_ESCROW.version;
+  f.escrow = { address: NFT_ESCROW.address, held: async () => 2n, release: Object.assign(async (...args) => {
+    f.writes.push({ name: 'release', args });
+    return { hash: f.hash, wait: async () => ({ status: 1 }) };
+  }, { staticCall: async () => true }) };
   await f.api.sendFirstProjectReward(f.optionsFor('supporter'));
-  assert.deepEqual(f.writes[1], { name: 'transfer', args: [f.options.owner, subject, 79n, 1n, '0x'] });
+  const token = f.campaign.supporterRewards[0];
+  assert.deepEqual(f.writes[1], { name: 'release', args: [nftEscrowId(ethers, 'campaign', claim.campaignId), token.contract, 79n, subject, 1n,
+    ethers.id(supporterWorkLabel(claim.campaignId, subject, `${token.contract}:79`))] });
   assert.deepEqual(f.api.campaignRewards(f.state, claim.id).map(x => [x.status, x.txHash]), [['paid', cashReceipt], ['delivered', f.hash]]);
   assert.equal(claim.status, 'approved');
   assert.ok(f.commands.every(c => c.wallet === subject));

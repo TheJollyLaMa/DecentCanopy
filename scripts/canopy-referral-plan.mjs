@@ -47,7 +47,7 @@ export function splitReferralPayload({ title, rewardUnits, creatorRewardUnits, m
   const creator = campaignRewardAmounts(creatorRewardUnits, maxAwards, 'eth');
   const ens = ensNameGift ? canopyEnsGiftConfig(ensNameGift) : null;
   if (ensNameGift && !ens) throw new Error('Set a .eth name cap above 0 ETH.');
-  const c = { application: 'decentcanopy', template: 'supporter-referral', qualificationVersion: CANOPY_REFERRAL_SPLIT,
+  const c = { application: 'decentcanopy', template: 'supporter-referral', qualificationVersion: CANOPY_REFERRAL_SPLIT, giftEscrow: true,
     title: title.trim(), fund: REFERRAL_FUND, asset: 'eth', ...referrer, creatorRewardUnits: creator.rewardUnits,
     creatorBudgetUnits: creator.budgetUnits, maxAwards, curatedReferrers: referrerWallets(curatedReferrers),
     startsAt, endsAt, claimDeadline, extraRewards: [], supporterRewards: [{ ...CANOPY_GIFT }], ...(referrerGift ? { referrerGift: true } : {}),
@@ -90,9 +90,10 @@ export function creatorEthRemaining(c) {
 }
 
 // Match the worker's wallet-stock reserve. Mixed-asset-v2 only delivers from its own escrow.
-export function splitCoverage(proposed, { campaigns, balanceUnits, walletCopies, excludeId }) {
+export function splitCoverage(proposed, { campaigns, balanceUnits, walletCopies, excludeId, locked = new Map() }) {
   assertSplitTerms(proposed);
   if (!Array.isArray(campaigns)) throw new Error('Campaign commitments are unavailable.');
+  const free = (n, reserved) => units(n) > reserved ? units(n) - reserved : 0n;
   let otherEth = 0n, otherCopies = 0n;
   for (const c of campaigns.filter(c => c.id !== excludeId && (reserves(c) || c.status === 'archived'))) {
     if (c.fund === REFERRAL_FUND && c.status === 'archived') {
@@ -110,26 +111,26 @@ export function splitCoverage(proposed, { campaigns, balanceUnits, walletCopies,
     if (c.settlementVersion !== 'mixed-asset-v2' && c.supporterRewards?.some(canonicalGift)) {
       const delivered = (c.supporterToken?.deliveries || []).filter(d => d.status === 'delivered' && d.tokenKey === `${CANOPY_GIFT.contract}:79`).length;
       const promised = c.status === 'archived' ? c.supporterToken?.eligibleWallets?.length : isSplitReferral(c) ? splitGiftCopies(c) : c.maxAwards;
-      otherCopies += owed(promised, delivered);
+      otherCopies += free(owed(promised, delivered), locked.get(c.id) ?? 0n);
     }
   }
   const needed = units(proposed.budgetUnits) + units(proposed.creatorBudgetUnits);
-  const free = (n, reserved) => units(n) > reserved ? units(n) - reserved : 0n;
   const freeEth = free(balanceUnits, otherEth), freeCopies = free(walletCopies, otherCopies);
-  const missingEth = free(needed + otherEth, balanceUnits), missingCopies = free(BigInt(splitGiftCopies(proposed)) + otherCopies, walletCopies);
+  const required = free(splitGiftCopies(proposed), locked.get(proposed.id) ?? 0n);
+  const missingEth = free(needed + otherEth, balanceUnits), missingCopies = free(required + otherCopies, walletCopies);
   return { needed, otherEth, otherCopies, freeEth, freeCopies, missingEth, missingCopies, covered: !missingEth && !missingCopies };
 }
 
 // Adding slots to a live split offer, as the worker's expand check sees it: this offer's unpaid budget and undelivered
 // #79 copies after the expansion, plus everything the other offers still hold.
-export function expansionCoverage(c, addSlots, { campaigns, balanceUnits, walletCopies }) {
+export function expansionCoverage(c, addSlots, { campaigns, balanceUnits, walletCopies, locked = new Map() }) {
   const maxAwards = c.maxAwards + addSlots, scale = rate => String(units(rate) * BigInt(maxAwards));
   const grown = { ...c, maxAwards, budgetUnits: scale(c.rewardUnits), creatorBudgetUnits: scale(c.creatorRewardUnits) };
-  const others = splitCoverage({ ...grown, terms: supporterReferralSplitTerms(grown) }, { campaigns, balanceUnits, walletCopies, excludeId: c.id });
+  const others = splitCoverage({ ...grown, terms: supporterReferralSplitTerms(grown) }, { campaigns, balanceUnits, walletCopies, locked, excludeId: c.id });
   const delivered = (c.supporterToken?.deliveries || []).filter(d => d.status === 'delivered' && d.tokenKey === `${CANOPY_GIFT.contract}:79`).length;
   const creatorOwed = c.creatorPaidUnits === undefined ? creatorEthRemaining(grown) : owed(grown.creatorBudgetUnits, c.creatorPaidUnits);
   const short = (need, have) => need > units(have) ? need - units(have) : 0n;
   const missingEth = short(owed(grown.budgetUnits, c.paidUnits ?? '0') + creatorOwed + others.otherEth, balanceUnits);
-  const missingCopies = short(owed(String(splitGiftCopies(grown)), String(delivered)) + others.otherCopies, walletCopies);
+  const missingCopies = short(short(owed(splitGiftCopies(grown), delivered), locked.get(c.id) ?? 0n) + others.otherCopies, walletCopies);
   return { missingEth, missingCopies, covered: !missingEth && !missingCopies };
 }

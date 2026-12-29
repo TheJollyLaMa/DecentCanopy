@@ -230,13 +230,16 @@ export async function sendFirstProjectReward(options) {
       let locked = 0n, escrow = null;
       if (nftEscrowReady(state.features)) {
         escrow = new w.ethers.Contract(NFT_ESCROW.address, NFT_ESCROW_ABI, w.signer);
-        try { locked = await escrow.held(escrowId, reward.token.contract, tokenId); } catch { locked = 0n; }
+        locked = await escrow.held(escrowId, reward.token.contract, tokenId);
       }
       let token, method, args;
       if (locked >= 1n) {
         [token, method] = [escrow, 'release'];
         args = [escrowId, reward.token.contract, tokenId, reward.wallet, 1n, w.ethers.id(supporterWorkLabel(reward.campaignId, reward.wallet, reward.id))];
       } else {
+        if (state.campaigns.find(c => c.id === reward.campaignId)?.giftEscrow) {
+          throw new Error('No verified NFT in this campaign escrow. Check the lot before sending.');
+        }
         token = new w.ethers.Contract(reward.token.contract, NFT_ABI, w.signer);
         if (!await token.supportsInterface('0xd9b67a26') || await token.balanceOf(owner, tokenId) < 1n) {
           throw new Error('Admin must hold this Base ERC-1155 Supporter token or lock it in the campaign escrow; nothing is minted');

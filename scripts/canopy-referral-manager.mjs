@@ -1,7 +1,8 @@
 // Published-offer rows, explicit fund top-ups and a prospective editor, adapted from
 // DecentBusking's campaign-management.mjs and referral-campaign-editor.mjs at 7aa7780.
 import { splitGiftCopies } from './vendor/busking/canopy-referral-split.mjs';
-import { CANOPY_GIFT, REFERRAL_FUND, canopyWideReady, exactEth, isSplitReferral, ongoingDates, referralPrizes, splitCoverage, splitReady, splitReferralPayload } from './canopy-referral-plan.mjs';
+import { CANOPY_GIFT, REFERRAL_FUND, canopyWideReady, exactEth, expansionCoverage, isSplitReferral, ongoingDates, referralPrizes, splitCoverage, splitReady, splitReferralPayload } from './canopy-referral-plan.mjs';
+import { giftGateReady, giftKey, readGiftLots, reservedCopies } from './campaign-gift-escrow.mjs';
 import { contributionUnits, ROUTER_FUND_ABI, SETTLEMENT_ROUTER } from './canopy-funds.mjs';
 import { CAMPAIGN_ASSETS, promotionMoney } from './vendor/busking/campaign-rules.mjs';
 import { ENS_GIFT_DEFAULT_CAP_ETH, ENS_GIFT_MIN_LENGTH, checkEnsGiftName, ensGiftEthText, ensGiftReady, ENS_STATUS } from './canopy-ens-gift.mjs';
@@ -18,25 +19,30 @@ const TOKEN_ABI = ['function supportsInterface(bytes4) view returns(bool)', 'fun
 let current;
 
 // The referral fund's spendable ETH (its allocation, capped by what the router holds) and the steward's #79 stock.
-export async function referralStock(api) {
+export async function referralStock(api, targetId) {
   const w = await api.wallet();
   if (!api.isAdmin()) throw new Error('Connect the steward on Base to check gift stock.');
+  const { features, campaigns } = api.state();
+  if (!giftGateReady(features)) throw new Error('The campaign service cannot verify NFT escrow yet.');
+  const offers = campaigns.filter(c => c.application === 'decentcanopy' && (c.status !== 'draft' || c.id === targetId) &&
+    c.supporterRewards?.some(t => giftKey(t) === giftKey(CANOPY_GIFT))).map(c => ({ ...c, supporterRewards: [CANOPY_GIFT] }));
   const tag = { blockTag: await w.provider.getBlockNumber() };
   const router = new w.ethers.Contract(SETTLEMENT_ROUTER, ROUTER_FUND_ABI, w.provider);
   const nft = new w.ethers.Contract(CANOPY_GIFT.contract, TOKEN_ABI, w.provider);
   const fid = w.ethers.id(REFERRAL_FUND), native = CAMPAIGN_ASSETS.eth.address;
-  const [fund, paused, allowed, erc1155, allocated, actual, walletCopies] = await Promise.all([
+  const [fund, paused, allowed, erc1155, allocated, actual, walletCopies, lots] = await Promise.all([
     router.funds(fid, tag), router.paused(tag), router.approvedAssets(native, tag), nft.supportsInterface('0xd9b67a26', tag),
     router.fundBalances(fid, native, tag), w.provider.getBalance(SETTLEMENT_ROUTER, tag.blockTag), nft.balanceOf(w.address, CANOPY_GIFT.tokenId, tag),
+    readGiftLots({ ethers: w.ethers, provider: w.provider, features, campaigns: offers }),
   ]);
   await w.check();
   if (!fund.exists || !fund.active || paused || !allowed || !erc1155) throw new Error('The Base referral fund or the #79 collection is not available.');
-  return { balanceUnits: allocated < actual ? allocated : actual, walletCopies };
+  return { balanceUnits: allocated < actual ? allocated : actual, walletCopies,
+    locked: reservedCopies(offers, lots, CANOPY_GIFT, w.address, targetId) };
 }
 
 async function coverage(api, state, draft) {
-  const { balanceUnits, walletCopies } = await referralStock(api);
-  return splitCoverage(draft, { campaigns: state.campaigns, balanceUnits, walletCopies, excludeId: draft.id });
+  return splitCoverage(draft, { campaigns: state.campaigns, ...await referralStock(api, draft.id), excludeId: draft.id });
 }
 
 export function openReferralManager({ api, doc = document, campaign = null, startsAt, payouts, people = [] }) {
@@ -162,12 +168,12 @@ export function openReferralManager({ api, doc = document, campaign = null, star
       '⏳ Runs a year · extend any time', '🎯 Rates, slots and joins stay as they are', '♾ Can’t be switched back'], 'About ongoing referrals');
     const go = button('♾ Make it ongoing', action(async () => {
       const { endsAt, claimDeadline } = ongoingDates(source);
-      say('✍️ Sign once in your wallet…');
+      say('🔎 Checking the offer…');
       await refresh();
       const c = snapshot.campaigns.find(c => c.id === source.id);
       if (!c || signedFields(c) !== signedFields(source)) throw new Error('The offer changed. Reopen it to review.');
       snapshot = await api.command({ action: 'expand-canopy-referral', campaignId: source.id, addSlots: 0, canopyReferrers: true,
-        ...(endsAt === source.endsAt ? {} : { endsAt, claimDeadline }), revision: snapshot.revision });
+        ...(endsAt === source.endsAt ? {} : { endsAt, claimDeadline }), revision: snapshot.revision }, undefined, say);
       source = snapshot.campaigns.find(c => c.id === source.id); active();
       say(`♾ Ongoing until ${dateText(source.endsAt)} · every creator on the Canopy has their 🔗 link now.`);
     }), 'rc-run');
@@ -216,8 +222,11 @@ export function openReferralManager({ api, doc = document, campaign = null, star
         await refresh();
         const c = snapshot.campaigns.find(c => c.id === source.id);
         if (!c || signedFields(c) !== signedFields(source)) throw new Error('The offer changed. Reopen it before expanding.');
-        if (!win.confirm(`${source.title}\n${source.maxAwards} → ${source.maxAwards + addSlots} slots at the same rates.\nMint end: ${endsAt}\nClaims: ${claimDeadline}\nSign the expansion? The worker rechecks funding; no wallet deposit is sent here.`)) return;
-        snapshot = await api.command({ action: 'expand-canopy-referral', campaignId: source.id, addSlots, endsAt, claimDeadline, revision: snapshot.revision });
+        if (isSplitReferral(c)) {
+          const plan = expansionCoverage(c, addSlots, { campaigns: snapshot.campaigns, ...await referralStock(api, c.id) });
+          if (!plan.covered) throw new Error(`Still short ${exactEth(plan.missingEth)} / ${plan.missingCopies} × #79 after other promises.`);
+        }
+        snapshot = await api.command({ action: 'expand-canopy-referral', campaignId: source.id, addSlots, endsAt, claimDeadline, revision: snapshot.revision }, undefined, say);
         source = snapshot.campaigns.find(c => c.id === source.id); active(); say('Expansion saved. Per-person rewards are unchanged.');
       })));
     }
@@ -285,11 +294,12 @@ export function openReferralManager({ api, doc = document, campaign = null, star
       try {
         p = payload();
         const names = p.ensNameGift ? ` · up to ${splitGiftCopies(p)} × 🪪 .eth (≤ ${ensGiftEthText(p.ensNameGift.capUnits)} each on Ethereum + gas, from the steward wallet)` : '';
-        total.textContent = `${p.maxAwards} × (${exactEth(p.rewardUnits)} + ${exactEth(p.creatorRewardUnits)}) = ${exactEth(BigInt(p.budgetUnits) + BigInt(p.creatorBudgetUnits))} and up to ${splitGiftCopies(p)} × #79${names}.`;
+        total.textContent = `${p.maxAwards} × (${exactEth(p.rewardUnits)} + ${exactEth(p.creatorRewardUnits)}) = ${exactEth(BigInt(p.budgetUnits) + BigInt(p.creatorBudgetUnits))} and up to ${splitGiftCopies(p)} × #79${names}. 🔒 NFTs lock before publication until claims close.`;
       }
       catch (e) { total.textContent = 'Choose both ETH amounts, slots and dates to see the total. ' + e.message; }
-      const ready = splitReady(snapshot?.features) && (!ens.checked || ensReady) && (!wide.checked || wideReady);
+      const ready = splitReady(snapshot?.features) && giftGateReady(snapshot.features) && (!ens.checked || ensReady) && (!wide.checked || wideReady);
       if (!splitReady(snapshot?.features)) stock.textContent = 'Preview only. The deployed worker does not yet support this split. No transfer or signature is requested.';
+      else if (!giftGateReady(snapshot.features)) stock.textContent = 'Preview only. The campaign service cannot verify Base NFT escrow yet.';
       else if (ens.checked && !ensReady) stock.textContent = 'Preview only. The deployed worker does not yet support .eth name gifts.';
       else if (wide.checked && !wideReady) stock.textContent = 'Preview only. The deployed worker does not yet support ongoing Canopy-wide referrals.';
       save.disabled = !ready || !p || uncertain || !!saved && signedFields(p) === signedFields(saved);
@@ -335,8 +345,7 @@ export function openReferralManager({ api, doc = document, campaign = null, star
       if (!saved || signedFields(payload()) !== signedFields(saved)) throw new Error('Save and review this exact draft first.');
       const revision = snapshot.revision, plan = await coverage(api, snapshot, saved);
       if (!plan.covered) throw new Error(`Still short ${exactEth(plan.missingEth)} / ${plan.missingCopies} × #79 after other promises. Use Top up fund or adjust slots.`);
-      if (!win.confirm(`Publish “${saved.title}”?\n${referralPrizes(saved).join('\n')}\n${saved.maxAwards} slots · ${exactEth(plan.needed)} and up to ${splitGiftCopies(saved)} × #79.\nNo one is paid until verified, approved and settled.`)) return;
-      snapshot = await api.command({ action: 'status', campaignId: saved.id, status: 'published', revision });
+      snapshot = await api.command({ action: 'status', campaignId: saved.id, status: 'published', revision }, undefined, say);
       source = snapshot.campaigns.find(c => c.id === saved.id && c.status === 'published' && signedFields(c) === signedFields(saved));
       if (!source) throw new Error('Publication not confirmed. Refresh the calendar; do not create another offer.');
       active(); say('Published. Share this offer’s link, not a previous one.');

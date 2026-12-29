@@ -6,7 +6,7 @@ import { CANOPY_CAMPAIGN_KINDS, CAMPAIGN_ASSETS, DEFAULT_REWARD_UNITS, GIFT_ORDE
 import { PINNER_DEFAULT_DAY_SHARE, parseAssetAmount, pinnerCampaignFullDays, pinnerCampaignWindow,
   pinnerDefaultQualifyingDays } from './vendor/busking/campaign-rules.mjs';
 import { BASE_RPC, ROUTER_FUND_ABI, SETTLEMENT_ROUTER, contributeToFund, readCanopyFunds } from './canopy-funds.mjs';
-import { depositEscrowLot, nftEscrowReady, readEscrowLot } from './vendor/busking/nft-escrow.mjs';
+import { giftGateReady } from './campaign-gift-escrow.mjs';
 
 const SUPPORTER_ABI = ['function balanceOfBatch(address[] accounts,uint256[] ids) view returns(uint256[])'];
 const when = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric',
@@ -98,20 +98,20 @@ export function openCanopyCampaignEditor({ template, campaign = null, startsAt, 
     `2 · ✅ A full New York day counts with 20+ independent checks, 90% passing. Required days default to ${Math.round(PINNER_DEFAULT_DAY_SHARE * 100)}% of full days; they need not be consecutive.`,
     '3 · 🎁 The first finishers, up to the cap, earn each fixed gift you pick (ETH and/or USDC, plus Ommm) and any Supporter NFT, after steward review.',
     `4 · 🏦 Cash gifts come from ${kind.fund}: earmarked and admin-recoverable. ✦ Supporter NFTs lock in the shared NFT escrow until claims close.`,
-    '5 · ▶ One button: save → deposit any shortfall → sign to activate → 🔒 lock the ✦ NFTs.',
+    '5 · ▶ One button: save → fund any shortfall → 🔒 lock and verify NFTs → sign to activate.',
   ] : [
     '1 · 📅 Pick the timebox.',
     '2 · 🔗 Creators join, then share their own referral link.',
     '3 · 🌱 A new creator joins through that link and mints their own Supporter series inside the window.',
     '4 · 🎁 The referrer earns each fixed gift after steward review, up to the award cap.',
-    `5 · 🏦 Gifts come from ${kind.fund}: earmarked and admin-recoverable, not escrow.`,
-    '6 · ▶ One button: save → deposit any shortfall → sign to activate.',
+    `5 · 🏦 Cash comes from ${kind.fund}: earmarked and admin-recoverable, not escrow.`,
+    '6 · ▶ One button: save → fund any shortfall → 🔒 lock and verify NFTs → sign to activate.',
   ];
   info.append(...steps.map(line => el(doc, 'span', 'rc-info-line', line)));
   const infoButton = pill('ⓘ', 'How it works', () => { info.hidden = !info.hidden; infoButton.setAttribute('aria-expanded', String(!info.hidden)); });
   infoButton.setAttribute('aria-controls', info.id);
   infoButton.setAttribute('aria-expanded', 'false');
-  header.append(el(doc, 'span', 'rc-badge', kind.icon), heading, infoButton, pill('✕', 'Close', () => dialog.close()));
+  header.append(el(doc, 'span', 'rc-badge', kind.icon), heading, infoButton, pill('✕', 'Close', () => { if (!busy) dialog.close(); }));
   const rows = el(doc, 'div', 'rc-rows');
   const status = el(doc, 'p', 'rc-status');
   status.setAttribute('role', 'status');
@@ -312,13 +312,13 @@ export function openCanopyCampaignEditor({ template, campaign = null, startsAt, 
       }
       choices.replaceChildren(...list);
       const held = supporters?.tokens?.find(t => `${t.contract}:${t.tokenId}` === chosen);
-      const short = held && BigInt(held.balance) < BigInt(values.maxAwards || 0);
+      const short = !values.id && held && BigInt(held.balance) < BigInt(values.maxAwards || 0);
       stock.dataset.tone = short ? 'error' : '';
       stock.textContent = !supporters ? '✦ Reading Supporter DNFTs in the admin wallet…'
         : supporters.error ? `✦ Inventory unavailable (${supporters.error}); use another ERC-1155 below.`
         : short ? `⚠️ ${held.balance} held for ${values.maxAwards} awards. Lower the cap or mint more.`
-        : held ? `✦ ${held.balance} held · one per award${pinner ? ', locked in escrow on activation, released after review' : ', sent from the admin wallet after review'}.`
-        : values.supporter ? '✦ Not in the admin wallet snapshot; activation checks it on Base.'
+        : held ? `✦ ${held.balance} in wallet · activation locks only missing copies until claims close.`
+        : values.supporter ? '✦ Activation checks escrow first and locks any missing copies on Base.'
         : supporters.tokens.length ? '✦ Optional Supporter DNFT, one per award.' : '✦ No Supporter DNFTs in the admin wallet.';
     };
     const assets = el(doc, 'div', 'rc-inline');
@@ -366,7 +366,7 @@ export function openCanopyCampaignEditor({ template, campaign = null, startsAt, 
   function check() {
     const payload = (() => { try { return canopyCampaignPayload(values); } catch (error) { return error; } })();
     const valid = !(payload instanceof Error);
-    const ready = !!features && workerReady(features, values);
+    const ready = !!features && workerReady(features, values) && (!values.supporter || giftGateReady(features));
     const ommmBlocked = values.extras.ommm !== undefined && fundReady() && fund.ommmApproved === false;
     const short = shortfalls();
     step = campaignNextStep({ valid: valid && !ommmBlocked, ready, fund: fundReady() ? fund : null,
@@ -420,11 +420,11 @@ export function openCanopyCampaignEditor({ template, campaign = null, startsAt, 
   }
   async function save() {
     const campaign = canopyCampaignPayload(values);
-    await api.refresh();
+    const before = new Set((await api.refresh()).campaigns.map(c => c.id));
     say('✍️ Sign to save the draft');
     const result = await api.command({ action: 'save', campaignId: values.id || undefined, campaign });
     if (!values.id) {
-      values.id = savedDraftId(result.campaigns, campaign);
+      values.id = savedDraftId(result.campaigns.filter(c => !before.has(c.id)), campaign);
       if (!values.id) throw new Error('Draft saved, but its identity could not be confirmed. Reopen it from the steward panel.');
     }
     savedSnapshot = JSON.stringify(safePayload());
@@ -440,10 +440,10 @@ export function openCanopyCampaignEditor({ template, campaign = null, startsAt, 
   }
   const work = fn => async () => {
     if (busy) return;
-    busy = true; check();
+    busy = true; rows.inert = true; check();
     try { await api.withBusy(fn); }
     catch (error) { say(error.shortMessage || error.message, 'error'); }
-    finally { busy = false; if (dialog.isConnected) check(); }
+    finally { busy = false; rows.inert = false; if (dialog.isConnected) check(); }
   };
   const requireAdmin = () => { if (!api.isAdmin()) throw new Error('Connect the Canopy admin wallet on Base'); };
   saveButton.addEventListener('click', work(async () => {
@@ -459,39 +459,25 @@ export function openCanopyCampaignEditor({ template, campaign = null, startsAt, 
     await api.command({ action: 'status', campaignId: values.id, status: 'archived' });
     dialog.close();
   }));
-  async function lockGifts() {
-    const w = await api.wallet(), token = { contract: values.supporter.contract, tokenId: String(values.supporter.tokenId) };
-    const lot = await readEscrowLot({ ethers: w.ethers, provider: w.provider, id: values.id, token });
-    if (!lot.accepted) return ' ✦ This collection is not escrow-allowlisted; gifts send from the admin wallet.';
-    const missing = BigInt(values.maxAwards) - lot.held;
-    if (missing <= 0n) return ` 🔒 ${lot.held} × ✦ #${token.tokenId} already locked.`;
-    await depositEscrowLot({ w, id: values.id, token, quantity: missing, claimDeadline: values.claimDeadline, onStep: text => say(text) });
-    return ` 🔒 ${missing} × ✦ #${token.tokenId} locked until claims close.`;
-  }
   runButton.addEventListener('click', work(async () => {
     requireAdmin();
     if (dirty()) await save();
     const current = await refreshFund();
     if (!current || current.error || !current.exists || !current.active) throw new Error(current?.error || `${kind.fund} is not ready`);
+    if (values.supporter && !giftGateReady(features)) throw new Error('The campaign service cannot verify NFT escrow yet.');
     for (const { id, units } of shortfalls()) await deposit(id, units);
     if (shortfalls().length || gifts().some(g => !availability(g.id))) {
       await refreshFund();
       if (gifts().some(g => (availability(g.id)?.shortfall ?? 1n) > 0n)) throw new Error('Deposit confirmed but the fund still reads short; refresh and retry');
     }
-    if (values.supporter) {
-      const held = supporters?.tokens?.find(t => `${t.contract}:${t.tokenId}` === supporterKey(values.supporter));
-      if (held && BigInt(held.balance) < BigInt(values.maxAwards)) throw new Error(`Hold ${values.maxAwards} of this Supporter DNFT (you have ${held.balance}), or lower the award cap`);
-    }
-    say('✍️ Sign to activate');
-    await api.refresh();
-    await api.command({ action: 'status', campaignId: values.id, status: 'published' });
-    // Lock after publishing: escrowed copies only return after claims close, so a declined activation never strands them.
-    let done = '🎉 Activated · live on the Canopy calendar.';
-    if (pinner && values.supporter && nftEscrowReady(features)) {
-      try { done += await lockGifts(); }
-      catch (error) { done += ` ✦ NFTs stay in the admin wallet (${error.shortMessage || error.message}); press 🔒 Lock on the offer card.`; }
-      void api.reloadGiftLots?.().catch(() => {});
-    }
+    const snapshot = await api.refresh();
+    const draft = snapshot.campaigns.find(c => c.id === values.id && c.status === 'draft');
+    if (!draft || dirty() || draft.maxAwards !== values.maxAwards || Date.parse(draft.claimDeadline) !== Date.parse(values.claimDeadline) ||
+        supporterKey(draft.supporterRewards?.[0]) !== supporterKey(values.supporter)) throw new Error('The draft changed. Reopen it before activating.');
+    say(values.supporter ? '🔒 Verifying NFT gifts…' : '✍️ Sign to activate');
+    const result = await api.command({ action: 'status', campaignId: values.id, status: 'published', revision: snapshot.revision }, undefined, say);
+    if (!result.campaigns.some(c => c.id === values.id && c.status === 'published')) throw new Error('Activation not confirmed. Refresh the calendar.');
+    const done = '🎉 Activated · live on the Canopy calendar.' + (values.supporter ? ' 🔒 NFT gifts verified.' : '');
     say(done);
     api.notice?.(done);
     dialog.close();
@@ -507,7 +493,8 @@ export function openCanopyCampaignEditor({ template, campaign = null, startsAt, 
     dialog.remove();
     if (openDialog === dialog) openDialog = null;
   }, { once: true });
-  dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+  dialog.addEventListener('cancel', event => { if (busy) event.preventDefault(); });
+  dialog.addEventListener('click', event => { if (!busy && event.target === dialog) dialog.close(); });
   dialog.showModal();
   check();
   void refreshFund();

@@ -17,8 +17,7 @@ import { mountReferralRelease } from './referral-release.mjs';
 import { mountReferralOngoing } from './referral-ongoing.mjs';
 import { personHtml } from './wallet-display.mjs';
 import { forYouSignal } from './for-you-signal.mjs';
-import { giftLotView, readGiftLots } from './campaign-gift-escrow.mjs';
-import { depositEscrowLot, reclaimEscrowLot } from './vendor/busking/nft-escrow.mjs';
+import { giftLotLines, manageGiftLot, readGiftLots, withGiftEscrow } from './campaign-gift-escrow.mjs';
 import { CANOPY_REFERRAL_SPLIT } from './vendor/busking/canopy-referral-split.mjs';
 import { ENS_GIFT_DEFAULT_CAP_ETH, ENS_GIFT_ID, checkEnsGiftName, directGiftReady, ensAdminHtml, ensGiftCardHtml,
   ensGiftEthText, ensGiftFor, ensGiftKey, ensGiftNeedsAnswer, ensGiftReady, ensGiftRows, giftEnsName, myEnsGifts, newerEnsRelease,
@@ -310,12 +309,18 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
   }
   // Confirmed Ethereum receipts for .eth gifts need no signature: the worker verifies each transaction on the chain.
   const proof = async input => adopt(await request({ application: 'decentcanopy', command: input }));
-  async function command(input, expectedWallet) {
+  async function command(input, expectedWallet, onStep = notice) {
     const w = await wallet();
     if (expectedWallet && lower(w.address) !== expectedWallet) throw new Error('Your wallet changed. Review the offer again before joining.');
     if (!state) await refresh();
+    const snapshot = state;
+    return withGiftEscrow({ input, state: snapshot, w, owner, storage: win.localStorage, onStep,
+      submit: () => signCommand(input, w, snapshot.revision) });
+  }
+  async function signCommand(input, w, revision) {
+    if (state?.revision !== revision) throw new Error('Campaign records changed. Refresh and review this offer.');
     const body = { address: w.address, origin: win.location.origin, issuedAt: new Date().toISOString(),
-      application: 'decentcanopy', command: { revision: state.revision, ...input } };
+      application: 'decentcanopy', command: { revision, ...input } };
     const showProgress = input.action === 'join' || input.action === 'claim';
     if (showProgress) {
       notice('✍️ Waiting for your wallet. If no prompt appeared, open your wallet extension or app.');
@@ -326,6 +331,7 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
     await w.check();
     state = await request(body);
     await w.check();
+    if (['expand-canopy-referral', 'view', 'reconcile-supporter'].includes(input.action) || input.status === 'published') giftLotsAt = 0;
     render();
     return state;
   }
@@ -396,7 +402,7 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
     return referralInvite(state, { campaignId, referrer }, member);
   }
   const api = { refresh, command, correctInviter, inviterOf: w => recordedInviter(state, w), withBusy, wallet, isAdmin,
-    owner: () => owner, state: () => state, notice, reloadGiftLots: () => loadGiftLots() };
+    owner: () => owner, state: () => state, notice };
   const requireAdmin = () => { if (!isAdmin()) throw new Error('Connect the Canopy admin wallet on Base'); };
 
   const picture = value => { try { return win.DecentCreatorImages?.imageUrl(value) || ''; } catch { return ''; } };
@@ -455,7 +461,7 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
     } catch (error) { funds = null; fundsError = error.shortMessage || error.message; }
     for (const root of [admin, dialog]) root.querySelector('[data-cc-funds]').innerHTML = fundChips(['dcanopy-pinners', 'dcanopy-referral']);
   }
-  // Pinner ✦ gift lots in the shared NFT escrow, read for the steward cards.
+  // Pinner and referral lots, including recoverable gifts on unpublished drafts.
   async function loadGiftLots() {
     if (!win.ethers || !state) return;
     const read = ++giftLotRead;
@@ -659,9 +665,7 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
     admin.querySelector('[data-cc-offers]').innerHTML = offers.map(c => {
       const phase = campaignPhase(c, now), kind = CANOPY_CAMPAIGN_KINDS[c.template];
       const used = Number.isInteger(c.remainingAwards) ? c.maxAwards - c.remainingAwards : 0;
-      const lot = giftLotView(c, giftLots.get(c.id), now), act = lot?.action;
-      const lotLine = lot ? `<p class="cc-meta" data-cc-gift-lot>${esc(lot.text)}${act ? ` <button type="button" class="toolbar-btn" data-cc-gift-lot="${act.kind}" data-cc-id="${esc(c.id)}" ${isOwner ? '' : 'disabled'}
-        title="${act.kind === 'lock' ? 'Move the promised copies from the admin wallet into the shared NFT escrow until claims close; winners are released from there' : 'Return unclaimed escrowed copies to the admin wallet'}">${act.kind === 'lock' ? `🔒 Lock ${act.quantity}` : `↩ Reclaim ${act.quantity}`}</button>` : ''}</p>` : '';
+      const lotLine = giftLotLines(c, giftLots, esc, isOwner);
       return `<article class="cc-card" data-cc-campaign="${esc(c.id)}" data-template="${esc(c.template)}">
         <header class="cc-card-head"><span class="cc-kind" aria-hidden="true">${kind.icon}</span><strong>${esc(c.title)}</strong>
           <span class="cc-phase" data-phase="${phase}">${PHASES[phase]}</span></header>
@@ -834,19 +838,16 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
     if (button.dataset.ccState) void guard(async () => {
       requireAdmin();
       const labels = { paused: 'Pause', closed: 'Close', published: 'Resume', archived: 'Archive' };
-      if (!win.confirm(`${labels[button.dataset.ccState]} this campaign? Published terms stay frozen; nothing is paid automatically.`)) return;
+      if (button.dataset.ccState !== 'published' && !win.confirm(`${labels[button.dataset.ccState]} this campaign? Published terms stay frozen; nothing is paid automatically.`)) return;
       await fresh({ action: 'status', campaignId: button.dataset.ccId, status: button.dataset.ccState });
+      if (button.dataset.ccState === 'published') notice('✅ Campaign resumed.');
     });
     if (button.dataset.ccGiftLot) void guard(async () => {
       requireAdmin();
+      await refresh();
+      const campaign = canopyCampaigns(state).find(item => item.id === button.dataset.ccId);
+      await manageGiftLot({ w: await wallet(), campaign, state, owner, storage: win.localStorage, onStep: notice, button });
       await loadGiftLots();
-      const c = canopyCampaigns(state).find(item => item.id === button.dataset.ccId), act = c && giftLotView(c, giftLots.get(c.id))?.action;
-      if (act?.kind !== button.dataset.ccGiftLot) throw new Error('The escrow changed on Base; review the card again');
-      const w = await wallet(), token = c.supporterRewards[0], what = `${act.quantity} × ✦ #${token.tokenId}`;
-      if (act.kind === 'lock') await depositEscrowLot({ w, id: c.id, token, quantity: act.quantity, claimDeadline: c.claimDeadline, onStep: notice });
-      else await reclaimEscrowLot({ w, id: c.id, token, quantity: act.quantity, onStep: notice });
-      await loadGiftLots();
-      notice(act.kind === 'lock' ? `🔒 ${what} locked until claims close · ✦ Send gift releases from there.` : `↩ ${what} back in the admin wallet.`);
     });
     if (button.dataset.rewardAction) void guard(async () => {
       const row = button.closest('[data-reward-index]'), claimId = row.closest('[data-claim]').dataset.claim;
