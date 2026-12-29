@@ -27,25 +27,56 @@ test('unwithdrawn sale money keeps For You lit after it is seen; ordinary seen c
   assert.equal(forYouSignal({ extras: [proceeds, { key: 'new', ping: 'New' }], seen, giftKey }).ping, 'New');
 });
 
-test('the sale inbox marks credited Market money as waiting and drops it once withdrawn', async () => {
+test('an open inbox notices Market credits and withdrawals without a wallet change', async t => {
   const { mountSaleInbox } = await import('../scripts/supporter-payouts.mjs');
   const me = ethers.getAddress(ethers.toBeHex(7, 20)).toLowerCase();
-  let owed = 9000000n;
+  let owed = 0n, offline = false, reads = 0, poll;
   const provider = { send: async () => '0x2105', getBlockNumber: async () => 100, getLogs: async () => [], destroy() {} };
   const eth = { ...ethers, FetchRequest: class {}, JsonRpcProvider: function () { return provider; },
-    Contract: function () { return { owed: async (_, token) => token === CREATOR_USDC ? owed : 0n }; } };
+    Contract: function () { return { owed: async (_, token) => {
+      reads++;
+      if (offline) throw Error('offline');
+      return token === CREATOR_USDC ? owed : 0n;
+    } }; } };
   const events = [], listeners = {};
   const win = { ethers: eth, decentCanopyWallet: { address: me, chainId: 8453 }, CustomEvent: class { constructor(type) { this.type = type; } },
+    setInterval: fn => { poll = fn; },
     dispatchEvent: e => events.push(e.type), addEventListener: (type, fn) => { listeners[type] = fn; } };
-  const doc = { getElementById: () => null };
-  const settle = () => new Promise(resolve => setTimeout(resolve, 20));
+  const doc = { getElementById: () => null, addEventListener: win.addEventListener, hidden: false };
+  let now = Date.now();
+  t.mock.method(Date, 'now', () => now);
+  const settle = () => new Promise(resolve => setImmediate(resolve));
   mountSaleInbox({ win, doc });
+  await settle();
+  assert.deepEqual(win.DecentForYouItems.get('sale-proceeds'), []);
+  owed = 9000000n;
+  now += 60000;
+  doc.hidden = true;
+  const before = reads;
+  poll();
+  assert.equal(reads, before);
+  doc.hidden = false;
+  listeners.visibilitychange();
   await settle();
   const [item] = win.DecentForYouItems.get('sale-proceeds');
   assert.equal(item.waiting, true);
   assert.equal(item.ping, '💰 9 USDC from sales · tap to withdraw');
+  const published = events.length;
+  now += 60000;
+  poll();
+  await settle();
+  assert.equal(events.length, published);
+  offline = true;
+  now += 60000;
+  poll();
+  await settle();
+  const stale = win.DecentForYouItems.get('sale-proceeds');
+  assert.match(stale[0].html, /last known balance/);
+  assert.ok(stale.includes(item));
+  offline = false;
   owed = 0n;
-  listeners['decentcanopy:wallet-change']();
+  now += 60000;
+  poll();
   await settle();
   assert.deepEqual(win.DecentForYouItems.get('sale-proceeds'), []);
 });

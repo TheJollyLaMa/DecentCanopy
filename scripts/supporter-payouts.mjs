@@ -13,9 +13,10 @@ export function mountSaleInbox({ win = window, doc = document } = {}) {
   const viewer = () => win.decentCanopyWallet?.chainId === 8453 && win.decentCanopyWallet.address?.toLowerCase();
   let generation = 0, pending = false;
   const publish = items => { store.set('sale-proceeds', items); win.dispatchEvent(new win.CustomEvent('decentcanopy:for-you-items')); };
-  async function refresh() {
+  async function refresh(passive = false) {
     const me = viewer(), eth = win.ethers, run = ++generation;
     if (!eth?.isAddress(me)) return publish([]);
+    const previous = (store.get('sale-proceeds') || []).filter(item => item.wallet === me);
     const items = [];
     try {
       const amounts = await withBase(eth, provider => {
@@ -28,9 +29,17 @@ export function mountSaleInbox({ win = window, doc = document } = {}) {
           html: `<article class="cc-card"><strong>Sale proceeds · ${value}</strong><p>Credited on Base, not yet in your wallet. You can withdraw without waiting for sponsored delivery.</p>
             <button type="button" class="toolbar-btn" data-payout="${token}" data-payee="${me}">Withdraw ${value}</button><small role="status"></small></article>` });
       }
-    } catch (error) { console.warn('[Canopy sale credits]', error);
-      items.push({ wallet: me, key: `proceeds-unavailable:${me}`, html: '<p>Sale proceeds could not be checked. Reopen For You to retry.</p>' }); }
+    } catch (error) {
+      console.warn('[Canopy sale credits]', error);
+      const waiting = previous.filter(item => item.waiting);
+      items.push({ wallet: me, key: `proceeds-unavailable:${me}`, ping: 'Sale proceeds could not be checked',
+        html: `<p>Sale proceeds could not be checked. ${waiting.length ? 'Showing the last known balance. ' : ''}Reopen For You to retry.</p>` },
+        ...waiting);
+    }
     if (run !== generation || me !== viewer()) return;
+    // Don't rebuild the dialog or scan receipt history every minute for unchanged balances.
+    const credits = previous.filter(item => !item.key.startsWith('sale:'));
+    if (passive && credits.length === items.length && credits.every((item, i) => item.key === items[i].key)) return;
     publish([...items]);
     try {
       const { hints } = await recentWindow(me, eth);
@@ -48,6 +57,7 @@ export function mountSaleInbox({ win = window, doc = document } = {}) {
     if (!b || pending) return;
     const me = b.dataset.payee, token = b.dataset.payout, eth = win.ethers, status = b.nextElementSibling;
     let provider;
+    generation++;
     pending = b.disabled = true;
     try {
       if (viewer() !== me || ![CREATOR_USDC,NATIVE].includes(token)) throw Error('Reconnect the recipient on Base.');
@@ -64,10 +74,14 @@ export function mountSaleInbox({ win = window, doc = document } = {}) {
     finally { provider?.destroy(); pending = b.disabled = false; }
   });
   let checkedAt = 0;
-  const check = () => { checkedAt = Date.now(); return refresh(); };
+  const check = (passive = false) => { checkedAt = Date.now(); return refresh(passive); };
   dialog?.addEventListener('toggle', () => { if (dialog.open && !pending) void check(); });
   win.addEventListener('decentcanopy:wallet-change', () => { publish([]); void check(); });
-  // Sales made in A Decent Market credit the same contract; recheck when the tab returns, at most once a minute.
-  doc.addEventListener?.('visibilitychange', () => { if (doc.visibilityState === 'visible' && !pending && Date.now() - checkedAt > 60000) void check(); });
+  const recheck = () => {
+    if (viewer() && !doc.hidden && !pending && Date.now() - checkedAt >= 5000) void check(true);
+  };
+  win.addEventListener('focus', recheck);
+  doc.addEventListener('visibilitychange', recheck);
+  win.setInterval(recheck, 60000);
   void check();
 }
