@@ -13,3 +13,39 @@ test('a resale nominates only credited accounts and assets at the pinned Market,
   assert.deepEqual(creditPairs({ logs: [first, log('Credited',1,554000n), log('Credited',2,554000n),
     log('Withdrawn',0,9972000n), {...first,address:accounts[0]}, {...first,removed:true}] }), accounts.map(a => [a,CREATOR_USDC]));
 });
+
+test('unwithdrawn sale money keeps For You lit after it is seen; ordinary seen cards go quiet', async () => {
+  const { forYouSignal } = await import('../scripts/for-you-signal.mjs');
+  const proceeds = { key: 'proceeds:me:usdc:9000000', waiting: true, ping: '💰 9 USDC from sales · tap to withdraw' };
+  const sale = { key: 'sale:0xabc:0', ping: 'You sold a Supporter edition' };
+  const giftKey = g => g.key, seen = new Set([proceeds.key, sale.key]);
+  assert.deepEqual(forYouSignal({ extras: [proceeds, sale], seen, giftKey }), { count: 1, unseen: [], lit: true, ping: proceeds.ping });
+  assert.deepEqual(forYouSignal({ extras: [sale], seen, giftKey }), { count: 0, unseen: [], lit: false, ping: '🎁 A gift is waiting for you ✨' });
+  const fresh = forYouSignal({ gifts: [{ key: 'ens' }], extras: [proceeds, { key: 'new', ping: 'New' }], seen, giftKey });
+  assert.equal(fresh.count, 3);
+  assert.equal(fresh.ping, '🎁 A gift is waiting for you ✨');
+  assert.equal(forYouSignal({ extras: [proceeds, { key: 'new', ping: 'New' }], seen, giftKey }).ping, 'New');
+});
+
+test('the sale inbox marks credited Market money as waiting and drops it once withdrawn', async () => {
+  const { mountSaleInbox } = await import('../scripts/supporter-payouts.mjs');
+  const me = ethers.getAddress(ethers.toBeHex(7, 20)).toLowerCase();
+  let owed = 9000000n;
+  const provider = { send: async () => '0x2105', getBlockNumber: async () => 100, getLogs: async () => [], destroy() {} };
+  const eth = { ...ethers, FetchRequest: class {}, JsonRpcProvider: function () { return provider; },
+    Contract: function () { return { owed: async (_, token) => token === CREATOR_USDC ? owed : 0n }; } };
+  const events = [], listeners = {};
+  const win = { ethers: eth, decentCanopyWallet: { address: me, chainId: 8453 }, CustomEvent: class { constructor(type) { this.type = type; } },
+    dispatchEvent: e => events.push(e.type), addEventListener: (type, fn) => { listeners[type] = fn; } };
+  const doc = { getElementById: () => null };
+  const settle = () => new Promise(resolve => setTimeout(resolve, 20));
+  mountSaleInbox({ win, doc });
+  await settle();
+  const [item] = win.DecentForYouItems.get('sale-proceeds');
+  assert.equal(item.waiting, true);
+  assert.equal(item.ping, '💰 9 USDC from sales · tap to withdraw');
+  owed = 0n;
+  listeners['decentcanopy:wallet-change']();
+  await settle();
+  assert.deepEqual(win.DecentForYouItems.get('sale-proceeds'), []);
+});
