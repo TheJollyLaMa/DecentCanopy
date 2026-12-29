@@ -631,7 +631,10 @@ For creator listings, **Buy** starts one purchase of the displayed edition. A
 progress screen blocks other Canopy actions while MetaMask requests an exact
 USDC approval (only when needed) and then purchase confirmation. There is no
 second Canopy confirmation between wallet prompts. Final project success
-requires a matching `Purchased` event and two canonical confirmations. Canopy
+requires a matching `Purchased` event and two canonical confirmations. A
+smart-account wallet may wrap the exact call (MetaMask's EIP-7702 account sends
+it through its DelegationManager); the transaction must still come from the buyer
+at the saved nonce and carry the exact call. Canopy
 returns to the edition with a receipt, rechecks stock and reads the buyer's
 ERC-1155 balance at the purchase block. The brief notification links to BaseScan;
 explorer indexing can lag. Unknown balances are not shown as zero. A pending local journal permits receipt-only

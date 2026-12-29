@@ -124,8 +124,12 @@ export class SupporterPurchase {
     hash ||= session.pending.hash;
     requireValue(/^0x[0-9a-f]{64}$/i.test(hash || ''), 'Enter the exact wallet transaction hash');
     const expected = this.expected(session, session.pending.step), tx = await this.provider.getTransaction(hash);
-    requireValue(tx && same(tx.from, session.buyer) && same(tx.to, expected.to) && tx.nonce === session.pending.nonce &&
-      tx.value === expected.value && same(tx.data, expected.data), 'Transaction does not match the saved purchase/approval and exact nonce');
+    // Smart-account wallets (e.g. MetaMask's EIP-7702 DelegationManager) may wrap the exact call; sender, nonce,
+    // the embedded calldata and the exact receipt event below still bind the hash to this step.
+    const exact = tx && (same(tx.to, expected.to) ? tx.value === expected.value && same(tx.data, expected.data) :
+      String(tx.data).toLowerCase().includes(expected.data.slice(2).toLowerCase()));
+    requireValue(exact && same(tx.from, session.buyer) && tx.nonce === session.pending.nonce,
+      'Transaction does not match the saved purchase/approval and exact nonce');
     const receipt = await this.provider.getTransactionReceipt(hash);
     if (!receipt || await this.provider.getBlockNumber() - receipt.blockNumber + 1 < 2) return { pending: true };
     requireValue((await this.provider.getBlock(receipt.blockNumber))?.hash === receipt.blockHash, 'Purchase receipt is not in the canonical Base block');
