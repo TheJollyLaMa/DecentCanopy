@@ -2,28 +2,28 @@
   "schema": "decentcanopy/pin-manifest/v1",
   "schemaVersion": 1,
   "chainId": 8453,
-  "generatedAt": "2026-12-29T06:47:29.015Z",
-  "entryCount": 226,
+  "generatedAt": "2026-12-29T12:44:46.120Z",
+  "entryCount": 230,
   "sources": {
     "decentbusking": {
       "status": "ok",
-      "attemptedAt": "2026-12-29T06:47:16.421Z",
+      "attemptedAt": "2026-12-29T12:44:38.091Z",
       "entries": 345
     },
     "dnft-registry": {
       "status": "ok",
-      "attemptedAt": "2026-12-29T06:47:16.421Z",
+      "attemptedAt": "2026-12-29T12:44:38.091Z",
       "tokens": 88,
       "unresolved": 0
     },
     "decentcanopy": {
       "status": "ok",
-      "attemptedAt": "2026-12-29T06:47:16.421Z"
+      "attemptedAt": "2026-12-29T12:44:38.091Z"
     }
   },
   "apps": {
     "decentmarket": 169,
-    "decentcanopy": 38,
+    "decentcanopy": 42,
     "decentvoyager": 3,
     "decentjukebox": 2,
     "decenthead": 2,
@@ -48,10 +48,10 @@
       "program": "live",
       "fund": "dcanopy-pinners",
       "holds": "Canopy records, creators, Supporter DNFTs, DecentMarket and project sites",
-      "entryCount": 226,
+      "entryCount": 230,
       "apps": {
         "decentmarket": 169,
-        "decentcanopy": 38,
+        "decentcanopy": 42,
         "decentvoyager": 3,
         "decentjukebox": 2,
         "decenthead": 2,
@@ -2461,6 +2461,38 @@
       ]
     },
     {
+      "cid": "bafkreib5li4kn27so5dyhsjwxfxwsqm3g36l6pz2qnq3skwkvllizip4bq",
+      "kinds": [
+        "project-media"
+      ],
+      "titles": [
+        "Regen Good Roots"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
+      "cid": "bafkreiba3gmedgcef2nxhwx2kjornzrqpt4k4my6klz7f5t2ce2pkxdovm",
+      "kinds": [
+        "creator-profile"
+      ],
+      "titles": [
+        "Gustavito"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
       "cid": "bafkreibcfkfpfgg4bz6id77wgu2jpqr4yadhjl2em6uh67hspwz4r6agpu",
       "kinds": [
         "dnft-metadata"
@@ -3529,6 +3561,22 @@
       ]
     },
     {
+      "cid": "bafkreifgro3skfvy2kgy4twyw4qbgun7jrlbcjpuahfpzggunof5np7rui",
+      "kinds": [
+        "creator-media"
+      ],
+      "titles": [
+        "Gustavito"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
       "cid": "bafkreifgwnfuob5eewm2hskosjetbky56qdsuoyhskckmuabdhub7k5mna",
       "kinds": [
         "dnft-metadata"
@@ -3701,6 +3749,22 @@
       "sources": [
         "decentcanopy",
         "dnft-registry"
+      ]
+    },
+    {
+      "cid": "bafkreige4bogplk2xojqbsu23zxr5eoet3a2ipihux5ke6uoqgy4q6z6rq",
+      "kinds": [
+        "creator-media"
+      ],
+      "titles": [
+        "Gustavito"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [],
+      "sources": [
+        "decentcanopy"
       ]
     },
     {
@@ -4191,24 +4255,6 @@
       ]
     },
     {
-      "cid": "bafybeic6u5tv6iiab4fb5oe4ftj3soq6lvn2urm4siln34r5vq5qg52fz4",
-      "kinds": [
-        "site"
-      ],
-      "titles": [
-        "DecentCanopy site"
-      ],
-      "apps": [
-        "decentcanopy"
-      ],
-      "projects": [
-        "thejollylama/decentcanopy"
-      ],
-      "sources": [
-        "decentcanopy"
-      ]
-    },
-    {
       "cid": "bafybeicggyf5c4stxhqs5ahyujge6im4jn2mg2oqxsnxvutqjne67vzwby",
       "kinds": [
         "dnft-image",
@@ -4409,6 +4455,24 @@
         "decentmarket"
       ],
       "projects": [],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
+      "cid": "bafybeidcby73aqaoefqnjftsuk5feiw4kwahxlwuc64x2tfdzckfwxiyle",
+      "kinds": [
+        "site"
+      ],
+      "titles": [
+        "DecentCanopy site"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [
+        "thejollylama/decentcanopy"
+      ],
       "sources": [
         "decentcanopy"
       ]
