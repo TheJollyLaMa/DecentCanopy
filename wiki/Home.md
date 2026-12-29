@@ -9,6 +9,7 @@ A home for independent creators to stay connected, document their projects and f
 | [Your .eth name](Your-ENS-Name.md) | Wake up a gifted .eth name, set your primary name and profile, and see how we use ours |
 | [Development payroll](Development-Payroll.md) | Join the whitelist, earn a bounty, contribute an idea or test |
 | [Admin playbook](Admin-Playbook.md) | Create/fund allocations, pay queued entries, settle the ledger |
+| [📌 Pinner's guide](Pinners-Guide.md) | Pin from your own node in 8 steps, show up on the map and earn in Canopy and Busking |
 | [IPFS & pinning](IPFS-and-Pinning.md) | Keep public data available, join the Pinner Canopy and Fund Us |
 | [Expanded profile design](Expanded-Profiles.md) | Understand the proposed pinner-qualified capacity model; design only, no new allowance enabled |
 | [Public project sources](Public-Sources.md) | Read qualified Busking fund/payroll evidence, source blockers and the reusable schema |
