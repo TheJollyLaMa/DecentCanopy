@@ -92,6 +92,11 @@
 .dcal-preset-options button { padding: 8px 10px; border: 0; border-radius: 8px; text-align: left; color: #eff6ec; background: transparent; font: inherit; cursor: pointer; }
 .dcal-preset-options button[aria-pressed="true"] { background: #2b5a3b; }
 .dcal-preset-options button:hover { background: #1d3a29; }
+/* One-press preset: opens the signed editor (or drags onto a day) instead of a disclosure */
+.dcal-quick { font: inherit; font-weight: 700; cursor: pointer; background: linear-gradient(90deg, #1d4f7a, #1f6a5f); }
+.dcal-quick::after { content: none; }
+.dcal-quick:not(:disabled):hover { border-style: solid; }
+.dcal-quick:disabled { opacity: .55; cursor: not-allowed; }
 
 /* Calendar widget */
 .canopy-dcal { margin: 12px 0 0; padding: 14px; border: 1px solid #3f6a4c; border-radius: 20px; background: #0b1c14; font: .88rem/1.4 system-ui, sans-serif; }

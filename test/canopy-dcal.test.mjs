@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { calendarRange } from '../scripts/vendor/busking/dcal-core.mjs';
 import {
   DCAL_STORAGE_KEY, normalizeEntry, parseCalendarDocument, readLocalEdits, mergeEntries, publicEntries, exportCalendar,
-  workerCampaignEntries, entryDetails, entryPortal, presetEntry, isAdminWallet, SIGNED_PRESETS, signedPresetStart, campaignMarks, weekOverlay,
+  workerCampaignEntries, entryDetails, entryPortal, presetEntry, isAdminWallet, SIGNED_PRESETS, signedPresetStart, nextPinnerDay, campaignMarks, weekOverlay,
 } from '../scripts/canopy-dcal.mjs';
 import { canopyCampaignEntries, buskingCampaignEntries } from '../scripts/canopy-campaign-rules.mjs';
 
@@ -101,6 +101,14 @@ test('pinner and referral presets start signed campaigns and their entries open 
   assert.deepEqual(entryPortal(entry), { kind: 'canopy-campaign', campaignId: 'ref-1' });
   assert.equal(entryDetails(entry), entry.details);
   assert.equal(entryPortal({ ...entry, source: 'calendar' }), null, 'only signed worker records open campaigns');
+});
+
+test('the one-press pinning button starts at the next New York midnight', () => {
+  const start = at => signedPresetStart('canopy-pinners', nextPinnerDay(Date.parse(at)));
+  assert.equal(start('2026-12-29T16:38:00Z'), '2026-12-30T05:00:00.000Z');
+  assert.equal(start('2026-12-30T02:00:00Z'), '2026-12-30T05:00:00.000Z', '9 pm in New York is already the 30th in UTC');
+  assert.equal(start('2026-12-30T05:00:00Z'), '2026-12-31T05:00:00.000Z', 'at New York midnight the next full day is tomorrow');
+  assert.equal(start('2026-03-08T12:00:00Z'), '2026-03-09T04:00:00.000Z', 'after the daylight-saving switch');
 });
 
 test('admin requires the owner wallet on Base', () => {
