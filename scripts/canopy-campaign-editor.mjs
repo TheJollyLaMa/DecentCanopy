@@ -6,6 +6,7 @@ import { CANOPY_CAMPAIGN_KINDS, CAMPAIGN_ASSETS, DEFAULT_REWARD_UNITS, GIFT_ORDE
 import { PINNER_DEFAULT_DAY_SHARE, parseAssetAmount, pinnerCampaignFullDays, pinnerCampaignWindow,
   pinnerDefaultQualifyingDays } from './vendor/busking/campaign-rules.mjs';
 import { BASE_RPC, ROUTER_FUND_ABI, SETTLEMENT_ROUTER, contributeToFund, readCanopyFunds } from './canopy-funds.mjs';
+import { depositEscrowLot, nftEscrowReady, readEscrowLot } from './vendor/busking/nft-escrow.mjs';
 
 const SUPPORTER_ABI = ['function balanceOfBatch(address[] accounts,uint256[] ids) view returns(uint256[])'];
 const when = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric',
@@ -96,8 +97,8 @@ export function openCanopyCampaignEditor({ template, campaign = null, startsAt, 
     '1 · 📅 Pick the timebox. Approved Canopy pinners keep Canopy creator, project and Supporter data pinned on their own checked IPFS node.',
     `2 · ✅ A full New York day counts with 20+ independent checks, 90% passing. Required days default to ${Math.round(PINNER_DEFAULT_DAY_SHARE * 100)}% of full days; they need not be consecutive.`,
     '3 · 🎁 The first finishers, up to the cap, earn each fixed gift you pick (ETH and/or USDC, plus Ommm) and any Supporter NFT, after steward review.',
-    `4 · 🏦 Gifts come from ${kind.fund}: earmarked and admin-recoverable, not escrow.`,
-    '5 · ▶ One button: save → deposit any shortfall → sign to activate.',
+    `4 · 🏦 Cash gifts come from ${kind.fund}: earmarked and admin-recoverable. ✦ Supporter NFTs lock in the shared NFT escrow until claims close.`,
+    '5 · ▶ One button: save → deposit any shortfall → sign to activate → 🔒 lock the ✦ NFTs.',
   ] : [
     '1 · 📅 Pick the timebox.',
     '2 · 🔗 Creators join, then share their own referral link.',
@@ -316,7 +317,7 @@ export function openCanopyCampaignEditor({ template, campaign = null, startsAt, 
       stock.textContent = !supporters ? '✦ Reading Supporter DNFTs in the admin wallet…'
         : supporters.error ? `✦ Inventory unavailable (${supporters.error}); use another ERC-1155 below.`
         : short ? `⚠️ ${held.balance} held for ${values.maxAwards} awards. Lower the cap or mint more.`
-        : held ? `✦ ${held.balance} held · one per award, sent from the admin wallet after review.`
+        : held ? `✦ ${held.balance} held · one per award${pinner ? ', locked in escrow on activation, released after review' : ', sent from the admin wallet after review'}.`
         : values.supporter ? '✦ Not in the admin wallet snapshot; activation checks it on Base.'
         : supporters.tokens.length ? '✦ Optional Supporter DNFT, one per award.' : '✦ No Supporter DNFTs in the admin wallet.';
     };
@@ -458,6 +459,15 @@ export function openCanopyCampaignEditor({ template, campaign = null, startsAt, 
     await api.command({ action: 'status', campaignId: values.id, status: 'archived' });
     dialog.close();
   }));
+  async function lockGifts() {
+    const w = await api.wallet(), token = { contract: values.supporter.contract, tokenId: String(values.supporter.tokenId) };
+    const lot = await readEscrowLot({ ethers: w.ethers, provider: w.provider, id: values.id, token });
+    if (!lot.accepted) return ' ✦ This collection is not escrow-allowlisted; gifts send from the admin wallet.';
+    const missing = BigInt(values.maxAwards) - lot.held;
+    if (missing <= 0n) return ` 🔒 ${lot.held} × ✦ #${token.tokenId} already locked.`;
+    await depositEscrowLot({ w, id: values.id, token, quantity: missing, claimDeadline: values.claimDeadline, onStep: text => say(text) });
+    return ` 🔒 ${missing} × ✦ #${token.tokenId} locked until claims close.`;
+  }
   runButton.addEventListener('click', work(async () => {
     requireAdmin();
     if (dirty()) await save();
@@ -475,7 +485,15 @@ export function openCanopyCampaignEditor({ template, campaign = null, startsAt, 
     say('✍️ Sign to activate');
     await api.refresh();
     await api.command({ action: 'status', campaignId: values.id, status: 'published' });
-    say('🎉 Activated · live on the Canopy calendar.');
+    // Lock after publishing: escrowed copies only return after claims close, so a declined activation never strands them.
+    let done = '🎉 Activated · live on the Canopy calendar.';
+    if (pinner && values.supporter && nftEscrowReady(features)) {
+      try { done += await lockGifts(); }
+      catch (error) { done += ` ✦ NFTs stay in the admin wallet (${error.shortMessage || error.message}); press 🔒 Lock on the offer card.`; }
+      void api.reloadGiftLots?.().catch(() => {});
+    }
+    say(done);
+    api.notice?.(done);
     dialog.close();
   }));
   const onFundsChanged = event => { if (!event.detail?.slug || event.detail.slug === kind.fund) void refreshFund(); };

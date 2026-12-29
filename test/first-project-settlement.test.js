@@ -50,6 +50,7 @@ async function fixture(split) {
     ethers: { ...ethers, Contract: function (at) {
       if (at === routerAddress) return router;
       if (at === contract) return token;
+      if (f.escrow && at === f.escrow.address) return f.escrow;
       throw new Error(`Unexpected contract ${at}`);
     } },
   };
@@ -132,6 +133,27 @@ test('Supporter delivery transfers one existing token from the admin and confirm
   assert.ok(f.commands.every(command => command.tokenKey === options.item.id));
   assert.equal(f.journal.size, 0);
   assert.match(options.status.textContent, /delivered and verified/);
+});
+
+test('a gift locked in the campaign NFT escrow is released from it with the worker workRef, else the wallet sends', async () => {
+  const { NFT_ESCROW, nftEscrowId, supporterWorkLabel } = await import('../scripts/vendor/busking/nft-escrow.mjs');
+  const f = await fixture(), options = f.optionsFor('supporter'), reward = options.item;
+  f.state.features.nftEscrow = NFT_ESCROW.version;
+  let held = 1n;
+  f.escrow = { address: NFT_ESCROW.address, held: async () => held, release: Object.assign(async (...args) => {
+    f.writes.push({ name: 'release', args });
+    return { hash: f.hash, wait: async () => { f.confirmed = true; return { status: 1 }; } };
+  }, { staticCall: async () => true }) };
+  await f.api.sendFirstProjectReward(options);
+  assert.deepEqual(f.writes, [{ name: 'release', args: [nftEscrowId(ethers, 'campaign', f.campaign.id), reward.token.contract, 75n,
+    reward.wallet, 1n, ethers.id(supporterWorkLabel(f.campaign.id, reward.wallet, reward.id))] }]);
+  assert.match(options.status.textContent, /delivered and verified/);
+
+  const g = await fixture(), empty = g.optionsFor('supporter');
+  g.state.features.nftEscrow = NFT_ESCROW.version;
+  g.escrow = { ...f.escrow, held: async () => 0n };
+  await g.api.sendFirstProjectReward(empty);
+  assert.deepEqual(g.writes.map(w => w.name), ['transfer']);
 });
 
 test('split Canopy Payroll routes the second ETH and #79 to the new creator without paying the referrer leg', async () => {
