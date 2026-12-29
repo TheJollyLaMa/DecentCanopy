@@ -19,6 +19,9 @@ test('unwithdrawn sale money keeps For You lit after it is seen; ordinary seen c
   const proceeds = { key: 'proceeds:me:usdc:9000000', waiting: true, ping: '💰 9 USDC from sales · tap to withdraw' };
   const sale = { key: 'sale:0xabc:0', ping: 'You sold a Supporter edition' };
   const giftKey = g => g.key, seen = new Set([proceeds.key, sale.key]);
+  const lateReceipt = forYouSignal({ extras: [proceeds, sale], seen: new Set([proceeds.key]), giftKey });
+  assert.deepEqual(lateReceipt, { count: 2, unseen: [sale.key], lit: true, ping: proceeds.ping });
+  assert.equal(forYouSignal({ extras: [sale], giftKey }).ping, sale.ping);
   assert.deepEqual(forYouSignal({ extras: [proceeds, sale], seen, giftKey }), { count: 1, unseen: [], lit: true, ping: proceeds.ping });
   assert.deepEqual(forYouSignal({ extras: [sale], seen, giftKey }), { count: 0, unseen: [], lit: false, ping: '🎁 A gift is waiting for you ✨' });
   const fresh = forYouSignal({ gifts: [{ key: 'ens' }], extras: [proceeds, { key: 'new', ping: 'New' }], seen, giftKey });
