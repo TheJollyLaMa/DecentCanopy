@@ -72,13 +72,15 @@ In **Steward reviews & settlement**, each claim shows its ETH/Ommm bonuses and S
 
 1. Connect the registered owner on Base and refresh the campaign. Review the participant's published project, mint and listing evidence.
 2. Pay the base USDC reward and each approved bonus separately. Bonus payments use their own asset balance in `decentcanopy-promotionals`, never a converted USDC amount. Recipient enablement, if needed, is a separate confirmation.
-3. **Send gift** transfers one existing ERC-1155 copy from admin inventory. It does not mint, grant creator privileges or use an escrow fallback.
+3. **Send gift** releases one copy from the campaign's lot in the shared [NFT escrow](https://basescan.org/address/0x7a3C23dcAaa4cF3e87a41bEF113aCFb490E86b91) when it holds one; otherwise it transfers an existing ERC-1155 copy from admin inventory. It never mints or grants creator privileges.
 4. Use each reward's **ⓘ receipt/recovery** controls if interrupted. Reconcile the actual Base transaction hash; do not resend or clear browser storage. Only the worker's receipt verification marks it paid/delivered after two confirmations. A verified reverted attempt can be retried after review.
 5. Release a preparation only when no transaction hash is recorded locally or by the worker, wallet history confirms no broadcast, and you provide a review reason. A rejected wallet prompt is not an automatic release.
 
 ## Pinner and referral campaigns
 
 In 🗓️ **Admin DCal**, press **📌 Pinning campaign**: one press opens a signed pinner offer that starts at the next New York midnight. To start on another day, drag the button onto that day. For 🤝 *Supporter referrals*, pick it on the preset chip and drop it on a day. For pinners, **Fund & Activate** sets the award cap, qualifying days and gifts and covers any shortfall in `dcanopy-pinners`.
+
+**🔒 ✦ Supporter NFT gifts (pinner offers).** Activation signs the offer live, then locks one copy per award in the shared [NFT escrow](https://basescan.org/address/0x7a3C23dcAaa4cF3e87a41bEF113aCFb490E86b91) until claims close (it locks after publishing because escrowed copies only return after the deadline). Each live pinner card shows `🔒 ✦ #id · locked/promised`. If fewer are locked than promised, press **🔒 Lock N** once. After claims close, **↩ Reclaim N** returns leftovers. Referral offers still send gifts from the admin wallet.
 
 For an existing **Canopy referral**, select **Manage**. Its two prize rows say what the referrer earns and what the new creator earns. A fund deposit alone never changes these terms. Use **Payouts** to see claims and receipts; legacy offers stay on their original rules.
 

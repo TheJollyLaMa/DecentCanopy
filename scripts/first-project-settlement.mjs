@@ -1,6 +1,7 @@
 import { routerPayout } from './vendor/busking/promotion-payout.mjs';
 import { assertSplitTerms, isSplitReferral, splitReady } from './canopy-referral-plan.mjs';
 import { CANOPY_REFERRAL_SPLIT } from './vendor/busking/canopy-referral-split.mjs';
+import { NFT_ESCROW, NFT_ESCROW_ABI, nftEscrowId, nftEscrowReady, supporterWorkLabel } from './vendor/busking/nft-escrow.mjs';
 
 export const FIRST_PROJECT_VERSION = 'canopy-first-project-v1';
 export const FIRST_PROJECT_FUND = 'decentcanopy-promotionals';
@@ -224,19 +225,32 @@ export async function sendFirstProjectReward(options) {
         prepare: async () => { const next = await command({ action: 'prepare-gift', ...target(reward) }); prepared = true; return next; },
         reconcile, isPaid: next => currentReward(next, reward).status === 'paid' });
     } else {
-      const token = new w.ethers.Contract(reward.token.contract, NFT_ABI, w.signer);
-      if (!await token.supportsInterface('0xd9b67a26') || await token.balanceOf(owner, reward.token.tokenId) < 1n) {
-        throw new Error('Admin must hold this Base ERC-1155 Supporter token; no minting or escrow fallback is used');
+      // A copy locked in the campaign's NFT escrow is released first; otherwise it comes from admin inventory.
+      const tokenId = BigInt(reward.token.tokenId), escrowId = nftEscrowId(w.ethers, 'campaign', reward.campaignId);
+      let locked = 0n, escrow = null;
+      if (nftEscrowReady(state.features)) {
+        escrow = new w.ethers.Contract(NFT_ESCROW.address, NFT_ESCROW_ABI, w.signer);
+        try { locked = await escrow.held(escrowId, reward.token.contract, tokenId); } catch { locked = 0n; }
       }
-      const args = [w.address, reward.wallet, BigInt(reward.token.tokenId), 1n, '0x'];
-      await token.safeTransferFrom.staticCall(...args);
+      let token, method, args;
+      if (locked >= 1n) {
+        [token, method] = [escrow, 'release'];
+        args = [escrowId, reward.token.contract, tokenId, reward.wallet, 1n, w.ethers.id(supporterWorkLabel(reward.campaignId, reward.wallet, reward.id))];
+      } else {
+        token = new w.ethers.Contract(reward.token.contract, NFT_ABI, w.signer);
+        if (!await token.supportsInterface('0xd9b67a26') || await token.balanceOf(owner, tokenId) < 1n) {
+          throw new Error('Admin must hold this Base ERC-1155 Supporter token or lock it in the campaign escrow; nothing is minted');
+        }
+        [method, args] = ['safeTransferFrom', [w.address, reward.wallet, tokenId, 1n, '0x']];
+      }
+      await token[method].staticCall(...args);
       await w.check();
       await command({ action: 'prepare-supporter', ...target(reward) });
       prepared = true;
       await w.check();
       storage.setItem(rewardJournalKey(reward), JSON.stringify({ status: 'awaiting-wallet' }));
       let tx;
-      try { tx = await token.safeTransferFrom(...args); } catch (error) {
+      try { tx = await token[method](...args); } catch (error) {
         if (rejectedInWallet(error)) storage.removeItem(rewardJournalKey(reward));
         throw error;
       }

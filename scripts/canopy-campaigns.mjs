@@ -17,6 +17,8 @@ import { mountReferralRelease } from './referral-release.mjs';
 import { mountReferralOngoing } from './referral-ongoing.mjs';
 import { personHtml } from './wallet-display.mjs';
 import { forYouSignal } from './for-you-signal.mjs';
+import { giftLotView, readGiftLots } from './campaign-gift-escrow.mjs';
+import { depositEscrowLot, reclaimEscrowLot } from './vendor/busking/nft-escrow.mjs';
 import { CANOPY_REFERRAL_SPLIT } from './vendor/busking/canopy-referral-split.mjs';
 import { ENS_GIFT_DEFAULT_CAP_ETH, ENS_GIFT_ID, checkEnsGiftName, directGiftReady, ensAdminHtml, ensGiftCardHtml,
   ensGiftEthText, ensGiftFor, ensGiftKey, ensGiftNeedsAnswer, ensGiftReady, ensGiftRows, giftEnsName, myEnsGifts, newerEnsRelease,
@@ -243,6 +245,7 @@ const ONGOING_STEPS = ['① 🌳 On the Canopy? 🔗 copy your link · no sign-u
 export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
   const win = doc.defaultView;
   let state, config, settings, owner, busy = false, announcing = false;
+  let giftLots = new Map(), giftLotRead = 0, giftLotsAt = 0;
   let creatorIndex = null, funds = null, fundsError = '', fundProvider = null, focusId = '', pendingMint = null, bannerFor = '';
   const externalBusy = new Set();
   const payroll = doc.getElementById('canopy-pinner-payroll');
@@ -393,7 +396,7 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
     return referralInvite(state, { campaignId, referrer }, member);
   }
   const api = { refresh, command, correctInviter, inviterOf: w => recordedInviter(state, w), withBusy, wallet, isAdmin,
-    owner: () => owner, state: () => state };
+    owner: () => owner, state: () => state, notice, reloadGiftLots: () => loadGiftLots() };
   const requireAdmin = () => { if (!isAdmin()) throw new Error('Connect the Canopy admin wallet on Base'); };
 
   const picture = value => { try { return win.DecentCreatorImages?.imageUrl(value) || ''; } catch { return ''; } };
@@ -451,6 +454,15 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
       fundsError = '';
     } catch (error) { funds = null; fundsError = error.shortMessage || error.message; }
     for (const root of [admin, dialog]) root.querySelector('[data-cc-funds]').innerHTML = fundChips(['dcanopy-pinners', 'dcanopy-referral']);
+  }
+  // Pinner ✦ gift lots in the shared NFT escrow, read for the steward cards.
+  async function loadGiftLots() {
+    if (!win.ethers || !state) return;
+    const read = ++giftLotRead;
+    giftLotsAt = Date.now();
+    fundProvider ||= new win.ethers.JsonRpcProvider(settings?.rpcUrl || BASE_RPC, 8453, { staticNetwork: true, batchMaxCount: 1 });
+    const lots = await readGiftLots({ ethers: win.ethers, provider: fundProvider, features: state.features, campaigns: canopyCampaigns(state) });
+    if (read === giftLotRead) { giftLots = lots; renderAdmin(); hydrateTips(admin); }
   }
   const fundChips = slugs => {
     if (!funds) return `<p class="fp-muted">${fundsError ? `⚠️ ${esc(fundsError)}` : '⏳ Reading Base funds…'}</p>`;
@@ -647,10 +659,13 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
     admin.querySelector('[data-cc-offers]').innerHTML = offers.map(c => {
       const phase = campaignPhase(c, now), kind = CANOPY_CAMPAIGN_KINDS[c.template];
       const used = Number.isInteger(c.remainingAwards) ? c.maxAwards - c.remainingAwards : 0;
+      const lot = giftLotView(c, giftLots.get(c.id), now), act = lot?.action;
+      const lotLine = lot ? `<p class="cc-meta" data-cc-gift-lot>${esc(lot.text)}${act ? ` <button type="button" class="toolbar-btn" data-cc-gift-lot="${act.kind}" data-cc-id="${esc(c.id)}" ${isOwner ? '' : 'disabled'}
+        title="${act.kind === 'lock' ? 'Move the promised copies from the admin wallet into the shared NFT escrow until claims close; winners are released from there' : 'Return unclaimed escrowed copies to the admin wallet'}">${act.kind === 'lock' ? `🔒 Lock ${act.quantity}` : `↩ Reclaim ${act.quantity}`}</button>` : ''}</p>` : '';
       return `<article class="cc-card" data-cc-campaign="${esc(c.id)}" data-template="${esc(c.template)}">
         <header class="cc-card-head"><span class="cc-kind" aria-hidden="true">${kind.icon}</span><strong>${esc(c.title)}</strong>
           <span class="cc-phase" data-phase="${phase}">${PHASES[phase]}</span></header>
-        ${chipList(c)}<p class="cc-meta">🗓️ ${esc(day(c.startsAt))} → ${esc(day(c.endsAt))} · 🧾 ${esc(day(c.claimDeadline))} · 🎯 ${used}/${esc(c.maxAwards)} · 🏦 ${esc(c.fund)}${c.awaitingReview ? ` · 👀 ${esc(c.awaitingReview)}` : ''}</p>
+        ${chipList(c)}<p class="cc-meta">🗓️ ${esc(day(c.startsAt))} → ${esc(day(c.endsAt))} · 🧾 ${esc(day(c.claimDeadline))} · 🎯 ${used}/${esc(c.maxAwards)} · 🏦 ${esc(c.fund)}${c.awaitingReview ? ` · 👀 ${esc(c.awaitingReview)}` : ''}</p>${lotLine}
         <div class="cc-row">${c.status === 'draft' ? `<button type="button" class="toolbar-btn" data-cc-edit="${esc(c.id)}" ${isOwner ? '' : 'disabled'}>✏️ Edit · ▶ Activate</button>` : ''}
           ${c.template === 'supporter-referral' && c.status !== 'draft' ? `<button type="button" class="toolbar-btn" data-cc-manage="${esc(c.id)}" ${isOwner ? '' : 'disabled'}>⚙ Manage</button>` : ''}
           ${(next[c.status] || []).map(([to, label]) => `<button type="button" class="toolbar-btn" data-cc-state="${to}" data-cc-id="${esc(c.id)}" ${isOwner ? '' : 'disabled'}>${label}</button>`).join('')}</div>
@@ -752,6 +767,7 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
   function render() {
     renderDialog();
     renderAdmin();
+    if (isAdmin() && Date.now() - giftLotsAt > 30000) void loadGiftLots().catch(error => console.warn('[Canopy gift escrow]', error));
     hydrateTips(admin);
     hydrateTips(payroll);
     if (ensDirect) hydrateTips(ensDirect);
@@ -820,6 +836,17 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
       const labels = { paused: 'Pause', closed: 'Close', published: 'Resume', archived: 'Archive' };
       if (!win.confirm(`${labels[button.dataset.ccState]} this campaign? Published terms stay frozen; nothing is paid automatically.`)) return;
       await fresh({ action: 'status', campaignId: button.dataset.ccId, status: button.dataset.ccState });
+    });
+    if (button.dataset.ccGiftLot) void guard(async () => {
+      requireAdmin();
+      await loadGiftLots();
+      const c = canopyCampaigns(state).find(item => item.id === button.dataset.ccId), act = c && giftLotView(c, giftLots.get(c.id))?.action;
+      if (act?.kind !== button.dataset.ccGiftLot) throw new Error('The escrow changed on Base; review the card again');
+      const w = await wallet(), token = c.supporterRewards[0], what = `${act.quantity} × ✦ #${token.tokenId}`;
+      if (act.kind === 'lock') await depositEscrowLot({ w, id: c.id, token, quantity: act.quantity, claimDeadline: c.claimDeadline, onStep: notice });
+      else await reclaimEscrowLot({ w, id: c.id, token, quantity: act.quantity, onStep: notice });
+      await loadGiftLots();
+      notice(act.kind === 'lock' ? `🔒 ${what} locked until claims close · ✦ Send gift releases from there.` : `↩ ${what} back in the admin wallet.`);
     });
     if (button.dataset.rewardAction) void guard(async () => {
       const row = button.closest('[data-reward-index]'), claimId = row.closest('[data-claim]').dataset.claim;
