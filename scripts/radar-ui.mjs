@@ -111,6 +111,7 @@ function panel(root,node,nodes,edges) {
     ${node.websiteUrl ? link(node.websiteUrl,node.radarLabel ? `Explore ${node.name}` : node.kind==='contract' ? 'View on BaseScan' : node.kind==='creator' ? 'Creator panel' : 'Open public source') : ''}
     ${(node.links || []).map(([href,title])=>link(href,title)).join('')}
     ${node.fundingEvidence ? link(...node.fundingEvidence) : ''}
+    ${node.pinnerCanopy ? '<button class="toolbar-btn" type="button" data-canopy-pinners-open>📡 Our expression of IPFS · Pinner Canopy</button>' : ''}
     ${node.source && !node.source.unavailable ? `<small>Giveth updated ${esc(node.source.updatedAt.slice(0,10))} · not a Canopy ownership claim</small>
       <button class="toolbar-btn" type="button" data-use-project>🌱 Use for my Canopy project</button>` : ''}
     ${node.kind==='mystery' ? '<button class="toolbar-btn" type="button" data-radar-add>＋ Suggest a Giveth project link</button>' : ''}

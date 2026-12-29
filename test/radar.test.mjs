@@ -101,10 +101,14 @@ test('Radar separates knowledge from funding without inventing donations or memb
   const base=graph(record([]));
   const {projects,associations}=projection(base,new Map(),[],eth,true);
   const resources=track=>projects.filter(n=>n.track===track).map(n=>[n.name,n.fundingStatus]);
-  assert.deepEqual(resources('Intellectual wealth'),[['Precious Plastic','not-identified'],['One Army','not-identified']]);
-  assert.deepEqual(resources('Monetary funding'),[['Giveth','verified'],['GoodDollar','unverified']]);
+  assert.deepEqual(resources('Intellectual wealth'),[['Precious Plastic','not-identified'],['One Army','not-identified'],['IPFS','not-identified']]);
+  assert.deepEqual(resources('Monetary funding'),[['Giveth','verified'],['GoodDollar','unverified'],['IPFS Grants','verified']]);
   assert.deepEqual(associations.filter(e=>e.source==='radar:one-army').map(e=>[e.target,e.sourceLabel]),
     [['radar:precious-plastic','Lists as a project']]);
+  assert.deepEqual(associations.filter(e=>e.source==='radar:ipfs').map(e=>[e.target,e.sourceLabel]),
+    [['radar:ipfs-grants','Funds builders through']]);
+  assert.equal(projects.find(n=>n.id==='radar:ipfs').sourceLabel,'Intellectual wealth · Funds builders through IPFS Grants');
+  assert.equal(projects.find(n=>n.id==='radar:one-army').sourceLabel,'Intellectual wealth · No funding identified');
   assert.ok(!associations.some(e=>[e.source,e.target].includes('radar:gooddollar')));
   assert.ok(!projects.some(n=>n.kind==='creator'));
   assert.ok(!projection(base,new Map(),[],eth,false).projects.some(n=>n.radar));

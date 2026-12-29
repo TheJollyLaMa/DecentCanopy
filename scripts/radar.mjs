@@ -27,12 +27,23 @@ const directory = [
     description:'See how communities document local solutions and share what they learn so others can build on their work.',
     links:[['https://www.onearmy.earth/community-platform','Community platform'],
       ['https://www.onearmy.earth/project/precious-plastic','Precious Plastic at One Army']]},
+  {id:'radar:ipfs',name:'IPFS',track:KNOWLEDGE,websiteUrl:'https://ipfs.tech/',fundingVia:'radar:ipfs-grants',
+    keywords:['IPFS Foundation','content addressing','pinning','knowledge'],
+    description:'Open-source tools that identify data by what it is, not where it lives. Every Canopy record and site build is an IPFS CID kept online by pinners. The non-profit IPFS Foundation stewards the tools and hosts a monthly CID Congress for builders.',
+    links:[['https://docs.ipfs.tech/','Learn IPFS'],['https://ipfsfoundation.org/','IPFS Foundation'],
+      ['https://luma.com/cid-congress','Join the CID Congress']],
+    pinnerCanopy:true},
   {id:home,name:'Giveth',track:FUNDING,websiteUrl:'https://giveth.io/',
     description:'Raise donations, meet creators and explore matching rounds. Canopy has verified the donation route on Base, not eligibility for a grant.',
     links:[['https://giveth.io/projects','Meet projects']],
     fundingEvidence:['https://docs.giveth.io/createproject','Find funding for your project']},
   {id:'radar:gooddollar',name:'GoodDollar',track:FUNDING,websiteUrl:'https://www.gooddollar.org/',
-    description:'GoodDollar distributes digital basic income. Canopy is looking for evidence of project funding, such as a documented grant or payout.'}
+    description:'GoodDollar distributes digital basic income. Canopy is looking for evidence of project funding, such as a documented grant or payout.'},
+  {id:'radar:ipfs-grants',name:'IPFS Grants',track:FUNDING,websiteUrl:'https://ipfsgrants.io/',
+    keywords:['IPFS Implementations Grants','Data Utilities Grants','grants'],
+    description:'Grants of $5,000–25,000 fund 1–3 months of open-source IPFS tooling, chosen from proposals to each round\'s requests. No round was open in December 2026: the Winter 2026 requests closed on 15 March, and the next round was expected in late 2026. Canopy has verified the program, not eligibility for a grant.',
+    links:[['https://ipfsgrants.io/','Current requests for proposals'],['https://bsky.app/profile/ipfs.tech','Watch for the next round']],
+    fundingEvidence:['https://ipfsfoundation.org/ipfs-data-utilities-grants-year-1-primitives-in-motion/','Year 1: 9 grants, $200,000']}
 ];
 // Match only reviewed homepages, never an organization name or an arbitrary page on its domain.
 const siteKey = url => url.replace(/^https:\/\/www\./,'https://');
@@ -166,12 +177,13 @@ export function projection(graph, projects, unknown, eth, radar, organizations =
   const edge = (source,target,label) => edges.set(`${source}:${target}:${label}`,{source,target,type:'radar',sourceLabel:label});
   const timeline = [];
   const targetFor = url => sites.get(siteKey(url)) || webId(eth,url);
-  if (radar) for (const {id,name,keywords = [],...source} of directory) {
+  if (radar) for (const {id,name,keywords = [],fundingVia,...source} of directory) {
     const monetary = source.track === FUNDING;
     const fundingStatus = monetary ? (source.fundingEvidence ? 'verified' : 'unverified') : 'not-identified';
+    const via = directory.find(n=>n.id===fundingVia)?.name;
     add(id,'organization',name,{...source,fundingStatus,tags:['On The Radar',source.track,...keywords],
       radarLabel:monetary ? `Funding · ${fundingStatus}` : source.track,
-      sourceLabel:`${source.track} · ${monetary ? fundingStatus : 'No funding identified'}`});
+      sourceLabel:`${source.track} · ${monetary ? fundingStatus : via ? `Funds builders through ${via}` : 'No funding identified'}`});
   }
   if (radar) for (const org of organizations) add(targetFor(org.website),'organization',org.name,{
     organization:org,websiteUrl:org.website,sourceLabel:org.token ? 'Governance · Builder registry on Base' : 'Funding infrastructure · Base',
@@ -206,6 +218,7 @@ export function projection(graph, projects, unknown, eth, radar, organizations =
   }
   if (!radar) return {projects:list,associations:graph.associations};
   edge('radar:one-army','radar:precious-plastic','Lists as a project');
+  for (const n of directory) if (n.fundingVia) edge(n.id,n.fundingVia,'Funds builders through');
   add(contract,'contract','Giveth · Base donations',{sourceLabel:'Base · USDC donation handler',
     websiteUrl:`https://basescan.org/address/${HANDLER}`,description:'This contract routes a checkout to one or more recipients. Radar checks each donation against the corresponding USDC transfer, not an approval or a wallet login.'});
   edge(home,contract,'Routes donations through');

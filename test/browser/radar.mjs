@@ -167,8 +167,8 @@ try {
   await page.locator('#radar-index').waitFor();
   const select = page.locator('#radar-index'), panel = page.locator('#details-panel.open');
   assert.equal(await page.locator('#canopy-map').inputValue(),'radar');
-  assert.deepEqual(await select.locator('optgroup[label="Intellectual wealth"] option').allTextContents(),['Precious Plastic','One Army']);
-  assert.deepEqual(await select.locator('optgroup[label="Monetary funding"] option').allTextContents(),['Giveth · verified','GoodDollar · unverified']);
+  assert.deepEqual(await select.locator('optgroup[label="Intellectual wealth"] option').allTextContents(),['Precious Plastic','One Army','IPFS']);
+  assert.deepEqual(await select.locator('optgroup[label="Monetary funding"] option').allTextContents(),['Giveth · verified','GoodDollar · unverified','IPFS Grants · verified']);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
   if (process.env.RADAR_PREVIEW) await page.screenshot({path:process.env.RADAR_PREVIEW});
   const filter = page.getByRole('combobox',{name:'Filter Radar by resource or type'});
@@ -179,6 +179,11 @@ try {
   await panel.locator('[data-related-node="radar:one-army"]').click();
   await panel.getByRole('heading',{name:'One Army'}).waitFor();
   assert.equal(await filter.inputValue(),'Intellectual wealth');
+  await select.selectOption('radar:ipfs');
+  await panel.getByText(/Intellectual wealth · Funds builders through IPFS Grants/).waitFor();
+  await panel.getByRole('button',{name:/Pinner Canopy/}).click();
+  await page.locator('#canopy-pinners-dialog[open]').waitFor();
+  await page.locator('#canopy-pinners-dialog').evaluate(d=>d.close());
   await filter.selectOption('Monetary funding');
   await panel.waitFor({state:'hidden'});
   await select.selectOption('radar:gooddollar');
