@@ -26,4 +26,10 @@ Queueing and accounting are automated. Sending money is **not**: the owner walle
 - New development and pinner rewards are USDC-only. Old ART entries/configuration remain for historical compatibility, not new rewards.
 - GitHub whitelist approval and on-chain contributor approval are separate. Payouts need both a valid registered recipient and router permissions/funding.
 
+## Dev fund and Monday payroll
+
+Development rewards are paid from `decentcanopy-repo-dev` on the shared Base router. In the admin payroll panel the owner presses **🌱 Open dev fund + add 10 USDC** (or **➕ Add 10 USDC** once it exists). One press opens the allocation if missing, approves exactly 10 USDC and deposits it; each step asks for one wallet confirmation. Opening needs the router admin wallet.
+
+Below this repo's entries, **🎸 DecentBusking repo payroll** shows Busking's queue, its fund balance and any shortfall. Pay it from Busking's own `dbusk-repo-dev` allocation without leaving the Canopy. Busking's payroll panel shows this repo's queue the same way, so both repos can be settled in one session. Only exactly registered contributors are payable from the other repo's panel; pinner, airdrop and moved-wallet entries stay in their home panel. Payment references are identical in both panels, so neither can pay an entry twice. After paying, run that repo's Settle Payroll workflow with the inputs shown under the receipt. The shared code is vendored from [DecentBusking](https://github.com/TheJollyLaMa/DecentBusking/blob/main/docs/PAYROLL.md#sibling-repo-payroll-decentcanopy).
+
 A bounty label is not a funded guarantee. Agree on work, approval and available funds with the maintainer before starting.
