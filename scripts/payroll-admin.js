@@ -3,6 +3,10 @@
 
   const ROLES = new Set(['contributor', 'implementer', 'idea-originator', 'tester', 'airdrop', 'pinner']);
   const walletProvider = () => window.CanopyWalletAccounts ? window.CanopyWalletAccounts.provider : window.ethereum;
+  const DEV_FUND_TOP_UP_USDC = '10';
+  // Shared with DecentBusking: its queue is shown and paid here from its own router fund.
+  let siblingModule;
+  const loadSiblingPayroll = () => (siblingModule ||= import('./vendor/busking/sibling-payroll.mjs?v=20261229-sibling-payroll'));
 
   function claimantOf(row) {
     return String(row?.github || row?.claimant || '').toLowerCase();
@@ -59,6 +63,8 @@
     busyIndex: null,
     adminBusy: false,
     campaignBusy: false,
+    fundBusy: false,
+    siblingBusy: false,
     error: null,
     localTxByReference: new Map(),
   };
@@ -73,6 +79,8 @@
   let statusEl;
   let fundSummaryEl;
   let entriesEl;
+  let siblingEl;
+  let siblingView;
 
   function escapeHtml(value) {
     return String(value ?? '').replace(/[&<>"']/g, character => ({
@@ -263,10 +271,92 @@
     }).join('');
     fundSummaryEl.innerHTML =
       `<div class="payroll-fund-asset"><strong>${escapeHtml(state.config.fundSlug)} · ${fund.exists ? fund.active ? 'active' : 'inactive' : 'not created'}</strong><span>Shared router fund</span></div>${records}`;
+    if (isOwnerWallet(state.wallet) && state.config.assets.USDC && (fund.active || !fund.exists)) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'payroll-fund-button';
+      button.dataset.fundDev = '';
+      button.disabled = anyBusy();
+      button.textContent = state.fundBusy ? '⏳ Funding…'
+        : fund.exists ? `➕ Add ${DEV_FUND_TOP_UP_USDC} USDC` : `🌱 Open dev fund + add ${DEV_FUND_TOP_UP_USDC} USDC`;
+      fundSummaryEl.append(button);
+    }
+  }
+
+  function anyBusy() {
+    return state.busyIndex !== null || state.adminBusy || state.campaignBusy || state.fundBusy || state.siblingBusy;
+  }
+
+  function setPayrollBusy(key, value) {
+    state[key] = value;
+    window.dispatchEvent(new CustomEvent('decentcanopy:payroll-busy', { detail: value }));
+    renderFundSummary();
+    renderEntries();
+  }
+
+  async function ownerSigner() {
+    const raw = walletProvider();
+    if (!raw || !state.wallet) throw new Error('Connect the registered repository owner wallet from the header first.');
+    await switchToBase(raw);
+    const signer = await new ethers.BrowserProvider(raw).getSigner();
+    if (!isOwnerWallet({ address: await signer.getAddress() })) {
+      throw new Error('Connect the registered repository owner wallet before moving funds.');
+    }
+    return signer;
+  }
+
+  // One press: opens decentcanopy-repo-dev if missing, then deposits the standard top-up.
+  async function fundDevAllocation() {
+    if (anyBusy()) return;
+    setPayrollBusy('fundBusy', true);
+    let message = '';
+    let kind = 'success';
+    try {
+      validConfig();
+      const [sibling, signer] = await Promise.all([loadSiblingPayroll(), ownerSigner()]);
+      const asset = state.config.assets.USDC;
+      const result = await sibling.fundSiblingAllocation({
+        source: sibling.siblingSource('TheJollyLaMa/DecentCanopy'),
+        signer,
+        ethers,
+        asset,
+        amountUnits: ethers.parseUnits(DEV_FUND_TOP_UP_USDC, asset.decimals),
+        onStep: text => setStatus(text),
+      });
+      message = `✅ ${result.amountText} added to ${state.config.fundSlug}${result.createdTxHash ? ' (fund opened)' : ''}.`;
+    } catch (error) {
+      message = `Funding failed: ${error.shortMessage || error.message || 'wallet or router error'}`;
+      kind = 'error';
+    } finally {
+      setPayrollBusy('fundBusy', false);
+    }
+    await refresh();
+    setStatus(message, kind);
+  }
+
+  async function refreshSiblingPayroll() {
+    if (!siblingEl || !state.config) return;
+    try {
+      const sibling = await loadSiblingPayroll();
+      siblingView ||= sibling.mountSiblingPayroll({
+        root: siblingEl,
+        sources: [sibling.siblingSource('TheJollyLaMa/DecentBusking')],
+        ethers,
+        readProvider: createReadProvider,
+        getSigner: ownerSigner,
+        canPay: () => walletAuthorization().ready,
+        isBusy: anyBusy,
+        setBusy: value => setPayrollBusy('siblingBusy', value),
+      });
+      await siblingView.refresh();
+    } catch (error) {
+      siblingEl.textContent = `DecentBusking payroll unavailable: ${error.message}`;
+    }
   }
 
   function renderEntries() {
     if (!entriesEl) return;
+    siblingView?.render();
     const entries = state.queue?.pending || [];
     if (entries.length === 0) {
       entriesEl.innerHTML = '<p class="payroll-empty">No pending payroll entries.</p>';
@@ -307,7 +397,7 @@
         ${handoff}
         <div class="payroll-entry-actions">
           ${paidTx ? `<a href="${explorerTransactionUrl(paidTx)}" target="_blank" rel="noopener noreferrer">View confirmed transaction</a>` : '<span></span>'}
-          <button class="payroll-pay-button" type="button" data-pay-index="${index}" ${!requiresReadiness || state.busyIndex !== null || state.adminBusy || state.campaignBusy ? 'disabled' : ''}>
+          <button class="payroll-pay-button" type="button" data-pay-index="${index}" ${!requiresReadiness || anyBusy() ? 'disabled' : ''}>
             ${state.busyIndex === index ? 'Processing…' : status === 'paid' ? 'Paid on-chain' : 'Pay from fund'}
           </button>
         </div>
@@ -343,6 +433,7 @@
       await refreshAuthorization();
       renderFundSummary();
       renderEntries();
+      void refreshSiblingPayroll();
       const authorization = walletAuthorization();
       setStatus(
         authorization.ready
@@ -413,7 +504,7 @@
 
   async function payEntry(index) {
     const entry = state.queue?.pending?.[index];
-    if (!entry || state.busyIndex !== null || state.adminBusy || state.campaignBusy) return;
+    if (!entry || anyBusy()) return;
     const raw = walletProvider();
     if (!raw || !state.wallet) {
       setStatus('Connect the registered repository owner wallet from the header before paying.', 'error');
@@ -586,6 +677,7 @@
     statusEl = document.getElementById('payroll-panel-status');
     fundSummaryEl = document.getElementById('payroll-fund-summary');
     entriesEl = document.getElementById('payroll-entries');
+    siblingEl = document.getElementById('payroll-sibling-queues');
     if (!panel || !entriesEl) return;
 
     const outlook = panel.querySelector('#marketing-outlook');
@@ -607,14 +699,16 @@
     overlay?.addEventListener('click', closePanel);
     refreshButton?.addEventListener('click', refresh);
     window.addEventListener('decentcanopy:router-updated', () => {
-      if (panel.classList.contains('open') && state.busyIndex === null) refresh();
+      if (panel.classList.contains('open') && !anyBusy()) refresh();
     });
     window.addEventListener('decentcanopy:router-busy', event => {
       state.adminBusy = event.detail;
+      renderFundSummary();
       renderEntries();
     });
     window.addEventListener('decentcanopy:campaign-busy', event => {
       state.campaignBusy = event.detail;
+      renderFundSummary();
       renderEntries();
     });
     panel.addEventListener('keydown', event => {
@@ -626,6 +720,9 @@
       const last = controls[controls.length - 1];
       if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
       else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+    });
+    fundSummaryEl?.addEventListener('click', event => {
+      if (event.target.closest('[data-fund-dev]')) fundDevAllocation();
     });
     entriesEl.addEventListener('click', event => {
       const button = event.target.closest('[data-pay-index]');

@@ -152,6 +152,58 @@
   font-size: 0.9rem;
 }
 
+.payroll-fund-button,
+.sibling-payroll-btn {
+  justify-self: start;
+  padding: 0.45rem 0.95rem;
+  border: none;
+  border-radius: 999px;
+  color: #052e1f;
+  background: linear-gradient(135deg, #6ee7b7, #34d399);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.payroll-fund-summary .payroll-fund-button { grid-column: 1 / -1; }
+
+.payroll-fund-button:disabled,
+.sibling-payroll-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.payroll-fund-button:hover:not(:disabled),
+.sibling-payroll-btn:hover { filter: brightness(1.08); }
+
+/* DecentBusking's queue, rendered by scripts/vendor/busking/sibling-payroll.mjs */
+.sibling-payroll {
+  margin-top: 0.85rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid rgba(250, 204, 21, 0.3);
+  border-radius: 0.85rem;
+  background: radial-gradient(circle at 10% 0%, rgba(250, 204, 21, 0.1), transparent 60%), rgba(30, 41, 59, 0.42);
+}
+
+.sibling-payroll-head { display: flex; align-items: center; gap: 0.5rem; }
+.sibling-payroll-head h4 { margin: 0; color: #fde68a; font-size: 0.95rem; }
+.sibling-payroll-head .pin-tip { margin-left: auto; }
+/* The open panel is transformed, so fixed popups would be offset; anchor them to the ⓘ instead. */
+.payroll-panel .sibling-payroll .pin-tip-body { position: absolute; top: calc(100% + 8px) !important; right: 0; left: auto !important; }
+.sibling-payroll-fund { margin: 0.5rem 0; color: #e2e8f0; font-size: 0.86rem; }
+.sibling-payroll-short { color: #fcd34d; font-weight: 700; }
+.sibling-payroll-rows { display: grid; gap: 0.4rem; margin: 0.6rem 0 0; padding: 0; list-style: none; }
+.sibling-payroll-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.75rem; padding: 0.45rem 0.7rem; border-radius: 999px; background: rgba(15, 23, 42, 0.55); font-size: 0.82rem; }
+.sibling-payroll-row > :last-child { margin-left: auto; }
+.sibling-payroll-row .sibling-payroll-btn { padding: 0.25rem 0.75rem; }
+.sibling-payroll-who { font-weight: 700; }
+.sibling-payroll-amount { color: #fde68a; font-variant-numeric: tabular-nums; }
+.sibling-payroll-link { color: #67e8f9; font-weight: 600; text-decoration: none; border-bottom: 1px dashed rgba(103, 232, 249, 0.7); }
+.sibling-payroll-link:hover, .sibling-payroll-link:focus-visible { color: #fff; border-bottom-style: solid; }
+.sibling-payroll > .sibling-payroll-btn { margin: 0.4rem 0.4rem 0 0; }
+.sibling-payroll-note, .sibling-payroll-empty { color: #cbd5e1; font-size: 0.78rem; }
+.sibling-payroll-status { min-height: 1.1em; margin: 0.45rem 0 0; font-size: 0.82rem; }
+.sibling-payroll-status[data-kind="error"] { color: #fca5a5; }
+.sibling-payroll-status[data-kind="success"] { color: #a7f3d0; }
+.sibling-payroll-settle { margin-top: 0.5rem; padding: 0.55rem 0.75rem; border: 1px solid rgba(103, 232, 249, 0.25); border-radius: 0.6rem; color: #cbd5e1; font-size: 0.78rem; line-height: 1.5; overflow-wrap: anywhere; }
+.sibling-payroll-settle ul { margin: 0.3rem 0; padding-left: 1.1rem; }
+
 .payroll-entries {
   min-height: 0;
   overflow: visible;
