@@ -5,7 +5,7 @@
 ## Join and contribute
 
 1. Open **About -> File an Issue** and submit the [contributor request](../.github/ISSUE_TEMPLATE/contributor-request.yml) with your GitHub username and EVM wallet.
-2. The maintainer reviews it and registers the approved username/wallet in [contributor accounts](../contributor-accounts.json). Submitting a request is not automatic approval.
+2. The maintainer reviews it and registers the approved username/wallet in [contributor accounts](../contributor-accounts.json). Submitting a request is not automatic approval. Registration in **any** Decent payroll repo counts here too: [Sync Shared Contributors](../.github/workflows/sync-shared-contributors.yml) imports it before each Bounty Bot run and every six hours ([how it works](https://github.com/TheJollyLaMa/DecentBusking/blob/main/docs/PAYROLL.md#merge-and-recovery)).
 3. Pick or propose an issue with `bounty: <amount> USDC`, and merge a pull request referencing that issue (for example `Closes #123`).
 4. [Bounty Bot](../.github/workflows/bounty-bot.yml) queues eligible whitelisted contributions and accrues account totals. The owner later authorizes the on-chain payment.
 
