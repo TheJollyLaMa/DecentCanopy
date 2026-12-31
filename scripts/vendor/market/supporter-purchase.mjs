@@ -7,6 +7,10 @@ const TOKEN_ABI = [
   'function allowance(address,address) view returns(uint256)', 'function balanceOf(address) view returns(uint256)',
   'function approve(address,uint256) returns(bool)', 'event Approval(address indexed owner,address indexed spender,uint256 value)',
 ];
+// Canonical ERC-4337 EntryPoints v0.6, v0.7 and v0.8 (same address on Base).
+const ENTRY_POINTS = ['0x5ff137d4b0fdcd49dca30c7cf57e578a026d2789', '0x0000000071727de22e5e9d8baf0edac6f37da032',
+  '0x4337084d9e255ff0702461cf8895ce9e3b5ff108'];
+const USER_OPERATION = ['event UserOperationEvent(bytes32 indexed userOpHash,address indexed sender,address indexed paymaster,uint256 nonce,bool success,uint256 actualGasCost,uint256 actualGasUsed)'];
 const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
 const requireValue = (condition, message) => { if (!condition) throw new Error(message); };
 const uint = value => typeof value === 'string' && /^(0|[1-9]\d{0,77})$/.test(value) && BigInt(value) < 2n ** 256n;
@@ -43,7 +47,9 @@ export class SupporterPurchase {
         uint(session.quantity) && BigInt(session.quantity) > 0n && uint(session.total) && BigInt(session.total) > 0n && ethers.isAddress(session.payToken),
       'Purchase journal does not match this wallet, project and deployment; do not overwrite it');
       if (session.pending) requireValue(['approve', 'purchase'].includes(session.pending.step) &&
-        Number.isSafeInteger(session.pending.nonce) && session.pending.nonce >= 0, 'Saved pending purchase step is invalid');
+        Number.isSafeInteger(session.pending.nonce) && session.pending.nonce >= 0 &&
+        (session.pending.block === undefined || Number.isSafeInteger(session.pending.block) && session.pending.block >= 0),
+      'Saved pending purchase step is invalid');
     }
     return { key, raw, session };
   }
@@ -99,10 +105,10 @@ export class SupporterPurchase {
     const expected = this.expected(session, step);
     await this.provider.call({ ...expected, from: w.address });
     const gasLimit = (await this.provider.estimateGas({ ...expected, from: w.address })) * 120n / 100n;
-    const nonce = await this.provider.getTransactionCount(w.address, 'pending');
+    const [nonce, block] = await Promise.all([this.provider.getTransactionCount(w.address, 'pending'), this.provider.getBlockNumber()]);
     await w.check();
     requireValue(this.storage.getItem(key) === serial(session), 'Purchase progress changed while preparing the nonce');
-    session.pending = { step, nonce };
+    session.pending = { step, nonce, block };
     this.storage.setItem(key, serial(session));
     progress(step, 'wallet');
     let tx;
@@ -125,16 +131,22 @@ export class SupporterPurchase {
     requireValue(/^0x[0-9a-f]{64}$/i.test(hash || ''), 'Enter the exact wallet transaction hash');
     const expected = this.expected(session, session.pending.step), tx = await this.provider.getTransaction(hash);
     // Smart-account wallets (e.g. MetaMask's EIP-7702 DelegationManager) may wrap the exact call; sender, nonce,
-    // the embedded calldata and the exact receipt event below still bind the hash to this step.
+    // the embedded calldata and the exact receipt event below still bind the hash to this step. When a bundler or
+    // relayer broadcasts it (e.g. Ambire paying gas in USDC), sender and nonce are the relayer's: the buyer's
+    // UserOperationEvent (or a call into the buyer's own account) after the saved block binds it instead.
     const exact = tx && (same(tx.to, expected.to) ? tx.value === expected.value && same(tx.data, expected.data) :
       String(tx.data).toLowerCase().includes(expected.data.slice(2).toLowerCase()));
-    requireValue(exact && same(tx.from, session.buyer) && tx.nonce === session.pending.nonce,
-      'Transaction does not match the saved purchase/approval and exact nonce');
+    const relayed = tx && !same(tx.from, session.buyer), mismatch = 'Transaction does not match the saved purchase/approval and exact nonce';
+    requireValue(exact && (relayed ? session.pending.block !== undefined : tx.nonce === session.pending.nonce), mismatch);
     const receipt = await this.provider.getTransactionReceipt(hash);
     if (!receipt || await this.provider.getBlockNumber() - receipt.blockNumber + 1 < 2) return { pending: true };
     requireValue((await this.provider.getBlock(receipt.blockNumber))?.hash === receipt.blockHash, 'Purchase receipt is not in the canonical Base block');
     requireValue(this.storage.getItem(key) === raw, 'Purchase progress changed during receipt verification; reload it');
-    if (receipt.status === 0) {
+    const userOps = new ethers.Interface(USER_OPERATION);
+    const op = relayed && receipt.logs.filter(log => ENTRY_POINTS.includes(String(log.address).toLowerCase()))
+      .map(log => userOps.parseLog(log)).find(e => e?.name === 'UserOperationEvent' && same(e.args.sender, session.buyer));
+    requireValue(!relayed || receipt.blockNumber >= session.pending.block && (op || same(tx.to, session.buyer)), mismatch);
+    if (receipt.status === 0 || op && !op.args.success) {
       session.pending = null; this.storage.setItem(key, serial(session)); return { reverted: true };
     }
     requireValue(receipt.status === 1, 'Purchase receipt status is unavailable');
