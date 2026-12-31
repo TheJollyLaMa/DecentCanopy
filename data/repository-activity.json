@@ -1,22 +1,22 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-31T10:54:41.292Z",
+  "generatedAt": "2026-12-31T11:12:58.733Z",
   "repositories": [
     {
       "repo": "a-decent-agency/a-decent-agency.github.io",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:54:27.538Z",
-      "checkedAt": "2026-12-31T10:54:27.538Z",
-      "windowStart": "2026-12-24T10:54:27.932Z",
+      "attemptedAt": "2026-12-31T11:12:42.219Z",
+      "checkedAt": "2026-12-31T11:12:42.219Z",
+      "windowStart": "2026-12-24T11:12:42.766Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 21,
-      "commits7d": 17,
+      "commits7d": 21,
       "capped": true,
       "latestCommit": {
-        "sha": "fd68328cba6238ed657d7439852b9b66d442a6af",
-        "date": "2026-12-30T22:03:23Z",
-        "url": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/commit/fd68328cba6238ed657d7439852b9b66d442a6af"
+        "sha": "40c49a09be1fd1dc069d25ea673fa734769a6756",
+        "date": "2026-12-31T11:07:55Z",
+        "url": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/commit/40c49a09be1fd1dc069d25ea673fa734769a6756"
       },
       "release": null,
       "error": "",
@@ -26,9 +26,27 @@
           "target": "thejollylama/decentcanopy",
           "kind": "issue",
           "url": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/59",
-          "date": "2026-12-31T10:28:56Z",
+          "date": "2026-12-31T11:09:38Z",
           "label": "Issue #59",
-          "id": "[\"a-decent-agency/a-decent-agency.github.io\",\"thejollylama/decentcanopy\",\"issue\",\"https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/59\",\"2026-12-31T10:28:56Z\"]"
+          "id": "[\"a-decent-agency/a-decent-agency.github.io\",\"thejollylama/decentcanopy\",\"issue\",\"https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/59\",\"2026-12-31T11:09:38Z\"]"
+        },
+        {
+          "source": "a-decent-agency/a-decent-agency.github.io",
+          "target": "thejollylama/decentcanopy",
+          "kind": "pull-request",
+          "url": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/pull/61",
+          "date": "2026-12-31T11:02:23Z",
+          "label": "PR #61",
+          "id": "[\"a-decent-agency/a-decent-agency.github.io\",\"thejollylama/decentcanopy\",\"pull-request\",\"https://github.com/A-Decent-Agency/a-decent-agency.github.io/pull/61\",\"2026-12-31T11:02:23Z\"]"
+        },
+        {
+          "source": "a-decent-agency/a-decent-agency.github.io",
+          "target": "thejollylama/decentcanopy",
+          "kind": "pull-request",
+          "url": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/pull/60",
+          "date": "2026-12-31T11:00:00Z",
+          "label": "PR #60",
+          "id": "[\"a-decent-agency/a-decent-agency.github.io\",\"thejollylama/decentcanopy\",\"pull-request\",\"https://github.com/A-Decent-Agency/a-decent-agency.github.io/pull/60\",\"2026-12-31T11:00:00Z\"]"
         }
       ],
       "crossReferenceStatus": "ok",
@@ -38,6 +56,15 @@
         "capped": true,
         "open": [
           {
+            "number": 59,
+            "title": "Domain-first architecture: make decentagency.space home for the whole ecosystem",
+            "url": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/59",
+            "kind": "issue",
+            "state": "open",
+            "stateReason": "unknown",
+            "updatedAt": "2026-12-31T11:09:38Z"
+          },
+          {
             "number": 58,
             "title": "Bring decentagency.space back as the Agency home + findyour.* forwards",
             "url": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/58",
@@ -45,15 +72,6 @@
             "state": "open",
             "stateReason": "unknown",
             "updatedAt": "2026-12-31T10:28:57Z"
-          },
-          {
-            "number": 59,
-            "title": "Domain-first architecture: make decentagency.space home for the whole ecosystem",
-            "url": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/59",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-12-31T10:28:56Z"
           },
           {
             "number": 38,
@@ -130,6 +148,51 @@
         ],
         "recent": [
           {
+            "number": 59,
+            "title": "Domain-first architecture: make decentagency.space home for the whole ecosystem",
+            "url": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/59",
+            "kind": "issue",
+            "state": "open",
+            "stateReason": "unknown",
+            "updatedAt": "2026-12-31T11:09:38Z"
+          },
+          {
+            "number": 63,
+            "title": "Retry the Pages deploy when the artifact list lags",
+            "url": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/pull/63",
+            "kind": "pull-request",
+            "state": "closed",
+            "stateReason": "unknown",
+            "updatedAt": "2026-12-31T11:07:57Z"
+          },
+          {
+            "number": 62,
+            "title": "Point links at decentagency.space",
+            "url": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/pull/62",
+            "kind": "pull-request",
+            "state": "closed",
+            "stateReason": "unknown",
+            "updatedAt": "2026-12-31T11:06:02Z"
+          },
+          {
+            "number": 61,
+            "title": "Pin the deployed City to IPFS and publish DNSLink (#59)",
+            "url": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/pull/61",
+            "kind": "pull-request",
+            "state": "closed",
+            "stateReason": "unknown",
+            "updatedAt": "2026-12-31T11:02:23Z"
+          },
+          {
+            "number": 60,
+            "title": "Static /go/ short links for Canopy creators and projects",
+            "url": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/pull/60",
+            "kind": "pull-request",
+            "state": "closed",
+            "stateReason": "unknown",
+            "updatedAt": "2026-12-31T11:00:00Z"
+          },
+          {
             "number": 58,
             "title": "Bring decentagency.space back as the Agency home + findyour.* forwards",
             "url": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/58",
@@ -137,15 +200,6 @@
             "state": "open",
             "stateReason": "unknown",
             "updatedAt": "2026-12-31T10:28:57Z"
-          },
-          {
-            "number": 59,
-            "title": "Domain-first architecture: make decentagency.space home for the whole ecosystem",
-            "url": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/59",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-12-31T10:28:56Z"
           },
           {
             "number": 57,
@@ -182,33 +236,6 @@
             "state": "closed",
             "stateReason": "unknown",
             "updatedAt": "2026-12-30T19:42:19Z"
-          },
-          {
-            "number": 53,
-            "title": "Decent City: shareable world links and live creator Supporter stands",
-            "url": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/pull/53",
-            "kind": "pull-request",
-            "state": "closed",
-            "stateReason": "unknown",
-            "updatedAt": "2026-12-30T19:38:00Z"
-          },
-          {
-            "number": 52,
-            "title": "Decent City: step inside islands, Esc back out, gentle zoom",
-            "url": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/pull/52",
-            "kind": "pull-request",
-            "state": "closed",
-            "stateReason": "unknown",
-            "updatedAt": "2026-12-30T04:05:43Z"
-          },
-          {
-            "number": 51,
-            "title": "Decent City: opt-in creator neighborhoods layer with free roam",
-            "url": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/pull/51",
-            "kind": "pull-request",
-            "state": "closed",
-            "stateReason": "unknown",
-            "updatedAt": "2026-12-30T03:37:09Z"
           }
         ]
       }
@@ -216,18 +243,18 @@
     {
       "repo": "a-decent-agency/dbuskradio",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:54:27.539Z",
-      "checkedAt": "2026-12-31T10:54:27.539Z",
-      "windowStart": "2026-12-24T10:54:27.917Z",
+      "attemptedAt": "2026-12-31T11:12:42.220Z",
+      "checkedAt": "2026-12-31T11:12:42.220Z",
+      "windowStart": "2026-12-24T11:12:42.726Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 0,
-      "commits7d": 0,
+      "commits7d": 1,
       "capped": false,
       "latestCommit": {
-        "sha": "475c35b9fe8f8cab664bdefbf6dcd79c993face9",
-        "date": "2026-12-13T11:29:58Z",
-        "url": "https://github.com/A-Decent-Agency/DBuskRadio/commit/475c35b9fe8f8cab664bdefbf6dcd79c993face9"
+        "sha": "678c275897bc0286792e6a61097e7cab76d9190e",
+        "date": "2026-12-31T11:05:40Z",
+        "url": "https://github.com/A-Decent-Agency/DBuskRadio/commit/678c275897bc0286792e6a61097e7cab76d9190e"
       },
       "release": {
         "tag": "v0.2.0",
@@ -245,31 +272,60 @@
         }
       },
       "error": "",
-      "crossReferences": [],
+      "crossReferences": [
+        {
+          "source": "a-decent-agency/dbuskradio",
+          "target": "a-decent-agency/a-decent-agency.github.io",
+          "kind": "pull-request",
+          "url": "https://github.com/A-Decent-Agency/DBuskRadio/pull/11",
+          "date": "2026-12-31T11:05:42Z",
+          "label": "PR #11",
+          "id": "[\"a-decent-agency/dbuskradio\",\"a-decent-agency/a-decent-agency.github.io\",\"pull-request\",\"https://github.com/A-Decent-Agency/DBuskRadio/pull/11\",\"2026-12-31T11:05:42Z\"]"
+        },
+        {
+          "source": "a-decent-agency/dbuskradio",
+          "target": "a-decent-agency/a-decent-agency.github.io",
+          "kind": "commit",
+          "url": "https://github.com/A-Decent-Agency/DBuskRadio/commit/678c275897bc0286792e6a61097e7cab76d9190e",
+          "date": "2026-12-31T11:05:40Z",
+          "label": "Commit 678c275",
+          "id": "[\"a-decent-agency/dbuskradio\",\"a-decent-agency/a-decent-agency.github.io\",\"commit\",\"https://github.com/A-Decent-Agency/DBuskRadio/commit/678c275897bc0286792e6a61097e7cab76d9190e\",\"2026-12-31T11:05:40Z\"]"
+        }
+      ],
       "crossReferenceStatus": "ok",
       "referencesCapped": false,
       "work": {
         "status": "ok",
         "capped": false,
         "open": [],
-        "recent": []
+        "recent": [
+          {
+            "number": 11,
+            "title": "Point links at decentagency.space",
+            "url": "https://github.com/A-Decent-Agency/DBuskRadio/pull/11",
+            "kind": "pull-request",
+            "state": "closed",
+            "stateReason": "unknown",
+            "updatedAt": "2026-12-31T11:05:42Z"
+          }
+        ]
       }
     },
     {
       "repo": "a-decent-agency/decentjukebox",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:54:30.841Z",
-      "checkedAt": "2026-12-31T10:54:30.841Z",
-      "windowStart": "2026-12-24T10:54:31.137Z",
+      "attemptedAt": "2026-12-31T11:12:46.364Z",
+      "checkedAt": "2026-12-31T11:12:46.364Z",
+      "windowStart": "2026-12-24T11:12:46.699Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 3,
-      "commits7d": 0,
+      "commits7d": 1,
       "capped": true,
       "latestCommit": {
-        "sha": "3958594ca7f355f412894291cb12de8dd2b12ed1",
-        "date": "2026-11-12T17:13:20Z",
-        "url": "https://github.com/A-Decent-Agency/DecentJukebox/commit/3958594ca7f355f412894291cb12de8dd2b12ed1"
+        "sha": "dde643ed5ea8641c2333ef013954b874536dd487",
+        "date": "2026-12-31T11:05:44Z",
+        "url": "https://github.com/A-Decent-Agency/DecentJukebox/commit/dde643ed5ea8641c2333ef013954b874536dd487"
       },
       "release": {
         "tag": "v0.2.0",
@@ -287,7 +343,26 @@
         }
       },
       "error": "",
-      "crossReferences": [],
+      "crossReferences": [
+        {
+          "source": "a-decent-agency/decentjukebox",
+          "target": "a-decent-agency/a-decent-agency.github.io",
+          "kind": "pull-request",
+          "url": "https://github.com/A-Decent-Agency/DecentJukebox/pull/11",
+          "date": "2026-12-31T11:05:47Z",
+          "label": "PR #11",
+          "id": "[\"a-decent-agency/decentjukebox\",\"a-decent-agency/a-decent-agency.github.io\",\"pull-request\",\"https://github.com/A-Decent-Agency/DecentJukebox/pull/11\",\"2026-12-31T11:05:47Z\"]"
+        },
+        {
+          "source": "a-decent-agency/decentjukebox",
+          "target": "a-decent-agency/a-decent-agency.github.io",
+          "kind": "commit",
+          "url": "https://github.com/A-Decent-Agency/DecentJukebox/commit/dde643ed5ea8641c2333ef013954b874536dd487",
+          "date": "2026-12-31T11:05:44Z",
+          "label": "Commit dde643e",
+          "id": "[\"a-decent-agency/decentjukebox\",\"a-decent-agency/a-decent-agency.github.io\",\"commit\",\"https://github.com/A-Decent-Agency/DecentJukebox/commit/dde643ed5ea8641c2333ef013954b874536dd487\",\"2026-12-31T11:05:44Z\"]"
+        }
+      ],
       "crossReferenceStatus": "ok",
       "referencesCapped": true,
       "work": {
@@ -322,24 +397,34 @@
             "updatedAt": "2026-09-16T14:53:59Z"
           }
         ],
-        "recent": []
+        "recent": [
+          {
+            "number": 11,
+            "title": "Point links at decentagency.space",
+            "url": "https://github.com/A-Decent-Agency/DecentJukebox/pull/11",
+            "kind": "pull-request",
+            "state": "closed",
+            "stateReason": "unknown",
+            "updatedAt": "2026-12-31T11:05:47Z"
+          }
+        ]
       }
     },
     {
       "repo": "a-decent-agency/dhearse",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:54:29.254Z",
-      "checkedAt": "2026-12-31T10:54:29.254Z",
-      "windowStart": "2026-12-24T10:54:29.566Z",
+      "attemptedAt": "2026-12-31T11:12:44.208Z",
+      "checkedAt": "2026-12-31T11:12:44.208Z",
+      "windowStart": "2026-12-24T11:12:44.561Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 1,
-      "commits7d": 0,
+      "commits7d": 1,
       "capped": false,
       "latestCommit": {
-        "sha": "2041e63f0be1d45cce1e5f85a29ecaa662235332",
-        "date": "2026-11-17T18:08:56Z",
-        "url": "https://github.com/A-Decent-Agency/DHearse/commit/2041e63f0be1d45cce1e5f85a29ecaa662235332"
+        "sha": "9e997a0887348664d1120fadc8a529240d5570b3",
+        "date": "2026-12-31T11:05:54Z",
+        "url": "https://github.com/A-Decent-Agency/DHearse/commit/9e997a0887348664d1120fadc8a529240d5570b3"
       },
       "release": {
         "tag": "v0.1.1",
@@ -357,7 +442,26 @@
         }
       },
       "error": "",
-      "crossReferences": [],
+      "crossReferences": [
+        {
+          "source": "a-decent-agency/dhearse",
+          "target": "a-decent-agency/a-decent-agency.github.io",
+          "kind": "pull-request",
+          "url": "https://github.com/A-Decent-Agency/DHearse/pull/5",
+          "date": "2026-12-31T11:05:58Z",
+          "label": "PR #5",
+          "id": "[\"a-decent-agency/dhearse\",\"a-decent-agency/a-decent-agency.github.io\",\"pull-request\",\"https://github.com/A-Decent-Agency/DHearse/pull/5\",\"2026-12-31T11:05:58Z\"]"
+        },
+        {
+          "source": "a-decent-agency/dhearse",
+          "target": "a-decent-agency/a-decent-agency.github.io",
+          "kind": "commit",
+          "url": "https://github.com/A-Decent-Agency/DHearse/commit/9e997a0887348664d1120fadc8a529240d5570b3",
+          "date": "2026-12-31T11:05:54Z",
+          "label": "Commit 9e997a0",
+          "id": "[\"a-decent-agency/dhearse\",\"a-decent-agency/a-decent-agency.github.io\",\"commit\",\"https://github.com/A-Decent-Agency/DHearse/commit/9e997a0887348664d1120fadc8a529240d5570b3\",\"2026-12-31T11:05:54Z\"]"
+        }
+      ],
       "crossReferenceStatus": "ok",
       "referencesCapped": false,
       "work": {
@@ -374,24 +478,34 @@
             "updatedAt": "2026-11-17T18:04:37Z"
           }
         ],
-        "recent": []
+        "recent": [
+          {
+            "number": 5,
+            "title": "Point links at decentagency.space",
+            "url": "https://github.com/A-Decent-Agency/DHearse/pull/5",
+            "kind": "pull-request",
+            "state": "closed",
+            "stateReason": "unknown",
+            "updatedAt": "2026-12-31T11:05:58Z"
+          }
+        ]
       }
     },
     {
       "repo": "a-decent-agency/dmtv",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:54:39.431Z",
-      "checkedAt": "2026-12-31T10:54:39.431Z",
-      "windowStart": "2026-12-24T10:54:39.734Z",
+      "attemptedAt": "2026-12-31T11:12:56.000Z",
+      "checkedAt": "2026-12-31T11:12:56.000Z",
+      "windowStart": "2026-12-24T11:12:56.307Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 0,
-      "commits7d": 0,
+      "commits7d": 1,
       "capped": false,
       "latestCommit": {
-        "sha": "900f703425add47617b1daecc00b1cb163b3e030",
-        "date": "2026-11-29T23:59:04Z",
-        "url": "https://github.com/A-Decent-Agency/DMTv/commit/900f703425add47617b1daecc00b1cb163b3e030"
+        "sha": "eb2119372de50d7005ada8a5091ff3e1766613c0",
+        "date": "2026-12-31T11:05:49Z",
+        "url": "https://github.com/A-Decent-Agency/DMTv/commit/eb2119372de50d7005ada8a5091ff3e1766613c0"
       },
       "release": {
         "tag": "v0.1.0",
@@ -399,31 +513,60 @@
         "url": "https://github.com/A-Decent-Agency/DMTv/releases/tag/v0.1.0"
       },
       "error": "",
-      "crossReferences": [],
+      "crossReferences": [
+        {
+          "source": "a-decent-agency/dmtv",
+          "target": "a-decent-agency/a-decent-agency.github.io",
+          "kind": "pull-request",
+          "url": "https://github.com/A-Decent-Agency/DMTv/pull/2",
+          "date": "2026-12-31T11:05:52Z",
+          "label": "PR #2",
+          "id": "[\"a-decent-agency/dmtv\",\"a-decent-agency/a-decent-agency.github.io\",\"pull-request\",\"https://github.com/A-Decent-Agency/DMTv/pull/2\",\"2026-12-31T11:05:52Z\"]"
+        },
+        {
+          "source": "a-decent-agency/dmtv",
+          "target": "a-decent-agency/a-decent-agency.github.io",
+          "kind": "commit",
+          "url": "https://github.com/A-Decent-Agency/DMTv/commit/eb2119372de50d7005ada8a5091ff3e1766613c0",
+          "date": "2026-12-31T11:05:49Z",
+          "label": "Commit eb21193",
+          "id": "[\"a-decent-agency/dmtv\",\"a-decent-agency/a-decent-agency.github.io\",\"commit\",\"https://github.com/A-Decent-Agency/DMTv/commit/eb2119372de50d7005ada8a5091ff3e1766613c0\",\"2026-12-31T11:05:49Z\"]"
+        }
+      ],
       "crossReferenceStatus": "ok",
       "referencesCapped": false,
       "work": {
         "status": "ok",
         "capped": false,
         "open": [],
-        "recent": []
+        "recent": [
+          {
+            "number": 2,
+            "title": "Point links at decentagency.space",
+            "url": "https://github.com/A-Decent-Agency/DMTv/pull/2",
+            "kind": "pull-request",
+            "state": "closed",
+            "stateReason": "unknown",
+            "updatedAt": "2026-12-31T11:05:52Z"
+          }
+        ]
       }
     },
     {
       "repo": "a-decent-agency/dvert",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:54:27.540Z",
-      "checkedAt": "2026-12-31T10:54:27.540Z",
-      "windowStart": "2026-12-24T10:54:27.921Z",
+      "attemptedAt": "2026-12-31T11:12:42.221Z",
+      "checkedAt": "2026-12-31T11:12:42.221Z",
+      "windowStart": "2026-12-24T11:12:42.720Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 0,
-      "commits7d": 0,
+      "commits7d": 1,
       "capped": false,
       "latestCommit": {
-        "sha": "0e38e9a89256a47e7282f84757c5504f6f6eb581",
-        "date": "2026-11-12T17:13:52Z",
-        "url": "https://github.com/A-Decent-Agency/DVert/commit/0e38e9a89256a47e7282f84757c5504f6f6eb581"
+        "sha": "89ab77418c3751958dee16824f428b736e9e8fc5",
+        "date": "2026-12-31T11:05:35Z",
+        "url": "https://github.com/A-Decent-Agency/DVert/commit/89ab77418c3751958dee16824f428b736e9e8fc5"
       },
       "release": {
         "tag": "v0.2.1",
@@ -441,28 +584,57 @@
         }
       },
       "error": "",
-      "crossReferences": [],
+      "crossReferences": [
+        {
+          "source": "a-decent-agency/dvert",
+          "target": "a-decent-agency/a-decent-agency.github.io",
+          "kind": "pull-request",
+          "url": "https://github.com/A-Decent-Agency/DVert/pull/10",
+          "date": "2026-12-31T11:05:38Z",
+          "label": "PR #10",
+          "id": "[\"a-decent-agency/dvert\",\"a-decent-agency/a-decent-agency.github.io\",\"pull-request\",\"https://github.com/A-Decent-Agency/DVert/pull/10\",\"2026-12-31T11:05:38Z\"]"
+        },
+        {
+          "source": "a-decent-agency/dvert",
+          "target": "a-decent-agency/a-decent-agency.github.io",
+          "kind": "commit",
+          "url": "https://github.com/A-Decent-Agency/DVert/commit/89ab77418c3751958dee16824f428b736e9e8fc5",
+          "date": "2026-12-31T11:05:35Z",
+          "label": "Commit 89ab774",
+          "id": "[\"a-decent-agency/dvert\",\"a-decent-agency/a-decent-agency.github.io\",\"commit\",\"https://github.com/A-Decent-Agency/DVert/commit/89ab77418c3751958dee16824f428b736e9e8fc5\",\"2026-12-31T11:05:35Z\"]"
+        }
+      ],
       "crossReferenceStatus": "ok",
       "referencesCapped": false,
       "work": {
         "status": "ok",
         "capped": false,
         "open": [],
-        "recent": []
+        "recent": [
+          {
+            "number": 10,
+            "title": "Point links at decentagency.space",
+            "url": "https://github.com/A-Decent-Agency/DVert/pull/10",
+            "kind": "pull-request",
+            "state": "closed",
+            "stateReason": "unknown",
+            "updatedAt": "2026-12-31T11:05:38Z"
+          }
+        ]
       }
     },
     {
       "repo": "bertux/good-names",
       "status": "unavailable",
-      "attemptedAt": "2026-12-31T10:54:40.680Z",
+      "attemptedAt": "2026-12-31T11:12:57.448Z",
       "error": "fetch failed"
     },
     {
       "repo": "cadcad-org/cadcad",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:54:33.089Z",
-      "checkedAt": "2026-12-31T10:54:33.089Z",
-      "windowStart": "2026-12-24T10:54:33.374Z",
+      "attemptedAt": "2026-12-31T11:12:49.041Z",
+      "checkedAt": "2026-12-31T11:12:49.041Z",
+      "windowStart": "2026-12-24T11:12:49.381Z",
       "defaultBranch": "master",
       "archived": false,
       "openIssuesAndPRs": 11,
@@ -583,9 +755,9 @@
     {
       "repo": "thejollylama/ajollydecentcodecamp",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:54:33.810Z",
-      "checkedAt": "2026-12-31T10:54:33.810Z",
-      "windowStart": "2026-12-24T10:54:34.123Z",
+      "attemptedAt": "2026-12-31T11:12:49.591Z",
+      "checkedAt": "2026-12-31T11:12:49.591Z",
+      "windowStart": "2026-12-24T11:12:49.888Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 1,
@@ -621,9 +793,9 @@
     {
       "repo": "thejollylama/arduino_smarthome",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:54:32.712Z",
-      "checkedAt": "2026-12-31T10:54:32.712Z",
-      "windowStart": "2026-12-24T10:54:32.960Z",
+      "attemptedAt": "2026-12-31T11:12:48.837Z",
+      "checkedAt": "2026-12-31T11:12:48.837Z",
+      "windowStart": "2026-12-24T11:12:49.184Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 1,
@@ -659,9 +831,9 @@
     {
       "repo": "thejollylama/artfi",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:54:27.498Z",
-      "checkedAt": "2026-12-31T10:54:27.498Z",
-      "windowStart": "2026-12-24T10:54:27.929Z",
+      "attemptedAt": "2026-12-31T11:12:42.115Z",
+      "checkedAt": "2026-12-31T11:12:42.115Z",
+      "windowStart": "2026-12-24T11:12:42.710Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 4,
@@ -753,9 +925,9 @@
     {
       "repo": "thejollylama/babelbet",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:54:38.675Z",
-      "checkedAt": "2026-12-31T10:54:38.675Z",
-      "windowStart": "2026-12-24T10:54:38.966Z",
+      "attemptedAt": "2026-12-31T11:12:55.792Z",
+      "checkedAt": "2026-12-31T11:12:55.792Z",
+      "windowStart": "2026-12-24T11:12:56.076Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 5,
@@ -827,9 +999,9 @@
     {
       "repo": "thejollylama/bignuten_vanilla",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:54:30.592Z",
-      "checkedAt": "2026-12-31T10:54:30.592Z",
-      "windowStart": "2026-12-24T10:54:30.937Z",
+      "attemptedAt": "2026-12-31T11:12:45.901Z",
+      "checkedAt": "2026-12-31T11:12:45.901Z",
+      "windowStart": "2026-12-24T11:12:46.215Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 9,
@@ -970,9 +1142,9 @@
     {
       "repo": "thejollylama/decent_nda",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:54:37.344Z",
-      "checkedAt": "2026-12-31T10:54:37.344Z",
-      "windowStart": "2026-12-24T10:54:37.649Z",
+      "attemptedAt": "2026-12-31T11:12:54.272Z",
+      "checkedAt": "2026-12-31T11:12:54.272Z",
+      "windowStart": "2026-12-24T11:12:54.620Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 1,
@@ -1008,9 +1180,9 @@
     {
       "repo": "thejollylama/decent_ucan_play",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:54:37.906Z",
-      "checkedAt": "2026-12-31T10:54:37.906Z",
-      "windowStart": "2026-12-24T10:54:38.237Z",
+      "attemptedAt": "2026-12-31T11:12:54.377Z",
+      "checkedAt": "2026-12-31T11:12:54.377Z",
+      "windowStart": "2026-12-24T11:12:54.657Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 1,
@@ -1046,9 +1218,9 @@
     {
       "repo": "thejollylama/decentagency",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:54:29.293Z",
-      "checkedAt": "2026-12-31T10:54:29.293Z",
-      "windowStart": "2026-12-24T10:54:29.565Z",
+      "attemptedAt": "2026-12-31T11:12:44.306Z",
+      "checkedAt": "2026-12-31T11:12:44.306Z",
+      "windowStart": "2026-12-24T11:12:44.625Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 1,
@@ -1084,9 +1256,9 @@
     {
       "repo": "thejollylama/decentairdrop",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:54:36.954Z",
-      "checkedAt": "2026-12-31T10:54:36.954Z",
-      "windowStart": "2026-12-24T10:54:37.284Z",
+      "attemptedAt": "2026-12-31T11:12:53.063Z",
+      "checkedAt": "2026-12-31T11:12:53.063Z",
+      "windowStart": "2026-12-24T11:12:53.333Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 3,
@@ -1140,18 +1312,18 @@
     {
       "repo": "thejollylama/decentbusking",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:54:29.520Z",
-      "checkedAt": "2026-12-31T10:54:29.520Z",
-      "windowStart": "2026-12-24T10:54:29.815Z",
+      "attemptedAt": "2026-12-31T11:12:44.615Z",
+      "checkedAt": "2026-12-31T11:12:44.615Z",
+      "windowStart": "2026-12-24T11:12:44.963Z",
       "defaultBranch": "main",
       "archived": false,
-      "openIssuesAndPRs": 40,
-      "commits7d": 16,
+      "openIssuesAndPRs": 41,
+      "commits7d": 17,
       "capped": true,
       "latestCommit": {
-        "sha": "2e0d5b1fd946454555baeb1f7f5a1891fbb05e25",
-        "date": "2026-12-31T10:50:13Z",
-        "url": "https://github.com/TheJollyLaMa/DecentBusking/commit/2e0d5b1fd946454555baeb1f7f5a1891fbb05e25"
+        "sha": "d4c67d6f7e2e1b07092245b592e546ad9618f102",
+        "date": "2026-12-31T11:06:04Z",
+        "url": "https://github.com/TheJollyLaMa/DecentBusking/commit/d4c67d6f7e2e1b07092245b592e546ad9618f102"
       },
       "release": {
         "tag": "v1.0.0",
@@ -1170,6 +1342,24 @@
       },
       "error": "",
       "crossReferences": [
+        {
+          "source": "thejollylama/decentbusking",
+          "target": "a-decent-agency/a-decent-agency.github.io",
+          "kind": "pull-request",
+          "url": "https://github.com/TheJollyLaMa/DecentBusking/pull/740",
+          "date": "2026-12-31T11:06:06Z",
+          "label": "PR #740",
+          "id": "[\"thejollylama/decentbusking\",\"a-decent-agency/a-decent-agency.github.io\",\"pull-request\",\"https://github.com/TheJollyLaMa/DecentBusking/pull/740\",\"2026-12-31T11:06:06Z\"]"
+        },
+        {
+          "source": "thejollylama/decentbusking",
+          "target": "a-decent-agency/a-decent-agency.github.io",
+          "kind": "commit",
+          "url": "https://github.com/TheJollyLaMa/DecentBusking/commit/d4c67d6f7e2e1b07092245b592e546ad9618f102",
+          "date": "2026-12-31T11:06:04Z",
+          "label": "Commit d4c67d6",
+          "id": "[\"thejollylama/decentbusking\",\"a-decent-agency/a-decent-agency.github.io\",\"commit\",\"https://github.com/TheJollyLaMa/DecentBusking/commit/d4c67d6f7e2e1b07092245b592e546ad9618f102\",\"2026-12-31T11:06:04Z\"]"
+        },
         {
           "source": "thejollylama/decentbusking",
           "target": "a-decent-agency/a-decent-agency.github.io",
@@ -1231,6 +1421,15 @@
         "status": "ok",
         "capped": true,
         "open": [
+          {
+            "number": 741,
+            "title": "Accept DBusker project links from the old Agency host",
+            "url": "https://github.com/TheJollyLaMa/DecentBusking/pull/741",
+            "kind": "pull-request",
+            "state": "open",
+            "stateReason": "unknown",
+            "updatedAt": "2026-12-31T11:12:39Z"
+          },
           {
             "number": 736,
             "title": "Contributor request: reconcile pending USDC rows against Base batch receipts",
@@ -1311,18 +1510,18 @@
             "state": "open",
             "stateReason": "unknown",
             "updatedAt": "2026-12-16T19:15:09Z"
-          },
-          {
-            "number": 657,
-            "title": "Embed reciprocal DVert and DReach campaign / brainstorm widgets",
-            "url": "https://github.com/TheJollyLaMa/DecentBusking/issues/657",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-12-14T23:12:47Z"
           }
         ],
         "recent": [
+          {
+            "number": 741,
+            "title": "Accept DBusker project links from the old Agency host",
+            "url": "https://github.com/TheJollyLaMa/DecentBusking/pull/741",
+            "kind": "pull-request",
+            "state": "open",
+            "stateReason": "unknown",
+            "updatedAt": "2026-12-31T11:12:39Z"
+          },
           {
             "number": 409,
             "title": "Repo-dev payroll: 0 unpaid for owner review",
@@ -1330,7 +1529,16 @@
             "kind": "issue",
             "state": "closed",
             "stateReason": "completed",
-            "updatedAt": "2026-12-31T10:50:35Z"
+            "updatedAt": "2026-12-31T11:06:26Z"
+          },
+          {
+            "number": 740,
+            "title": "Point links at decentagency.space",
+            "url": "https://github.com/TheJollyLaMa/DecentBusking/pull/740",
+            "kind": "pull-request",
+            "state": "closed",
+            "stateReason": "unknown",
+            "updatedAt": "2026-12-31T11:06:06Z"
           },
           {
             "number": 739,
@@ -1394,24 +1602,6 @@
             "state": "closed",
             "stateReason": "unknown",
             "updatedAt": "2026-12-30T01:19:08Z"
-          },
-          {
-            "number": 702,
-            "title": "Contributor request:",
-            "url": "https://github.com/TheJollyLaMa/DecentBusking/issues/702",
-            "kind": "issue",
-            "state": "closed",
-            "stateReason": "completed",
-            "updatedAt": "2026-12-30T01:18:24Z"
-          },
-          {
-            "number": 732,
-            "title": "Give each Town Square poster its own link preview",
-            "url": "https://github.com/TheJollyLaMa/DecentBusking/pull/732",
-            "kind": "pull-request",
-            "state": "closed",
-            "stateReason": "unknown",
-            "updatedAt": "2026-12-29T21:09:14Z"
           }
         ]
       }
@@ -1419,18 +1609,18 @@
     {
       "repo": "thejollylama/decentcalendar",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:54:37.308Z",
-      "checkedAt": "2026-12-31T10:54:37.308Z",
-      "windowStart": "2026-12-24T10:54:37.592Z",
+      "attemptedAt": "2026-12-31T11:12:53.620Z",
+      "checkedAt": "2026-12-31T11:12:53.620Z",
+      "windowStart": "2026-12-24T11:12:53.935Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 23,
-      "commits7d": 0,
+      "commits7d": 1,
       "capped": false,
       "latestCommit": {
-        "sha": "08e60c4157e294be85d2fc88a5a53b33778d5bd9",
-        "date": "2026-11-12T17:05:32Z",
-        "url": "https://github.com/TheJollyLaMa/DecentCalendar/commit/08e60c4157e294be85d2fc88a5a53b33778d5bd9"
+        "sha": "19f2d0defc44bc09bb45718f21dd9645b217f82f",
+        "date": "2026-12-31T11:06:08Z",
+        "url": "https://github.com/TheJollyLaMa/DecentCalendar/commit/19f2d0defc44bc09bb45718f21dd9645b217f82f"
       },
       "release": {
         "tag": "v0.1.0",
@@ -1448,7 +1638,26 @@
         }
       },
       "error": "",
-      "crossReferences": [],
+      "crossReferences": [
+        {
+          "source": "thejollylama/decentcalendar",
+          "target": "a-decent-agency/a-decent-agency.github.io",
+          "kind": "pull-request",
+          "url": "https://github.com/TheJollyLaMa/DecentCalendar/pull/40",
+          "date": "2026-12-31T11:06:10Z",
+          "label": "PR #40",
+          "id": "[\"thejollylama/decentcalendar\",\"a-decent-agency/a-decent-agency.github.io\",\"pull-request\",\"https://github.com/TheJollyLaMa/DecentCalendar/pull/40\",\"2026-12-31T11:06:10Z\"]"
+        },
+        {
+          "source": "thejollylama/decentcalendar",
+          "target": "a-decent-agency/a-decent-agency.github.io",
+          "kind": "commit",
+          "url": "https://github.com/TheJollyLaMa/DecentCalendar/commit/19f2d0defc44bc09bb45718f21dd9645b217f82f",
+          "date": "2026-12-31T11:06:08Z",
+          "label": "Commit 19f2d0d",
+          "id": "[\"thejollylama/decentcalendar\",\"a-decent-agency/a-decent-agency.github.io\",\"commit\",\"https://github.com/TheJollyLaMa/DecentCalendar/commit/19f2d0defc44bc09bb45718f21dd9645b217f82f\",\"2026-12-31T11:06:08Z\"]"
+        }
+      ],
       "crossReferenceStatus": "ok",
       "referencesCapped": false,
       "work": {
@@ -1546,24 +1755,34 @@
             "updatedAt": "2026-10-28T11:33:43Z"
           }
         ],
-        "recent": []
+        "recent": [
+          {
+            "number": 40,
+            "title": "Point links at decentagency.space",
+            "url": "https://github.com/TheJollyLaMa/DecentCalendar/pull/40",
+            "kind": "pull-request",
+            "state": "closed",
+            "stateReason": "unknown",
+            "updatedAt": "2026-12-31T11:06:10Z"
+          }
+        ]
       }
     },
     {
       "repo": "thejollylama/decentcanopy",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:54:29.406Z",
-      "checkedAt": "2026-12-31T10:54:29.406Z",
-      "windowStart": "2026-12-24T10:54:29.700Z",
+      "attemptedAt": "2026-12-31T11:12:44.608Z",
+      "checkedAt": "2026-12-31T11:12:44.608Z",
+      "windowStart": "2026-12-24T11:12:44.929Z",
       "defaultBranch": "main",
       "archived": false,
-      "openIssuesAndPRs": 49,
-      "commits7d": 6,
+      "openIssuesAndPRs": 48,
+      "commits7d": 8,
       "capped": true,
       "latestCommit": {
-        "sha": "bb93be788427b2e628cf0e33f6604b68e559f13d",
-        "date": "2026-12-31T10:37:47Z",
-        "url": "https://github.com/TheJollyLaMa/DecentCanopy/commit/bb93be788427b2e628cf0e33f6604b68e559f13d"
+        "sha": "9474f77efde9b7ccb0d708ad32824d952516209f",
+        "date": "2026-12-31T11:07:13Z",
+        "url": "https://github.com/TheJollyLaMa/DecentCanopy/commit/9474f77efde9b7ccb0d708ad32824d952516209f"
       },
       "release": {
         "tag": "v0.1.0",
@@ -1584,6 +1803,51 @@
       "crossReferences": [
         {
           "source": "thejollylama/decentcanopy",
+          "target": "thejollylama/qart-code",
+          "kind": "pull-request",
+          "url": "https://github.com/TheJollyLaMa/DecentCanopy/pull/246",
+          "date": "2026-12-31T11:08:47Z",
+          "label": "PR #246",
+          "id": "[\"thejollylama/decentcanopy\",\"thejollylama/qart-code\",\"pull-request\",\"https://github.com/TheJollyLaMa/DecentCanopy/pull/246\",\"2026-12-31T11:08:47Z\"]"
+        },
+        {
+          "source": "thejollylama/decentcanopy",
+          "target": "a-decent-agency/a-decent-agency.github.io",
+          "kind": "issue",
+          "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/243",
+          "date": "2026-12-31T11:07:14Z",
+          "label": "Issue #243",
+          "id": "[\"thejollylama/decentcanopy\",\"a-decent-agency/a-decent-agency.github.io\",\"issue\",\"https://github.com/TheJollyLaMa/DecentCanopy/issues/243\",\"2026-12-31T11:07:14Z\"]"
+        },
+        {
+          "source": "thejollylama/decentcanopy",
+          "target": "thejollylama/qart-code",
+          "kind": "issue",
+          "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/243",
+          "date": "2026-12-31T11:07:14Z",
+          "label": "Issue #243",
+          "id": "[\"thejollylama/decentcanopy\",\"thejollylama/qart-code\",\"issue\",\"https://github.com/TheJollyLaMa/DecentCanopy/issues/243\",\"2026-12-31T11:07:14Z\"]"
+        },
+        {
+          "source": "thejollylama/decentcanopy",
+          "target": "a-decent-agency/a-decent-agency.github.io",
+          "kind": "pull-request",
+          "url": "https://github.com/TheJollyLaMa/DecentCanopy/pull/245",
+          "date": "2026-12-31T11:06:23Z",
+          "label": "PR #245",
+          "id": "[\"thejollylama/decentcanopy\",\"a-decent-agency/a-decent-agency.github.io\",\"pull-request\",\"https://github.com/TheJollyLaMa/DecentCanopy/pull/245\",\"2026-12-31T11:06:23Z\"]"
+        },
+        {
+          "source": "thejollylama/decentcanopy",
+          "target": "a-decent-agency/a-decent-agency.github.io",
+          "kind": "commit",
+          "url": "https://github.com/TheJollyLaMa/DecentCanopy/commit/9b6bd97c4069182ac947990d3010791c997281f1",
+          "date": "2026-12-31T11:06:21Z",
+          "label": "Commit 9b6bd97",
+          "id": "[\"thejollylama/decentcanopy\",\"a-decent-agency/a-decent-agency.github.io\",\"commit\",\"https://github.com/TheJollyLaMa/DecentCanopy/commit/9b6bd97c4069182ac947990d3010791c997281f1\",\"2026-12-31T11:06:21Z\"]"
+        },
+        {
+          "source": "thejollylama/decentcanopy",
           "target": "a-decent-agency/a-decent-agency.github.io",
           "kind": "pull-request",
           "url": "https://github.com/TheJollyLaMa/DecentCanopy/pull/244",
@@ -1599,24 +1863,6 @@
           "date": "2026-12-31T10:29:02Z",
           "label": "PR #242",
           "id": "[\"thejollylama/decentcanopy\",\"a-decent-agency/a-decent-agency.github.io\",\"pull-request\",\"https://github.com/TheJollyLaMa/DecentCanopy/pull/242\",\"2026-12-31T10:29:02Z\"]"
-        },
-        {
-          "source": "thejollylama/decentcanopy",
-          "target": "a-decent-agency/a-decent-agency.github.io",
-          "kind": "issue",
-          "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/243",
-          "date": "2026-12-31T10:28:49Z",
-          "label": "Issue #243",
-          "id": "[\"thejollylama/decentcanopy\",\"a-decent-agency/a-decent-agency.github.io\",\"issue\",\"https://github.com/TheJollyLaMa/DecentCanopy/issues/243\",\"2026-12-31T10:28:49Z\"]"
-        },
-        {
-          "source": "thejollylama/decentcanopy",
-          "target": "thejollylama/qart-code",
-          "kind": "issue",
-          "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/243",
-          "date": "2026-12-31T10:28:49Z",
-          "label": "Issue #243",
-          "id": "[\"thejollylama/decentcanopy\",\"thejollylama/qart-code\",\"issue\",\"https://github.com/TheJollyLaMa/DecentCanopy/issues/243\",\"2026-12-31T10:28:49Z\"]"
         },
         {
           "source": "thejollylama/decentcanopy",
@@ -1716,22 +1962,13 @@
         "capped": true,
         "open": [
           {
-            "number": 243,
-            "title": "qArtcode: stylish creator QR codes tied to Agency short links",
-            "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/243",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-12-31T10:28:49Z"
-          },
-          {
             "number": 238,
             "title": "[Bounty Proposal][Docs] CONTRIBUTING.md contributor guide (setup, checks, PR flow) — $35 USDC",
             "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/238",
             "kind": "issue",
             "state": "open",
             "stateReason": "unknown",
-            "updatedAt": "2026-12-31T08:42:25Z"
+            "updatedAt": "2026-12-31T10:58:22Z"
           },
           {
             "number": 239,
@@ -1804,9 +2041,54 @@
             "state": "open",
             "stateReason": "unknown",
             "updatedAt": "2026-12-30T13:49:46Z"
+          },
+          {
+            "number": 229,
+            "title": "About modal & header: surface canopyrepo-dev-fund, fix File an Issue contrast, add circular icon toolbar, remove Admin dev-fund block",
+            "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/229",
+            "kind": "issue",
+            "state": "open",
+            "stateReason": "unknown",
+            "updatedAt": "2026-12-30T13:40:51Z"
           }
         ],
         "recent": [
+          {
+            "number": 246,
+            "title": "🔳 qArt-code QR for creators and projects (#243)",
+            "url": "https://github.com/TheJollyLaMa/DecentCanopy/pull/246",
+            "kind": "pull-request",
+            "state": "closed",
+            "stateReason": "unknown",
+            "updatedAt": "2026-12-31T11:08:47Z"
+          },
+          {
+            "number": 243,
+            "title": "qArtcode: stylish creator QR codes tied to Agency short links",
+            "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/243",
+            "kind": "issue",
+            "state": "closed",
+            "stateReason": "completed",
+            "updatedAt": "2026-12-31T11:07:14Z"
+          },
+          {
+            "number": 245,
+            "title": "Point links at decentagency.space",
+            "url": "https://github.com/TheJollyLaMa/DecentCanopy/pull/245",
+            "kind": "pull-request",
+            "state": "closed",
+            "stateReason": "unknown",
+            "updatedAt": "2026-12-31T11:06:23Z"
+          },
+          {
+            "number": 238,
+            "title": "[Bounty Proposal][Docs] CONTRIBUTING.md contributor guide (setup, checks, PR flow) — $35 USDC",
+            "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/238",
+            "kind": "issue",
+            "state": "open",
+            "stateReason": "unknown",
+            "updatedAt": "2026-12-31T10:58:22Z"
+          },
           {
             "number": 244,
             "title": "Move Agency ENS site links to decentagency.space in one batch",
@@ -1824,15 +2106,6 @@
             "state": "closed",
             "stateReason": "unknown",
             "updatedAt": "2026-12-31T10:29:02Z"
-          },
-          {
-            "number": 243,
-            "title": "qArtcode: stylish creator QR codes tied to Agency short links",
-            "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/243",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-12-31T10:28:49Z"
           },
           {
             "number": 241,
@@ -1853,15 +2126,6 @@
             "updatedAt": "2026-12-31T09:27:40Z"
           },
           {
-            "number": 238,
-            "title": "[Bounty Proposal][Docs] CONTRIBUTING.md contributor guide (setup, checks, PR flow) — $35 USDC",
-            "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/238",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-12-31T08:42:25Z"
-          },
-          {
             "number": 230,
             "title": "CI failing: Refresh Public Repository Activity",
             "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/230",
@@ -1878,24 +2142,6 @@
             "state": "closed",
             "stateReason": "unknown",
             "updatedAt": "2026-12-31T07:56:32Z"
-          },
-          {
-            "number": 226,
-            "title": "Settle Payroll from just the transaction hash, verified on Base",
-            "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/226",
-            "kind": "issue",
-            "state": "closed",
-            "stateReason": "completed",
-            "updatedAt": "2026-12-31T07:56:31Z"
-          },
-          {
-            "number": 239,
-            "title": "fix: [Bounty Proposal][Docs] CONTRIBUTING.md contributor guide (setup, (fixes #238)",
-            "url": "https://github.com/TheJollyLaMa/DecentCanopy/pull/239",
-            "kind": "pull-request",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-12-31T07:37:23Z"
           }
         ]
       }
@@ -1903,9 +2149,9 @@
     {
       "repo": "thejollylama/decentescrow",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:54:36.102Z",
-      "checkedAt": "2026-12-31T10:54:36.102Z",
-      "windowStart": "2026-12-24T10:54:36.370Z",
+      "attemptedAt": "2026-12-31T11:12:52.156Z",
+      "checkedAt": "2026-12-31T11:12:52.156Z",
+      "windowStart": "2026-12-24T11:12:52.484Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 1,
@@ -1941,9 +2187,9 @@
     {
       "repo": "thejollylama/decenthead",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:54:35.133Z",
-      "checkedAt": "2026-12-31T10:54:35.133Z",
-      "windowStart": "2026-12-24T10:54:35.458Z",
+      "attemptedAt": "2026-12-31T11:12:51.017Z",
+      "checkedAt": "2026-12-31T11:12:51.017Z",
+      "windowStart": "2026-12-24T11:12:51.331Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 4,
@@ -2020,9 +2266,9 @@
     {
       "repo": "thejollylama/decentinvoice",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:54:36.680Z",
-      "checkedAt": "2026-12-31T10:54:36.680Z",
-      "windowStart": "2026-12-24T10:54:36.982Z",
+      "attemptedAt": "2026-12-31T11:12:52.793Z",
+      "checkedAt": "2026-12-31T11:12:52.793Z",
+      "windowStart": "2026-12-24T11:12:53.125Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 1,
@@ -2058,18 +2304,18 @@
     {
       "repo": "thejollylama/decentmarket",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:54:35.390Z",
-      "checkedAt": "2026-12-31T10:54:35.390Z",
-      "windowStart": "2026-12-24T10:54:35.666Z",
+      "attemptedAt": "2026-12-31T11:12:51.832Z",
+      "checkedAt": "2026-12-31T11:12:51.832Z",
+      "windowStart": "2026-12-24T11:12:52.163Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 13,
-      "commits7d": 13,
+      "commits7d": 14,
       "capped": true,
       "latestCommit": {
-        "sha": "f028adbbc7a50b715ddd714558c258528654db57",
-        "date": "2026-12-29T19:54:34Z",
-        "url": "https://github.com/TheJollyLaMa/DecentMarket/commit/f028adbbc7a50b715ddd714558c258528654db57"
+        "sha": "09f461320c2d40504f317244a3597775c0aa3146",
+        "date": "2026-12-31T11:06:13Z",
+        "url": "https://github.com/TheJollyLaMa/DecentMarket/commit/09f461320c2d40504f317244a3597775c0aa3146"
       },
       "release": {
         "tag": "v0.3.1",
@@ -2087,7 +2333,26 @@
         }
       },
       "error": "",
-      "crossReferences": [],
+      "crossReferences": [
+        {
+          "source": "thejollylama/decentmarket",
+          "target": "a-decent-agency/a-decent-agency.github.io",
+          "kind": "pull-request",
+          "url": "https://github.com/TheJollyLaMa/DecentMarket/pull/113",
+          "date": "2026-12-31T11:06:18Z",
+          "label": "PR #113",
+          "id": "[\"thejollylama/decentmarket\",\"a-decent-agency/a-decent-agency.github.io\",\"pull-request\",\"https://github.com/TheJollyLaMa/DecentMarket/pull/113\",\"2026-12-31T11:06:18Z\"]"
+        },
+        {
+          "source": "thejollylama/decentmarket",
+          "target": "a-decent-agency/a-decent-agency.github.io",
+          "kind": "commit",
+          "url": "https://github.com/TheJollyLaMa/DecentMarket/commit/09f461320c2d40504f317244a3597775c0aa3146",
+          "date": "2026-12-31T11:06:13Z",
+          "label": "Commit 09f4613",
+          "id": "[\"thejollylama/decentmarket\",\"a-decent-agency/a-decent-agency.github.io\",\"commit\",\"https://github.com/TheJollyLaMa/DecentMarket/commit/09f461320c2d40504f317244a3597775c0aa3146\",\"2026-12-31T11:06:13Z\"]"
+        }
+      ],
       "crossReferenceStatus": "ok",
       "referencesCapped": true,
       "work": {
@@ -2187,6 +2452,15 @@
         ],
         "recent": [
           {
+            "number": 113,
+            "title": "Point links at decentagency.space",
+            "url": "https://github.com/TheJollyLaMa/DecentMarket/pull/113",
+            "kind": "pull-request",
+            "state": "closed",
+            "stateReason": "unknown",
+            "updatedAt": "2026-12-31T11:06:18Z"
+          },
+          {
             "number": 112,
             "title": "Refresh the Collect alert for Canopy sales and withdrawals",
             "url": "https://github.com/TheJollyLaMa/DecentMarket/pull/112",
@@ -2255,9 +2529,9 @@
     {
       "repo": "thejollylama/decentpilgrimages",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:54:34.898Z",
-      "checkedAt": "2026-12-31T10:54:34.898Z",
-      "windowStart": "2026-12-24T10:54:35.217Z",
+      "attemptedAt": "2026-12-31T11:12:50.707Z",
+      "checkedAt": "2026-12-31T11:12:50.707Z",
+      "windowStart": "2026-12-24T11:12:51.026Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 5,
@@ -2372,9 +2646,9 @@
     {
       "repo": "thejollylama/decentsubscriptions",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:54:34.624Z",
-      "checkedAt": "2026-12-31T10:54:34.624Z",
-      "windowStart": "2026-12-24T10:54:34.936Z",
+      "attemptedAt": "2026-12-31T11:12:50.628Z",
+      "checkedAt": "2026-12-31T11:12:50.628Z",
+      "windowStart": "2026-12-24T11:12:50.916Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 1,
@@ -2410,9 +2684,9 @@
     {
       "repo": "thejollylama/decentvoyager",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:54:39.152Z",
-      "checkedAt": "2026-12-31T10:54:39.152Z",
-      "windowStart": "2026-12-24T10:54:39.448Z",
+      "attemptedAt": "2026-12-31T11:12:55.946Z",
+      "checkedAt": "2026-12-31T11:12:55.946Z",
+      "windowStart": "2026-12-24T11:12:56.236Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 3,
@@ -2508,9 +2782,9 @@
     {
       "repo": "thejollylama/dlang",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:54:38.342Z",
-      "checkedAt": "2026-12-31T10:54:38.342Z",
-      "windowStart": "2026-12-24T10:54:38.608Z",
+      "attemptedAt": "2026-12-31T11:12:54.476Z",
+      "checkedAt": "2026-12-31T11:12:54.476Z",
+      "windowStart": "2026-12-24T11:12:54.786Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 7,
@@ -2600,9 +2874,9 @@
     {
       "repo": "thejollylama/greenteahut_01",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:54:31.639Z",
-      "checkedAt": "2026-12-31T10:54:31.639Z",
-      "windowStart": "2026-12-24T10:54:31.957Z",
+      "attemptedAt": "2026-12-31T11:12:47.193Z",
+      "checkedAt": "2026-12-31T11:12:47.193Z",
+      "windowStart": "2026-12-24T11:12:47.481Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 2,
@@ -2676,9 +2950,9 @@
     {
       "repo": "thejollylama/jolly-sim-siddhi",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:54:32.410Z",
-      "checkedAt": "2026-12-31T10:54:32.410Z",
-      "windowStart": "2026-12-24T10:54:32.758Z",
+      "attemptedAt": "2026-12-31T11:12:47.925Z",
+      "checkedAt": "2026-12-31T11:12:47.925Z",
+      "windowStart": "2026-12-24T11:12:48.242Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 2,
@@ -2723,9 +2997,9 @@
     {
       "repo": "thejollylama/jollysandbox",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:54:34.208Z",
-      "checkedAt": "2026-12-31T10:54:34.208Z",
-      "windowStart": "2026-12-24T10:54:34.455Z",
+      "attemptedAt": "2026-12-31T11:12:50.318Z",
+      "checkedAt": "2026-12-31T11:12:50.318Z",
+      "windowStart": "2026-12-24T11:12:50.653Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 1,
@@ -2761,37 +3035,57 @@
     {
       "repo": "thejollylama/qart-code",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:54:40.033Z",
-      "checkedAt": "2026-12-31T10:54:40.033Z",
-      "windowStart": "2026-12-24T10:54:40.268Z",
+      "attemptedAt": "2026-12-31T11:12:57.242Z",
+      "checkedAt": "2026-12-31T11:12:57.242Z",
+      "windowStart": "2026-12-24T11:12:57.583Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 0,
-      "commits7d": 0,
+      "commits7d": 1,
       "capped": false,
       "latestCommit": {
-        "sha": "246e8da017efc35471f447eb89403e42d04e942c",
-        "date": "2026-09-22T19:11:48Z",
-        "url": "https://github.com/TheJollyLaMa/qArt-code/commit/246e8da017efc35471f447eb89403e42d04e942c"
+        "sha": "68708a0621a5664b3f8034f0abbe233ef7394b2f",
+        "date": "2026-12-31T10:57:57Z",
+        "url": "https://github.com/TheJollyLaMa/qArt-code/commit/68708a0621a5664b3f8034f0abbe233ef7394b2f"
       },
       "release": null,
       "error": "",
-      "crossReferences": [],
+      "crossReferences": [
+        {
+          "source": "thejollylama/qart-code",
+          "target": "thejollylama/decentcanopy",
+          "kind": "pull-request",
+          "url": "https://github.com/TheJollyLaMa/qArt-code/pull/1",
+          "date": "2026-12-31T10:58:00Z",
+          "label": "PR #1",
+          "id": "[\"thejollylama/qart-code\",\"thejollylama/decentcanopy\",\"pull-request\",\"https://github.com/TheJollyLaMa/qArt-code/pull/1\",\"2026-12-31T10:58:00Z\"]"
+        }
+      ],
       "crossReferenceStatus": "ok",
       "referencesCapped": false,
       "work": {
         "status": "ok",
         "capped": false,
         "open": [],
-        "recent": []
+        "recent": [
+          {
+            "number": 1,
+            "title": "Prefill the target link from ?data=",
+            "url": "https://github.com/TheJollyLaMa/qArt-code/pull/1",
+            "kind": "pull-request",
+            "state": "closed",
+            "stateReason": "unknown",
+            "updatedAt": "2026-12-31T10:58:00Z"
+          }
+        ]
       }
     },
     {
       "repo": "thejollylama/thegreenteaparty",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:54:31.489Z",
-      "checkedAt": "2026-12-31T10:54:31.489Z",
-      "windowStart": "2026-12-24T10:54:31.757Z",
+      "attemptedAt": "2026-12-31T11:12:47.168Z",
+      "checkedAt": "2026-12-31T11:12:47.168Z",
+      "windowStart": "2026-12-24T11:12:47.497Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 2,
@@ -2836,9 +3130,9 @@
     {
       "repo": "thejollylama/umbrellaacademy",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:54:33.536Z",
-      "checkedAt": "2026-12-31T10:54:33.536Z",
-      "windowStart": "2026-12-24T10:54:33.850Z",
+      "attemptedAt": "2026-12-31T11:12:49.133Z",
+      "checkedAt": "2026-12-31T11:12:49.133Z",
+      "windowStart": "2026-12-24T11:12:49.465Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 2,
@@ -2883,9 +3177,9 @@
     {
       "repo": "withinthevacuum/w8w-mandala-algorithm",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:54:39.821Z",
-      "checkedAt": "2026-12-31T10:54:39.821Z",
-      "windowStart": "2026-12-24T10:54:40.091Z",
+      "attemptedAt": "2026-12-31T11:12:56.110Z",
+      "checkedAt": "2026-12-31T11:12:56.110Z",
+      "windowStart": "2026-12-24T11:12:56.415Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 0,
