@@ -8,6 +8,7 @@ import { ENS_MAINNET } from '../scripts/vendor/busking/ens-name-gift.mjs';
 import { SUPPORTER_EDITIONS } from '../scripts/supporter-ens-lists.mjs';
 import { DIRECTORY_KEY, REVIEWED_DIRECTORY } from '../scripts/agency-ens-directory.mjs';
 import { PROJECT_ART_RECORD } from '../scripts/vendor/busking/project-art.mjs';
+import { ipfsContenthash } from '../scripts/canopy-ens-home.mjs';
 
 const ACCOUNT = '0x' + '1'.repeat(40), OTHER = '0x' + '2'.repeat(40), NFT = '0x' + '3'.repeat(40);
 const PROJECT = 'garden.alice.eth', ROLE = `supporter.${PROJECT}`, CHILD = `v0-2-0.${ROLE}`;
@@ -25,6 +26,10 @@ function readers(initial = {}, { failText = '', delegate = false, code = '0x6000
     if (name === 'owner') return iface.encodeFunctionResult(name, [wrapped && args[0] === eth.namehash(PROJECT) ? ENS_MAINNET.nameWrapper : state.owner || eth.ZeroAddress]);
     if (name === 'resolver') return iface.encodeFunctionResult(name, [state.resolver || eth.ZeroAddress]);
     if (name === 'addr') return iface.encodeFunctionResult(name, [state.address || '0x']);
+    if (name === 'contenthash') {
+      if (state.contenthash === null) throw Error('Resolver has no contenthash');
+      return iface.encodeFunctionResult(name, [state.contenthash || '0x']);
+    }
     if (name === 'text') {
       if (args[1] === failText) throw Error('Live text read failed');
       return iface.encodeFunctionResult(name, [state.records?.[args[1]] || '']);
@@ -179,6 +184,38 @@ test('legacy Agency site links move home in one resolver multicall that writes o
   assert.deepEqual(writes.map(call => [call.name, call.args[0], call.args[1], call.args[2]]), [
     ['setText', eth.namehash(PROJECT), 'url', 'https://decentagency.space/'],
     ['setText', eth.namehash(other), 'url', 'https://decentagency.space/DMTv/']]);
+});
+
+test('📦 site refresh sets contenthash only where it differs and shares one resolver multicall with url moves', async () => {
+  const other = 'other.alice.eth', OLD = 'ipfs://bafybeic37raad26vz74ztgirm5jb6obh5tvy5ue4lvtkoosidje5hajo4e';
+  const NEW = 'ipfs://bafybeieivxzillfkpvbutza6z5sjdojrbqpdzciebdthzdpzzka3fvtoim';
+  const r = readers({ [PROJECT]: own({ url: 'https://a-decent-agency.github.io/' }, { contenthash: ipfsContenthash(OLD) }),
+    [other]: own({}, { contenthash: ipfsContenthash(NEW) }) });
+  const rows = [{ project: PROJECT, name: PROJECT, records: { url: 'https://decentagency.space/' }, contenthash: NEW },
+    { project: other, name: other, records: {}, contenthash: NEW }];
+  const batch = await prepareTreeBatch(eth, rows, ACCOUNT, r);
+  assert.equal(batch.calls.length, 1);
+  const writes = resolver.decodeFunctionData('multicall', batch.calls[0].data)[0].map(data => resolver.parseTransaction({ data }));
+  assert.deepEqual(writes.map(call => [call.name, call.args[0], call.args[1]]), [
+    ['setContenthash', eth.namehash(PROJECT), ipfsContenthash(NEW)], ['setText', eth.namehash(PROJECT), 'url']]);
+  assert.deepEqual(batch.changes.find(change => change.key === 'contenthash'),
+    { name: PROJECT, resolver: ENS_MAINNET.publicResolver, key: 'contenthash', current: OLD, value: NEW });
+  assert.equal((await prepareTreeBatch(eth, [rows[1]], ACCOUNT, r)).kind, 'done', 'A name already serving its newest pin needs no write');
+  await assert.rejects(prepareTreeBatch(eth, [rows[1]], ACCOUNT, readers({ [other]: own({}, { owner: OTHER }) })), /cannot manage/);
+  await assert.rejects(prepareTreeBatch(eth, [rows[1]], ACCOUNT, readers({ [other]: own({}, { contenthash: null }) })), /does not expose/);
+  await assert.rejects(prepareTreeBatch(eth, [{ project: PROJECT, name: ROLE, records: {}, contenthash: NEW }], ACCOUNT, r), /project name itself/);
+  await assert.rejects(prepareTreeBatch(eth, [{ ...rows[1], contenthash: 'ipfs://QmYwAPJzv5CZsnA625s3Xf2nemtYgPpHdWEz79ojWnPbdG' }], ACCOUNT, r), /CIDv1/);
+  await assert.rejects(prepareTreeStep(eth, [rows[0]], ACCOUNT, r), /Refresh sites/);
+  const events = new eth.Interface(['event ContenthashChanged(bytes32 indexed node,bytes hash)']), blockHash = '0x' + 'b'.repeat(64);
+  const entry = { id: HASH, calls: [{}], changes: [batch.changes.find(change => change.key === 'contenthash')] };
+  const confirm = hash => {
+    const logs = [{ address: ENS_MAINNET.publicResolver, ...events.encodeEventLog(events.getEvent('ContenthashChanged'), [eth.namehash(PROJECT), ipfsContenthash(hash)]) }];
+    return checkedTreeBatch(eth, entry, { id: HASH, chainId: '0x1', atomic: true, status: 200,
+      receipts: [{ transactionHash: HASH, blockHash, blockNumber: '0x7b', status: '0x1', logs }] },
+    { send: async () => '0x1', getTransactionReceipt: async () => ({ hash: HASH, blockHash, blockNumber: 123, status: 1, logs }) });
+  };
+  assert.equal(await confirm(NEW), 'confirmed');
+  await assert.rejects(confirm(OLD), /every reviewed/);
 });
 
 test('batch planning retains scope, live parent ownership, bytecode, merge and directory guards', async () => {

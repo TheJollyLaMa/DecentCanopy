@@ -31,7 +31,8 @@ try {
         'function uri(uint256) view returns(string)', 'event TransferSingle(address indexed operator,address indexed from,address indexed to,uint256 id,uint256 value)',
         'event NewOwner(bytes32 indexed node,bytes32 indexed label,address owner)',
         'event AddressChanged(bytes32 indexed node,uint256 coinType,bytes newAddress)',
-        'event TextChanged(bytes32 indexed node,string indexed indexedKey,string key,string value)']);
+        'event TextChanged(bytes32 indexed node,string indexed indexedKey,string key,string value)',
+        'event ContenthashChanged(bytes32 indexed node,bytes hash)']);
       const states = new Map([project, 'other.alice.eth'].map(name => [eth.namehash(name), { owner, resolver, address: '0x', records: {} }]));
       const f = window.fixture = { states, txs: [], complete: true, chain: '0x2105', queries: [],
         batchRequests: [], batches: new Map(), walletMethods: [], capability: 'unsupported', estimate: 100000n };
@@ -47,6 +48,8 @@ try {
           const { name, args } = iface.parseTransaction({ data }), state = states.get(args[0]);
           if (name === 'setText') {
             state.records[args[1]] = args[2]; logs.push(log(tx.to, 'TextChanged', [args[0], args[1], args[1], args[2]]));
+          } else if (name === 'setContenthash') {
+            state.contenthash = args[1]; logs.push(log(tx.to, 'ContenthashChanged', [...args]));
           } else {
             state.address = args[2]; logs.push(log(tx.to, 'AddressChanged', [...args]));
           }
@@ -68,7 +71,7 @@ try {
           if (name === 'aggregate3') return iface.encodeFunctionResult(name,
             [await Promise.all(args[0].map(async ([, , bytes]) => [true, await this.call({ data: bytes })]))]);
           const values = { owner: state.owner || eth.ZeroAddress, resolver: state.resolver || eth.ZeroAddress,
-            addr: state.address || '0x', text: name === 'text' ? state.records?.[args[1]] || '' : '', uri,
+            addr: state.address || '0x', text: name === 'text' ? state.records?.[args[1]] || '' : '', uri, contenthash: state.contenthash || '0x',
             isApprovedForAll: false, isApprovedFor: false };
           return iface.encodeFunctionResult(name, [values[name]]);
         },
@@ -342,9 +345,28 @@ try {
     assert.match(await dialog.locator('[data-tree-status]').innerText(), /All selected ENS changes now match/);
     assert.equal(await page.evaluate(() => fixture.txs.at(-1).gasLimit), 16777216n);
     assert.equal(await page.evaluate(() => fixture.batchRequests.length), 3);
+    await click('close'); await page.evaluate(async () => { localStorage.clear(); await openAgencyFixture(); });
+    const site = await page.evaluate(async () => {
+      const { ipfsContenthash } = await import('/scripts/canopy-ens-home.mjs');
+      const ledger = await (await fetch('/data/agency-pins.json')).json(), city = ledger.pins.find(row => row.ens?.includes('decentagency.eth'));
+      const voyager = ledger.pins.find(row => row.ens?.includes('voyager.decentagency.eth'));
+      fixture.states.get(ethers.namehash('voyager.decentagency.eth')).contenthash = ipfsContenthash(voyager.uri);
+      fixture.states.get(ethers.namehash('dbusk.decentagency.eth')).owner = '0x' + '2'.repeat(40);
+      return { city: ipfsContenthash(city.uri), txs: fixture.txs.length };
+    });
+    await click('refresh-sites');
+    const siteReview = await dialog.locator('[data-tree-review]').innerText(), siteStatus = await dialog.locator('[data-tree-status]').innerText();
+    assert.match(siteReview, /decentagency\.eth\s+📦 website\s+\(none\) → bafybeib…3qrmky/);
+    assert.match(siteReview, /Only the 📦 names listed get a new website contenthash/);
+    assert.doesNotMatch(siteReview, /voyager|dbusk|dmtv/, 'Current, unmanaged and unconfirmed sites stay out of the round');
+    assert.match(siteStatus, /📦 .*decentagency\.eth \(none\)→bafybeib…3qrmky.*Skipped \(another wallet manages them\): dbusk\.decentagency\.eth\. Left alone: .*dmtv\.decentagency\.eth/);
+    await click('batch-send');
+    assert.match(await dialog.locator('[data-tree-status]').innerText(), /All selected ENS changes now match/);
+    assert.equal(await page.evaluate(() => fixture.txs.length), site.txs + 1, 'One signature for the whole site round');
+    assert.equal(await page.evaluate(() => fixture.states.get(ethers.namehash('decentagency.eth')).contenthash), site.city);
     assert.equal(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth + 1), true);
     assert.deepEqual(errors, []);
     await click('close'); await page.close();
   }
-  console.log('PASS: desktop/mobile scoped checkbox batches; parent-first creation; exact ENS event recovery after response loss; capability and overlap guards; rejection and explicit split; direct-transaction gas cap; existing single-step, directory, mint/art and indexer flows. Offline fixtures only.');
+  console.log('PASS: desktop/mobile scoped checkbox batches; parent-first creation; exact ENS event recovery after response loss; capability and overlap guards; rejection and explicit split; direct-transaction gas cap; 📦 site refresh round; existing single-step, directory, mint/art and indexer flows. Offline fixtures only.');
 } finally { await browser.close(); }

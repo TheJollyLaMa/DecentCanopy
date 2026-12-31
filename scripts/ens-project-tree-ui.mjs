@@ -1,12 +1,13 @@
 import { walletProvider } from './canopy-wallet.mjs';
 import { catalogRequests, checkedTreeBatch, checkedTreeTransaction, contractRequest, directoryRequest, editionRequests, ETH_TRANSACTION_GAS_LIMIT,
   indexedChildren, indexerEndpoint, prepareTreeBatch, prepareTreeStep, readTreeName, releaseTreeLink, scopedProjects, treeBatchCapability,
-  agencyHomeUrl, verifiedEdition, withinProject } from './ens-project-tree.mjs?v=20261231-home-links';
+  agencyHomeUrl, verifiedEdition, withinProject } from './ens-project-tree.mjs?v=20261231-site-refresh';
 import { PROJECT_ART_RECORD, readProjectArt, projectArtUri } from './vendor/busking/project-art.mjs';
 import { validEnsName } from './canopy-ens-home.mjs';
 import { ensGiftReadProvider, switchInjectedChain } from './vendor/busking/ens-name-gift.mjs';
 import { DIRECTORY_KEY, DIRECTORY_ROOT, REVIEWED_DIRECTORY, validateDirectory } from './agency-ens-directory.mjs';
 import { walletHtml } from './wallet-display.mjs';
+import { shortCid, siteNames, siteRefresh } from './site-pins.mjs?v=20261231-site-refresh';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const lower = value => String(value || '').toLowerCase();
@@ -62,6 +63,8 @@ export async function openProjectEnsTree({ win = window, wallet = '', entries = 
       <small>Project checkboxes select their prepared children. Add custom edits to the batch below. The directory stays a separate, verified last step.</small>
       <p class="tree-home" data-tree-home-links hidden>${button('home-links', '🏠 Move site links to decentagency.space')}
         <small>ⓘ Agency sites moved home. Names whose live link still uses the old GitHub address join one batch review.</small></p>
+      <p class="tree-home" data-tree-site-refresh hidden>${button('refresh-sites', '📦 Refresh sites')}
+        <small title="The weekly pin workflow protects each project's deployed GitHub Pages site and the City's own build in data/agency-pins.json. Names whose live contenthash is an unknown CID or an unconfirmed pin are left alone.">ⓘ Points each project name you can edit at its newest protected IPFS pin. Only names whose live website differs join the batch review, with any queued link moves, for one signature.</small></p>
     </section>
     <details class="tree-discovery"><summary>Find other children · own indexer</summary>
       <p>Known names remain available without an indexer. Discovery covers indexed ENS v1 children, not offchain names or every ENS deployment.</p>
@@ -125,6 +128,39 @@ export async function openProjectEnsTree({ win = window, wallet = '', entries = 
   function choiceIds(node) {
     return node.name === node.project ? [...choices].filter(([, item]) => item.request.project === node.project).map(([id]) => id) :
       choices.has(`${node.project}:${node.node}`) ? [`${node.project}:${node.node}`] : [];
+  }
+  async function sitePinLedger() {
+    const response = await win.fetch('data/agency-pins.json', { cache: 'no-store', signal: AbortSignal.timeout(10000) });
+    if (!response.ok) throw Error(`The protected site pin list is unavailable (HTTP ${response.status}).`);
+    const ledger = await response.json();
+    if (ledger?.format !== 'decentcanopy-agency-pins' || !Array.isArray(ledger.pins)) throw Error('The protected site pin list has an unknown format.');
+    return ledger;
+  }
+  // Website contenthashes change only through this explicit round, each to its name's newest protected pin.
+  async function queueSiteRefresh() {
+    const owner = account();
+    if (!owner) throw Error('Choose the ENS wallet first.');
+    say('Reading live ENS websites and protected pins…');
+    const ledger = await sitePinLedger(), known = new Set(siteNames(ledger));
+    const names = [...new Set(projects.flatMap(p => p.names))].filter(name => known.has(name)).sort();
+    const live = await Promise.all(names.map(name => readTreeName(eth, name, owner, provider)));
+    const rows = names.map((name, i) => ({ ...siteRefresh(ledger, name, live[i].contenthash ?? ''), edits: live[i].editsRecords && live[i].contenthash !== null }));
+    const moves = rows.filter(row => row.status === 'refresh' && row.edits);
+    const blocked = rows.filter(row => row.status === 'refresh' && !row.edits).map(row => row.name);
+    const held = rows.filter(row => ['unknown-live', 'unconfirmed'].includes(row.status));
+    for (const { name, value } of moves) {
+      const prior = choices.get(`${name}:${eth.namehash(name)}`);
+      const request = prior ? { ...prior.request, contenthash: value } : { project: name, name, records: {}, contenthash: value };
+      addChoice(request, prior?.proof); checked.add(requestId(request));
+    }
+    paintNames();
+    return { moves, blocked, held };
+  }
+  function checkSiteChanges(ledger, changes) {
+    for (const change of changes.filter(row => row.key === 'contenthash')) {
+      const plan = siteRefresh(ledger, change.name, change.current);
+      if (plan.status !== 'refresh' || plan.value !== change.value) throw Error(`The website for ${change.name} changed since it was queued. Press 📦 Refresh sites again.`);
+    }
   }
   async function queueHomeLinks() {
     const owner = account();
@@ -379,6 +415,8 @@ export async function openProjectEnsTree({ win = window, wallet = '', entries = 
     await verifyPlan(provider, rows, proofs);
     const step = await prepareTreeBatch(eth, rows, owner, { provider });
     if (owner !== account()) throw Error('Wallet changed; review again.');
+    const sites = step.changes.some(change => change.key === 'contenthash');
+    if (sites) checkSiteChanges(await sitePinLedger(), step.changes);
     saveBatchPlan();
     if (step.kind === 'done') {
       review = null; at('[data-tree-review]').replaceChildren(); at('[data-tree-plan]').replaceChildren();
@@ -406,9 +444,13 @@ export async function openProjectEnsTree({ win = window, wallet = '', entries = 
     at('[data-tree-plan]').innerHTML = `<h3>${rows.length} selected identities · ${step.calls.length} ordered contract calls</h3>
       <p>${step.names.length} missing names, including any required parents. Only checked identities get record updates.</p>`;
     at('[data-tree-review]').innerHTML = `<h3>Review the whole selection</h3>
-      <ul class="tree-diff">${step.changes.map(c => `<li><strong>${esc(c.name)}</strong><small>${esc(c.key)}</small>
+      <ul class="tree-diff">${step.changes.map(c => c.key === 'contenthash' ? `<li><strong>${esc(c.name)}</strong><small>📦 website</small>
+        <span>${esc(shortCid(c.current))} → ${esc(shortCid(c.value))} <abbr title="${esc(`Live: ${c.current || '(unset)'}\nNew: ${c.value} (newest protected pin)`)}">ⓘ</abbr></span></li>` :
+        `<li><strong>${esc(c.name)}</strong><small>${esc(c.key)}</small>
         <span>${esc(c.current || '(unset)')} → ${esc(c.value)}</span></li>`).join('')}</ul>
-      <p>${esc(fee)}</p><p>New children belong to this wallet. Existing ownership, project payment addresses, website contenthashes and operator approvals are unchanged. Contract address updates can redirect transfers sent to those contract names.</p>
+      <p>${esc(fee)}</p><p>New children belong to this wallet. ${sites ?
+        'Existing ownership, project payment addresses and operator approvals are unchanged. Only the 📦 names listed get a new website contenthash, each its newest protected IPFS pin.' :
+        'Existing ownership, project payment addresses, website contenthashes and operator approvals are unchanged.'} Contract address updates can redirect transfers sent to those contract names.</p>
       ${blocked ? `<p class="tree-batch-blocked" role="alert">${esc(blocked)}</p>` : button('batch-send', native ? 'Approve selected batch in wallet' : 'Approve selected transaction in wallet')}`;
     say(blocked || 'All selected changes are ready for one wallet request. Nothing is signed automatically.');
   }
@@ -566,6 +608,20 @@ export async function openProjectEnsTree({ win = window, wallet = '', entries = 
       if (blocked.length) say(`${at('[data-tree-status]').textContent} Skipped (another wallet manages them): ${blocked.join(', ')}.`);
       return;
     }
+    if (kind === 'refresh-sites') {
+      const { moves, blocked, held } = await queueSiteRefresh();
+      if (!moves.length) {
+        say(`${blocked.length ? `This wallet cannot edit ${blocked.join(', ')}. ` : 'Every editable Agency website already serves its newest protected pin. '}${held.length ?
+          `Left alone: ${held.map(row => `${row.name} (${row.status === 'unconfirmed' ? 'newest pin not yet confirmed' : 'live site is not a Canopy pin'})`).join(', ')}.` : ''}`);
+        return;
+      }
+      await quoteBatch();
+      const notes = [`📦 ${moves.map(row => `${row.name} ${shortCid(row.current)}→${shortCid(row.value)}`).join(' · ')}.`];
+      if (blocked.length) notes.push(`Skipped (another wallet manages them): ${blocked.join(', ')}.`);
+      if (held.length) notes.push(`Left alone: ${held.map(row => row.name).join(', ')}.`);
+      say(`${at('[data-tree-status]').textContent} ${notes.join(' ')}`);
+      return;
+    }
     if (kind === 'batch-send') { await sendBatch(); return; }
     if (kind === 'batch-status') { await checkBatch(); return; }
     if (!selected) throw Error('Select a project name first.');
@@ -701,6 +757,7 @@ export async function openProjectEnsTree({ win = window, wallet = '', entries = 
       // The published snapshot flags stale subname links; the root has no snapshot and is checked live on press.
       const stale = projects.flatMap(p => p.names.filter(name => name.endsWith(`.${DIRECTORY_ROOT}`) && agencyHomeUrl(p.fields?.website)));
       if (stale.length) { homeNames = [DIRECTORY_ROOT, ...new Set(stale)]; at('[data-tree-home-links]').hidden = false; }
+      at('[data-tree-site-refresh]').hidden = false;
     }
     restoreBatchPlan(); paintNames();
     const first = nodes.values().next().value;

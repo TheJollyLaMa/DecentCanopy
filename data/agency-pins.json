@@ -4,52 +4,6 @@
   "provider": "Pinata",
   "pins": [
     {
-      "cid": "bafybeicj6gp7enntqzb7du7x6diuho7eoa54n4kyznrwxudzejcc2tupx4",
-      "label": "DBuskRadio broadcast continuity site for dbusk.decentagency.eth",
-      "uri": "ipfs://bafybeicj6gp7enntqzb7du7x6diuho7eoa54n4kyznrwxudzejcc2tupx4",
-      "status": "pinned",
-      "source": {
-        "repo": "A-Decent-Agency/DBuskRadio",
-        "commit": "d6ef59b97aa79a59a010f394f137ee6855b6afb9"
-      },
-      "fileCount": 13,
-      "confirmationBlock": 26621073,
-      "ensTransactions": [
-        "0x734b9a0d4b402b0812ad82bd2f71fc848b141dd9fd4468dbe292d238817d3975"
-      ]
-    },
-    {
-      "cid": "bafybeiaez6sxhn6ohu64rei4tc45ias6kqiohgiyqegtyd7uvbc3xrzrya",
-      "label": "DecentVoyager broadcast continuity site for voyager.decentagency.eth",
-      "uri": "ipfs://bafybeiaez6sxhn6ohu64rei4tc45ias6kqiohgiyqegtyd7uvbc3xrzrya",
-      "status": "pinned",
-      "source": {
-        "repo": "TheJollyLaMa/DecentVoyager",
-        "commit": "7b1d2362397d481e07d5cad0ea54f9747ed71a99"
-      },
-      "fileCount": 178,
-      "confirmationBlock": 26621074,
-      "ensTransactions": [
-        "0x6909d76a4c6eb30d87d21e2bc5504c015a1449710d70cf50eed27a8fe5bd5c91"
-      ]
-    },
-    {
-      "cid": "bafybeihj2jzo5luepfd54n4mracapvo5jyto62tfbsdmeevhnwafeqjilm",
-      "label": "DecentCanopy broadcast continuity site for decentcanopy.eth and decentcanopy.decentagency.eth",
-      "uri": "ipfs://bafybeihj2jzo5luepfd54n4mracapvo5jyto62tfbsdmeevhnwafeqjilm",
-      "status": "pinned",
-      "source": {
-        "repo": "TheJollyLaMa/DecentCanopy",
-        "commit": "526f3360363971c3a32f7829cd7b9b318dab3a84"
-      },
-      "fileCount": 448,
-      "confirmationBlock": 26621076,
-      "ensTransactions": [
-        "0xffd627e9686ceb4792c086b946a0519dd18f90ea1d4f26d61f839bf017ffa81a",
-        "0xdada6c318b23386b9684c58b79a638a81c1e1c652789de9171e9906a79961276"
-      ]
-    },
-    {
       "cid": "bafkreiaoxs262oeloihgwcyo2wvdabwyp37w7fbzl4n46yj42dmkbqfx6u",
       "label": "Base Supporter #83, #84 and #85: original metadata and artwork",
       "uri": "ipfs://bafkreiaoxs262oeloihgwcyo2wvdabwyp37w7fbzl4n46yj42dmkbqfx6u",
@@ -98,6 +52,83 @@
       "confirmedAt": "2026-12-11T21:50:00.480Z"
     },
     {
+      "cid": "bafybeifsfaku4aexppe5twgr6th6fa73tfm5bofbo4naaudvt7giq74fem",
+      "label": "BigNuten_Vanilla live ENS site for bignuten.decentagency.eth",
+      "uri": "ipfs://bafybeifsfaku4aexppe5twgr6th6fa73tfm5bofbo4naaudvt7giq74fem",
+      "status": "requested",
+      "source": {
+        "repo": "TheJollyLaMa/BigNuten_Vanilla",
+        "commit": "f33c4876b9d3ebf6380cc762b666d38e51036aac"
+      },
+      "ens": [
+        "bignuten.decentagency.eth"
+      ],
+      "siteAt": "2026-11-13T13:20:14Z"
+    },
+    {
+      "cid": "bafybeicj6gp7enntqzb7du7x6diuho7eoa54n4kyznrwxudzejcc2tupx4",
+      "label": "DBuskRadio broadcast continuity site for dbusk.decentagency.eth",
+      "uri": "ipfs://bafybeicj6gp7enntqzb7du7x6diuho7eoa54n4kyznrwxudzejcc2tupx4",
+      "status": "pinned",
+      "source": {
+        "repo": "A-Decent-Agency/DBuskRadio",
+        "commit": "d6ef59b97aa79a59a010f394f137ee6855b6afb9"
+      },
+      "fileCount": 13,
+      "confirmationBlock": 26621073,
+      "ensTransactions": [
+        "0x734b9a0d4b402b0812ad82bd2f71fc848b141dd9fd4468dbe292d238817d3975"
+      ],
+      "ens": [
+        "dbusk.decentagency.eth"
+      ],
+      "siteAt": "2026-12-13T11:28:52Z"
+    },
+    {
+      "cid": "bafybeibvn3lergoqmzfe5wy7vqzqzypdsfu7ylplheiixodrwg453qrmky",
+      "label": "Decent Agency City (decentagency.space) a607bf4",
+      "uri": "ipfs://bafybeibvn3lergoqmzfe5wy7vqzqzypdsfu7ylplheiixodrwg453qrmky",
+      "status": "pinned",
+      "source": {
+        "repo": "A-Decent-Agency/a-decent-agency.github.io",
+        "commit": "a607bf438593c781de4baf5d7fed717171ee16d8"
+      },
+      "fileCount": 3271,
+      "bytes": 109332705,
+      "ens": [
+        "decentagency.eth"
+      ],
+      "siteAt": "2026-12-31T11:07:19.087Z"
+    },
+    {
+      "cid": "bafybeielwfnbxm3mc73lvaote6mmwyf6r5ch4j7mwn3wnkehwd5jrvgp4e",
+      "label": "DecentBusking live ENS site for decentbusking.decentagency.eth",
+      "uri": "ipfs://bafybeielwfnbxm3mc73lvaote6mmwyf6r5ch4j7mwn3wnkehwd5jrvgp4e",
+      "status": "requested",
+      "source": {
+        "repo": "TheJollyLaMa/DecentBusking",
+        "commit": "b92f0688bc8c5fe255e1d935e3e89e22935844bd"
+      },
+      "ens": [
+        "decentbusking.decentagency.eth"
+      ],
+      "siteAt": "2026-12-06T16:36:51Z"
+    },
+    {
+      "cid": "bafybeih7kul5fzb37pht6e3ejkjigabuuxwhyvztfsazksxdnphwd7kevq",
+      "label": "DecentCalendar live ENS site for decentcalendar.decentagency.eth",
+      "uri": "ipfs://bafybeih7kul5fzb37pht6e3ejkjigabuuxwhyvztfsazksxdnphwd7kevq",
+      "status": "requested",
+      "source": {
+        "repo": "TheJollyLaMa/DecentCalendar",
+        "commit": "08e60c4157e294be85d2fc88a5a53b33778d5bd9"
+      },
+      "ens": [
+        "decentcalendar.decentagency.eth"
+      ],
+      "siteAt": "2026-11-12T17:05:32Z"
+    },
+    {
       "cid": "bafybeihyn6acc4wzkw5bnuqk7car5ypkstmix4iw2qwxdyxxembxt5ihxm",
       "label": "DecentCanopy approved ENS site 33c74048 - retain",
       "uri": "ipfs://bafybeihyn6acc4wzkw5bnuqk7car5ypkstmix4iw2qwxdyxxembxt5ihxm",
@@ -106,12 +137,47 @@
       "confirmedAt": "2026-12-07T01:46:33.276Z"
     },
     {
+      "cid": "bafybeihj2jzo5luepfd54n4mracapvo5jyto62tfbsdmeevhnwafeqjilm",
+      "label": "DecentCanopy broadcast continuity site for decentcanopy.eth and decentcanopy.decentagency.eth",
+      "uri": "ipfs://bafybeihj2jzo5luepfd54n4mracapvo5jyto62tfbsdmeevhnwafeqjilm",
+      "status": "pinned",
+      "source": {
+        "repo": "TheJollyLaMa/DecentCanopy",
+        "commit": "526f3360363971c3a32f7829cd7b9b318dab3a84"
+      },
+      "fileCount": 448,
+      "confirmationBlock": 26621076,
+      "ensTransactions": [
+        "0xffd627e9686ceb4792c086b946a0519dd18f90ea1d4f26d61f839bf017ffa81a",
+        "0xdada6c318b23386b9684c58b79a638a81c1e1c652789de9171e9906a79961276"
+      ],
+      "ens": [
+        "decentcanopy.decentagency.eth",
+        "decentcanopy.eth"
+      ],
+      "siteAt": "2026-12-13T11:27:48Z"
+    },
+    {
       "cid": "bafybeig5el3o7xt57lgwbz2lz5ek7kqjzqlaswfp77liics4fypiwypqbu",
       "label": "DecentCanopy site for decentcanopy.decentagency.eth",
       "uri": "ipfs://bafybeig5el3o7xt57lgwbz2lz5ek7kqjzqlaswfp77liics4fypiwypqbu",
       "status": "pinned",
       "requestedAt": "2026-12-06T15:24:58.417Z",
       "confirmedAt": "2026-12-06T15:24:58.675Z"
+    },
+    {
+      "cid": "bafybeibkawwnjxv3m24jvomwk6g62w6aqswz6j434imdcb7p3dgrhxgu5m",
+      "label": "DecentHead live ENS site for decenthead.decentagency.eth",
+      "uri": "ipfs://bafybeibkawwnjxv3m24jvomwk6g62w6aqswz6j434imdcb7p3dgrhxgu5m",
+      "status": "requested",
+      "source": {
+        "repo": "TheJollyLaMa/DecentHead",
+        "commit": "5032bc4ebd32e929d5abea984b9a01e401ffff16"
+      },
+      "ens": [
+        "decenthead.decentagency.eth"
+      ],
+      "siteAt": "2026-11-28T16:26:18Z"
     },
     {
       "cid": "bafybeie6yd4kiyr7amfkmoop56xtc6wuz46hwizv6wkkvoaw3fqcdkk5xm",
@@ -127,6 +193,34 @@
       "confirmedAt": "2026-10-22T18:08:53.672Z"
     },
     {
+      "cid": "bafybeib232uzp4ignp3lspd5x5yyivta6yun7dukj7obxoq5mtq2p5cpdq",
+      "label": "DecentJukebox live ENS site for djuke.decentagency.eth",
+      "uri": "ipfs://bafybeib232uzp4ignp3lspd5x5yyivta6yun7dukj7obxoq5mtq2p5cpdq",
+      "status": "requested",
+      "source": {
+        "repo": "A-Decent-Agency/DecentJukebox",
+        "commit": "3958594ca7f355f412894291cb12de8dd2b12ed1"
+      },
+      "ens": [
+        "djuke.decentagency.eth"
+      ],
+      "siteAt": "2026-11-12T17:13:20Z"
+    },
+    {
+      "cid": "bafybeihmfyce2oi32rthqcysf4xawezklasibhkvqh2ym5iack6bq6pofq",
+      "label": "DecentMarket live ENS site for decentmarket.decentagency.eth",
+      "uri": "ipfs://bafybeihmfyce2oi32rthqcysf4xawezklasibhkvqh2ym5iack6bq6pofq",
+      "status": "requested",
+      "source": {
+        "repo": "TheJollyLaMa/DecentMarket",
+        "commit": "a617442380f7b8f19ac6f8b6ac8e0890c41c9935"
+      },
+      "ens": [
+        "decentmarket.decentagency.eth"
+      ],
+      "siteAt": "2026-12-01T07:36:48Z"
+    },
+    {
       "cid": "bafybeieu4ypnyluhjokrpjyjcr6rcguwokvawsgrq7qqcaa264vc2qqt34",
       "label": "DecentMarket site for decentmarket.decentagency.eth",
       "uri": "ipfs://bafybeieu4ypnyluhjokrpjyjcr6rcguwokvawsgrq7qqcaa264vc2qqt34",
@@ -138,6 +232,81 @@
       "fileCount": 207,
       "bytes": 67430608,
       "confirmedAt": "2026-10-22T18:08:29.547Z"
+    },
+    {
+      "cid": "bafybeic3vrp3y6vjkh2475ycs7kw7o7ge4hxnrjyffxfpbucpvp4ekbanm",
+      "label": "DecentPilgrimages live ENS site for decentpilgrimages.decentagency.eth",
+      "uri": "ipfs://bafybeic3vrp3y6vjkh2475ycs7kw7o7ge4hxnrjyffxfpbucpvp4ekbanm",
+      "status": "requested",
+      "source": {
+        "repo": "TheJollyLaMa/DecentPilgrimages",
+        "commit": "16e54f5ae6599503279266d6ae42abb092008866"
+      },
+      "ens": [
+        "decentpilgrimages.decentagency.eth"
+      ],
+      "siteAt": "2026-11-12T17:06:29Z"
+    },
+    {
+      "cid": "bafybeiaez6sxhn6ohu64rei4tc45ias6kqiohgiyqegtyd7uvbc3xrzrya",
+      "label": "DecentVoyager broadcast continuity site for voyager.decentagency.eth",
+      "uri": "ipfs://bafybeiaez6sxhn6ohu64rei4tc45ias6kqiohgiyqegtyd7uvbc3xrzrya",
+      "status": "pinned",
+      "source": {
+        "repo": "TheJollyLaMa/DecentVoyager",
+        "commit": "7b1d2362397d481e07d5cad0ea54f9747ed71a99"
+      },
+      "fileCount": 178,
+      "confirmationBlock": 26621074,
+      "ensTransactions": [
+        "0x6909d76a4c6eb30d87d21e2bc5504c015a1449710d70cf50eed27a8fe5bd5c91"
+      ],
+      "ens": [
+        "voyager.decentagency.eth"
+      ],
+      "siteAt": "2026-12-13T11:27:48Z"
+    },
+    {
+      "cid": "bafybeic37raad26vz74ztgirm5jb6obh5tvy5ue4lvtkoosidje5hajo4e",
+      "label": "DHearse live ENS site for dhearse.decentagency.eth",
+      "uri": "ipfs://bafybeic37raad26vz74ztgirm5jb6obh5tvy5ue4lvtkoosidje5hajo4e",
+      "status": "requested",
+      "source": {
+        "repo": "A-Decent-Agency/DHearse",
+        "commit": "2041e63f0be1d45cce1e5f85a29ecaa662235332"
+      },
+      "ens": [
+        "dhearse.decentagency.eth"
+      ],
+      "siteAt": "2026-11-17T18:08:56Z"
+    },
+    {
+      "cid": "bafybeifhrue7jp3ewcqfvvjr5w6aap7l7ycoudbeee2tmgqpph2v43zmki",
+      "label": "DMTv live ENS site for dmtv.decentagency.eth",
+      "uri": "ipfs://bafybeifhrue7jp3ewcqfvvjr5w6aap7l7ycoudbeee2tmgqpph2v43zmki",
+      "status": "requested",
+      "source": {
+        "repo": "A-Decent-Agency/DMTv",
+        "commit": "900f703425add47617b1daecc00b1cb163b3e030"
+      },
+      "ens": [
+        "dmtv.decentagency.eth"
+      ],
+      "siteAt": "2026-11-29T23:59:04Z"
+    },
+    {
+      "cid": "bafybeigkno4sgku6ldk5h4ke6yac6qeerzm744d7cmy7jnmg4oboeybnjy",
+      "label": "DVert live ENS site for dvert.decentagency.eth",
+      "uri": "ipfs://bafybeigkno4sgku6ldk5h4ke6yac6qeerzm744d7cmy7jnmg4oboeybnjy",
+      "status": "requested",
+      "source": {
+        "repo": "A-Decent-Agency/DVert",
+        "commit": "0e38e9a89256a47e7282f84757c5504f6f6eb581"
+      },
+      "ens": [
+        "dvert.decentagency.eth"
+      ],
+      "siteAt": "2026-11-12T17:13:52Z"
     },
     {
       "cid": "bafybeiej23xtrwxroy3ku3itnxnihkbkwlhasfsivw4j4krlh5mft7hg6a",
