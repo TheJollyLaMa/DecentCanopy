@@ -265,7 +265,7 @@ export function openEnsHome({ win = window, wallet, entries, focusKey = '', onLi
       finally { busy = false; dialog.querySelectorAll('button, input, select').forEach(node => { node.disabled = false; }); }
     };
     $('[data-project-tree]')?.addEventListener('click', event => run(event.currentTarget, async () => {
-      const { openProjectEnsTree } = await import('./ens-project-tree-ui.mjs?v=20261216-wallet-choice');
+      const { openProjectEnsTree } = await import('./ens-project-tree-ui.mjs?v=20261231-home-links');
       await openProjectEnsTree({ win, wallet, entries, focusKey, agencyTree });
     }));
 
@@ -486,7 +486,7 @@ export async function ensPendingCount(wallet, entries, { ethers, provider, lists
 
 async function openAgencyTree(win) {
   try {
-    const { openProjectEnsTree } = await import('./ens-project-tree-ui.mjs?v=20261216-wallet-choice');
+    const { openProjectEnsTree } = await import('./ens-project-tree-ui.mjs?v=20261231-home-links');
     const wallet = lower(win.decentCanopyWallet?.address);
     return await openProjectEnsTree({ win, wallet, entries: win.DecentCreators?.ensEntries?.(wallet) || [], agencyTree: true });
   } catch (error) {
@@ -580,7 +580,7 @@ if (typeof document !== 'undefined') {
   }
   const tree = async (options = {}) => {
     const wallet = lower(options.wallet || window.decentCanopyWallet?.address);
-    const { openProjectEnsTree } = await import('./ens-project-tree-ui.mjs?v=20261216-wallet-choice');
+    const { openProjectEnsTree } = await import('./ens-project-tree-ui.mjs?v=20261231-home-links');
     return openProjectEnsTree({ wallet, entries: entriesFor(wallet), agencyTree: await agencyViewer(wallet), ...options });
   };
   window.addEventListener('decentcanopy:ens-tree-refresh', () => {
@@ -588,7 +588,7 @@ if (typeof document !== 'undefined') {
     mount(document);
   });
   if (new URL(location.href).searchParams.get('ens-tree') === 'project') {
-    import('./ens-project-tree-ui.mjs?v=20261216-wallet-choice').then(({ openProjectEnsTree }) => openProjectEnsTree({ link: location.search }))
+    import('./ens-project-tree-ui.mjs?v=20261231-home-links').then(({ openProjectEnsTree }) => openProjectEnsTree({ link: location.search }))
       .catch(error => {
         console.warn('[ENS tree] Review link unavailable.', error);
         const status = document.getElementById('wallet-status-message');

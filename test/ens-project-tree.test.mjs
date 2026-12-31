@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { ethers as eth } from '../relay/node_modules/ethers/lib.esm/index.js';
-import { addEdition, catalogRequests, checkedTreeBatch, contractRequest, directoryRequest, editionRequests, indexedChildren, prepareTreeBatch,
+import { addEdition, agencyHomeUrl, catalogRequests, checkedTreeBatch, contractRequest, directoryRequest, editionRequests, indexedChildren, prepareTreeBatch,
   prepareTreeStep, releaseTreeLink, scopedProjects, TREE_ABI, treeBatchCapability, verifiedEdition, versionLabel } from '../scripts/ens-project-tree.mjs';
 import { ENS_MAINNET } from '../scripts/vendor/busking/ens-name-gift.mjs';
 import { SUPPORTER_EDITIONS } from '../scripts/supporter-ens-lists.mjs';
@@ -164,6 +164,21 @@ test('atomic plans order wrapped parents before children, merge orphaned edition
   const childOnly = await prepareTreeBatch(eth, [edition[1]], ACCOUNT, readers());
   assert.deepEqual(childOnly.names.map(row => row.name), [ROLE, CHILD]);
   assert.equal(childOnly.changes.some(change => change.name === ROLE && change.key !== 'owner'), false, 'Unselected parents get no identity edits');
+});
+
+test('legacy Agency site links move home in one resolver multicall that writes only url', async () => {
+  const other = 'other.alice.eth', legacy = path => `https://a-decent-agency.github.io/${path}`;
+  assert.equal(agencyHomeUrl(legacy('DVert/?a=1#x')), 'https://decentagency.space/DVert/?a=1#x');
+  for (const url of ['https://decentagency.space/DVert/', 'https://a-decent-agency.github.io.evil.example/', 'http://a-decent-agency.github.io/', undefined])
+    assert.equal(agencyHomeUrl(url), '');
+  const r = readers({ [PROJECT]: own({ url: legacy(''), description: 'Kept' }), [other]: own({ url: legacy('DMTv/') }) });
+  const rows = [PROJECT, other].map(name => ({ project: name, name, records: { url: agencyHomeUrl(r.states.get(eth.namehash(name)).records.url) } }));
+  const batch = await prepareTreeBatch(eth, rows, ACCOUNT, r);
+  assert.equal(batch.calls.length, 1);
+  const writes = resolver.decodeFunctionData('multicall', batch.calls[0].data)[0].map(data => resolver.parseTransaction({ data }));
+  assert.deepEqual(writes.map(call => [call.name, call.args[0], call.args[1], call.args[2]]), [
+    ['setText', eth.namehash(PROJECT), 'url', 'https://decentagency.space/'],
+    ['setText', eth.namehash(other), 'url', 'https://decentagency.space/DMTv/']]);
 });
 
 test('batch planning retains scope, live parent ownership, bytecode, merge and directory guards', async () => {

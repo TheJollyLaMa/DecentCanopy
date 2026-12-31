@@ -19,6 +19,11 @@ const ADDRESS = /^0x[0-9a-f]{40}$/i, HASH = /^0x[0-9a-f]{64}$/;
 const lower = value => String(value || '').toLowerCase();
 const check = (ok, message) => { if (!ok) throw Error(message); };
 export const withinProject = (name, project) => typeof name === 'string' && typeof project === 'string' && (name === project || name.endsWith(`.${project}`));
+export const AGENCY_SITE = 'https://decentagency.space/';
+const LEGACY_AGENCY_SITE = 'https://a-decent-agency.github.io/';
+// The old Pages host only redirects, so ENS links move to the same path on the Agency's home domain.
+export const agencyHomeUrl = url => typeof url === 'string' && url.startsWith(LEGACY_AGENCY_SITE)
+  ? AGENCY_SITE + url.slice(LEGACY_AGENCY_SITE.length) : '';
 
 export function scopedProjects(entries, focusKey = '') {
   const projects = entries.filter(entry => entry.kind === 'project' && (!focusKey || entry.key === focusKey));
