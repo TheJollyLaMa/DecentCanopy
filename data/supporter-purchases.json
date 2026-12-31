@@ -2,8 +2,8 @@
   "version": 1,
   "chainId": 8453,
   "from": 66548000,
-  "through": 77648338,
-  "blockHash": "0x917190d0021d3a0618ec2149b87a77efbb0bf62aeebee18487051a22d6842f8e",
+  "through": 77755354,
+  "blockHash": "0x37c02365897706e623a78920ff463894955136a0105b00a08d058718ca893ac4",
   "hints": [
     {
       "buyer": "0x807061df657a7697c04045da7d16d941861caabc",
@@ -44,6 +44,10 @@
     {
       "buyer": "0x807061df657a7697c04045da7d16d941861caabc",
       "tx": "0xeb91cd48fa38f30f3f4d9048ddea54184d87291d831304105178c855a890db33"
+    },
+    {
+      "buyer": "0x807061df657a7697c04045da7d16d941861caabc",
+      "tx": "0x174b4359d47843ff01f6231308537d7df0abfb03cda14bf055103cc825c4da4d"
     }
   ]
 }
