@@ -109,6 +109,7 @@ test('✨ For You gives each Canopy creator their own link, and the steward one 
   assert.equal(p.items('referral-ongoing').length, 0);
   const [link] = p.items('referral-link');
   assert.match(link.html, /canopyReferral=ongoing&amp;ref=0x476e2651/);
+  assert.match(link.link, /canopyReferral=ongoing&ref=0x476e2651/, '🔳 QR codes reuse this link for "add my referral"');
   assert.equal(link.ping, '🔗 Your own referral link is ready ✨', 'a referee refers once their profile is published');
   await p.as(jose);
   assert.match(p.items('referral-link')[0].html, /🤝 1 referred[\s\S]*<b>0x476e<\/b><small>🌱 joined/);

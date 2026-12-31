@@ -1,5 +1,13 @@
 import { canopySupporters } from './canopy-emblems.mjs';
 
+// 🔳 loads the QR module (and its vendored library) only when pressed.
+export function openQr(button, message) {
+  return import('./creator-qr.mjs').then(m => m.qrButtonClick(button)).catch(error => {
+    console.warn('[Canopy QR]', error);
+    if (message) message.textContent = `⚠️ QR unavailable · ${error.message}`;
+  });
+}
+
 function mount(root) {
   const header = root.querySelector('.creator-passport'), portfolio = root.querySelector('.creator-portfolio');
   if (!header || !portfolio || header.dataset.ready) return;
@@ -16,6 +24,7 @@ function mount(root) {
         header.querySelector(`#${item.getAttribute('aria-controls')}`).hidden = !on;
       }
     } else if (button.hasAttribute('data-profile-share')) document.getElementById('share-details-view').click();
+    else if (button.dataset.qrEntity) void openQr(button, message);
     else if (button.hasAttribute('data-profile-account')) {
       button.disabled = true;
       try { await window.CanopyWalletAccounts.selectAccount(); }
@@ -25,6 +34,10 @@ function mount(root) {
       try { await navigator.clipboard.writeText(button.dataset.copyRabbitHole); message.textContent = 'Rabbit Hole invite copied.'; }
       catch { window.prompt('Copy the Rabbit Hole invite:', button.dataset.copyRabbitHole); }
     }
+  });
+  portfolio.addEventListener('click', event => {
+    const button = event.target.closest('[data-qr-entity]');
+    if (button) void openQr(button, message);
   });
   const cards = [...portfolio.querySelectorAll('.creator-project-card')];
   for (const card of cards) card.addEventListener('toggle', () => {

@@ -461,3 +461,26 @@ img[data-creator-image][hidden] { display: none !important; }
 .creator-image-picker [data-image-status] { color: #c7e6cf; }
 .creator-image-picker[data-state="error"] [data-image-status] { color: #fecaca; }
 .creator-image-picker[data-state="done"] { border-style: solid; border-color: #86efac; }
+/* 🔳 Creator/project QR modal (scripts/creator-qr.mjs). The code always sits on white so it scans. */
+.creator-qr-dialog { width: min(460px, calc(100vw - 1.5rem)); max-height: 94dvh; overflow: auto; box-sizing: border-box; padding: 18px 20px 14px; border: 1px solid #668979; border-radius: 20px; background: #0f231c; color: #e8f4dc; font: .9rem/1.5 system-ui, sans-serif; }
+.creator-qr-dialog:has([data-qr-customize][aria-pressed=true]) { width: min(1100px, 96vw); }
+.creator-qr-dialog::backdrop { background: #07140dc9; }
+.creator-qr-head { display: flex; align-items: center; gap: 12px; }
+.creator-qr-head h2 { flex: 1; min-width: 0; margin: 0; font-size: 1.05rem; overflow-wrap: anywhere; }
+.creator-qr-stage { display: grid; place-items: center; margin: 18px auto 12px; width: min(320px, 100%); aspect-ratio: 1; border-radius: 16px; background: #ffffff; overflow: hidden; }
+.creator-qr-stage canvas, .creator-qr-stage svg { display: block; width: 100%; height: auto; }
+.creator-qr-wait { font-size: 2rem; }
+.creator-qr-link { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; }
+.creator-qr-link a, .creator-qr-link a:visited { flex: 1; min-width: 0; color: #fde68a; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.creator-qr-link a:is(:hover, :focus-visible) { color: #ffffff; outline: 2px solid #fde68a; outline-offset: 2px; border-radius: 4px; }
+.creator-qr-ref { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; color: #e8f4dc; cursor: pointer; }
+.creator-qr-ref[hidden] { display: none; }
+.creator-qr-ref input { width: 20px; height: 20px; accent-color: #86efac; }
+.creator-qr-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.creator-qr-actions .toolbar-btn { min-height: 40px; padding: 6px 14px; border: 1px solid #86efac88; border-radius: 999px; background: #19372f; color: #f1f5f9; font: 700 .86rem system-ui, sans-serif; cursor: pointer; }
+.creator-qr-actions .toolbar-btn:is(:hover, :focus-visible) { background: #2d5140; outline: 2px solid #c0e4ae; outline-offset: 2px; }
+.creator-qr-actions .toolbar-btn:disabled { opacity: .55; cursor: progress; }
+.creator-qr-actions [hidden], .creator-qr-dialog [data-qr-body][hidden] { display: none; }
+.creator-qr-status { min-height: 1.5em; margin: 10px 0 0; color: #c7e6cf; }
+.creator-qr-studio { margin-top: 14px; }
+.creator-qr-studio iframe { display: block; width: 100%; height: min(72dvh, 760px); border: 0; border-radius: 14px; background: #ffffff; }
