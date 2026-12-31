@@ -203,30 +203,34 @@ function readBody(req) {
   });
 }
 
+// Shared by the Render server and the Cloudflare Worker (relay/worker.mjs), which has no filesystem checkpoint.
+function relayOptions(env, { verifyMessage, fileCheckpoint = true }) {
+  return {
+    token: env.GITHUB_TOKEN,
+    editionPinToken: env.CANOPY_EDITION_PIN_JWT,
+    repository: env.GITHUB_REPOSITORY || 'TheJollyLaMa/DecentCanopy',
+    allowedOrigins: [
+      ...String(env.ALLOWED_ORIGINS || 'https://thejollylama.github.io').split(',').map(origin => origin.trim()).filter(Boolean),
+      ...(env.ALLOW_IPFS_GATEWAYS === 'false' ? [] : IPFS_GATEWAY_ORIGINS),
+    ],
+    verifyMessage,
+    ledgerProvider: ledger.alchemyProvider(env.ALCHEMY_API_KEY),
+    ledgerStore: fileCheckpoint && env.CANOPY_LEDGER_CHECKPOINT ? ledger.checkpoint(env.CANOPY_LEDGER_CHECKPOINT) : undefined,
+    githubOAuth: {
+      clientId: env.GITHUB_OAUTH_CLIENT_ID,
+      clientSecret: env.GITHUB_OAUTH_CLIENT_SECRET,
+      callbackUrl: env.GITHUB_OAUTH_CALLBACK_URL,
+    },
+  };
+}
+
 if (require.main === module) {
   const { verifyMessage } = require('ethers');
-  const token = process.env.GITHUB_TOKEN;
-  if (!token) {
+  if (!process.env.GITHUB_TOKEN) {
     console.error('GITHUB_TOKEN is required.');
     process.exit(1);
   }
-  const relay = createRelay({
-    token,
-    editionPinToken: process.env.CANOPY_EDITION_PIN_JWT,
-    repository: process.env.GITHUB_REPOSITORY || 'TheJollyLaMa/DecentCanopy',
-    allowedOrigins: [
-      ...String(process.env.ALLOWED_ORIGINS || 'https://thejollylama.github.io').split(',').map(origin => origin.trim()).filter(Boolean),
-      ...(process.env.ALLOW_IPFS_GATEWAYS === 'false' ? [] : IPFS_GATEWAY_ORIGINS),
-    ],
-    verifyMessage,
-    ledgerProvider: ledger.alchemyProvider(process.env.ALCHEMY_API_KEY),
-    ledgerStore: process.env.CANOPY_LEDGER_CHECKPOINT ? ledger.checkpoint(process.env.CANOPY_LEDGER_CHECKPOINT) : undefined,
-    githubOAuth: {
-      clientId: process.env.GITHUB_OAUTH_CLIENT_ID,
-      clientSecret: process.env.GITHUB_OAUTH_CLIENT_SECRET,
-      callbackUrl: process.env.GITHUB_OAUTH_CALLBACK_URL,
-    },
-  });
+  const relay = createRelay(relayOptions(process.env, { verifyMessage }));
   if (process.env.ALCHEMY_API_KEY) {
     void relay.ledgerThreads();
     setInterval(relay.ledgerThreads,ledger.TTL + 1000).unref();
@@ -235,4 +239,4 @@ if (require.main === module) {
   http.createServer((req, res) => relay.handle(req, res)).listen(port, () => console.log(`DecentCanopy relay listening on ${port}`));
 }
 
-module.exports = { createRelay, originMatches, IPFS_GATEWAY_ORIGINS };
+module.exports = { createRelay, relayOptions, originMatches, IPFS_GATEWAY_ORIGINS };
