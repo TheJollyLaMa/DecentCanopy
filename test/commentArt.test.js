@@ -4,7 +4,6 @@ const assert = require('node:assert/strict');
 const {
   ARTWORKS,
   ENS_ETH_LOGO_URL,
-  PROJECT_LOGO_URL,
   artworkIndex,
   renderArtFiComment,
   renderArtworkTable,
@@ -35,11 +34,10 @@ test('selection is deterministic and rotates through all scenes', () => {
   assert.equal(selected.size, 25);
 });
 
-test('renders both committed assets as cells with alt text and no dropdown', () => {
+test('renders the ENS/Ethereum asset as a cell with alt text, no Artizen logo and no dropdown', () => {
   const rendered = renderArtFiComment('✅ Queued 25 ART.', 30, 'merged-payroll');
-  assert.match(rendered, new RegExp(PROJECT_LOGO_URL.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   assert.match(rendered, new RegExp(ENS_ETH_LOGO_URL.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-  assert.match(rendered, /alt="Artizen logo"/);
+  assert.doesNotMatch(rendered, /artizen/i);
   assert.match(rendered, /alt="ENS and Ethereum logo"/);
   assert.doesNotMatch(rendered, /<details>|<summary>|```/);
   const table = renderArtworkTable(selectArtwork(30, 'merged-payroll'));
@@ -63,7 +61,7 @@ test('production comments retain their message and visible branded art', () => {
   assert.match(comments[1], /Testing payout queued/);
   assert.match(comments[2], /Settled 2 ART payroll entries/);
   for (const comment of comments) {
-    assert.match(comment, /Artizen logo/);
+    assert.doesNotMatch(comment, /artizen/i);
     assert.match(comment, /ENS and Ethereum logo/);
     assert.doesNotMatch(comment, /<details>|<summary>/);
   }

@@ -43,7 +43,6 @@
 }
 .artizen-account-head { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
 .artizen-account-head h3 { margin: 0; font-size: 0.95rem; }
-.artizen-account-head .artizen-logo { width: 1.25rem; height: 1.25rem; object-fit: contain; }
 .artizen-account h4 {
   display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap;
   margin: 0 0 0.4rem; font-size: 0.78rem; color: var(--muted, #94a3b8);

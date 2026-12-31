@@ -503,16 +503,6 @@ img[data-wallet-icon] {
   --creature-glow: rgba(196, 181, 253, 0.72);
 }
 
-.artizen-logo {
-  width: 24px;
-  height: 24px;
-  object-fit: contain;
-  vertical-align: middle;
-  flex: 0 0 24px;
-}
-
-.artizen-logo[hidden] { display: none; }
-
 .artizen-brand,
 .mode-badge {
   display: inline-flex;

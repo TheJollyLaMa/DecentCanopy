@@ -88,7 +88,7 @@ export function inviteePath(state, campaignId, viewer, published = false) {
 }
 
 const people = new Map();
-const picture = (win, value) => { try { return win.DecentCreatorImages?.imageUrl(value) || value || ''; } catch { return ''; } };
+const picture = (win, value) => { try { return win.DecentCreatorImages?.imageUrl(value) ?? value ?? ''; } catch { return ''; } };
 
 /** Canopy creator name and avatar first, then ENS (project name or reverse record), then the short wallet. */
 function referrerLabel(win, wallet, creators) {

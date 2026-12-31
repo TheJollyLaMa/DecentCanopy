@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CITY_DESCRIPTION, CITY_NAME, shortText, treeFillRequests } from '../scripts/ens-tree-fill.mjs';
+import { createRequire } from 'node:module';
+
+globalThis.DecentCreatorImages = createRequire(import.meta.url)('../scripts/creator-images.js');
 
 const ALICE = '0x' + 'a'.repeat(40), BOB = '0x' + 'b'.repeat(40), NFT = '0x' + 'c'.repeat(40);
 const SITE = 'ipfs://bafybeieqbf5go64lqxu6vk5pkqjsquvxnepqii74zsthyxejla5erx4lxi';
@@ -53,4 +56,17 @@ test('short descriptions cut at a sentence or word and stay within the limit', (
   assert.equal(shortText(long), `${'Word '.repeat(20)}end.`);
   const words = shortText('x'.repeat(10) + ' ' + 'y'.repeat(200));
   assert.ok(words.length <= 140 && words.endsWith('…'));
+});
+
+test('🌳 fill never publishes a retired Artizen logo as an avatar, and publishes none if the guard is missing', () => {
+  const artfi = [{ wallet: ALICE, name: 'Alice', avatar: 'https://example.org/Artizen_Logo.png',
+    projects: [{ key: 'artfi', name: 'ArtFi', image: 'https://euc.li/artfi.thejollylama.eth' }] }];
+  const fill = cityAvatar => treeFillRequests({ publication, creators: artfi, cityAvatar }).requests.map(row => row.records.avatar);
+  assert.deepEqual(fill('https://euc.li/artfi.thejollylama.eth/h'), [undefined, undefined, undefined]);
+  const guard = globalThis.DecentCreatorImages;
+  try {
+    delete globalThis.DecentCreatorImages;
+    assert.deepEqual(fill('https://euc.li/decentagency.eth'), [undefined, undefined, undefined]);
+  } finally { globalThis.DecentCreatorImages = guard; }
+  assert.deepEqual(fill('https://euc.li/decentagency.eth'), ['https://euc.li/decentagency.eth', undefined, undefined]);
 });

@@ -2994,7 +2994,6 @@
     document.querySelector('.spiral-shell')?.classList.add('artizen-mode');
     if (isAgencyMode) {
       document.querySelector('.spiral-shell').classList.add('agency-mode');
-      modeBadgeEl.querySelector('.artizen-logo').hidden = true;
       modeBadgeEl.querySelector('.mode-badge-label').textContent = 'DecentAgency · purpose, repositories & reuse';
       modeBadgeEl.classList.remove('mode-badge--prototype');
       const summary = document.createElement('p');
@@ -3017,7 +3016,6 @@
       return;
     }
     if (modeBadgeEl) {
-      modeBadgeEl.querySelector('.artizen-logo').hidden = !archiveOnly;
       modeBadgeEl.querySelector('.mode-badge-label').textContent = isGreenTeaMode
         ? 'Green Tea Canopy · curated project cluster'
         : isRadarMode ? 'On The Radar · knowledge & funding' : isCreatorMode ? 'Whole Canopy · Decent Creators'

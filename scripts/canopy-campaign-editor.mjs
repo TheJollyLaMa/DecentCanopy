@@ -232,7 +232,7 @@ export function openCanopyCampaignEditor({ template, campaign = null, startsAt, 
     const total = gifts().map(g => money(campaignBudget(values, g.id), g.id)).join(' + ');
     return `${each} each · ${total} total${token ? ` · ✦ ${name}` : ''}`;
   };
-  const imageUrl = value => { try { return win.DecentCreatorImages?.imageUrl(value) || value; } catch { return value; } };
+  const imageUrl = value => { try { return win.DecentCreatorImages?.imageUrl(value) ?? value; } catch { return value; } };
   const giftRow = row('🎁', 'The gift', giftText, (body, done) => {
     const picks = GIFT_ORDER.map(id => {
       const a = CAMPAIGN_ASSETS[id];

@@ -4,7 +4,7 @@
   const images = typeof module !== 'undefined' && module.exports ? require('./creator-images') : root.DecentCreatorImages;
   const JOLLY = '0x807061df657a7697c04045da7d16d941861caabc';
   const QART = `decent-project:${JOLLY}:606f2aed-eb5b-40bb-841f-1abadca8f811`;
-  const donorIds = new Set('planning-office artfi green-tea-party green-tea-hut subscriptions dlang escrow invoice jolly-sim-siddhi arduino-smarthome ucann jolly-sandbox airdrop nda umbrella-academy'.split(' '));
+  const donorIds = new Set('planning-office green-tea-party green-tea-hut subscriptions dlang escrow invoice jolly-sim-siddhi arduino-smarthome ucann jolly-sandbox airdrop nda umbrella-academy'.split(' '));
   // The original portfolio used these URLs before its reviewed project
   // marks existed. Match the *exact* product and URL; never infer by name/owner.
   const priorIcons = {
@@ -80,7 +80,7 @@
     else if (emblem) add(explicit, 'avatar', emblem, 'Curated project emblem', true);
     if (donorIds.has(id)) add(fallbacks, 'avatar', `assets/project-art/${id}.webp`,
       ['airdrop','nda'].includes(id) ? 'Project website preview' : 'Project repository artwork', true);
-    if (id === 'artfi' || id === 'green-tea-party') add(fallbacks, 'banner', `assets/project-art/${id}-banner.webp`, 'Project repository artwork', true);
+    if (id === 'green-tea-party') add(fallbacks, 'banner', `assets/project-art/${id}-banner.webp`, 'Project repository artwork', true);
     if (node.id === QART) {
       const source = 'https://raw.githubusercontent.com/TheJollyLaMa/qArt-code/246e8da017efc35471f447eb89403e42d04e942c/';
       add(fallbacks, 'avatar', source + 'favicon.png', 'qArt-code project favicon');

@@ -108,7 +108,7 @@
     return node?.id === id && node.creatorRecord?.wallet === wallet ? validName(node.officeProject?.ens) : '';
   }
   function imageUrl(value) {
-    if (!value) return '';
+    if (!value || root.DecentCreatorImages?.isArtizenLogo?.(value)) return '';
     if (value.startsWith('ipfs://')) {
       const [cid, ...path] = value.slice(7).replace(/^ipfs\//, '').split('/');
       if (!CID.test(cid) || path.some(p => p === '.' || p === '..' || /[\\\u0000-\u001f]/.test(p))) throw new Error('ENS artwork contains an invalid IPFS CID or path.');

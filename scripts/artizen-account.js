@@ -229,7 +229,6 @@
 
     return `<section class="artizen-account" aria-labelledby="artizen-account-title">
       <div class="artizen-account-head">
-        <img class="artizen-logo" src="assets/artizen-logo.png" alt="" />
         <h3 id="artizen-account-title">Artizen account</h3>
         <span class="coming-soon-badge">Coming soon</span>
       </div>

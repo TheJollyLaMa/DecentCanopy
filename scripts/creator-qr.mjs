@@ -29,10 +29,11 @@ async function goManifest(win) {
 
 // Centre art as a same-origin PNG data URL (keeps PNG export untainted and SVG export self-contained) plus its accent.
 async function centreArt(win, doc, src) {
-  if (!src) return { image: '', accent: '' };
+  const href = src && (win.DecentCreatorImages?.imageUrl?.(src) ?? src);
+  if (!href) return { image: '', accent: '' };
   const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 6000);
   try {
-    const url = new URL(win.DecentCreatorImages?.imageUrl?.(src) || src, doc.baseURI);
+    const url = new URL(href, doc.baseURI);
     if (!['https:', 'http:'].includes(url.protocol)) return { image: '', accent: '' };
     const response = await win.fetch(url.href, { signal: controller.signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
     const blob = response.ok ? await response.blob() : null;
