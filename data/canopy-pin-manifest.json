@@ -2,28 +2,28 @@
   "schema": "decentcanopy/pin-manifest/v1",
   "schemaVersion": 1,
   "chainId": 8453,
-  "generatedAt": "2026-12-31T12:43:58.597Z",
-  "entryCount": 246,
+  "generatedAt": "2026-12-31T18:43:54.664Z",
+  "entryCount": 259,
   "sources": {
     "decentbusking": {
       "status": "ok",
-      "attemptedAt": "2026-12-31T12:43:51.035Z",
+      "attemptedAt": "2026-12-31T18:43:42.597Z",
       "entries": 346
     },
     "dnft-registry": {
       "status": "ok",
-      "attemptedAt": "2026-12-31T12:43:51.035Z",
-      "tokens": 88,
+      "attemptedAt": "2026-12-31T18:43:42.597Z",
+      "tokens": 90,
       "unresolved": 0
     },
     "decentcanopy": {
       "status": "ok",
-      "attemptedAt": "2026-12-31T12:43:51.035Z"
+      "attemptedAt": "2026-12-31T18:43:42.597Z"
     }
   },
   "apps": {
-    "decentmarket": 170,
-    "decentcanopy": 47,
+    "decentmarket": 178,
+    "decentcanopy": 55,
     "decentvoyager": 3,
     "decentjukebox": 3,
     "decentpilgrimages": 6,
@@ -48,10 +48,10 @@
       "program": "live",
       "fund": "dcanopy-pinners",
       "holds": "Canopy records, creators, Supporter DNFTs, DecentMarket and project sites",
-      "entryCount": 246,
+      "entryCount": 259,
       "apps": {
-        "decentmarket": 170,
-        "decentcanopy": 47,
+        "decentmarket": 178,
+        "decentcanopy": 55,
         "decentvoyager": 3,
         "decentjukebox": 3,
         "decentpilgrimages": 6,
@@ -81,8 +81,8 @@
       "entryCount": 346,
       "kinds": {
         "audio": 328,
-        "playlist-checkpoint": 1,
-        "album": 17
+        "album": 17,
+        "playlist-checkpoint": 1
       },
       "sharedApps": {
         "decentmarket": 62
@@ -2174,6 +2174,50 @@
           }
         ],
         "status": "resolved"
+      },
+      {
+        "tokenId": "88",
+        "kind": 0,
+        "metadataCid": "bafkreid5lbazhhhlfudcunaaybxzvu4kwwihotise4kbvijdnslw62gszm",
+        "name": "growecosystems Supporter",
+        "project": "",
+        "cids": [
+          {
+            "cid": "bafkreicbgh3g2o2tt55rrtc4difp5hfohn7nvefbns6egyjtpf2k5kp76y",
+            "key": "image"
+          },
+          {
+            "cid": "bafybeiaycnbvwd2jzpgu53mxc7n2xrwt33uo7mxla7fdd27k76bzp35zdi",
+            "key": "back_image"
+          },
+          {
+            "cid": "bafkreifebzyafa5r2irghmfoqnmpfvwmhtexppdsyezfs6lmhmakijmnai",
+            "key": "canopyProfileCid"
+          }
+        ],
+        "status": "resolved"
+      },
+      {
+        "metadataCid": "bafkreih3dyh4pawakk7cijehrswouwmh2pqcscbvdkv7yp35w5dldohlgy",
+        "name": "GreenPill Brasil Supporter",
+        "project": "cauetomaz/capsula",
+        "status": "resolved",
+        "cids": [
+          {
+            "cid": "bafkreihl7io6gy4worxn2kryda4n5my4zwxzoazbn65jwlqqze3jceanq4",
+            "key": "image"
+          },
+          {
+            "cid": "bafkreibjhtty4chwst5pb7apsevhnehubjk7ocjyy7f6j5imm72kbrftt4",
+            "key": "back_image"
+          },
+          {
+            "cid": "bafkreieqh5kgmupiw34e2dleogeodo5hw25om35gft5uvmlnwmrqr2han4",
+            "key": "canopyProfileCid"
+          }
+        ],
+        "tokenId": "89",
+        "kind": 0
       }
     ]
   },
@@ -2243,6 +2287,22 @@
       ]
     },
     {
+      "cid": "bafkreiagkuvmam46t5rtsbbznvuacifrckbhzllbawok3xmo6dg6y4a6rq",
+      "kinds": [
+        "creator-profile"
+      ],
+      "titles": [
+        "Coi"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
       "cid": "bafkreiahb5zfd622v5nuwvydnrc2nwc6fvpshn364jwzrwcs6biqv5t4fu",
       "kinds": [
         "dnft-metadata"
@@ -2256,6 +2316,22 @@
       "projects": [],
       "sources": [
         "dnft-registry"
+      ]
+    },
+    {
+      "cid": "bafkreiaicm5xgiohk7fxa7nxzo6qtlhzryjgl73oeta4xl6sdpfpbvyvsi",
+      "kinds": [
+        "creator-media"
+      ],
+      "titles": [
+        "Coi"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [],
+      "sources": [
+        "decentcanopy"
       ]
     },
     {
@@ -2575,6 +2651,37 @@
       ]
     },
     {
+      "cid": "bafkreibjhtty4chwst5pb7apsevhnehubjk7ocjyy7f6j5imm72kbrftt4",
+      "kinds": [
+        "dnft-image"
+      ],
+      "titles": [
+        "GreenPill Brasil Supporter"
+      ],
+      "apps": [
+        "decentmarket"
+      ],
+      "projects": [
+        "bertux/calangohackteam-eth-latam-hackathon-2025",
+        "bertux/cookie-claim",
+        "calangoflux/calangohackteam-eth-latam-hackathon-2025",
+        "cauetomaz/capsula",
+        "cauetomaz/exergiasol",
+        "cauetomaz/gpbr-observer",
+        "cauetomaz/gpbr-toolkit-credit-coomitments-sarafu",
+        "cauetomaz/green-goods",
+        "cauetomaz/legal-templates",
+        "cauetomaz/leis",
+        "cauetomaz/regen-toolkit-gpbr",
+        "cauetomaz/v0.1-uniquefy",
+        "exergiasol/exergiasol"
+      ],
+      "sources": [
+        "decentcanopy",
+        "dnft-registry"
+      ]
+    },
+    {
       "cid": "bafkreibo7gw4nlthu5ojxsrgbbyxyx5cuz6hivi7m7h3xh2cdri3vqbbqe",
       "kinds": [
         "dnft-metadata"
@@ -2780,6 +2887,22 @@
       "projects": [],
       "sources": [
         "decentcanopy"
+      ]
+    },
+    {
+      "cid": "bafkreicbgh3g2o2tt55rrtc4difp5hfohn7nvefbns6egyjtpf2k5kp76y",
+      "kinds": [
+        "dnft-image"
+      ],
+      "titles": [
+        "growecosystems Supporter"
+      ],
+      "apps": [
+        "decentmarket"
+      ],
+      "projects": [],
+      "sources": [
+        "dnft-registry"
       ]
     },
     {
@@ -3037,6 +3160,22 @@
       ]
     },
     {
+      "cid": "bafkreid5lbazhhhlfudcunaaybxzvu4kwwihotise4kbvijdnslw62gszm",
+      "kinds": [
+        "dnft-metadata"
+      ],
+      "titles": [
+        "growecosystems Supporter"
+      ],
+      "apps": [
+        "decentmarket"
+      ],
+      "projects": [],
+      "sources": [
+        "dnft-registry"
+      ]
+    },
+    {
       "cid": "bafkreid67eo33kmdz77bplgiz6wzapjho4yucqezos4qwjfklzdxsxzy7i",
       "kinds": [
         "dnft-metadata"
@@ -3222,6 +3361,20 @@
       "projects": [],
       "sources": [
         "dnft-registry"
+      ]
+    },
+    {
+      "cid": "bafkreidzxbjn6uuwwqa3w3cf6hqrvrqrrt6wwbjo4nivszscmveaoaq3me",
+      "kinds": [
+        "creator-profile"
+      ],
+      "titles": [],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [],
+      "sources": [
+        "decentcanopy"
       ]
     },
     {
@@ -3457,6 +3610,39 @@
       ]
     },
     {
+      "cid": "bafkreieqh5kgmupiw34e2dleogeodo5hw25om35gft5uvmlnwmrqr2han4",
+      "kinds": [
+        "creator-profile",
+        "dnft-image"
+      ],
+      "titles": [
+        "GreenPill Brasil Supporter"
+      ],
+      "apps": [
+        "decentcanopy",
+        "decentmarket"
+      ],
+      "projects": [
+        "bertux/calangohackteam-eth-latam-hackathon-2025",
+        "bertux/cookie-claim",
+        "calangoflux/calangohackteam-eth-latam-hackathon-2025",
+        "cauetomaz/capsula",
+        "cauetomaz/exergiasol",
+        "cauetomaz/gpbr-observer",
+        "cauetomaz/gpbr-toolkit-credit-coomitments-sarafu",
+        "cauetomaz/green-goods",
+        "cauetomaz/legal-templates",
+        "cauetomaz/leis",
+        "cauetomaz/regen-toolkit-gpbr",
+        "cauetomaz/v0.1-uniquefy",
+        "exergiasol/exergiasol"
+      ],
+      "sources": [
+        "decentcanopy",
+        "dnft-registry"
+      ]
+    },
+    {
       "cid": "bafkreierytjkq35g36xnyrz7q7okzyd2mxphypo3iabbc747m3uebotyae",
       "kinds": [
         "dnft-metadata"
@@ -3555,6 +3741,20 @@
       ]
     },
     {
+      "cid": "bafkreifdiy5b33knxskq5kvckmbftbwjdfrmxjlaf6mehdk4ep3yydr2km",
+      "kinds": [
+        "creator-profile"
+      ],
+      "titles": [],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
       "cid": "bafkreifdoqzuatktbggmprzjyhvklhw6zqios4qnjp6tbzxumldtgignwu",
       "kinds": [
         "dnft-metadata"
@@ -3573,17 +3773,20 @@
     {
       "cid": "bafkreifebzyafa5r2irghmfoqnmpfvwmhtexppdsyezfs6lmhmakijmnai",
       "kinds": [
-        "creator-profile"
+        "creator-profile",
+        "dnft-image"
       ],
       "titles": [
-        "Coi"
+        "growecosystems Supporter"
       ],
       "apps": [
-        "decentcanopy"
+        "decentcanopy",
+        "decentmarket"
       ],
       "projects": [],
       "sources": [
-        "decentcanopy"
+        "decentcanopy",
+        "dnft-registry"
       ]
     },
     {
@@ -3811,6 +4014,22 @@
       ]
     },
     {
+      "cid": "bafkreighix6roz6vfp3qiyrcyh6xevmhauqsqoatm7wqdhaihuag5dgxwa",
+      "kinds": [
+        "project-media"
+      ],
+      "titles": [
+        "GreenPill Brasil"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
       "cid": "bafkreigqicrxgkrzf5tof4m4affd3qnx2ipanvfobig7mrqd3b6sqdaqwm",
       "kinds": [
         "dnft-metadata"
@@ -3871,6 +4090,37 @@
       ],
       "projects": [],
       "sources": [
+        "dnft-registry"
+      ]
+    },
+    {
+      "cid": "bafkreih3dyh4pawakk7cijehrswouwmh2pqcscbvdkv7yp35w5dldohlgy",
+      "kinds": [
+        "dnft-metadata"
+      ],
+      "titles": [
+        "GreenPill Brasil Supporter"
+      ],
+      "apps": [
+        "decentmarket"
+      ],
+      "projects": [
+        "bertux/calangohackteam-eth-latam-hackathon-2025",
+        "bertux/cookie-claim",
+        "calangoflux/calangohackteam-eth-latam-hackathon-2025",
+        "cauetomaz/capsula",
+        "cauetomaz/exergiasol",
+        "cauetomaz/gpbr-observer",
+        "cauetomaz/gpbr-toolkit-credit-coomitments-sarafu",
+        "cauetomaz/green-goods",
+        "cauetomaz/legal-templates",
+        "cauetomaz/leis",
+        "cauetomaz/regen-toolkit-gpbr",
+        "cauetomaz/v0.1-uniquefy",
+        "exergiasol/exergiasol"
+      ],
+      "sources": [
+        "decentcanopy",
         "dnft-registry"
       ]
     },
@@ -3942,6 +4192,22 @@
       ]
     },
     {
+      "cid": "bafkreihg6bzw3usaxn2gscivogvgxlvt23hnrgvql6ogac6npmtaowfgoa",
+      "kinds": [
+        "creator-profile"
+      ],
+      "titles": [
+        "Coi"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
       "cid": "bafkreihgbpgjp4ndvuzhsbglrvs5s4kszngqbututqoolcl4oyqvdw3cdy",
       "kinds": [
         "dnft-metadata"
@@ -3970,6 +4236,37 @@
       ],
       "projects": [],
       "sources": [
+        "dnft-registry"
+      ]
+    },
+    {
+      "cid": "bafkreihl7io6gy4worxn2kryda4n5my4zwxzoazbn65jwlqqze3jceanq4",
+      "kinds": [
+        "dnft-image"
+      ],
+      "titles": [
+        "GreenPill Brasil Supporter"
+      ],
+      "apps": [
+        "decentmarket"
+      ],
+      "projects": [
+        "bertux/calangohackteam-eth-latam-hackathon-2025",
+        "bertux/cookie-claim",
+        "calangoflux/calangohackteam-eth-latam-hackathon-2025",
+        "cauetomaz/capsula",
+        "cauetomaz/exergiasol",
+        "cauetomaz/gpbr-observer",
+        "cauetomaz/gpbr-toolkit-credit-coomitments-sarafu",
+        "cauetomaz/green-goods",
+        "cauetomaz/legal-templates",
+        "cauetomaz/leis",
+        "cauetomaz/regen-toolkit-gpbr",
+        "cauetomaz/v0.1-uniquefy",
+        "exergiasol/exergiasol"
+      ],
+      "sources": [
+        "decentcanopy",
         "dnft-registry"
       ]
     },
@@ -4086,24 +4383,6 @@
       ]
     },
     {
-      "cid": "bafybeiafsiqhscl4rimgy7w4rvrph74vfs3o6ujufeafus44e7mqmeox44",
-      "kinds": [
-        "site"
-      ],
-      "titles": [
-        "DecentCanopy site"
-      ],
-      "apps": [
-        "decentcanopy"
-      ],
-      "projects": [
-        "thejollylama/decentcanopy"
-      ],
-      "sources": [
-        "decentcanopy"
-      ]
-    },
-    {
       "cid": "bafybeiahned5ewtsqwe3g2j7meybnzizfnqgjlv4gtzvxc67au5hu2wehq",
       "kinds": [
         "agency-site"
@@ -4177,17 +4456,21 @@
     {
       "cid": "bafybeiaycnbvwd2jzpgu53mxc7n2xrwt33uo7mxla7fdd27k76bzp35zdi",
       "kinds": [
-        "creator-media"
+        "creator-media",
+        "dnft-image"
       ],
       "titles": [
-        "Coi"
+        "Coi",
+        "growecosystems Supporter"
       ],
       "apps": [
-        "decentcanopy"
+        "decentcanopy",
+        "decentmarket"
       ],
       "projects": [],
       "sources": [
-        "decentcanopy"
+        "decentcanopy",
+        "dnft-registry"
       ]
     },
     {
@@ -5153,6 +5436,24 @@
       ]
     },
     {
+      "cid": "bafybeigel3e5v4ibqsh5xep4wz5t27skp6m3be4k3c2ewjnett5byod2g4",
+      "kinds": [
+        "canopy-database"
+      ],
+      "titles": [
+        "DecentCanopy data backup"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [
+        "thejollylama/decentcanopy"
+      ],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
       "cid": "bafybeiggc2rz4xwczlgbvk5iuajcymma4wqbojjaxl67frn36iawjym7ae",
       "kinds": [
         "agency-site",
@@ -5246,24 +5547,6 @@
       ]
     },
     {
-      "cid": "bafybeigwzaa4fz3ckw6drphqk5vhinxotd4qqsmsryhhmqdk3websldr6m",
-      "kinds": [
-        "canopy-database"
-      ],
-      "titles": [
-        "DecentCanopy data backup"
-      ],
-      "apps": [
-        "decentcanopy"
-      ],
-      "projects": [
-        "thejollylama/decentcanopy"
-      ],
-      "sources": [
-        "decentcanopy"
-      ]
-    },
-    {
       "cid": "bafybeih27u3rfh6at4kf7nlpendzrpwppprdknis2wqdwim7rk63fke3ne",
       "kinds": [
         "agency-site"
@@ -5314,6 +5597,24 @@
       ],
       "projects": [
         "thejollylama/decentcalendar"
+      ],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
+      "cid": "bafybeihcgmozhwzal7quljbld6uauupdq5mc5w6zgo6jabgrmtbvooyqby",
+      "kinds": [
+        "site"
+      ],
+      "titles": [
+        "DecentCanopy site"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [
+        "thejollylama/decentcanopy"
       ],
       "sources": [
         "decentcanopy"
@@ -5977,6 +6278,22 @@
       "projects": [
         "thejollylama/decentcanopy"
       ],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
+      "cid": "QmS6bgBiwwvquHK1nwGxedh1pY7jpdZUnvChX3qseaEvGC",
+      "kinds": [
+        "creator-media"
+      ],
+      "titles": [
+        "Coi"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [],
       "sources": [
         "decentcanopy"
       ]
