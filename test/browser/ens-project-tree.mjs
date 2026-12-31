@@ -28,7 +28,8 @@ try {
         'function resolver(bytes32) view returns(address)',
         'function setSubnodeRecord(bytes32,bytes32,address,address,uint64)',
         'function isApprovedForAll(address,address) view returns(bool)', 'function isApprovedFor(address,bytes32,address) view returns(bool)',
-        'function uri(uint256) view returns(string)', 'event TransferSingle(address indexed operator,address indexed from,address indexed to,uint256 id,uint256 value)',
+        'function uri(uint256) view returns(string)', 'function collection() view returns(address)', 'function nextTokenId() view returns(uint256)',
+        'function productProject(uint256) view returns(bytes32)', 'event TransferSingle(address indexed operator,address indexed from,address indexed to,uint256 id,uint256 value)',
         'event NewOwner(bytes32 indexed node,bytes32 indexed label,address owner)',
         'event AddressChanged(bytes32 indexed node,uint256 coinType,bytes newAddress)',
         'event TextChanged(bytes32 indexed node,string indexed indexedKey,string key,string value)',
@@ -37,6 +38,8 @@ try {
       const f = window.fixture = { states, txs: [], complete: true, chain: '0x2105', queries: [],
         batchRequests: [], batches: new Map(), walletMethods: [], capability: 'unsupported', estimate: 100000n };
       const blockHash = '0x' + 'b'.repeat(64);
+      // What the dialog showed when the wallet prompt appeared.
+      const shown = () => { f.shown = ['plan', 'review', 'steps'].map(key => document.querySelector(`[data-tree-${key}]`)?.innerText || '').join('\n'); };
       const log = (address, name, args) => ({ address, ...iface.encodeEventLog(iface.getEvent(name), args) });
       function applyCall(tx) {
         const parsed = iface.parseTransaction(tx), logs = [];
@@ -58,27 +61,30 @@ try {
       }
       const uri = 'ipfs://baf' + 'a'.repeat(55);
       const api = network => ({
-        send: async () => network === 8453 ? '0x2105' : '0x1', destroy() {},
+        send: async (method, params) => method === 'eth_simulateV1' ? [{ calls: params[0].blockStateCalls[0].calls.map(() => ({ status: '0x1', gasUsed: '0x30d40' })) }] :
+          network === 8453 ? '0x2105' : '0x1', destroy() {},
         getBlockNumber: async () => 200, getCode: async () => '0x6000', estimateGas: async () => f.estimate,
         getFeeData: async () => ({ maxFeePerGas: 150000000n, maxPriorityFeePerGas: 7n }),
-        getNetwork: async () => ({ chainId: 1n }),
+        getNetwork: async () => ({ chainId: network === 8453 ? 8453n : 1n }),
         getTransaction: async hash => f.txs.find(tx => tx.hash === hash),
         getTransactionReceipt: async hash => hash === mint ? { hash, status: 1, blockNumber: 100,
           logs: [{ address: nft, ...iface.encodeEventLog(iface.getEvent('TransferSingle'), [owner, eth.ZeroAddress, owner, 85n, 100n]) }] } :
           f.complete ? { hash, status: f.badStatus ? null : 1, blockNumber: 180, blockHash, logs: f.txs.find(tx => tx.hash === hash)?.logs || [] } : null,
         async call({ data }) {
-          const { name, args } = iface.parseTransaction({ data }), state = states.get(args[0]) || {};
+          const { name, args } = iface.parseTransaction({ data }), state = (args.length && states.get(args[0])) || {};
           if (name === 'aggregate3') return iface.encodeFunctionResult(name,
             [await Promise.all(args[0].map(async ([, , bytes]) => [true, await this.call({ data: bytes })]))]);
           const values = { owner: state.owner || eth.ZeroAddress, resolver: state.resolver || eth.ZeroAddress,
             addr: state.address || '0x', text: name === 'text' ? state.records?.[args[1]] || '' : '', uri, contenthash: state.contenthash || '0x',
-            isApprovedForAll: false, isApprovedFor: false };
+            isApprovedForAll: false, isApprovedFor: false, collection: f.collection || eth.ZeroAddress, nextTokenId: 90n,
+            productProject: name === 'productProject' ? f.products?.[String(args[0])] || eth.ZeroHash : eth.ZeroHash };
           return iface.encodeFunctionResult(name, [values[name]]);
         },
         async getSigner() { return {
           getAddress: async () => owner,
           async sendTransaction(tx) {
-            if (f.reject) { f.reject = false; throw Object.assign(Error('Wallet rejected'), { code: 'ACTION_REJECTED' }); }
+            shown();
+            if (f.reject || f.rejectAt === f.txs.length) { f.reject = false; f.rejectAt = null; throw Object.assign(Error('Wallet rejected'), { code: 'ACTION_REJECTED' }); }
             const hash = '0x' + (f.txs.length + 1).toString(16).padStart(64, '0');
             f.txs.push({ ...tx, hash, from: owner, value: 0n, chainId: 1n, logs: applyCall(tx) });
             return { hash, wait: async () => { if (!f.complete) throw Error('Receipt connection unavailable'); return { hash, status: 1 }; } };
@@ -98,7 +104,7 @@ try {
         if (method === 'wallet_switchEthereumChain') { f.chain = params[0].chainId; return null; }
         if (method === 'wallet_getCapabilities') return { '0x1': { atomic: { status: f.capability } } };
         if (method === 'wallet_sendCalls') {
-          const request = params[0]; f.batchRequests.push(request);
+          const request = params[0]; f.batchRequests.push(request); shown();
           const journal = JSON.parse(localStorage.getItem(`canopy:ens-tree:batch-pending:${owner}`));
           if (journal?.id !== request.id || !journal.projects.every(project =>
             JSON.parse(localStorage.getItem(`canopy:ens-tree:pending:${owner}:${project}`))?.batchId === request.id))
@@ -125,6 +131,7 @@ try {
       } };
       const original = window.fetch;
       window.fetch = async (url, options) => {
+        if (String(url) === 'https://decentagency.space/go/index.json') return Response.json(f.goManifest || { version: 1, links: [] });
         if (String(url).endsWith('/ipfs/baf' + 'b'.repeat(55))) return Response.json({
           format: 'decent-project-art', version: 1, project: { ens: project }, release: 'v0.2.0', style: 'Gold logos, green forest.',
           assets: [{ uri: uri + '/logo.png', name: 'Artist', label: 'Logo' }],
@@ -348,25 +355,98 @@ try {
     await click('close'); await page.evaluate(async () => { localStorage.clear(); await openAgencyFixture(); });
     const site = await page.evaluate(async () => {
       const { ipfsContenthash } = await import('/scripts/canopy-ens-home.mjs');
-      const ledger = await (await fetch('/data/agency-pins.json')).json(), city = ledger.pins.find(row => row.ens?.includes('decentagency.eth'));
+      const { newestSitePin } = await import('/scripts/site-pins.mjs');
+      const ledger = await (await fetch('/data/agency-pins.json')).json(), city = newestSitePin(ledger, 'decentagency.eth');
       const voyager = ledger.pins.find(row => row.ens?.includes('voyager.decentagency.eth'));
       fixture.states.get(ethers.namehash('voyager.decentagency.eth')).contenthash = ipfsContenthash(voyager.uri);
       fixture.states.get(ethers.namehash('dbusk.decentagency.eth')).owner = '0x' + '2'.repeat(40);
+      // A live CID outside dmtv's own pin history may be newer work, so the round leaves it alone.
+      fixture.states.get(ethers.namehash('dmtv.decentagency.eth')).contenthash = ipfsContenthash(ledger.pins.find(row => row.ens?.includes('voyager.decentagency.eth')).uri);
       return { city: ipfsContenthash(city.uri), txs: fixture.txs.length };
     });
     await click('refresh-sites');
     const siteReview = await dialog.locator('[data-tree-review]').innerText(), siteStatus = await dialog.locator('[data-tree-status]').innerText();
-    assert.match(siteReview, /decentagency\.eth\s+📦 website\s+\(none\) → bafybeib…3qrmky/);
+    assert.match(siteReview, /decentagency\.eth\s+📦 website\s+\(none\) → bafybeie…rx4lxi/);
     assert.match(siteReview, /Only the 📦 names listed get a new website contenthash/);
     assert.doesNotMatch(siteReview, /voyager|dbusk|dmtv/, 'Current, unmanaged and unconfirmed sites stay out of the round');
-    assert.match(siteStatus, /📦 .*decentagency\.eth \(none\)→bafybeib…3qrmky.*Skipped \(another wallet manages them\): dbusk\.decentagency\.eth\. Left alone: .*dmtv\.decentagency\.eth/);
+    assert.match(siteStatus, /📦 .*decentagency\.eth \(none\)→bafybeie…rx4lxi.*Skipped \(another wallet manages them\): dbusk\.decentagency\.eth\. Left alone: .*dmtv\.decentagency\.eth/);
     await click('batch-send');
     assert.match(await dialog.locator('[data-tree-status]').innerText(), /All selected ENS changes now match/);
     assert.equal(await page.evaluate(() => fixture.txs.length), site.txs + 1, 'One signature for the whole site round');
     assert.equal(await page.evaluate(() => fixture.states.get(ethers.namehash('decentagency.eth')).contenthash), site.city);
     assert.equal(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth + 1), true);
     assert.deepEqual(errors, []);
+
+    // ✍️ Sign all: 🏠 links + 📦 sites + 🌳 Agency-held names in one atomic wallet request; plain transactions otherwise.
+    const fill = await page.evaluate(async () => {
+      const rewards = (await (await fetch('/community-rewards.json')).json()).firstProject, publication = await DecentENS.loadPublication();
+      const ada = '0x' + '4'.repeat(40), bo = '0x' + '5'.repeat(40);
+      fixture.collection = rewards.collectionAddress; fixture.products = { 88: ethers.id(`decent-project:${ada}:seed`) };
+      fixture.goManifest = { version: 1, links: [{ kind: 'creator', slug: 'ada-fixture', entity: `decent-creator:${ada}` },
+        { kind: 'project', slug: 'ada-fixture/seed-fixture', entity: `decent-project:${ada}:seed` }] };
+      window.DecentCreators = { publicRecords: () => [{ wallet: ada, name: 'Ada Fixture', bio: 'Fixture creator.', avatar: 'ipfs://bafkreiada', projects: [
+        { key: 'seed', name: 'Seed Fixture', description: 'Fixture project.', repositories: ['https://github.com/ada-fixture/seed'] },
+        { key: 'known', name: 'Known Fixture' }] }, { wallet: bo, name: 'Bo Fixture', projects: [] }] };
+      window.CanopyOfficeProjects = { signedCatalogId: (wallet, key) => wallet === ada && key === 'known' ? publication.projects[0].id : '' };
+      return { ada, bo, supporter: `eip155:8453/erc1155:${rewards.collectionAddress.toLowerCase()}/88` };
+    });
+    const labels = ['decentcity', 'ada-fixture', 'bo-fixture', 'seed-fixture'];
+    const fresh = async capability => { await click('close'); await page.evaluate(async ({ labels, capability }) => {
+      localStorage.clear(); await openAgencyFixture(); fixture.capability = capability; fixture.estimate = 300000n;
+      for (const label of labels) fixture.states.delete(ethers.namehash(`${label}.decentagency.eth`));
+      Object.assign(fixture.states.get(ethers.namehash('decentagency.eth')).records, { url: 'https://a-decent-agency.github.io/', avatar: 'https://euc.li/decentagency.eth' });
+      fixture.states.get(ethers.namehash('dvert.decentagency.eth')).records.url = 'https://a-decent-agency.github.io/DVert/';
+      return { txs: fixture.txs.length, batches: fixture.batchRequests.length };
+    }, { labels, capability }); };
+    const counts = () => page.evaluate(() => ({ txs: fixture.txs.length, batches: fixture.batchRequests.length }));
+    const text = async key => dialog.locator(`[data-tree-${key}]`).innerText();
+    await fresh('supported');
+    const before = await counts();
+    await action('sign-all').waitFor();
+    await dialog.locator('.tree-info').click(); assert.match(await page.locator('#tree-sign-all-info').innerText(), /creator's address records/);
+    await dialog.locator('.tree-info').click(); assert.equal(await page.locator('#tree-sign-all-info').isVisible(), false);
+    await click('sign-all');
+    assert.match(await text('status'), /Signed and confirmed: 4 new names/, `${await text('status')}; ${errors.join('; ')}`);
+    const signReview = await page.evaluate(() => fixture.shown);
+    assert.match(signReview, /✍️ Sign all · 4 new · \d+ writes · 5 calls · ≈[\d,]+ gas[\s\S]*One atomic wallet request with 5 calls/);
+    assert.match(signReview, /✍️ Wallet\s*\n?\s*✅ Done/);
+    for (const group of [/🌳 New names\s+4 names/, /🏠 Site links\s+2 names/, /📦 Sites\s+\d+ names/, /ⓘ The Agency holds these names; a creator can ask to have their name handed over later\./])
+      assert.match(signReview, group);
+    assert.doesNotMatch(signReview, /known-fixture/, 'A project with a published Agency name is not renamed');
+    assert.deepEqual(await counts(), { txs: before.txs + 1, batches: before.batches + 1 }, 'One wallet request for 🏠 + 📦 + 🌳');
+    assert.equal(await dialog.locator('[data-tree-steps] li[data-done]').count(), 4);
+    const live = await page.evaluate(labels => labels.map(label => fixture.states.get(ethers.namehash(`${label}.decentagency.eth`)))
+      .concat(['decentagency.eth', 'dvert.decentagency.eth'].map(name => fixture.states.get(ethers.namehash(name)))), labels);
+    const [city, ada, bo, seed, agency, dvert] = live;
+    assert.deepEqual([city.contenthash, city.records.url, city.records.avatar], [site.city, 'https://decentagency.space/', 'https://euc.li/decentagency.eth']);
+    assert.deepEqual([ada.address, ada.records.url, ada.records['com.github'], ada.records.avatar],
+      [fill.ada, 'https://decentagency.space/go/ada-fixture/', 'ada-fixture', 'ipfs://bafkreiada']);
+    assert.deepEqual([bo.address, bo.records.url], [fill.bo, `https://thejollylama.github.io/DecentCanopy/?canopy=creators&view=1&entity=decent-creator%3A${fill.bo}&details=1`]);
+    assert.deepEqual([seed.address, seed.records.supporter, seed.records.url], ['0x', fill.supporter, 'https://decentagency.space/go/ada-fixture/seed-fixture/']);
+    assert.deepEqual([agency.address, agency.records.url, agency.contenthash, dvert.records.url],
+      ['0x', 'https://decentagency.space/', site.city, 'https://decentagency.space/DVert/']);
+    await click('sign-all');
+    assert.match(await text('status'), /Nothing to sign/);
+    assert.equal((await counts()).batches, before.batches + 1);
+    assert.equal(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth + 1), true);
+
+    await fresh('unsupported');
+    const plain = await counts();
+    await page.evaluate(count => { fixture.rejectAt = count + 2; }, plain.txs);
+    await click('sign-all');
+    assert.match(await text('status'), /Stopped at step 3\/5: .*rejected.* Press ✍️ Sign all to continue/);
+    assert.match(await text('plan'), /5 plain transactions, one wallet prompt each/);
+    assert.match(await page.evaluate(() => fixture.shown), /🌳 New names\s+4 names[\s\S]*✍️ Wallet 3\/5/, 'The review stays visible while the sequence runs');
+    assert.equal(await dialog.locator('[data-tree-steps] [data-stopped]').innerText(), '✍️ Wallet 3/5');
+    await click('sign-all');
+    assert.match(await text('status'), /Signed and confirmed: 2 new names/);
+    assert.match(await page.evaluate(() => fixture.shown), /✍️ Sign all · 2 new · .*3 calls[\s\S]*3 plain transactions/);
+    assert.equal(await dialog.locator('[data-tree-steps] [data-step="wallet"]').innerText(), '✍️ Wallet 3/3');
+    assert.deepEqual(await counts(), { txs: plain.txs + 5, batches: plain.batches }, 'Fallback: one plain transaction per call, resumed from live state');
+    assert.equal(await page.evaluate(() => fixture.states.get(ethers.namehash('seed-fixture.decentagency.eth')).records.supporter), fill.supporter);
+    assert.equal(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth + 1), true);
+    assert.deepEqual(errors, []);
     await click('close'); await page.close();
   }
-  console.log('PASS: desktop/mobile scoped checkbox batches; parent-first creation; exact ENS event recovery after response loss; capability and overlap guards; rejection and explicit split; direct-transaction gas cap; 📦 site refresh round; existing single-step, directory, mint/art and indexer flows. Offline fixtures only.');
+  console.log('PASS: desktop/mobile scoped checkbox batches; parent-first creation; exact ENS event recovery after response loss; capability and overlap guards; rejection and explicit split; direct-transaction gas cap; 📦 site refresh round; ✍️ Sign all (🏠+📦+🌳 one atomic request, plain-transaction fallback with resume); existing single-step, directory, mint/art and indexer flows. Offline fixtures only.');
 } finally { await browser.close(); }

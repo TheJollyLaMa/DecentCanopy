@@ -1,13 +1,17 @@
 import { walletProvider } from './canopy-wallet.mjs';
 import { catalogRequests, checkedTreeBatch, checkedTreeTransaction, contractRequest, directoryRequest, editionRequests, ETH_TRANSACTION_GAS_LIMIT,
   indexedChildren, indexerEndpoint, prepareTreeBatch, prepareTreeStep, readTreeName, releaseTreeLink, scopedProjects, treeBatchCapability,
-  agencyHomeUrl, verifiedEdition, withinProject } from './ens-project-tree.mjs?v=20261231-site-refresh';
+  agencyHomeUrl, sequenceTreeBatch, simulateTreeCalls, splitTreeBatch, verifiedEdition, withinProject } from './ens-project-tree.mjs?v=20261231-fill-tree';
+import { CITY_NAME, treeFillRequests } from './ens-tree-fill.mjs?v=20261231-fill-tree';
+import { fetchGoManifest } from './creator-qr-rules.mjs';
+import { readMintPage } from './creator-mint-proof.mjs';
+import { withBase } from './creator-history-reader.mjs';
 import { PROJECT_ART_RECORD, readProjectArt, projectArtUri } from './vendor/busking/project-art.mjs';
 import { validEnsName } from './canopy-ens-home.mjs';
 import { ensGiftReadProvider, switchInjectedChain } from './vendor/busking/ens-name-gift.mjs';
 import { DIRECTORY_KEY, DIRECTORY_ROOT, REVIEWED_DIRECTORY, validateDirectory } from './agency-ens-directory.mjs';
 import { walletHtml } from './wallet-display.mjs';
-import { shortCid, siteNames, siteRefresh } from './site-pins.mjs?v=20261231-site-refresh';
+import { shortCid, siteNames, siteRefresh } from './site-pins.mjs?v=20261231-fill-tree';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const lower = value => String(value || '').toLowerCase();
@@ -61,6 +65,14 @@ export async function openProjectEnsTree({ win = window, wallet = '', entries = 
       <label><input type="checkbox" data-tree-check-all> Select all prepared identities</label>
       <output data-tree-count aria-live="polite">0 selected</output>${button('batch-review', 'Review selected batch')}
       <small>Project checkboxes select their prepared children. Add custom edits to the batch below. The directory stays a separate, verified last step.</small>
+      <div class="tree-sign-all" data-tree-sign-all hidden>${button('sign-all', '✍️ Sign all')}<span>🏠 links · 📦 sites · 🌳 names</span>
+        <button type="button" class="tree-info" popovertarget="tree-sign-all-info" aria-label="About ✍️ Sign all">ⓘ</button>
+        <div id="tree-sign-all-info" class="tree-popover" popover><p><strong>✍️ One press, one review.</strong> Canopy reads live ENS, lists every change below, then asks your wallet once.</p>
+          <p>🏠 Old GitHub links move to decentagency.space. 📦 Sites point at their newest protected pin.</p>
+          <p>🌳 New names for Decent City, every Canopy creator and projects without one. The Agency creates and holds them; a creator's address records point to the creator's wallet.</p>
+          <p>No atomic batch in your wallet? The fewest plain transactions follow, one prompt each, with progress here.</p></div>
+        <ol class="tree-steps" data-tree-steps aria-label="✍️ Sign all progress" hidden><li data-step="read">📖 Read</li><li data-step="review">🧾 Review</li>
+          <li data-step="wallet">✍️ Wallet<output data-tree-step-count></output></li><li data-step="done">✅ Done</li></ol></div>
       <p class="tree-home" data-tree-home-links hidden>${button('home-links', '🏠 Move site links to decentagency.space')}
         <small>ⓘ Agency sites moved home. Names whose live link still uses the old GitHub address join one batch review.</small></p>
       <p class="tree-home" data-tree-site-refresh hidden>${button('refresh-sites', '📦 Refresh sites')}
@@ -147,14 +159,14 @@ export async function openProjectEnsTree({ win = window, wallet = '', entries = 
     const rows = names.map((name, i) => ({ ...siteRefresh(ledger, name, live[i].contenthash ?? ''), edits: live[i].editsRecords && live[i].contenthash !== null }));
     const moves = rows.filter(row => row.status === 'refresh' && row.edits);
     const blocked = rows.filter(row => row.status === 'refresh' && !row.edits).map(row => row.name);
-    const held = rows.filter(row => ['unknown-live', 'unconfirmed'].includes(row.status));
+    const held = rows.filter(row => ['unknown-live', 'unconfirmed'].includes(row.status)), ids = [];
     for (const { name, value } of moves) {
       const prior = choices.get(`${name}:${eth.namehash(name)}`);
       const request = prior ? { ...prior.request, contenthash: value } : { project: name, name, records: {}, contenthash: value };
-      addChoice(request, prior?.proof); checked.add(requestId(request));
+      addChoice(request, prior?.proof); checked.add(requestId(request)); ids.push(requestId(request));
     }
     paintNames();
-    return { moves, blocked, held };
+    return { moves, blocked, held, ids };
   }
   function checkSiteChanges(ledger, changes) {
     for (const change of changes.filter(row => row.key === 'contenthash')) {
@@ -162,21 +174,75 @@ export async function openProjectEnsTree({ win = window, wallet = '', entries = 
       if (plan.status !== 'refresh' || plan.value !== change.value) throw Error(`The website for ${change.name} changed since it was queued. Press 📦 Refresh sites again.`);
     }
   }
-  async function queueHomeLinks() {
+  async function queueHomeLinks(names = homeNames) {
     const owner = account();
     if (!owner) throw Error('Choose the ENS wallet first.');
     say('Reading live ENS site links…');
-    const live = await Promise.all(homeNames.map(name => readTreeName(eth, name, owner, provider)));
-    const moves = homeNames.map((name, i) => ({ name, url: agencyHomeUrl(live[i].records.url), edits: live[i].editsRecords })).filter(row => row.url);
-    const blocked = moves.filter(row => !row.edits).map(row => row.name);
-    if (blocked.length === moves.length) throw Error(moves.length ? `This wallet cannot edit ${blocked.join(', ')}.` : 'Every Agency ENS site link already points to decentagency.space.');
+    const live = await Promise.all(names.map(name => readTreeName(eth, name, owner, provider)));
+    const moves = names.map((name, i) => ({ name, url: agencyHomeUrl(live[i].records.url), edits: live[i].editsRecords })).filter(row => row.url);
+    const blocked = moves.filter(row => !row.edits).map(row => row.name), ids = [];
     for (const { name, url } of moves.filter(row => row.edits)) {
       const prior = choices.get(`${name}:${eth.namehash(name)}`);
       const request = prior ? { ...prior.request, records: { ...prior.request.records, url } } : { project: name, name, records: { url } };
-      addChoice(request, prior?.proof); checked.add(requestId(request));
+      addChoice(request, prior?.proof); checked.add(requestId(request)); ids.push(requestId(request));
     }
     paintNames();
-    return blocked;
+    return { moves, blocked, ids };
+  }
+  async function creatorRecords() {
+    const live = win.DecentCreators?.publicRecords?.();
+    if (Array.isArray(live) && live.length) return live;
+    const response = await win.fetch('data/decent-creators.json', { cache: 'no-store', signal: AbortSignal.timeout(10000) });
+    if (!response.ok) throw Error(`The public creator index is unavailable (HTTP ${response.status}).`);
+    const index = await response.json();
+    if (!Array.isArray(index?.creators)) throw Error('The public creator index has an unknown format.');
+    return index.creators.map(entry => entry.record);
+  }
+  // Each creator project's lowest Supporter token, from the Base creator minter (the same pages the grove reads).
+  async function supporterRecords(creators) {
+    try {
+      const response = await win.fetch('community-rewards.json', { cache: 'no-store', signal: AbortSignal.timeout(12000) });
+      if (!response.ok) throw Error(`HTTP ${response.status}`);
+      const config = (await response.json()).firstProject;
+      if (![config?.minterAddress, config?.collectionAddress].every(a => eth.isAddress(a) && a !== eth.ZeroAddress)) throw Error('minter not configured');
+      const tokens = await withBase(eth, async base => {
+        const found = new Map();
+        let page;
+        do {
+          page = await readMintPage(config, { ethers: eth, provider: base, cursor: page?.cursor, blockTag: page?.blockTag });
+          for (const row of page.rows) if (!found.has(row.projectHash) || BigInt(row.tokenId) < BigInt(found.get(row.projectHash))) found.set(row.projectHash, row.tokenId);
+        } while (page.cursor > 0n);
+        return found;
+      });
+      const supporters = new Map();
+      for (const creator of creators) for (const project of creator.projects || []) {
+        const entity = `decent-project:${lower(creator.wallet)}:${project.key}`, token = tokens.get(eth.id(entity));
+        if (token) supporters.set(entity, `eip155:8453/erc1155:${lower(config.collectionAddress)}/${token}`);
+      }
+      return supporters;
+    } catch (error) {
+      throw Error(`Base Supporter tokens are unreadable right now (${error.shortMessage || error.message}). Nothing was sent; press ✍️ Sign all again.`);
+    }
+  }
+  // 🌳 Agency-held names for the City, every creator and each project still without one. Names held elsewhere stay out.
+  async function queueFill() {
+    const owner = account(), catalogId = win.CanopyOfficeProjects?.signedCatalogId;
+    if (typeof catalogId !== 'function') throw Error('Wait for the Office project catalog to finish loading, then press ✍️ Sign all again.');
+    say('📖 Reading creators, short links, pins and Supporter tokens…');
+    const creators = await creatorRecords();
+    const [publication, ledger, manifest, root, supporters] = await Promise.all([win.DecentENS.loadPublication(), sitePinLedger(),
+      fetchGoManifest(win.fetch.bind(win)), readTreeName(eth, DIRECTORY_ROOT, owner, provider), supporterRecords(creators)]);
+    const pin = name => { const plan = siteRefresh(ledger, name, ''); return plan.status === 'refresh' ? plan.value : ''; };
+    const fill = treeFillRequests({ publication, creators, manifest, supporters, cityAvatar: root.records.avatar, cityPin: pin(CITY_NAME),
+      sitePin: pin, catalogId: (wallet, key) => catalogId(lower(wallet), key) });
+    const live = await Promise.all(fill.requests.map(row => readTreeName(eth, row.name, owner, provider)));
+    const skipped = [...fill.skipped], ids = [], rows = [];
+    fill.requests.forEach((request, i) => {
+      if (live[i].owner && !live[i].editsRecords) { skipped.push({ ...fill.rows[i], reason: 'held elsewhere' }); return; }
+      addChoice(request); checked.add(requestId(request)); ids.push(requestId(request)); rows.push(fill.rows[i]);
+    });
+    paintNames();
+    return { ids, rows, skipped };
   }
   function paintSelection() {
     for (const box of dialog.querySelectorAll('[data-tree-pick]')) {
@@ -440,7 +506,8 @@ export async function openProjectEnsTree({ win = window, wallet = '', entries = 
         'This wallet does not currently offer atomic batching on Ethereum. Choose a compatible wallet or use the explicit single-step controls. Nothing will be sent as a sequence of hidden approvals.';
     }
     if (owner !== account()) throw Error('Wallet changed; review again.');
-    review = blocked ? null : { ...step, owner, requests: rows, proofs, mode: native ? 'wallet-batch' : 'transaction', tx, expires: Date.now() + 120000 };
+    review = blocked ? null : { ...step, owner, requests: rows, proofs, mode: native ? 'wallet-batch' : 'transaction', expires: Date.now() + 120000,
+      parts: [{ calls: step.calls, changes: step.changes, names: step.names, tx }] };
     at('[data-tree-plan]').innerHTML = `<h3>${rows.length} selected identities · ${step.calls.length} ordered contract calls</h3>
       <p>${step.names.length} missing names, including any required parents. Only checked identities get record updates.</p>`;
     at('[data-tree-review]').innerHTML = `<h3>Review the whole selection</h3>
@@ -453,6 +520,84 @@ export async function openProjectEnsTree({ win = window, wallet = '', entries = 
         'Existing ownership, project payment addresses, website contenthashes and operator approvals are unchanged.'} Contract address updates can redirect transfers sent to those contract names.</p>
       ${blocked ? `<p class="tree-batch-blocked" role="alert">${esc(blocked)}</p>` : button('batch-send', native ? 'Approve selected batch in wallet' : 'Approve selected transaction in wallet')}`;
     say(blocked || 'All selected changes are ready for one wallet request. Nothing is signed automatically.');
+  }
+  // ✍️ Sign all progress: 📖 Read → 🧾 Review → ✍️ Wallet → ✅ Done, or ⛔ where it stopped.
+  function progress(stage, note = '') {
+    const list = at('[data-tree-steps]'), order = ['read', 'review', 'wallet', 'done'], now = order.indexOf(stage);
+    list.hidden = false;
+    if (stage === 'stop') { list.querySelector('[aria-current]')?.setAttribute('data-stopped', ''); return; }
+    for (const item of list.children) {
+      const index = order.indexOf(item.dataset.step);
+      item.toggleAttribute('data-done', index < now || stage === 'done');
+      item.removeAttribute('data-stopped');
+      if (index === now) item.setAttribute('aria-current', 'step'); else item.removeAttribute('aria-current');
+    }
+    if (stage === 'wallet' || stage === 'read') at('[data-tree-step-count]').textContent = note;
+  }
+  const treeGroup = (fill, change) => fill.has(change.name) ? '🌳' : change.key === 'contenthash' ? '📦' : change.key === 'url' ? '🏠' : '✏️';
+  function changeRow(change) {
+    const value = change.key === 'contenthash' ? `${shortCid(change.current)} → ${shortCid(change.value)}` :
+      change.key === 'owner' ? `🆕 created · held by this wallet` : `${change.current || '(unset)'} → ${change.value}`;
+    const label = change.key === 'contenthash' ? '📦 website' : change.key === 'owner' ? 'name' : change.key;
+    const link = change.key === 'url' && /^https:\/\//.test(change.value) ? ` <a href="${esc(change.value)}" target="_blank" rel="noopener noreferrer">↗</a>` : '';
+    return `<span><small>${esc(label)}</small> ${esc(value)}${link}${change.key === 'contenthash' ?
+      ` <abbr title="${esc(`Live: ${change.current || '(unset)'}\nNew: ${change.value} (newest protected pin)`)}">ⓘ</abbr>` : ''}</span>`;
+  }
+  // One entry per name, its record changes listed underneath.
+  function nameRows(list) {
+    const names = new Map();
+    for (const change of list) names.set(change.name, [...(names.get(change.name) || []), change]);
+    return [...names].map(([name, rows]) => `<li><strong>${esc(name)}</strong>${rows.map(changeRow).join('')}</li>`).join('');
+  }
+  // One press: queue 🏠 + 📦 + 🌳 from live state, show the exact review, then one wallet request (or the fewest transactions).
+  async function signAll() {
+    if (!account()) {
+      if (!win.CanopyWalletAccounts?.selectAccount) throw Error('Wait for the Canopy wallet tools to finish loading.');
+      await win.CanopyWalletAccounts.selectAccount(); restoreBatchPlan();
+    }
+    const owner = account();
+    if (!owner) throw Error('Choose the ENS wallet first.');
+    if (batchPending()) throw Error('Check the previous Ethereum request before preparing another batch.');
+    progress('read');
+    const home = await queueHomeLinks([...new Set([DIRECTORY_ROOT, ...homeNames])]);
+    const sites = await queueSiteRefresh(), fill = await queueFill();
+    const ids = [...new Set([...home.ids, ...sites.ids, ...fill.ids])], items = ids.map(id => choices.get(id));
+    const rows = items.map(item => item.request), proofs = items.map(item => item.proof).filter(Boolean);
+    saveBatchPlan();
+    const notes = [home.blocked.length || sites.blocked.length ? `Skipped (another wallet manages them): ${[...home.blocked, ...sites.blocked].join(', ')}.` : '',
+      sites.held.length ? `Left alone: ${sites.held.map(row => row.name).join(', ')}.` : '',
+      fill.skipped.length ? `🌳 kept out: ${fill.skipped.map(row => `${row.name} (${row.reason})`).join(', ')}.` : ''].filter(Boolean).join(' ');
+    if (!rows.length) { progress('done'); say(`✅ Nothing to sign: every 🏠 link, 📦 site and 🌳 name already matches. ${notes}`.trim()); return; }
+    checkNoPending(owner, rows);
+    progress('review');
+    say('🧾 Checking live ownership and every record…');
+    await verifyPlan(provider, rows, proofs);
+    const step = await prepareTreeBatch(eth, rows, owner, { provider });
+    if (owner !== account()) throw Error('Wallet changed; press ✍️ Sign all again.');
+    if (step.changes.some(change => change.key === 'contenthash')) checkSiteChanges(await sitePinLedger(), step.changes);
+    if (step.kind === 'done') { progress('done'); say(`✅ Nothing to sign: the live names already match. ${notes}`.trim()); return; }
+    const gas = await simulateTreeCalls(provider, owner, step.calls), capability = await treeBatchCapability(walletProvider(win), owner);
+    const native = capability === 'supported', parts = native ? splitTreeBatch(step, gas) : sequenceTreeBatch(step);
+    const fees = await provider.getFeeData(), total = gas?.reduce((sum, used) => sum + used, 0n);
+    const writes = step.changes.filter(change => change.key !== 'owner').length, fillNames = new Set(fill.rows.map(row => row.name));
+    const groups = ['🌳', '🏠', '📦', '✏️'].map(icon => [icon, step.changes.filter(change => treeGroup(fillNames, change) === icon)
+      .sort((a, b) => a.name.localeCompare(b.name))]).filter(([, list]) => list.length);
+    const titles = { '🌳': 'New names', '🏠': 'Site links', '📦': 'Sites', '✏️': 'Other queued edits' };
+    const mode = native ? parts.length === 1 ? `✍️ One atomic wallet request with ${step.calls.length} calls.` :
+      `✍️ ${parts.length} atomic wallet requests in order: Ethereum caps each transaction at 16,777,216 gas.` :
+      `✍️ ${parts.length} plain transaction${parts.length === 1 ? '' : 's'}, one wallet prompt each, in order. ${capability === 'ready' ?
+        'Turn on atomic batching (smart account) in your wallet to sign once instead. ' : ''}Stop any time; ✍️ Sign all continues from live state.`;
+    review = { ...step, owner, requests: rows, proofs, mode: native ? 'wallet-batch' : 'transaction', parts, signAll: true, expires: Date.now() + 120000 };
+    at('[data-tree-plan]').innerHTML = `<h3>✍️ Sign all · ${step.names.length} new · ${writes} writes · ${step.calls.length} calls${total ? ` · ≈${total.toLocaleString('en-US')} gas` : ''}</h3>
+      <p>${esc(mode)}${total && fees.maxFeePerGas ? ` Fee at most ≈${esc(Number(eth.formatEther(total * fees.maxFeePerGas)).toFixed(5))} ETH; your wallet shows the final fee.` : ' Your wallet shows the fee.'}</p>`;
+    at('[data-tree-review]').innerHTML = `<h3>🧾 Review</h3>${groups.map(([icon, list]) => `<section class="tree-group"><h4>${icon} ${titles[icon]}
+      <small>${new Set(list.map(change => change.name)).size} names</small></h4><ul class="tree-diff">${nameRows(list)}</ul>
+      ${icon === '🌳' ? '<p class="tree-note">ⓘ The Agency holds these names; a creator can ask to have their name handed over later.</p>' : ''}</section>`).join('')}
+      <p>Existing owners, project payment addresses and operator approvals stay unchanged.${notes ? ` ${esc(notes)}` : ''}</p>`;
+    say(`🧾 ${step.calls.length} calls ready. Confirm in your wallet.`);
+    const outcome = await sendBatch();
+    if (outcome === 'confirmed') { progress('done'); say(`✅ Signed and confirmed: ${step.names.length} new names, ${writes} record writes. ${notes}`.trim()); }
+    else if (!batchPending()) progress('stop');
   }
   function clearBatchJournal(entry) {
     for (const project of entry.projects) {
@@ -474,20 +619,25 @@ export async function openProjectEnsTree({ win = window, wallet = '', entries = 
       outcome = await checkedTreeBatch(eth, { ...entry, id }, status, provider);
     }
     if (outcome === 'pending') { say('The wallet is still processing this batch. Its saved ID can be checked here without signing again.'); return false; }
-    clearBatchJournal(entry); review = null; at('[data-tree-review]').replaceChildren(); paintPending();
+    // One step of a ✍️ Sign all sequence: later steps continue from live state on the next press.
+    const step = entry.parts > 1 ? `Step ${entry.part}/${entry.parts}: ` : '', more = entry.part < entry.parts;
+    const resume = more ? ' Press ✍️ Sign all to continue from live state.' : '';
+    clearBatchJournal(entry); review = null; paintPending();
+    if (!more || outcome !== 'confirmed') at('[data-tree-review]').replaceChildren();
     if (outcome !== 'confirmed') {
-      say(outcome === 'reverted' ? 'The atomic batch reverted. No reviewed ENS changes were applied; gas may have been spent. Review again before retrying.' :
-        'The wallet reports this batch was not submitted and will not retry. Review again before requesting a new batch.');
-      return true;
+      say(step + (outcome === 'reverted' ? `The ${entry.mode === 'transaction' ? 'transaction' : 'atomic batch'} reverted. No reviewed ENS changes were applied; gas may have been spent. Review again before retrying.` :
+        'The wallet reports this batch was not submitted and will not retry. Review again before requesting a new batch.'));
+      return outcome;
     }
     win.dispatchEvent(new win.CustomEvent('decentcanopy:ens-tree-refresh'));
     for (const row of [...entry.requests, ...entry.names]) {
       const p = projects.find(project => project.names.includes(row.project));
       if (p) addNode(p, row.project, row.name);
     }
+    if (more) { paintNames(); say(`✅ ${step}confirmed on Ethereum.${resume}`); return outcome; }
     let remaining;
     try { remaining = await prepareTreeBatch(eth, entry.requests, entry.account, { provider }); }
-    catch (error) { paintNames(); say(`Batch confirmed on Ethereum. Live recheck needs attention: ${error.message}`); return true; }
+    catch (error) { paintNames(); say(`Batch confirmed on Ethereum. Live recheck needs attention: ${error.message}`); return outcome; }
     if (remaining.kind === 'done') {
       for (const row of entry.requests) if (JSON.stringify(choices.get(requestId(row))?.request) === JSON.stringify(row)) checked.delete(requestId(row));
       saveBatchPlan();
@@ -495,7 +645,16 @@ export async function openProjectEnsTree({ win = window, wallet = '', entries = 
     paintNames(); at('[data-tree-plan]').replaceChildren();
     say(remaining.kind === 'done' ? 'Batch confirmed on Ethereum. All selected ENS changes now match.' :
       'Batch confirmed on Ethereum, but some live records have changed. Review the remaining selection before any further signature.');
-    return true;
+    return remaining.kind === 'done' ? outcome : 'changed';
+  }
+  // A ✍️ Sign all step without atomic batching: gas is read only now, after the earlier steps confirmed.
+  async function stepTransaction(call, owner) {
+    const estimate = await provider.estimateGas({ to: call.to, data: call.data, from: owner });
+    if (estimate > ETH_TRANSACTION_GAS_LIMIT) throw Error('Split the selection: this transaction exceeds Ethereum’s 16,777,216 gas limit.');
+    const buffered = estimate * 120n / 100n, fees = await provider.getFeeData();
+    if (!fees.maxFeePerGas || fees.maxPriorityFeePerGas === null) throw Error('Ethereum fee estimate unavailable.');
+    return { ...call, chainId: 1, gasLimit: buffered > ETH_TRANSACTION_GAS_LIMIT ? ETH_TRANSACTION_GAS_LIMIT : buffered,
+      maxFeePerGas: fees.maxFeePerGas, maxPriorityFeePerGas: fees.maxPriorityFeePerGas };
   }
   async function sendBatch() {
     const approved = review;
@@ -523,63 +682,75 @@ export async function openProjectEnsTree({ win = window, wallet = '', entries = 
         if (['calls', 'changes', 'authority'].some(key => JSON.stringify(fresh[key]) !== JSON.stringify(approved[key])))
           throw Error('ENS records or authority changed. Review the new changes before signing.');
         if (Date.now() >= approved.expires) throw Error('The batch review expired. Review again before signing.');
-        const entry = { account: approved.owner, projects: projectsToLock, id: eth.hexlify(eth.randomBytes(32)), mode: approved.mode,
-          requests: approved.requests, proofs: approved.proofs, calls: approved.calls, changes: approved.changes, names: approved.names,
-          ...(approved.mode === 'transaction' ? { tx: { to: approved.tx.to, data: approved.tx.data } } : {}) };
-        for (const row of [...entry.requests, ...entry.names]) rememberName(row.project, row.name);
-        win.localStorage.setItem(batchKey(entry.account), JSON.stringify(entry));
-        try {
-          for (const project of entry.projects) win.localStorage.setItem(pendingKey(entry.account, project),
-            JSON.stringify({ account: entry.account, project, batchId: entry.id }));
-        } catch (error) { clearBatchJournal(entry); throw error; }
-        let sent;
-        try {
-          if (entry.mode === 'wallet-batch') {
-            const result = await walletProvider(win).request({ method: 'wallet_sendCalls', params: [{
-              version: '2.0.0', id: entry.id, chainId: '0x1', from: entry.account, atomicRequired: true, calls: entry.calls,
-            }] });
-            if (result?.id !== entry.id) {
-              const returned = typeof result === 'string' ? result : result?.id;
-              if (typeof returned === 'string' && returned.length > 0 && returned.length <= 8194) {
-                entry.walletId = returned; win.localStorage.setItem(batchKey(entry.account), JSON.stringify(entry));
+        let outcome;
+        for (const [i, part] of approved.parts.entries()) {
+          const count = approved.parts.length > 1 ? { part: i + 1, parts: approved.parts.length } : {};
+          if (approved.signAll) progress('wallet', count.part ? ` ${count.part}/${count.parts}` : '');
+          if (i && account() !== approved.owner) throw Error('Wallet changed. Press ✍️ Sign all again to continue from live state.');
+          const tx = approved.mode === 'transaction' ? part.tx || await stepTransaction(part.calls[0], approved.owner) : null;
+          const entry = { account: approved.owner, projects: projectsToLock, id: eth.hexlify(eth.randomBytes(32)), mode: approved.mode,
+            requests: approved.requests, proofs: approved.proofs, calls: part.calls, changes: part.changes, names: part.names, ...count,
+            ...(tx ? { tx: { to: tx.to, data: tx.data } } : {}) };
+          for (const row of [...entry.requests, ...entry.names]) rememberName(row.project, row.name);
+          win.localStorage.setItem(batchKey(entry.account), JSON.stringify(entry));
+          try {
+            for (const project of entry.projects) win.localStorage.setItem(pendingKey(entry.account, project),
+              JSON.stringify({ account: entry.account, project, batchId: entry.id }));
+          } catch (error) { clearBatchJournal(entry); throw error; }
+          if (count.part) say(`✍️ ${count.part}/${count.parts}: confirm in your wallet (${part.calls.length} call${part.calls.length === 1 ? '' : 's'}).`);
+          let sent;
+          try {
+            if (entry.mode === 'wallet-batch') {
+              const result = await walletProvider(win).request({ method: 'wallet_sendCalls', params: [{
+                version: '2.0.0', id: entry.id, chainId: '0x1', from: entry.account, atomicRequired: true, calls: entry.calls,
+              }] });
+              if (result?.id !== entry.id) {
+                const returned = typeof result === 'string' ? result : result?.id;
+                if (typeof returned === 'string' && returned.length > 0 && returned.length <= 8194) {
+                  entry.walletId = returned; win.localStorage.setItem(batchKey(entry.account), JSON.stringify(entry));
+                }
+                throw Error('The wallet did not preserve the saved batch ID. Its returned ID was retained when available; check the batch outcome before doing anything else.');
               }
-              throw Error('The wallet did not preserve the saved batch ID. Its returned ID was retained when available; check the batch outcome before doing anything else.');
+            } else {
+              sent = await signer.sendTransaction(tx);
+              entry.hash = sent.hash; win.localStorage.setItem(batchKey(entry.account), JSON.stringify(entry));
             }
-          } else {
-            sent = await signer.sendTransaction(approved.tx);
-            entry.hash = sent.hash; win.localStorage.setItem(batchKey(entry.account), JSON.stringify(entry));
-          }
-        } catch (error) {
-          if (error.code === 'ACTION_REJECTED' || [4001, 4100, 4200, 5700, 5710, 5740, 5750, 5760, -32601, -32602].includes(Number(error.code)))
-            clearBatchJournal(entry);
-          if (Number(error.code) === 5740) throw Error('Split the selection: the wallet rejected this batch as too large. Untick some identities and review a smaller batch. No automatic retry was made.');
-          throw error;
-        }
-        paintPending();
-        if (sent) {
-          try { await sent.wait(1, 60000); }
-          catch (error) {
-            if (error.code !== 'TRANSACTION_REPLACED' || !error.receipt || error.replacement?.nonce !== sent.nonce) throw error;
-            if (error.cancelled) {
-              const replacement = await provider.getTransaction(error.replacement.hash);
-              const receipt = await provider.getTransactionReceipt(error.replacement.hash);
-              if (!replacement || !receipt || ![0, 1].includes(receipt.status) || !receipt.blockNumber ||
-                lower(receipt.hash) !== lower(replacement.hash) || lower(replacement.from) !== entry.account ||
-                replacement.nonce !== sent.nonce || BigInt(replacement.chainId) !== 1n) throw error;
+          } catch (error) {
+            if (error.code === 'ACTION_REJECTED' || [4001, 4100, 4200, 5700, 5710, 5740, 5750, 5760, -32601, -32602].includes(Number(error.code)))
               clearBatchJournal(entry);
-              throw Error('This Ethereum transaction was replaced or cancelled in your wallet. Nothing will be resent automatically.');
-            }
-            entry.hash = error.replacement.hash; win.localStorage.setItem(batchKey(entry.account), JSON.stringify(entry));
+            if (Number(error.code) === 5740) throw Error('Split the selection: the wallet rejected this batch as too large. Untick some identities and review a smaller batch. No automatic retry was made.');
+            if (i) throw Error(`Stopped at step ${i + 1}/${approved.parts.length}: ${error.shortMessage || error.message} Press ✍️ Sign all to continue from live state.`);
+            throw error;
           }
-          await checkBatch(entry, entry.hash);
+          paintPending();
+          if (sent) {
+            try { await sent.wait(1, count.part ? 180000 : 60000); }
+            catch (error) {
+              if (error.code !== 'TRANSACTION_REPLACED' || !error.receipt || error.replacement?.nonce !== sent.nonce) throw error;
+              if (error.cancelled) {
+                const replacement = await provider.getTransaction(error.replacement.hash);
+                const receipt = await provider.getTransactionReceipt(error.replacement.hash);
+                if (!replacement || !receipt || ![0, 1].includes(receipt.status) || !receipt.blockNumber ||
+                  lower(receipt.hash) !== lower(replacement.hash) || lower(replacement.from) !== entry.account ||
+                  replacement.nonce !== sent.nonce || BigInt(replacement.chainId) !== 1n) throw error;
+                clearBatchJournal(entry);
+                throw Error('This Ethereum transaction was replaced or cancelled in your wallet. Nothing will be resent automatically.');
+              }
+              entry.hash = error.replacement.hash; win.localStorage.setItem(batchKey(entry.account), JSON.stringify(entry));
+            }
+            outcome = await checkBatch(entry, entry.hash);
+          }
+          else for (let attempt = 0, tries = count.part ? 45 : 6; attempt < tries; attempt++) {
+            outcome = await checkBatch(entry);
+            if (outcome) break;
+            if (attempt < tries - 1) await new Promise(resolve => win.setTimeout(resolve, 4000));
+          }
+          if (outcome !== 'confirmed') return outcome;
         }
-        else for (let attempt = 0; attempt < 6; attempt++) {
-          if (await checkBatch(entry)) break;
-          if (attempt < 5) await new Promise(resolve => win.setTimeout(resolve, 4000));
-        }
+        return outcome;
       } finally { signingProvider.destroy(); }
     }
-    await win.navigator.locks.request(batchKey(approved.owner), { ifAvailable: true }, lock => {
+    return win.navigator.locks.request(batchKey(approved.owner), { ifAvailable: true }, lock => {
       if (!lock) throw Error('Another batch is already being prepared for this wallet.');
       return lockProject(0);
     });
@@ -602,8 +773,13 @@ export async function openProjectEnsTree({ win = window, wallet = '', entries = 
       pages.clear(); say('Indexer forgotten. Known and already displayed names remain.'); return;
     }
     if (kind === 'batch-review') { await quoteBatch(); return; }
+    if (kind === 'sign-all') {
+      try { await signAll(); } catch (error) { progress('stop'); throw error; }
+      return;
+    }
     if (kind === 'home-links') {
-      const blocked = await queueHomeLinks();
+      const { blocked, ids, moves } = await queueHomeLinks();
+      if (!ids.length) throw Error(moves.length ? `This wallet cannot edit ${blocked.join(', ')}.` : 'Every Agency ENS site link already points to decentagency.space.');
       await quoteBatch();
       if (blocked.length) say(`${at('[data-tree-status]').textContent} Skipped (another wallet manages them): ${blocked.join(', ')}.`);
       return;
@@ -757,7 +933,7 @@ export async function openProjectEnsTree({ win = window, wallet = '', entries = 
       // The published snapshot flags stale subname links; the root has no snapshot and is checked live on press.
       const stale = projects.flatMap(p => p.names.filter(name => name.endsWith(`.${DIRECTORY_ROOT}`) && agencyHomeUrl(p.fields?.website)));
       if (stale.length) { homeNames = [DIRECTORY_ROOT, ...new Set(stale)]; at('[data-tree-home-links]').hidden = false; }
-      at('[data-tree-site-refresh]').hidden = false;
+      at('[data-tree-site-refresh]').hidden = false; at('[data-tree-sign-all]').hidden = false;
     }
     restoreBatchPlan(); paintNames();
     const first = nodes.values().next().value;
