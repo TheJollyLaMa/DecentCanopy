@@ -127,6 +127,8 @@ dialog.ens-project-tree { width:min(1040px, calc(100vw - 26px)); max-width:calc(
 .tree-batch-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding:14px 0; border-block:1px solid #557b65; }
 .ens-project-tree .tree-batch-toolbar label { display:flex; align-items:center; gap:8px; }
 .tree-batch-toolbar small { flex-basis:100%; color:#cedcce; }
+.tree-home { flex-basis:100%; display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0; }
+.tree-home[hidden] { display:none; }
 .tree-batch-toolbar output { color:#f0d79c; }
 .tree-batch-blocked { padding:12px; border:1px solid #f0d79c; border-radius:10px; color:#fff3cf; }
 .tree-name-row { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:6px; }

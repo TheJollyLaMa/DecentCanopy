@@ -1,7 +1,7 @@
 import { walletProvider } from './canopy-wallet.mjs';
 import { catalogRequests, checkedTreeBatch, checkedTreeTransaction, contractRequest, directoryRequest, editionRequests, ETH_TRANSACTION_GAS_LIMIT,
   indexedChildren, indexerEndpoint, prepareTreeBatch, prepareTreeStep, readTreeName, releaseTreeLink, scopedProjects, treeBatchCapability,
-  verifiedEdition, withinProject } from './ens-project-tree.mjs?v=20261214-checkbox-batches';
+  agencyHomeUrl, verifiedEdition, withinProject } from './ens-project-tree.mjs?v=20261231-home-links';
 import { PROJECT_ART_RECORD, readProjectArt, projectArtUri } from './vendor/busking/project-art.mjs';
 import { validEnsName } from './canopy-ens-home.mjs';
 import { ensGiftReadProvider, switchInjectedChain } from './vendor/busking/ens-name-gift.mjs';
@@ -60,6 +60,8 @@ export async function openProjectEnsTree({ win = window, wallet = '', entries = 
       <label><input type="checkbox" data-tree-check-all> Select all prepared identities</label>
       <output data-tree-count aria-live="polite">0 selected</output>${button('batch-review', 'Review selected batch')}
       <small>Project checkboxes select their prepared children. Add custom edits to the batch below. The directory stays a separate, verified last step.</small>
+      <p class="tree-home" data-tree-home-links hidden>${button('home-links', '🏠 Move site links to decentagency.space')}
+        <small>ⓘ Agency sites moved home. Names whose live link still uses the old GitHub address join one batch review.</small></p>
     </section>
     <details class="tree-discovery"><summary>Find other children · own indexer</summary>
       <p>Known names remain available without an indexer. Discovery covers indexed ENS v1 children, not offchain names or every ENS deployment.</p>
@@ -77,7 +79,7 @@ export async function openProjectEnsTree({ win = window, wallet = '', entries = 
   const at = selector => dialog.querySelector(selector), say = text => { at('[data-tree-status]').textContent = text; };
   const account = () => lower(win.decentCanopyWallet?.address);
   const provider = ensGiftReadProvider(eth);
-  let projects = [], selected, busy = false, review, requests, returnChain, endpoint = '', directory, formDirty = false;
+  let projects = [], selected, busy = false, review, requests, returnChain, endpoint = '', directory, formDirty = false, homeNames = [];
   const nodes = new Map(), pages = new Map(), choices = new Map(), checked = new Set();
   const pendingKey = (owner, project) => `canopy:ens-tree:pending:${owner}:${project}`;
   const planKey = (owner, project) => `canopy:ens-tree:plan:${owner}:${project}`;
@@ -123,6 +125,22 @@ export async function openProjectEnsTree({ win = window, wallet = '', entries = 
   function choiceIds(node) {
     return node.name === node.project ? [...choices].filter(([, item]) => item.request.project === node.project).map(([id]) => id) :
       choices.has(`${node.project}:${node.node}`) ? [`${node.project}:${node.node}`] : [];
+  }
+  async function queueHomeLinks() {
+    const owner = account();
+    if (!owner) throw Error('Choose the ENS wallet first.');
+    say('Reading live ENS site links…');
+    const live = await Promise.all(homeNames.map(name => readTreeName(eth, name, owner, provider)));
+    const moves = homeNames.map((name, i) => ({ name, url: agencyHomeUrl(live[i].records.url), edits: live[i].editsRecords })).filter(row => row.url);
+    const blocked = moves.filter(row => !row.edits).map(row => row.name);
+    if (blocked.length === moves.length) throw Error(moves.length ? `This wallet cannot edit ${blocked.join(', ')}.` : 'Every Agency ENS site link already points to decentagency.space.');
+    for (const { name, url } of moves.filter(row => row.edits)) {
+      const prior = choices.get(`${name}:${eth.namehash(name)}`);
+      const request = prior ? { ...prior.request, records: { ...prior.request.records, url } } : { project: name, name, records: { url } };
+      addChoice(request, prior?.proof); checked.add(requestId(request));
+    }
+    paintNames();
+    return blocked;
   }
   function paintSelection() {
     for (const box of dialog.querySelectorAll('[data-tree-pick]')) {
@@ -542,6 +560,12 @@ export async function openProjectEnsTree({ win = window, wallet = '', entries = 
       pages.clear(); say('Indexer forgotten. Known and already displayed names remain.'); return;
     }
     if (kind === 'batch-review') { await quoteBatch(); return; }
+    if (kind === 'home-links') {
+      const blocked = await queueHomeLinks();
+      await quoteBatch();
+      if (blocked.length) say(`${at('[data-tree-status]').textContent} Skipped (another wallet manages them): ${blocked.join(', ')}.`);
+      return;
+    }
     if (kind === 'batch-send') { await sendBatch(); return; }
     if (kind === 'batch-status') { await checkBatch(); return; }
     if (!selected) throw Error('Select a project name first.');
@@ -674,6 +698,9 @@ export async function openProjectEnsTree({ win = window, wallet = '', entries = 
     if (agencyTree && !focusKey && directory) {
       const root = { kind: 'project', key: 'agency:directory', title: 'Agency directory · finish last', names: [DIRECTORY_ROOT], fields: {} };
       projects.push(root); addNode(root, DIRECTORY_ROOT, DIRECTORY_ROOT);
+      // The published snapshot flags stale subname links; the root has no snapshot and is checked live on press.
+      const stale = projects.flatMap(p => p.names.filter(name => name.endsWith(`.${DIRECTORY_ROOT}`) && agencyHomeUrl(p.fields?.website)));
+      if (stale.length) { homeNames = [DIRECTORY_ROOT, ...new Set(stale)]; at('[data-tree-home-links]').hidden = false; }
     }
     restoreBatchPlan(); paintNames();
     const first = nodes.values().next().value;
