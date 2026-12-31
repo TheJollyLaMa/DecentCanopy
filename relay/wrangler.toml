@@ -1,0 +1,27 @@
+# DecentCanopy relay on Cloudflare Workers (Free plan), running alongside the Render service.
+# Deploy from relay/: npx wrangler deploy. Secrets (never in this file): GITHUB_TOKEN,
+# GITHUB_OAUTH_CLIENT_ID, GITHUB_OAUTH_CLIENT_SECRET, ALCHEMY_API_KEY, CANOPY_EDITION_PIN_JWT.
+# CANOPY_LEDGER_CHECKPOINT is not supported here (no filesystem).
+name = "decentcanopy-relay"
+main = "worker.mjs"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+GITHUB_REPOSITORY = "TheJollyLaMa/DecentCanopy"
+GITHUB_OAUTH_CALLBACK_URL = "https://api.decentagency.space/github/callback"
+ALLOWED_ORIGINS = "https://thejollylama.github.io,https://decentagency.space"
+
+# scripts/communityRewards.js resolves file paths at load; the relay never reads them.
+[define]
+__dirname = '"/"'
+
+# One in-memory relay instance, like the single Render process. SQLite-backed classes are on the Free plan;
+# the relay stores nothing in Durable Object storage.
+[[durable_objects.bindings]]
+name = "RELAY_STATE"
+class_name = "RelayState"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RelayState"]

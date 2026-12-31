@@ -135,7 +135,7 @@ function createGitHubOAuth({ clientId, clientSecret, callbackUrl, fetchImpl = fe
           const token = remove(session);
           if (token) revoke(token).catch(() => console.error('[Canopy GitHub] Expired token revocation failed; revoke the app in GitHub Settings.'));
         }, TTL);
-        session.timer.unref();
+        session.timer.unref?.(); // Worker timers are plain numbers.
         sessions.set(session.id, session);
         states.set(session.state, session);
         return send(201, { session: session.id, authorizeUrl: new URL(`/github/start?state=${session.state}`, callbackUrl).href,
