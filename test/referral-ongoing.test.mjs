@@ -91,6 +91,10 @@ test('🔗 same-person signals: ✅ confirmed first, ❓ hints for the steward, 
     rec(coiB, { website: 'https://github.com/coi', avatar: 'ipfs://QmAvatar', projects: [{ website: 'https://growecosystems.com', ens: 'GROWECO.eth' }] }),
     rec(other, { website: 'https://github.com/someone-else' })] };
   assert.deepEqual(kinds({ ...state, members: [] }, look, coiB), [['website', false, gus], ['avatar', false, gus], ['ens', false, gus]]);
+  const alone = { ...state, members: [state.members[1]] };
+  assert.equal(askPair(alone, look, coiB, c.id), null, 'the worker only links members of one offer');
+  assert.deepEqual(askPair({ ...alone, members: [...alone.members, { campaignId: c.id, wallet: gus, referrer: '', enrollment: 'canopy-referrer' }] }, look, coiB, c.id),
+    { campaignId: c.id, wallet: coiB, other: gus }, 'a hint about another member of the offer');
 
   // ✅ confirmed: a profile link, a "not me" answer, and "that's me" (which also leaves the waiting list and the slot count).
   const linked = { ...state, profileLinks: { [coiB]: { recordWallet: gus, currentWallet: coiB } } };

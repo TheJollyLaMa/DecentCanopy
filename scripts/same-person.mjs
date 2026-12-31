@@ -136,7 +136,8 @@ export function samePersonSignals(state, index, wallet) {
 }
 
 /** Who to ask about `wallet` in this offer: the earliest other waiting newcomer is A and the later join is B.
- * Alone, a hint naming another wallet is A. Null once asked, answered or counted. */
+ * Alone, a hint naming another member of this offer is A (the worker links members of one offer only).
+ * Null once asked, answered or counted. */
 export function askPair(state, index, wallet, campaignId) {
   const me = lower(wallet), c = (state?.campaigns || []).find(x => x.id === campaignId);
   if (!c) return null;
@@ -149,7 +150,8 @@ export function askPair(state, index, wallet, campaignId) {
     const [a, b] = [first, self].sort(order);
     pair = { campaignId, wallet: lower(b.wallet), other: lower(a.wallet) };
   } else {
-    const hint = samePersonSignals(state, index, me).find(r => !r.confirmed && r.wallet);
+    const joined = new Set((state?.members || []).filter(m => m.campaignId === campaignId).map(m => lower(m.wallet)));
+    const hint = samePersonSignals(state, index, me).find(r => !r.confirmed && joined.has(r.wallet));
     if (!hint) return null;
     pair = { campaignId, wallet: me, other: hint.wallet };
   }

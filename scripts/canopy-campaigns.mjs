@@ -1005,7 +1005,9 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
         await join(campaignId, button.dataset.ccRef || '', { invitedAs: invitedFor(campaignId), sharedBrowser: true });
         return notice('✓ Joined · 🔗 copy your link below.');
       }
-      if (!twin.joined) return notice(twinStop(twin, nameOf(twin.wallet)));
+      // The worker links two joins of one offer; any other first join keeps the credit by switching back to it.
+      const linkable = twin.joined && (state?.members || []).some(m => m.campaignId === twin.joined.campaignId && lower(m.wallet) === twin.wallet);
+      if (!linkable) return notice(twinStop(twin, nameOf(twin.wallet)));
       await fresh({ action: 'same-person', campaignId: twin.joined.campaignId, other: twin.wallet, answer: 'yes' });
       notice('✅ Counted with your first join');
     });
