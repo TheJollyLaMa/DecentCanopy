@@ -1068,13 +1068,13 @@ stored in the creator record or published as a new snapshot.
 
 All published creators have the same public searchable signed-project list. Only
 the signer can edit those projects or start their next series. Jolly's panel
-also links to the [Planning Office](https://a-decent-agency.github.io/); the tile previews
+also links to the [Planning Office](https://decentagency.space/); the tile previews
 the public construction flight (The Jolly LaMa / A Decent Agency, Apache-2.0).
 Jolly's searchable list also shows the A Decent Agency planning umbrella, its
 projects, and explicitly labeled external references. It reads the Office's
-public [board export](https://a-decent-agency.github.io/data/project.json),
-[repository recall](https://a-decent-agency.github.io/data/project-recall.json)
-and [progress](https://a-decent-agency.github.io/data/progress.json), not its
+public [board export](https://decentagency.space/data/project.json),
+[repository recall](https://decentagency.space/data/project-recall.json)
+and [progress](https://decentagency.space/data/progress.json), not its
 private board or device-local plans. A dated bundled copy covers network failure.
 These annotations do not authorize a mint or modify any signature. The frozen
 Artizen archive remains separate. Zoom in for project names or hover a blip.

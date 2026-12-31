@@ -77,7 +77,7 @@ shell and suitable scene/content donors before implementation; neither a scene
 engine nor a tested multilingual integration is established by this planning
 update. Keep Duolingo access and financial activation disabled.
 
-The [Office towers](https://a-decent-agency.github.io/) link workers to public
+The [Office towers](https://decentagency.space/) link workers to public
 acceptance issues and real milestones. Head v2.0.0 is a proposed reusable donor,
 not proof of either receiving application's adoption. Both repos prepare the
 existing accepted-work payroll queue/receipt workflow; activation remains
