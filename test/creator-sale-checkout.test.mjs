@@ -77,6 +77,7 @@ test('canonical sidecar buyer: separate exact approval, atomic capped buy, event
   await assert.rejects(client.execute(), /Receipt lacks/);
   assert.equal(txs[1].data, listings.encodeFunctionData('purchaseWithToken', [5n, qty, price]));
   await assert.rejects(client.execute(), /pending or unknown/);
+  assert.equal([...storage.values()].map(v => JSON.parse(v)).find(s => s.pending)?.pending.block, 101, 'the request block bounds a relayed receipt');
   omitEvent = false;
   const confirmed = await client.reconcile();
   assert.equal(confirmed.completed, 'purchase');
@@ -120,6 +121,39 @@ test('receipt-only recovery accepts a wallet-wrapped call only from the buyer at
     assert.equal(done.completed, 'purchase');
     assert.equal(done.totalPaid, String(total));
     assert.equal(storage.has(key), false, 'the verified journal is archived');
+  } finally { delete globalThis.ethers; }
+});
+
+test('receipt-only recovery accepts a bundler-relayed approval only when the buyer’s user operation ran after the saved block', async () => {
+  globalThis.ethers = ethers;
+  try {
+    const { SupporterPurchase, purchaseJournalKey } = await import('../scripts/vendor/market/supporter-purchase.mjs');
+    const token = new ethers.Interface(['function approve(address,uint256)', 'event Approval(address indexed owner,address indexed spender,uint256 value)']);
+    const entry = new ethers.Interface(['event UserOperationEvent(bytes32 indexed userOpHash,address indexed sender,address indexed paymaster,uint256 nonce,bool success,uint256 actualGasCost,uint256 actualGasUsed)']);
+    const ENTRY_POINT = '0x0000000071727De22E5E9d8BAf0edAc6f37da032', bundler = `0x${'43'.repeat(20)}`, total = 10_000_000n, storage = new Map();
+    const key = purchaseJournalKey(config, buyer, '5'), call = token.encodeFunctionData('approve', [config.listingsAddress, total]);
+    const session = pending => JSON.stringify({ format: 'decentmarket-supporter-purchase', version: 2, chainId: 8453, buyer, creator, seller: creator,
+      projectKey, collection: config.collectionAddress, minter: config.minterAddress, listings: config.listingsAddress, listingId: '5',
+      quantity: '1', payToken: CREATOR_USDC, total: String(total), tokenId: '88', pending: { step: 'approve', nonce: 7, hash: ethers.id('relayed'), ...pending } });
+    const userOp = (sender, success = true) => ({ ...entry.encodeEventLog('UserOperationEvent', [ethers.id('op'), sender, ethers.ZeroAddress, 0n, success, 1n, 1n]), address: ENTRY_POINT });
+    const approval = { ...token.encodeEventLog('Approval', [buyer, config.listingsAddress, total]), address: CREATOR_USDC };
+    const relayed = { from: bundler, to: ENTRY_POINT, nonce: 120206, value: 0n, data: `0x765e827f${'00'.repeat(96)}${call.slice(2)}${'00'.repeat(28)}` };
+    let tx, receipt;
+    const client = new SupporterPurchase({ config, creator, projectKey, listingId: '5', quantity: '1' }, {
+      provider: { getNetwork: async () => ({ chainId: 8453n }), getTransaction: async () => tx, getBlockNumber: async () => 101,
+        getBlock: async () => ({ hash: 'canonical' }), getTransactionReceipt: async () => receipt },
+      storage: { getItem: k => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, v), removeItem: k => storage.delete(k) },
+      getWallet: async () => ({ address: buyer, check: async () => {} }), confirm: () => false });
+    const fine = { status: 1, blockNumber: 100, blockHash: 'canonical', logs: [userOp(buyer), approval] };
+    for (const [pending, r] of [[{}, fine], [{ block: 100 }, { ...fine, logs: [userOp(creator), approval] }], [{ block: 101 }, fine]]) {
+      storage.set(key, session(pending)); tx = relayed; receipt = r;
+      await assert.rejects(client.reconcile(), /does not match/);
+    }
+    storage.set(key, session({ block: 100 })); receipt = { ...fine, logs: [userOp(buyer, false)] };
+    assert.equal((await client.reconcile()).reverted, true, 'a failed user operation frees the journal instead of trapping the buyer');
+    storage.set(key, session({ block: 100 })); receipt = fine;
+    assert.equal((await client.reconcile()).completed, 'approve');
+    assert.equal(JSON.parse(storage.get(key)).approve.blockNumber, 100);
   } finally { delete globalThis.ethers; }
 });
 
