@@ -2,40 +2,40 @@
   "schema": "decentcanopy/pin-manifest/v1",
   "schemaVersion": 1,
   "chainId": 8453,
-  "generatedAt": "2026-12-30T12:43:49.534Z",
-  "entryCount": 230,
+  "generatedAt": "2026-12-31T12:43:58.597Z",
+  "entryCount": 246,
   "sources": {
     "decentbusking": {
       "status": "ok",
-      "attemptedAt": "2026-12-30T12:43:41.190Z",
-      "entries": 345
+      "attemptedAt": "2026-12-31T12:43:51.035Z",
+      "entries": 346
     },
     "dnft-registry": {
       "status": "ok",
-      "attemptedAt": "2026-12-30T12:43:41.190Z",
+      "attemptedAt": "2026-12-31T12:43:51.035Z",
       "tokens": 88,
       "unresolved": 0
     },
     "decentcanopy": {
       "status": "ok",
-      "attemptedAt": "2026-12-30T12:43:41.190Z"
+      "attemptedAt": "2026-12-31T12:43:51.035Z"
     }
   },
   "apps": {
-    "decentmarket": 169,
-    "decentcanopy": 42,
+    "decentmarket": 170,
+    "decentcanopy": 47,
     "decentvoyager": 3,
-    "decentjukebox": 2,
+    "decentjukebox": 3,
+    "decentpilgrimages": 6,
     "decenthead": 2,
-    "decentagency": 4,
+    "decentagency": 6,
     "dhearse": 2,
-    "decentpilgrimages": 5,
-    "decentcalendar": 5,
-    "dbuskradio": 3,
-    "bignuten_vanilla": 2,
-    "decentbusking": 2,
-    "dmtv": 2,
-    "dvert": 2
+    "dbuskradio": 4,
+    "bignuten_vanilla": 3,
+    "decentcalendar": 6,
+    "decentbusking": 3,
+    "dmtv": 3,
+    "dvert": 3
   },
   "branches": [
     {
@@ -48,22 +48,22 @@
       "program": "live",
       "fund": "dcanopy-pinners",
       "holds": "Canopy records, creators, Supporter DNFTs, DecentMarket and project sites",
-      "entryCount": 230,
+      "entryCount": 246,
       "apps": {
-        "decentmarket": 169,
-        "decentcanopy": 42,
+        "decentmarket": 170,
+        "decentcanopy": 47,
         "decentvoyager": 3,
-        "decentjukebox": 2,
+        "decentjukebox": 3,
+        "decentpilgrimages": 6,
         "decenthead": 2,
-        "decentagency": 4,
+        "decentagency": 6,
         "dhearse": 2,
-        "decentpilgrimages": 5,
-        "decentcalendar": 5,
-        "dbuskradio": 3,
-        "bignuten_vanilla": 2,
-        "decentbusking": 2,
-        "dmtv": 2,
-        "dvert": 2
+        "dbuskradio": 4,
+        "bignuten_vanilla": 3,
+        "decentcalendar": 6,
+        "decentbusking": 3,
+        "dmtv": 3,
+        "dvert": 3
       }
     },
     {
@@ -78,11 +78,11 @@
       "holds": "music, albums and DBusk DNFTs",
       "stateUrl": "https://decentbusking.onrender.com/api/pinners",
       "joinUrl": "https://thejollylama.github.io/DecentBusking/?pinning=mine",
-      "entryCount": 345,
+      "entryCount": 346,
       "kinds": {
-        "audio": 327,
-        "album": 17,
-        "playlist-checkpoint": 1
+        "audio": 328,
+        "playlist-checkpoint": 1,
+        "album": 17
       },
       "sharedApps": {
         "decentmarket": 62
@@ -2373,6 +2373,22 @@
       ]
     },
     {
+      "cid": "bafkreiashifhyzffdtyex3bbja5yelki5vnfvn2lznfrkris5k2aldm2tu",
+      "kinds": [
+        "project-media"
+      ],
+      "titles": [
+        "growecosystems"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
       "cid": "bafkreiaurflfclpfhqzwhmqsasqpegiictpvq6hwjunkqrhm3xjplbkjrq",
       "kinds": [
         "creator-media",
@@ -2386,7 +2402,9 @@
         "decentcanopy",
         "decentmarket"
       ],
-      "projects": [],
+      "projects": [
+        "bertux/good-names"
+      ],
       "sources": [
         "decentcanopy",
         "dnft-registry"
@@ -2902,7 +2920,9 @@
         "decentcanopy",
         "decentmarket"
       ],
-      "projects": [],
+      "projects": [
+        "bertux/good-names"
+      ],
       "sources": [
         "decentcanopy",
         "dnft-registry"
@@ -3073,8 +3093,11 @@
       "apps": [
         "decentmarket"
       ],
-      "projects": [],
+      "projects": [
+        "bertux/good-names"
+      ],
       "sources": [
+        "decentcanopy",
         "dnft-registry"
       ]
     },
@@ -3377,8 +3400,11 @@
       "apps": [
         "decentmarket"
       ],
-      "projects": [],
+      "projects": [
+        "bertux/good-names"
+      ],
       "sources": [
+        "decentcanopy",
         "dnft-registry"
       ]
     },
@@ -3545,6 +3571,22 @@
       ]
     },
     {
+      "cid": "bafkreifebzyafa5r2irghmfoqnmpfvwmhtexppdsyezfs6lmhmakijmnai",
+      "kinds": [
+        "creator-profile"
+      ],
+      "titles": [
+        "Coi"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
       "cid": "bafkreiffxd2sjnhomgsu5obspwyni7dfcgnu5t3uj7mg4bfsprv6mhi2im",
       "kinds": [
         "dnft-metadata"
@@ -3589,6 +3631,7 @@
       ],
       "projects": [],
       "sources": [
+        "decentcanopy",
         "dnft-registry"
       ]
     },
@@ -3993,6 +4036,22 @@
       ]
     },
     {
+      "cid": "bafkreihyjqptkijcgtovyugbjdnwejme6sr6dpiln3re2mphzyxlp63gsu",
+      "kinds": [
+        "creator-media"
+      ],
+      "titles": [
+        "Coi"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
       "cid": "bafkreihzatmofqr2y7wwew47sfu6tyw4bomy32r32rcb2hhehou2vmbbhy",
       "kinds": [
         "creator-profile"
@@ -4021,6 +4080,42 @@
       ],
       "projects": [
         "thejollylama/decentvoyager"
+      ],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
+      "cid": "bafybeiafsiqhscl4rimgy7w4rvrph74vfs3o6ujufeafus44e7mqmeox44",
+      "kinds": [
+        "site"
+      ],
+      "titles": [
+        "DecentCanopy site"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [
+        "thejollylama/decentcanopy"
+      ],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
+      "cid": "bafybeiahned5ewtsqwe3g2j7meybnzizfnqgjlv4gtzvxc67au5hu2wehq",
+      "kinds": [
+        "agency-site"
+      ],
+      "titles": [
+        "DecentJukebox site for djuke.decentagency.eth dde643e"
+      ],
+      "apps": [
+        "decentjukebox"
+      ],
+      "projects": [
+        "a-decent-agency/decentjukebox"
       ],
       "sources": [
         "decentcanopy"
@@ -4062,11 +4157,47 @@
       ]
     },
     {
+      "cid": "bafybeiar7fbbb2gwmtcf3tzax627n5lf67djbotj7zwk7crzj7nmmd67yi",
+      "kinds": [
+        "agency-site"
+      ],
+      "titles": [
+        "DecentPilgrimages site for decentpilgrimages.decentagency.eth 0e49fa8"
+      ],
+      "apps": [
+        "decentpilgrimages"
+      ],
+      "projects": [
+        "thejollylama/decentpilgrimages"
+      ],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
+      "cid": "bafybeiaycnbvwd2jzpgu53mxc7n2xrwt33uo7mxla7fdd27k76bzp35zdi",
+      "kinds": [
+        "creator-media"
+      ],
+      "titles": [
+        "Coi"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
       "cid": "bafybeib232uzp4ignp3lspd5x5yyivta6yun7dukj7obxoq5mtq2p5cpdq",
       "kinds": [
+        "agency-site",
         "project-site"
       ],
       "titles": [
+        "DecentJukebox live ENS site for djuke.decentagency.eth",
         "djuke.decentagency.eth"
       ],
       "apps": [
@@ -4096,6 +4227,24 @@
       ]
     },
     {
+      "cid": "bafybeibebc7rl3y7s2jaii3eisvjh7dxzldrvuca3ri3coag5cyw3mycbi",
+      "kinds": [
+        "agency-site"
+      ],
+      "titles": [
+        "DecentMarket site for decentmarket.decentagency.eth 09f4613"
+      ],
+      "apps": [
+        "decentmarket"
+      ],
+      "projects": [
+        "thejollylama/decentmarket"
+      ],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
       "cid": "bafybeibg25gr546vjschobyka5lvvf5mrdins4o3x7lgsdejzngbowgjci",
       "kinds": [
         "project-site"
@@ -4117,9 +4266,11 @@
     {
       "cid": "bafybeibkawwnjxv3m24jvomwk6g62w6aqswz6j434imdcb7p3dgrhxgu5m",
       "kinds": [
+        "agency-site",
         "project-site"
       ],
       "titles": [
+        "DecentHead live ENS site for decenthead.decentagency.eth",
         "decenthead.decentagency.eth"
       ],
       "apps": [
@@ -4184,6 +4335,24 @@
       ]
     },
     {
+      "cid": "bafybeibvn3lergoqmzfe5wy7vqzqzypdsfu7ylplheiixodrwg453qrmky",
+      "kinds": [
+        "agency-site"
+      ],
+      "titles": [
+        "Decent Agency City (decentagency.space) a607bf4"
+      ],
+      "apps": [
+        "decentagency"
+      ],
+      "projects": [
+        "a-decent-agency/a-decent-agency.github.io"
+      ],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
       "cid": "bafybeibxcfbzj2y3t5gdcjim3v6wzj4ylypn74wmynpjgtuqknjb4k3odm",
       "kinds": [
         "ens-avatar",
@@ -4221,9 +4390,11 @@
     {
       "cid": "bafybeic37raad26vz74ztgirm5jb6obh5tvy5ue4lvtkoosidje5hajo4e",
       "kinds": [
+        "agency-site",
         "project-site"
       ],
       "titles": [
+        "DHearse live ENS site for dhearse.decentagency.eth",
         "dhearse.decentagency.eth"
       ],
       "apps": [
@@ -4239,9 +4410,11 @@
     {
       "cid": "bafybeic3vrp3y6vjkh2475ycs7kw7o7ge4hxnrjyffxfpbucpvp4ekbanm",
       "kinds": [
+        "agency-site",
         "project-site"
       ],
       "titles": [
+        "DecentPilgrimages live ENS site for decentpilgrimages.decentagency.eth",
         "decentpilgrimages.decentagency.eth"
       ],
       "apps": [
@@ -4249,6 +4422,24 @@
       ],
       "projects": [
         "thejollylama/decentpilgrimages"
+      ],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
+      "cid": "bafybeicdzttziz3ddrajomfazybxuylyoyjig7d62nnttprmzs36slulx4",
+      "kinds": [
+        "agency-site"
+      ],
+      "titles": [
+        "DBuskRadio site for dbusk.decentagency.eth 678c275"
+      ],
+      "apps": [
+        "dbuskradio"
+      ],
+      "projects": [
+        "a-decent-agency/dbuskradio"
       ],
       "sources": [
         "decentcanopy"
@@ -4284,6 +4475,24 @@
       ],
       "projects": [
         "a-decent-agency/a-decent-agency.github.io"
+      ],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
+      "cid": "bafybeichvfgsjfhwxj23oj3izbalv2wzt6go3mtoek6lpeiya7ri7t2h4m",
+      "kinds": [
+        "agency-site"
+      ],
+      "titles": [
+        "BigNuten_Vanilla site for bignuten.decentagency.eth 294a74a"
+      ],
+      "apps": [
+        "bignuten_vanilla"
+      ],
+      "projects": [
+        "thejollylama/bignuten_vanilla"
       ],
       "sources": [
         "decentcanopy"
@@ -4426,6 +4635,24 @@
       ]
     },
     {
+      "cid": "bafybeid4bkqme7srg3yei4ufxq5jwbvto6qxedpmhgmnyg2c36fe4yqxf4",
+      "kinds": [
+        "agency-site"
+      ],
+      "titles": [
+        "DVert site for dvert.decentagency.eth 89ab774"
+      ],
+      "apps": [
+        "dvert"
+      ],
+      "projects": [
+        "a-decent-agency/dvert"
+      ],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
       "cid": "bafybeid7n2d6bnznsxqzqjfi6nsurs6wynes45oaedjnajpwuu3o7vxawm",
       "kinds": [
         "dnft-image"
@@ -4477,6 +4704,42 @@
       ]
     },
     {
+      "cid": "bafybeidx6pbetxdnvheliehmvssk7snipxxw5ory7w6stppl4se46btp2e",
+      "kinds": [
+        "agency-site"
+      ],
+      "titles": [
+        "DecentCalendar site for decentcalendar.decentagency.eth 19f2d0d"
+      ],
+      "apps": [
+        "decentcalendar"
+      ],
+      "projects": [
+        "thejollylama/decentcalendar"
+      ],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
+      "cid": "bafybeie42cm5g5owpd4uwdw3ehb5tr4d4k7mwyx2oxoajuzqfzz26tqpci",
+      "kinds": [
+        "agency-site"
+      ],
+      "titles": [
+        "DecentBusking site for decentbusking.decentagency.eth 303d13c"
+      ],
+      "apps": [
+        "decentbusking"
+      ],
+      "projects": [
+        "thejollylama/decentbusking"
+      ],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
       "cid": "bafybeie6yd4kiyr7amfkmoop56xtc6wuz46hwizv6wkkvoaw3fqcdkk5xm",
       "kinds": [
         "agency-site",
@@ -4492,6 +4755,24 @@
       ],
       "projects": [
         "thejollylama/decenthead"
+      ],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
+      "cid": "bafybeieivxzillfkpvbutza6z5sjdojrbqpdzciebdthzdpzzka3fvtoim",
+      "kinds": [
+        "agency-site"
+      ],
+      "titles": [
+        "DMTv site for dmtv.decentagency.eth eb21193"
+      ],
+      "apps": [
+        "dmtv"
+      ],
+      "projects": [
+        "a-decent-agency/dmtv"
       ],
       "sources": [
         "decentcanopy"
@@ -4514,9 +4795,11 @@
     {
       "cid": "bafybeielwfnbxm3mc73lvaote6mmwyf6r5ch4j7mwn3wnkehwd5jrvgp4e",
       "kinds": [
+        "agency-site",
         "project-site"
       ],
       "titles": [
+        "DecentBusking live ENS site for decentbusking.decentagency.eth",
         "decentbusking.decentagency.eth"
       ],
       "apps": [
@@ -4546,6 +4829,24 @@
       "sources": [
         "decentcanopy",
         "dnft-registry"
+      ]
+    },
+    {
+      "cid": "bafybeieqbf5go64lqxu6vk5pkqjsquvxnepqii74zsthyxejla5erx4lxi",
+      "kinds": [
+        "agency-site"
+      ],
+      "titles": [
+        "Decent Agency City (decentagency.space) fdc0cff"
+      ],
+      "apps": [
+        "decentagency"
+      ],
+      "projects": [
+        "a-decent-agency/a-decent-agency.github.io"
+      ],
+      "sources": [
+        "decentcanopy"
       ]
     },
     {
@@ -4654,9 +4955,11 @@
     {
       "cid": "bafybeifhrue7jp3ewcqfvvjr5w6aap7l7ycoudbeee2tmgqpph2v43zmki",
       "kinds": [
+        "agency-site",
         "project-site"
       ],
       "titles": [
+        "DMTv live ENS site for dmtv.decentagency.eth",
         "dmtv.decentagency.eth",
         "DMTv v0.1.0 Supporter DNFT"
       ],
@@ -4730,9 +5033,11 @@
     {
       "cid": "bafybeifsfaku4aexppe5twgr6th6fa73tfm5bofbo4naaudvt7giq74fem",
       "kinds": [
+        "agency-site",
         "project-site"
       ],
       "titles": [
+        "BigNuten_Vanilla live ENS site for bignuten.decentagency.eth",
         "bignuten.decentagency.eth"
       ],
       "apps": [
@@ -4848,24 +5153,6 @@
       ]
     },
     {
-      "cid": "bafybeigep2dxjxee52kmz2q3sfhunh6hxygs3unyqdgxadwk3qhrmaml6y",
-      "kinds": [
-        "site"
-      ],
-      "titles": [
-        "DecentCanopy site"
-      ],
-      "apps": [
-        "decentcanopy"
-      ],
-      "projects": [
-        "thejollylama/decentcanopy"
-      ],
-      "sources": [
-        "decentcanopy"
-      ]
-    },
-    {
       "cid": "bafybeiggc2rz4xwczlgbvk5iuajcymma4wqbojjaxl67frn36iawjym7ae",
       "kinds": [
         "agency-site",
@@ -4887,9 +5174,11 @@
     {
       "cid": "bafybeigkno4sgku6ldk5h4ke6yac6qeerzm744d7cmy7jnmg4oboeybnjy",
       "kinds": [
+        "agency-site",
         "project-site"
       ],
       "titles": [
+        "DVert live ENS site for dvert.decentagency.eth",
         "dvert.decentagency.eth"
       ],
       "apps": [
@@ -4957,7 +5246,7 @@
       ]
     },
     {
-      "cid": "bafybeih3majvesje7xth653qgqzpwnaxlu46jtzlzlxumn6mowyrspct4e",
+      "cid": "bafybeigwzaa4fz3ckw6drphqk5vhinxotd4qqsmsryhhmqdk3websldr6m",
       "kinds": [
         "canopy-database"
       ],
@@ -4975,11 +5264,31 @@
       ]
     },
     {
+      "cid": "bafybeih27u3rfh6at4kf7nlpendzrpwppprdknis2wqdwim7rk63fke3ne",
+      "kinds": [
+        "agency-site"
+      ],
+      "titles": [
+        "DecentCanopy site for decentcanopy.decentagency.eth b244224"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [
+        "thejollylama/decentcanopy"
+      ],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
       "cid": "bafybeih7kul5fzb37pht6e3ejkjigabuuxwhyvztfsazksxdnphwd7kevq",
       "kinds": [
+        "agency-site",
         "project-site"
       ],
       "titles": [
+        "DecentCalendar live ENS site for decentcalendar.decentagency.eth",
         "decentcalendar.decentagency.eth"
       ],
       "apps": [
@@ -5047,9 +5356,11 @@
     {
       "cid": "bafybeihmfyce2oi32rthqcysf4xawezklasibhkvqh2ym5iack6bq6pofq",
       "kinds": [
+        "agency-site",
         "project-site"
       ],
       "titles": [
+        "DecentMarket live ENS site for decentmarket.decentagency.eth",
         "decentmarket.decentagency.eth"
       ],
       "apps": [
