@@ -2,9 +2,9 @@
   "version": 1,
   "chainId": 8453,
   "collection": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
-  "through": 77648456,
-  "blockHash": "0x63461919035cb5f7842e64070e50c06b507e33a6af882dc6e17ccee3b6c5afc0",
-  "checkedAt": "2026-12-31T12:27:46.000Z",
+  "through": 77755450,
+  "blockHash": "0x3e610848e01cd405a9cb54c7c0b8b4a827910135adacf2c7b3d1a1f49ac8fde5",
+  "checkedAt": "2026-12-31T18:24:25.000Z",
   "remaining": 0,
   "events": [
     {
@@ -1605,6 +1605,28 @@
       "txHash": "0x06024582a21fd74fbf1cccb2d10c51af411ab8ecdf876b62971af98a16221ad4",
       "logIndex": 18,
       "blockNumber": 76590737
+    },
+    {
+      "issuer": "0xacd59e854adf632d2322404198624f757c868c97",
+      "projectId": "decent-project:0xacd59e854adf632d2322404198624f757c868c97:56212490-7750-4e24-b4e2-183b2eff4541",
+      "tokenId": "88",
+      "recipient": "0xcaeed8422fb5682c298b7f0971906d446ffd4e7a",
+      "quantity": "100",
+      "total": "1000",
+      "txHash": "0xeab78f0b1189d952056914ac695b8aa8e6b4358344d4739e8afe4d1a48935e62",
+      "logIndex": 33,
+      "blockNumber": 77664734
+    },
+    {
+      "issuer": "0xacd59e854adf632d2322404198624f757c868c97",
+      "projectId": "decent-project:0xacd59e854adf632d2322404198624f757c868c97:4e9fc44a-4d12-4149-ab78-9da01d8d7f63",
+      "tokenId": "89",
+      "recipient": "0xcaeed8422fb5682c298b7f0971906d446ffd4e7a",
+      "quantity": "1000",
+      "total": "10000",
+      "txHash": "0x3e8c20c3f6eba1b8be96c5a38a2cd33a4cd50e63e5023b13fab1f7f271cd7fcc",
+      "logIndex": 25,
+      "blockNumber": 77678746
     }
   ]
 }
