@@ -96,8 +96,10 @@ export function mountReferralOngoing({ win = window, doc = document, root, api, 
       canRefer(c, me, { index, members: state?.members || [] })).flatMap(c => {
       try {
         const r = progress(state, c.id, me);
-        const html = linkCard(c, { link: referralLink(c.id, me, win.location.href, linkName(me)), referred: r.referred, earned: r.earned, person });
-        return [{ wallet: me, key: `referral-link:${c.id}:${r.referred.length}:${r.earned}`, html,
+        const link = referralLink(c.id, me, win.location.href, linkName(me));
+        const html = linkCard(c, { link, referred: r.referred, earned: r.earned, person });
+        // `link` also feeds 🔳 creator QR codes (creator-qr.mjs) for their optional "add my referral".
+        return [{ wallet: me, key: `referral-link:${c.id}:${r.referred.length}:${r.earned}`, html, link,
           ping: r.referred.length ? '🤝 A creator joined through your link ✨' : '🔗 Your own referral link is ready ✨' }];
       } catch (error) { console.warn('[Canopy ongoing referral]', error); return []; }
     });

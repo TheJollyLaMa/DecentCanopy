@@ -788,6 +788,8 @@
     share: 'M14 3l6 5-6 5V9c-6 0-9 3-11 8 0-8 4-12 11-12z',
     copy: 'M8 8h12v13H8z M16 5V3H4v14h1',
   };
+  // 🔳 opens scripts/creator-qr.mjs in place (creator-portfolio.mjs and project-panel.js handle the press).
+  const qrButton = (e, entity, name, image, cls, label) => `<button class="${cls}" type="button" data-qr-entity="${e(entity)}" data-qr-name="${e(name)}" data-qr-image="${e(image || '')}" aria-haspopup="dialog" aria-label="${e(label)}" title="${e(label)}">🔳</button>`;
   const icon = key => `<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="${profileIcons[key]}"/></svg>`;
   function creatorHeader(node, own, published, e) {
     const r = node.creatorRecord, room = rabbitHoleUrl(r.wallet);
@@ -803,6 +805,7 @@
         ${own && published ? `<button class="creator-tool" type="button" data-ens-home="${e(r.wallet)}" aria-haspopup="dialog" aria-label="My ENS names" title="My ENS names">🪪<span class="ens-pending-dot" data-ens-pending hidden></span></button>` : ''}
         ${roomVisible ? `<span class="creator-tool-pair"><a class="creator-tool" href="${e(room)}" target="_blank" rel="noopener noreferrer" aria-label="${own ? 'Open my Rabbit Hole' : 'Knock on this Rabbit Hole'}" title="Rabbit Hole">🐇</a>${info('rabbit','About the Rabbit Hole','i','corner left')}<button type="button" class="creator-tool corner right" data-copy-rabbit-hole="${e(room)}" aria-label="Copy Rabbit Hole invite" title="Copy invite">${icon('copy')}</button></span>` : ''}
         ${!node.creatorDraft ? `<button class="creator-tool" data-profile-share type="button" aria-label="Share creator panel and map location" title="Share panel and map location">${icon('share')}</button>` : ''}
+        ${!node.creatorDraft ? qrButton(e, `decent-creator:${r.wallet}`, r.name, r.avatar, 'creator-tool', 'QR code for this creator') : ''}
         <button class="creator-tool" data-dreach disabled type="button" aria-haspopup="dialog" aria-controls="canopy-dreach" aria-label="Open Decent OutReach" title="Checking DReach access"><img class="creator-tool-icon" src="dreach/web/assets/dreach-ens-avatar.webp" alt="" width="26" height="26"></button>
       </div><span class="creator-copy-status" role="status"></span>
       <div class="creator-info" id="creator-info-wallet" hidden>
@@ -842,6 +845,7 @@
         <div data-project-sales data-creator-wallet="${e(r.wallet)}" data-project-key="${e(p.key)}" role="status" aria-live="polite">Project Supporter sales require verified deployment and current public evidence.</div></section>`;
     };
     const cardActions = p => `<div class="participation-actions"><button type="button" class="toolbar-btn" data-creator-view="decent-project:${e(r.wallet)}:${e(p.key)}">Open project blip</button>
+      ${published ? qrButton(e, `decent-project:${r.wallet}:${p.key}`, p.name, p.image || r.avatar, 'toolbar-btn', `QR code for ${p.name}`) : ''}
       ${own ? `<button type="button" class="toolbar-btn" data-creator-project-edit="${e(p.key)}" data-creator-wallet="${e(r.wallet)}">Edit project</button>` : ''}</div>`;
     const creator = !projectKey && !fundingKey && !fundKey;
     const office = creator && window.CanopyPlanningOffice?.isJolly(node);
