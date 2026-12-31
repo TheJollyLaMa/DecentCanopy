@@ -3,8 +3,8 @@
 # with Contents: read and write (required for repository_dispatch) and Metadata: read.
 # Optional receipt reader: set ALCHEMY_API_KEY privately on this service. See README
 # before enabling CANOPY_LEDGER_CHECKPOINT; the free filesystem is not persistent.
-# A Cloudflare Worker (relay/wrangler.toml) serves the same routes alongside this service during the move.
-# Keep this service until the front end and the OAuth callback switch to the Worker.
+# A Cloudflare Worker (relay/wrangler.toml) at https://api.decentagency.space is the live relay.
+# This Render service is suspended as a fallback; see README "Render (suspended fallback)" before resuming.
 services:
   - type: web
     name: decentcanopy-relay

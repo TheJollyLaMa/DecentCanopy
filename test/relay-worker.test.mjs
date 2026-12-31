@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
+import { readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import worker, { workerHandler } from '../relay/worker.mjs';
 
@@ -71,4 +72,14 @@ test('Worker rate limits by the edge client IP, not a spoofable X-Forwarded-For'
     headers: { origin, 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.9', 'x-forwarded-for': `198.51.100.${n}` } }));
   for (let n = 0; n < 20; n++) assert.equal((await post(n)).status, 400);
   assert.equal((await post(20)).status, 429);
+});
+
+test('Worker config enables the fetch redirect mode the relay uses', () => {
+  const relayDir = new URL('../relay/', import.meta.url);
+  const users = readdirSync(relayDir).filter(f => /\.(c|m)?js$/.test(f))
+    .filter(f => /redirect:\s*'error'/.test(readFileSync(new URL(f, relayDir), 'utf8')));
+  assert.ok(users.length, 'expected relay fetches with redirect: error');
+  const flags = /compatibility_flags\s*=\s*\[([^\]]*)\]/.exec(readFileSync(new URL('wrangler.toml', relayDir), 'utf8'))?.[1] || '';
+  // Workers reject redirect: 'error' unless this flag is set (GitHub sign-in and edition saves fail).
+  assert.match(flags, /"fetch_redirect_error"/, `${users.join(', ')} need the fetch_redirect_error flag`);
 });

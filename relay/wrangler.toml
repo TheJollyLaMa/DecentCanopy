@@ -5,7 +5,7 @@
 name = "decentcanopy-relay"
 main = "worker.mjs"
 compatibility_date = "2026-12-01"
-compatibility_flags = ["nodejs_compat"]
+compatibility_flags = ["nodejs_compat", "fetch_redirect_error"]
 # Workers Custom Domain: creates only the api host record in the decentagency.space zone.
 routes = [{ pattern = "api.decentagency.space", custom_domain = true }]
 workers_dev = true
@@ -24,6 +24,11 @@ __dirname = '"/"'
 [[durable_objects.bindings]]
 name = "RELAY_STATE"
 class_name = "RelayState"
+
+# The keep-alive timer stops RelayState from hibernating, so the default deferred update would keep serving
+# old code for up to 5 minutes after a deploy. Sign-in sessions are in memory either way; adopt new code now.
+[durable_objects.code_update_strategy]
+mode = "immediate"
 
 [[migrations]]
 tag = "v1"

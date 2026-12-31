@@ -6,14 +6,14 @@
 
 1. Configure **Settings -> Pages -> Source -> GitHub Actions**. [Publish Site](../.github/workflows/publish-site.yml) deploys main and successful publication/reward/backup workflow outcomes.
 2. Set `PINATA_JWT` in **Settings -> Secrets and variables -> Actions** with public upload permissions. Creator publication and canopy backups use it.
-3. Deploy [the Render blueprint](../render.yaml). Keep `GITHUB_TOKEN` only in Render: a fine-grained token limited to this repo, Contents read/write and Metadata read for dispatch.
+3. Deploy the relay Worker (`cd relay && npx wrangler deploy`, config in [`relay/wrangler.toml`](../relay/wrangler.toml)). Keep `GITHUB_TOKEN` only in the Worker's secrets: a fine-grained token limited to this repo, Contents read/write and Metadata read for dispatch.
 4. Restrict `ALLOWED_ORIGINS` to the site origin (and explicit local origins during testing). The relay also accepts IPFS subdomain gateway origins (`*.ipfs.inbrowser.link`, `*.ipfs.dweb.link`, `*.ipfs.w3s.link`) so the IPFS copy can publish; set `ALLOW_IPFS_GATEWAYS=false` to turn that off. Set the correct relay URL in [community rewards](../community-rewards.json).
 5. Create the GitHub fallback label `contributor-request` as needed.
 6. Verify the actual Base router roles, token approval, active allocation, balances and recipient approvals. The config file is not evidence of deployed permissions or funding.
 7. Run **Pin Canopy Site to IPFS** and open the `inbrowser` link in `ipfs-site.json`. If Pinata returns 401/403, the `PINATA_JWT` key needs the legacy `pinFileToIPFS` permission for folder uploads.
 8. Run a backup and verify the current CID before enabling practical pinner qualification. Test a signed creator publication end-to-end and verify its explicit receipt and index.
 
-Never commit JWTs, GitHub tokens or private keys. A static site cannot hide a secret. Render's token can also write to the repo: restrict scope, consider branch protection and rotate compromised credentials.
+Never commit JWTs, GitHub tokens or private keys. A static site cannot hide a secret. The relay's token can also write to the repo: restrict scope, consider branch protection and rotate compromised credentials.
 
 ### Deploying public repository linking
 
@@ -36,10 +36,11 @@ GitHub partnership or private-repository permissions.
 
 1. Open [GitHub Settings -> Developer settings -> OAuth Apps -> New OAuth App](https://github.com/settings/applications/new).
 2. Name it **DecentCanopy**, set Homepage URL to `https://thejollylama.github.io/DecentCanopy/`,
-   and Authorization callback URL to `https://decentcanopy-relay.onrender.com/github/callback`.
-3. Generate a client secret. In the relay's **Render environment settings**, set
-   `GITHUB_OAUTH_CLIENT_ID`, `GITHUB_OAUTH_CLIENT_SECRET`, and
-   `GITHUB_OAUTH_CALLBACK_URL` (the exact callback above). Never put the secret in
+   and the redirect URI (callback) to `https://api.decentagency.space/github/callback`.
+3. Generate a client secret. Set `GITHUB_OAUTH_CLIENT_ID` and `GITHUB_OAUTH_CLIENT_SECRET`
+   as relay Worker secrets (`cd relay && npx wrangler secret put <NAME>`);
+   `GITHUB_OAUTH_CALLBACK_URL` (the exact callback above) is in `relay/wrangler.toml`.
+   Never put the secret in
    GitHub Pages, browser code, Actions logs, a creator record, or a chat message.
    This app is separate from the relay's existing fine-grained dispatch token.
 4. Deploy the updated relay and site. `GET /github/status` reports `configured: true`
@@ -76,7 +77,7 @@ or revoke a production authorization as part of routine connector testing.
 | Allocation controls disabled | Wallet on Base, successful inspection, fund exists/active, token approved, router unpaused |
 | Creation fails | Actual `DEFAULT_ADMIN_ROLE`, slug uniqueness and public metadata URI |
 | Deposit failed after approval | BaseScan approval receipt, remaining allowance, wallet/network, balance, fund state; approval is not a deposit |
-| Creator stays pending | Relay health, Render logs, publication Actions run, Pinata secret and explicit publication receipt |
+| Creator stays pending | Relay health, Worker logs (`npx wrangler tail`), publication Actions run, Pinata secret and explicit publication receipt |
 | Creator conflict | Reload latest revision/CID and sign again; do not overwrite someone else's index entry |
 | Data index unavailable | Check published JSON and signature verification; archive stays available independently |
 | Pinner day not counted | Pinner Canopy: node approved, ownership marker pinned, peer reachable, 20+ checks at 90%+ for the full New York day |
@@ -84,7 +85,7 @@ or revoke a production authorization as part of routine connector testing.
 | Site looks stale | Pages source and Publish Site workflow; a bot commit alone may not trigger push deployment |
 | "Run failed" emails | Open [`ci-watch` issues](https://github.com/TheJollyLaMa/DecentCanopy/issues?q=is%3Aissue+label%3Aci-watch). Hourly [CI Watch](../.github/workflows/ci-watch.yml) re-runs GitHub-side hiccups once and keeps one self-closing issue per workflow failing on main |
 
-The free Render service can sleep. Requests wait up to 75 seconds and publication confirmation polls for up to five minutes; unconfirmed is not success. Workflows and signatures revalidate requests independently of the browser.
+Publication confirmation polls for up to five minutes; unconfirmed is not success. Workflows and signatures revalidate requests independently of the browser.
 
 ## Validation
 

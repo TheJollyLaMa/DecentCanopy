@@ -3,6 +3,8 @@ const { randomBytes } = require('node:crypto');
 const Records = require('../scripts/creator-records');
 const TTL = 10 * 60 * 1000;
 const random = () => randomBytes(32).toString('hex');
+// GitHub rejects API requests without a User-Agent; Node's fetch adds one, Cloudflare Workers' fetch does not.
+const USER_AGENT = 'decentcanopy-relay';
 
 function createGitHubOAuth({ clientId, clientSecret, callbackUrl, fetchImpl = fetch, now = Date.now, allowed, limited }) {
   const configured = Boolean(clientId && clientSecret && callbackUrl);
@@ -19,7 +21,7 @@ function createGitHubOAuth({ clientId, clientSecret, callbackUrl, fetchImpl = fe
   async function revoke(token) {
     const response = await fetchImpl(`https://api.github.com/applications/${clientId}/token`, {
       method: 'DELETE',
-      headers: { Accept: 'application/vnd.github+json', 'Content-Type': 'application/json',
+      headers: { Accept: 'application/vnd.github+json', 'Content-Type': 'application/json', 'User-Agent': USER_AGENT,
         Authorization: `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString('base64')}` },
       body: JSON.stringify({ access_token: token }), signal: AbortSignal.timeout(10000)
     });
@@ -42,7 +44,7 @@ function createGitHubOAuth({ clientId, clientSecret, callbackUrl, fetchImpl = fe
   async function api(path, token) {
     const response = await fetchImpl(`https://api.github.com${path}`, {
       headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${token}`,
-        'X-GitHub-Api-Version': '2022-11-28' },
+        'User-Agent': USER_AGENT, 'X-GitHub-Api-Version': '2022-11-28' },
       redirect: 'error', signal: AbortSignal.timeout(15000)
     });
     if (!response.ok) throw fail(response.status === 401 ? 401 : 502,
@@ -100,7 +102,7 @@ function createGitHubOAuth({ clientId, clientSecret, callbackUrl, fetchImpl = fe
           const code = url.searchParams.get('code');
           if (!code || code.length > 512) throw fail(400, 'GitHub did not return a valid authorization code.');
           const response = await fetchImpl('https://github.com/login/oauth/access_token', {
-            method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+            method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'User-Agent': USER_AGENT },
             body: JSON.stringify({ client_id: clientId, client_secret: clientSecret, code, redirect_uri: callbackUrl }),
             redirect: 'error', signal: AbortSignal.timeout(15000)
           });

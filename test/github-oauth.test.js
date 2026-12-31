@@ -85,6 +85,8 @@ test('successful OAuth returns only public allowlisted paginated repository meta
   assert.doesNotMatch(JSON.stringify([s.result, status, result, s.response]), /github-secret-token|app-secret|must-not-leak|Private|not-returned/);
   assert.match(h.calls.find(c => c.url.includes('/user/repos')).url, /visibility=public/);
   await h.request('/github/session', { method: 'DELETE', headers: s.headers });
+  // Workers' fetch sends no default User-Agent, and GitHub answers 403 without one.
+  assert.deepEqual(h.calls.map(c => c.init.headers['User-Agent']), h.calls.map(() => 'decentcanopy-relay'));
 });
 
 test('origin binding, missing session, pagination input and rate limits are enforced', async () => {
