@@ -5,8 +5,9 @@ import { parseEditions, formatEditions, SUPPORTER_EDITIONS, MAX_BYTES } from './
 import { DIRECTORY_KEY, DIRECTORY_ROOT, REVIEWED_DIRECTORY, directoryGateway, loadDirectoryDocument, readAgencyTree, validateDirectory } from './agency-ens-directory.mjs';
 import { PROJECT_ART_RECORD, projectArtUri } from './vendor/busking/project-art.mjs';
 
-export const BASE_COIN = 0x80000000 + 8453;
-export const TREE_TEXTS = ['display', 'description', 'avatar', 'header', 'url', 'com.github',
+export const BASE_COIN = 0x80000000 + 8453, ETH_COIN = 60;
+export const SUPPORTER_RECORD = 'supporter';
+export const TREE_TEXTS = ['display', 'description', 'avatar', 'header', 'url', 'com.github', SUPPORTER_RECORD,
   'eth.decentagency.project', 'eth.decentagency.version', 'eth.decentagency.current', SUPPORTER_EDITIONS, DIRECTORY_KEY, PROJECT_ART_RECORD];
 export const TREE_ABI = [
   'function addr(bytes32,uint256) view returns(bytes)',
@@ -18,6 +19,9 @@ export const TREE_ABI = [
   'function multicall(bytes[]) returns(bytes[])',
 ];
 const ADDRESS = /^0x[0-9a-f]{40}$/i, HASH = /^0x[0-9a-f]{64}$/, SITE_URI = /^ipfs:\/\/baf[a-z2-7]{20,100}$/;
+const SUPPORTER_URI = /^eip155:8453\/erc1155:0x[0-9a-f]{40}\/\d{1,20}$/;
+// Agency-held 🌳 names (a city, creator or project directly under the Agency root) may serve a protected site too.
+const agencyChild = (name, project) => project === DIRECTORY_ROOT && name.endsWith(`.${project}`) && name.split('.').length === 3;
 const lower = value => String(value || '').toLowerCase();
 const check = (ok, message) => { if (!ok) throw Error(message); };
 export const withinProject = (name, project) => typeof name === 'string' && typeof project === 'string' && (name === project || name.endsWith(`.${project}`));
@@ -99,7 +103,8 @@ function textRecords(fields, project) {
       const uri = new URL(value);
       check(['https:', 'ipfs:'].includes(uri.protocol) && !uri.username && !uri.password, 'Use public HTTPS or IPFS identity links.');
     }
-    if (key === 'com.github') check(/^[\w.-]+\/[\w.-]+$/.test(value), 'Use owner/repository for the GitHub record.');
+    if (key === 'com.github') check(/^[\w.-]+(?:\/[\w.-]+)?$/.test(value), 'Use a GitHub username or owner/repository.');
+    if (key === SUPPORTER_RECORD) check(SUPPORTER_URI.test(value), 'Use eip155:8453/erc1155:<collection>/<token> for the Supporter record.');
     if (key === DIRECTORY_KEY) { check(project === DIRECTORY_ROOT, 'The Agency directory belongs on its root.'); directoryGateway(value); }
     records[key] = key === PROJECT_ART_RECORD ? projectArtUri(value, { ipfsOnly: true }) : value;
   }
@@ -196,12 +201,12 @@ export async function readTreeName(eth, name, account, provider) {
 }
 
 async function readTreeRecords(eth, control, provider) {
-  if (!control.resolver) return { ...control, address: '0x', records: {}, contenthash: '' };
+  if (!control.resolver) return { ...control, address: '0x', ethAddress: '0x', records: {}, contenthash: '' };
   const resolver = new eth.Contract(control.resolver, TREE_ABI, provider);
-  const [address, values, hash] = await Promise.all([resolver.addr(control.node, BASE_COIN),
+  const [address, ethAddress, values, hash] = await Promise.all([resolver.addr(control.node, BASE_COIN), resolver.addr(control.node, ETH_COIN),
     Promise.all(TREE_TEXTS.map(key => resolver.text(control.node, key))), resolver.contenthash(control.node).catch(() => null)]);
-  check(address === '0x' || ADDRESS.test(address), 'The Base ENS address has an unsupported format.');
-  return { ...control, address: lower(address), records: Object.fromEntries(TREE_TEXTS.map((key, i) => [key, values[i]])),
+  check([address, ethAddress].every(value => value === '0x' || ADDRESS.test(value)), 'The ENS address has an unsupported format.');
+  return { ...control, address: lower(address), ethAddress: lower(ethAddress), records: Object.fromEntries(TREE_TEXTS.map((key, i) => [key, values[i]])),
     contenthash: hash === null ? null : contenthashUri(hash) };
 }
 
@@ -213,9 +218,12 @@ async function treeRequestStates(eth, requests, account, { provider, base = work
   for (const row of requests) {
     check(validEnsName(row.project) && validEnsName(row.name) && withinProject(row.name, row.project), 'ENS change is outside this project.');
     check(row.name !== row.project || !row.address, 'A Supporter update must not change the project payment address.');
-    // Only the explicit 📦 Refresh sites round sets a contenthash, and only on a project's own name.
-    if (row.contenthash) check(row.name === row.project && SITE_URI.test(row.contenthash) && ipfsContenthash(row.contenthash),
-      'A website update must be a CIDv1 IPFS pin for the project name itself.');
+    // A creator wallet goes on an Agency-held child name only, as its ETH and Base address.
+    if (row.wallet) check(ADDRESS.test(row.wallet) && !/^0x0{40}$/i.test(row.wallet) && !row.address && agencyChild(row.name, row.project),
+      'A creator wallet belongs only on its own Agency name.');
+    // Only 📦 Refresh sites and 🌳 Agency names set a contenthash: a protected pin for the project name itself.
+    if (row.contenthash) check((row.name === row.project || agencyChild(row.name, row.project)) && SITE_URI.test(row.contenthash) &&
+      ipfsContenthash(row.contenthash), 'A website update must be a CIDv1 IPFS pin for the project name itself.');
     textRecords(row.records, row.project);
   }
   const addresses = [...new Set(requests.map(row => row.address).filter(Boolean))];
@@ -236,9 +244,15 @@ function recordCalls(eth, row, current, groups, changes) {
   const iface = new eth.Interface(TREE_ABI), wanted = { ...row.records };
   if (row.edition) wanted[SUPPORTER_EDITIONS] = addEdition(current.records[SUPPORTER_EDITIONS], row.edition.collection, row.edition.tokenId);
   const calls = groups.get(current.resolver) || [];
-  if (row.address && row.address !== current.address) {
-    changes.push({ name: row.name, resolver: current.resolver, key: 'Base address', current: current.address, value: row.address });
-    calls.push(iface.encodeFunctionData('setAddr', [current.node, BASE_COIN, row.address]));
+  const wallet = lower(row.wallet);
+  if (wallet && wallet !== current.ethAddress) {
+    changes.push({ name: row.name, resolver: current.resolver, key: 'ETH address', current: current.ethAddress, value: wallet });
+    calls.push(iface.encodeFunctionData('setAddr', [current.node, ETH_COIN, wallet]));
+  }
+  const address = row.address || wallet;
+  if (address && address !== current.address) {
+    changes.push({ name: row.name, resolver: current.resolver, key: 'Base address', current: current.address, value: address });
+    calls.push(iface.encodeFunctionData('setAddr', [current.node, BASE_COIN, address]));
   }
   if (row.contenthash && row.contenthash !== (current.contenthash || '')) {
     changes.push({ name: row.name, resolver: current.resolver, key: 'contenthash', current: current.contenthash || '', value: row.contenthash });
@@ -314,6 +328,52 @@ export async function prepareTreeBatch(eth, requests, account, options) {
   const authority = [...live].sort(([a], [b]) => a.localeCompare(b)).map(([name, state]) =>
     ({ name, owner: state.owner, resolver: state.resolver, wrapped: state.wrapped, controls: state.controls, editsRecords: state.editsRecords }));
   return { kind: calls.length ? 'batch' : 'done', calls, changes, names, authority };
+}
+
+// Ordered dry run from the signer (eth_simulateV1), so record writes see the names created before them.
+// Returns gas used per call, or null when the RPC cannot simulate; a call that would revert stops the review.
+export async function simulateTreeCalls(provider, account, calls) {
+  let result;
+  try {
+    result = await provider.send('eth_simulateV1', [{ blockStateCalls: [{ calls: calls.map(call =>
+      ({ from: account, to: call.to, data: call.data, value: '0x0' })) }] }, 'latest']);
+  } catch { return null; }
+  const rows = Array.isArray(result) ? result[0]?.calls : null;
+  if (!Array.isArray(rows) || rows.length !== calls.length || rows.some(row => !/^0x[0-9a-f]+$/i.test(row?.gasUsed || ''))) return null;
+  const failed = rows.findIndex(row => row.status !== '0x1');
+  check(failed < 0, `Call ${failed + 1} of ${calls.length} would revert on Ethereum. Nothing was sent; review again.`);
+  return rows.map(row => BigInt(row.gasUsed));
+}
+
+// Each call's reviewed changes: a creation owns its 'owner' change, a resolver multicall owns that resolver's records.
+function callChanges(batch) {
+  const owners = batch.changes.filter(change => change.key === 'owner');
+  check(owners.length === batch.names.length, 'The batch changes do not match its calls.');
+  return batch.calls.map((call, i) => i < batch.names.length ? [owners[i]] :
+    batch.changes.filter(change => change.key !== 'owner' && lower(change.resolver) === lower(call.to)));
+}
+
+// Atomic parts in call order, each under Ethereum's per-transaction gas cap. Creations precede record writes,
+// so every part only depends on earlier ones. Without a simulation the batch stays whole.
+export function splitTreeBatch(batch, gasUsed, limit = ETH_TRANSACTION_GAS_LIMIT) {
+  if (!gasUsed) return [{ calls: batch.calls, changes: batch.changes, names: batch.names, gas: null }];
+  check(gasUsed.length === batch.calls.length, 'The gas estimate does not match this batch.');
+  const changes = callChanges(batch), parts = [], overhead = 100000n;
+  for (const [i, call] of batch.calls.entries()) {
+    const gas = gasUsed[i] * 6n / 5n;
+    check(gas + overhead <= limit, `Split the selection: one call exceeds Ethereum’s ${limit.toLocaleString('en-US')} gas limit.`);
+    let part = parts.at(-1);
+    if (!part || part.gas + gas > limit) parts.push(part = { calls: [], changes: [], names: [], gas: overhead });
+    part.calls.push(call); part.changes.push(...changes[i]); part.gas += gas;
+    if (i < batch.names.length) part.names.push(batch.names[i]);
+  }
+  return parts;
+}
+
+// Without atomic batching: the fewest ordinary transactions, one per call, in the same order.
+export function sequenceTreeBatch(batch) {
+  const changes = callChanges(batch);
+  return batch.calls.map((call, i) => ({ calls: [call], changes: changes[i], names: i < batch.names.length ? [batch.names[i]] : [], gas: null }));
 }
 
 export async function treeBatchCapability(injected, account) {
@@ -397,8 +457,8 @@ export async function checkedTreeBatch(eth, entry, result, provider) {
         event.name === 'NameWrapped' && args.node === node && lower(args.owner) === change.value :
         event.name === 'NewOwner' && args.node === eth.namehash(change.name.split('.').slice(1).join('.')) &&
           args.label === eth.id(change.name.split('.')[0]) && lower(args.owner) === change.value;
-      if (change.key === 'Base address') return event.name === 'AddressChanged' && args.node === node &&
-        args.coinType === BigInt(BASE_COIN) && lower(args.newAddress) === change.value;
+      if (['Base address', 'ETH address'].includes(change.key)) return event.name === 'AddressChanged' && args.node === node &&
+        args.coinType === BigInt(change.key === 'ETH address' ? ETH_COIN : BASE_COIN) && lower(args.newAddress) === change.value;
       if (change.key === 'contenthash') return event.name === 'ContenthashChanged' && args.node === node &&
         contenthashUri(args.hash) === change.value;
       return event.name === 'TextChanged' && args.node === node && args.key === change.key && args.value === change.value;

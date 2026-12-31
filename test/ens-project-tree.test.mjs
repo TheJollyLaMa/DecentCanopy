@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { ethers as eth } from '../relay/node_modules/ethers/lib.esm/index.js';
-import { addEdition, agencyHomeUrl, catalogRequests, checkedTreeBatch, contractRequest, directoryRequest, editionRequests, indexedChildren, prepareTreeBatch,
-  prepareTreeStep, releaseTreeLink, scopedProjects, TREE_ABI, treeBatchCapability, verifiedEdition, versionLabel } from '../scripts/ens-project-tree.mjs';
+import { addEdition, agencyHomeUrl, BASE_COIN, catalogRequests, checkedTreeBatch, contractRequest, directoryRequest, editionRequests, ETH_COIN, indexedChildren,
+  prepareTreeBatch, prepareTreeStep, releaseTreeLink, scopedProjects, sequenceTreeBatch, simulateTreeCalls, splitTreeBatch, TREE_ABI, treeBatchCapability,
+  verifiedEdition, versionLabel } from '../scripts/ens-project-tree.mjs';
 import { ENS_MAINNET } from '../scripts/vendor/busking/ens-name-gift.mjs';
 import { SUPPORTER_EDITIONS } from '../scripts/supporter-ens-lists.mjs';
 import { DIRECTORY_KEY, REVIEWED_DIRECTORY } from '../scripts/agency-ens-directory.mjs';
@@ -216,6 +217,58 @@ test('📦 site refresh sets contenthash only where it differs and shares one re
   };
   assert.equal(await confirm(NEW), 'confirmed');
   await assert.rejects(confirm(OLD), /every reviewed/);
+});
+
+test('✍️ Sign all plans 🏠 links, 📦 sites and 🌳 Agency-held names with creator wallets in one atomic batch', async () => {
+  const ROOT = 'decentagency.eth', CITY = `decentcity.${ROOT}`, BOB = `bob.${ROOT}`;
+  const OLD = 'ipfs://bafybeic37raad26vz74ztgirm5jb6obh5tvy5ue4lvtkoosidje5hajo4e', NEW = 'ipfs://bafybeieivxzillfkpvbutza6z5sjdojrbqpdzciebdthzdpzzka3fvtoim';
+  const r = readers({ [ROOT]: own({ url: 'https://a-decent-agency.github.io/' }, { contenthash: ipfsContenthash(OLD) }) });
+  const rows = [{ project: ROOT, name: ROOT, records: { url: 'https://decentagency.space/' }, contenthash: NEW },
+    { project: ROOT, name: CITY, records: { description: 'City', url: 'https://decentagency.space/' }, contenthash: NEW },
+    { project: ROOT, name: BOB, wallet: OTHER, records: { url: 'https://decentagency.space/go/bob/', supporter: `eip155:8453/erc1155:${NFT}/85` } }];
+  const batch = await prepareTreeBatch(eth, rows, ACCOUNT, r);
+  assert.deepEqual(batch.names.map(row => row.name), [CITY, BOB]);
+  assert.equal(batch.calls.length, 3, 'Two creations, then one resolver multicall for every record');
+  const writes = resolver.decodeFunctionData('multicall', batch.calls[2].data)[0].map(data => resolver.parseTransaction({ data }));
+  const plan = writes.map(call => [call.name, call.args[0], call.name === 'setContenthash' ? call.args[1] : String(call.args[1])]);
+  for (const want of [['setContenthash', eth.namehash(ROOT), ipfsContenthash(NEW)], ['setText', eth.namehash(ROOT), 'url'],
+    ['setContenthash', eth.namehash(CITY), ipfsContenthash(NEW)], ['setAddr', eth.namehash(BOB), String(ETH_COIN)],
+    ['setAddr', eth.namehash(BOB), String(BASE_COIN)], ['setText', eth.namehash(BOB), 'supporter']]) assert.ok(plan.some(row => want.every((v, i) => row[i] === v)), want.join(' '));
+  assert.ok(writes.filter(call => call.name === 'setAddr').every(call => call.args[2].toLowerCase() === OTHER));
+  assert.ok(!writes.some(call => call.name === 'setAddr' && call.args[0] === eth.namehash(ROOT)), 'The root payment address stays unchanged');
+  const deeper = `x.${BOB}`;
+  for (const [row, error] of [[{ ...rows[0], wallet: OTHER }, /own Agency name/], [{ project: PROJECT, name: ROLE, records: {}, wallet: OTHER }, /own Agency name/],
+    [{ ...rows[2], address: NFT }, /own Agency name/], [{ ...rows[2], wallet: eth.ZeroAddress }, /own Agency name/],
+    [{ project: ROOT, name: deeper, records: {}, contenthash: NEW }, /project name itself/]])
+    await assert.rejects(prepareTreeBatch(eth, [row], ACCOUNT, r), error);
+
+  assert.deepEqual(splitTreeBatch(batch, null), [{ calls: batch.calls, changes: batch.changes, names: batch.names, gas: null }]);
+  const parts = splitTreeBatch(batch, [5000000n, 5000000n, 5000000n]);
+  assert.deepEqual(parts.map(part => part.calls.length), [2, 1], 'Split only where Ethereum’s per-transaction gas cap requires');
+  assert.deepEqual(parts.flatMap(part => part.changes), batch.changes);
+  assert.ok(parts.every(part => part.gas <= 16777216n));
+  assert.throws(() => splitTreeBatch(batch, [1n, 1n, 15000000n]), /exceeds/);
+  const steps = sequenceTreeBatch(batch);
+  assert.deepEqual(steps.map(step => [step.calls.length, step.names.map(row => row.name), step.changes.length]),
+    [[1, [CITY], 1], [1, [BOB], 1], [1, [], batch.changes.length - 2]]);
+
+  const call = status => ({ status, gasUsed: '0x5208' });
+  const sim = result => simulateTreeCalls({ send: async method => { assert.equal(method, 'eth_simulateV1'); return result(); } }, ACCOUNT, batch.calls);
+  assert.deepEqual(await sim(() => [{ calls: [call('0x1'), call('0x1'), call('0x1')] }]), [21000n, 21000n, 21000n]);
+  await assert.rejects(sim(() => [{ calls: [call('0x1'), call('0x0'), call('0x1')] }]), /Call 2 of 3 would revert/);
+  assert.equal(await sim(() => { throw Error('Method not found'); }), null);
+  assert.equal(await sim(() => [{ calls: [call('0x1')] }]), null);
+
+  const events = new eth.Interface(['event AddressChanged(bytes32 indexed node,uint256 coinType,bytes newAddress)']), blockHash = '0x' + 'b'.repeat(64);
+  const eth60 = batch.changes.find(change => change.key === 'ETH address'), entry = { id: HASH, calls: [{}], changes: [eth60] };
+  const confirm = coin => {
+    const logs = [{ address: ENS_MAINNET.publicResolver, ...events.encodeEventLog(events.getEvent('AddressChanged'), [eth.namehash(BOB), coin, OTHER]) }];
+    return checkedTreeBatch(eth, entry, { id: HASH, chainId: '0x1', atomic: true, status: 200,
+      receipts: [{ transactionHash: HASH, blockHash, blockNumber: '0x7b', status: '0x1', logs }] },
+    { send: async () => '0x1', getTransactionReceipt: async () => ({ hash: HASH, blockHash, blockNumber: 123, status: 1, logs }) });
+  };
+  assert.equal(await confirm(ETH_COIN), 'confirmed');
+  await assert.rejects(confirm(BASE_COIN), /every reviewed/);
 });
 
 test('batch planning retains scope, live parent ownership, bytecode, merge and directory guards', async () => {

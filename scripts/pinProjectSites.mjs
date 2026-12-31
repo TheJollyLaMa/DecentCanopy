@@ -17,7 +17,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LEDGER = path.join(ROOT, 'data', 'agency-pins.json');
 const PUBLICATION = path.join(ROOT, 'data', 'ens-publication.json');
 const LEDGER_REPO = 'TheJollyLaMa/DecentCanopy';
-export const CITY = { name: 'decentagency.eth', repo: 'A-Decent-Agency/a-decent-agency.github.io',
+// The City serves both the Agency root and its own 🌳 decentcity name.
+export const CITY = { name: 'decentagency.eth', ens: ['decentagency.eth', 'decentcity.decentagency.eth'], repo: 'A-Decent-Agency/a-decent-agency.github.io',
   manifest: 'https://raw.githubusercontent.com/A-Decent-Agency/a-decent-agency.github.io/main/ipfs-site.json' };
 // Pages-workflow steps that only prepare the runner; every other `uses:` step cannot be replayed here.
 const SETUP_ACTION = /^actions\/(checkout|configure-pages|setup-node|cache)@/;
@@ -216,16 +217,17 @@ async function protectRequested(ledger, token) {
   return rows.map(row => ({ name: row.ens.join(', '), repo: row.source?.repo || '', status: row.status === 'pinned' ? 'protected' : 'requested', cid: row.cid }));
 }
 
-async function cityPin(ledger) {
-  const response = await fetch(CITY.manifest, { signal: AbortSignal.timeout(30000) });
+export async function cityPin(ledger, fetchImpl = fetch) {
+  const response = await fetchImpl(CITY.manifest, { signal: AbortSignal.timeout(30000) });
   if (!response.ok) throw Error(`its ipfs-site.json returned HTTP ${response.status}.`);
   const manifest = await response.json();
   if (!SITE_CID.test(manifest?.cid || '') || !SHA.test(manifest?.sha || '') || Number.isNaN(Date.parse(manifest?.pinnedAt)))
     throw Error('its ipfs-site.json lacks a CIDv1, commit or pin time.');
   const newest = newestSitePin(ledger, CITY.name);
-  if (newest?.cid === manifest.cid) return { ledger, result: { status: 'current', cid: manifest.cid, commit: manifest.sha } };
+  if (newest?.cid === manifest.cid && CITY.ens.every(name => newest.ens.includes(name)))
+    return { ledger, result: { status: 'current', cid: manifest.cid, commit: manifest.sha } };
   const row = { cid: manifest.cid, label: `Decent Agency City (decentagency.space) ${manifest.sha.slice(0, 7)}`, uri: `ipfs://${manifest.cid}`,
-    status: 'pinned', source: { repo: CITY.repo, commit: manifest.sha }, ens: [CITY.name], siteAt: new Date(manifest.pinnedAt).toISOString(),
+    status: 'pinned', source: { repo: CITY.repo, commit: manifest.sha }, ens: CITY.ens, siteAt: new Date(manifest.pinnedAt).toISOString(),
     ...(Number.isSafeInteger(manifest.fileCount) ? { fileCount: manifest.fileCount } : {}),
     ...(Number.isSafeInteger(manifest.bytes) ? { bytes: manifest.bytes } : {}) };
   return { ledger: addSitePin(ledger, row), result: { status: 'pinned', cid: manifest.cid, commit: manifest.sha } };

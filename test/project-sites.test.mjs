@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { addSitePin, newestSitePin, siteRefresh } from '../scripts/site-pins.mjs';
-import { artifactPath, pagesArtifactPlan, servedPath, supporterProjects } from '../scripts/pinProjectSites.mjs';
+import { artifactPath, cityPin, pagesArtifactPlan, servedPath, supporterProjects } from '../scripts/pinProjectSites.mjs';
 
 const NAME = 'dmtv.decentagency.eth', A = 'bafybeic37raad26vz74ztgirm5jb6obh5tvy5ue4lvtkoosidje5hajo4e';
 const B = 'bafybeieivxzillfkpvbutza6z5sjdojrbqpdzciebdthzdpzzka3fvtoim', C = 'bafybeibvn3lergoqmzfe5wy7vqzqzypdsfu7ylplheiixodrwg453qrmky';
@@ -40,6 +40,20 @@ test('every Supporter project has a protected site version from its own reposito
   const city = newestSitePin(ledger, 'decentagency.eth');
   assert.equal(city.source.repo, 'A-Decent-Agency/a-decent-agency.github.io');
   assert.match(city.source.commit, /^[0-9a-f]{40}$/);
+  assert.equal(newestSitePin(ledger, 'decentcity.decentagency.eth')?.cid, city.cid, '🌳 decentcity serves the same City site');
+});
+
+test('the City pin covers both City names and is current only when both have the manifest CID', async () => {
+  const sha = 'f'.repeat(40), manifest = { cid: B, sha, pinnedAt: '2026-12-31T12:00:00Z', fileCount: 3 };
+  const fetcher = async () => new Response(JSON.stringify(manifest));
+  const old = { cid: C, label: 'City', uri: `ipfs://${C}`, status: 'pinned', ens: ['decentagency.eth'], siteAt: '2026-12-31T11:00:00Z' };
+  const first = await cityPin({ format: 'decentcanopy-agency-pins', pins: [old] }, fetcher);
+  assert.equal(first.result.status, 'pinned');
+  assert.deepEqual(first.ledger.pins.at(-1).ens, ['decentagency.eth', 'decentcity.decentagency.eth']);
+  assert.equal((await cityPin(first.ledger, fetcher)).result.status, 'current');
+  const rootOnly = { ...first.ledger, pins: [{ ...first.ledger.pins.at(-1), ens: ['decentagency.eth'] }] };
+  const merged = await cityPin(rootOnly, fetcher);
+  assert.deepEqual([merged.result.status, merged.ledger.pins.length, merged.ledger.pins[0].ens.length], ['pinned', 1, 2]);
 });
 
 test('Supporter projects come from published profiles and Pages artifacts replay only setup and shell steps', () => {
