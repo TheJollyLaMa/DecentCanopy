@@ -2,7 +2,7 @@ import { walletProvider } from './canopy-wallet.mjs';
 import { catalogRequests, checkedTreeBatch, checkedTreeTransaction, contractRequest, directoryRequest, editionRequests, ETH_TRANSACTION_GAS_LIMIT,
   indexedChildren, indexerEndpoint, prepareTreeBatch, prepareTreeStep, readTreeName, releaseTreeLink, scopedProjects, treeBatchCapability,
   agencyHomeUrl, sequenceTreeBatch, simulateTreeCalls, splitTreeBatch, verifiedEdition, withinProject } from './ens-project-tree.mjs?v=20261231-fill-tree';
-import { CITY_NAME, treeFillRequests } from './ens-tree-fill.mjs?v=20261231-fill-tree';
+import { CITY_NAME, treeFillRequests } from './ens-tree-fill.mjs?v=20261231-no-artizen';
 import { fetchGoManifest } from './creator-qr-rules.mjs';
 import { readMintPage } from './creator-mint-proof.mjs';
 import { withBase } from './creator-history-reader.mjs';

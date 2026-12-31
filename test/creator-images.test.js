@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { imageUrl, BUNDLED } = require('../scripts/creator-images');
+const { imageUrl, isArtizenLogo, BUNDLED } = require('../scripts/creator-images');
 const { listSiteFiles } = require('../scripts/siteFiles');
 const cid = 'bafkreicdvtxkjiz36nfiulfs47shwx6fgp5i7n5l3dnyhv5pd7mbs3hmie';
 
@@ -43,4 +43,16 @@ test('bundled avatar bytes match their raw SHA-256 CIDs and ship in Pages and IP
     assert.ok(listSiteFiles().includes(asset), asset);
   }
   assert.ok(listSiteFiles().includes('scripts/creator-images.js'));
+});
+
+test('retired Artizen marks never display; other ENS and project art still does', () => {
+  for (const url of ['https://euc.li/artfi.thejollylama.eth', 'https://euc.li/artfi.thejollylama.eth/h',
+    'https://metadata.ens.domains/mainnet/avatar/artfi.thejollylama.eth', 'https://raw.githubusercontent.com/TheJollyLaMa/ArtFi/main/Artizen_LOGO.png',
+    './Artizen_Logo.png', 'assets/artizen-logo.png']) {
+    assert.equal(isArtizenLogo(url), true, url);
+    assert.equal(imageUrl(url), '', url);
+  }
+  for (const url of ['https://euc.li/qart-code.thejollylama.eth', 'https://euc.li/decentagency.eth', 'https://euc.li/artfi.thejollylama.eth.example/x.png']) {
+    assert.equal(imageUrl(url), url, url);
+  }
 });

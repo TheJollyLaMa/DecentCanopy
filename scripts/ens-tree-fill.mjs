@@ -19,7 +19,9 @@ export function shortText(value, max = DESCRIPTION_LIMIT) {
   return `${head.slice(0, Math.max(head.lastIndexOf(' '), max / 2)).replace(/[\s,;:·—-]+$/, '')}…`;
 }
 
-const media = value => typeof value === 'string' && MEDIA.test(value) ? value : '';
+// Retired Artizen marks never go into ENS. Without the shared image guard (scripts/creator-images.js) no avatar is published.
+const media = value => typeof value === 'string' && MEDIA.test(value) &&
+  globalThis.DecentCreatorImages?.isArtizenLogo?.(value) === false ? value : '';
 // A /go/ slug (`creator` or `creator/project`) ends in the ENS label, so each part must be a valid label.
 const shortSlug = (manifest, entity, kind) => (manifest?.version === 1 && Array.isArray(manifest.links) ? manifest.links : [])
   .find(link => link?.kind === kind && qrEntity(link.entity) === entity && typeof link.slug === 'string' &&

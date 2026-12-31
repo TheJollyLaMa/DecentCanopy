@@ -4,7 +4,12 @@
     bafkreicdvtxkjiz36nfiulfs47shwx6fgp5i7n5l3dnyhv5pd7mbs3hmie: 'assets/bafkreicdvtxkjiz36nfiulfs47shwx6fgp5i7n5l3dnyhv5pd7mbs3hmie.png',
     bafkreie5cux7vd3tvrcz7e2lwpewjgsibgvrlshbdvm67k4vrsx6vhh7oi: 'assets/bafkreie5cux7vd3tvrcz7e2lwpewjgsibgvrlshbdvm67k4vrsx6vhh7oi.webp',
   };
+  // Retired Artizen marks: logo files plus ArtFi's ENS avatar and header, which show the Artizen coin.
+  // They are never displayed or published. Drop the ArtFi entries once artfi.thejollylama.eth has new artwork.
+  const ARTIZEN_LOGO = /artizen[_-]?logo|^https:\/\/(?:euc\.li|metadata\.ens\.domains\/mainnet\/(?:avatar|header))\/artfi\.thejollylama\.eth(?:\/h)?\/?$/i;
+  function isArtizenLogo(value) { return ARTIZEN_LOGO.test(String(value ?? '').trim()); }
   function imageUrl(value) {
+    if (isArtizenLogo(value)) return '';
     let url;
     try { url = new URL(value); } catch { return value; }
     if (url.protocol !== 'https:' || url.username || url.password) return value;
@@ -14,7 +19,7 @@
     else if (url.pathname === '/') cid = /^(baf[a-z2-7]+)\.ipfs\.(?:dweb\.link|w3s\.link|inbrowser\.link)$/.exec(url.hostname)?.[1];
     return BUNDLED[cid] || value;
   }
-  const api = { imageUrl, BUNDLED };
+  const api = { imageUrl, isArtizenLogo, BUNDLED };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else {
     root.DecentCreatorImages = api;

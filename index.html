@@ -29,9 +29,9 @@
     <link rel="icon" href="assets/decentcanopy-ens-favicon.png" type="image/png" />
     <link rel="apple-touch-icon" href="assets/decentcanopy-ens-favicon.png" />
     <link rel="stylesheet" href="styles/spiral.css?v=radar-1" />
-    <link rel="stylesheet" href="styles/decent-head.css?v=20261229-ambire" />
+    <link rel="stylesheet" href="styles/decent-head.css?v=20261231-no-artizen" />
     <link rel="stylesheet" href="styles/payroll.css?v=20261231-tx-settle" />
-    <link rel="stylesheet" href="styles/participation.css" />
+    <link rel="stylesheet" href="styles/participation.css?v=20261231-no-artizen" />
     <link rel="stylesheet" href="styles/onboarding.css" />
     <link rel="stylesheet" href="styles/creator-grove.css" />
     <link rel="stylesheet" href="styles/creators.css?v=20261231-qr" />
@@ -53,8 +53,8 @@
         "./scripts/first-project-campaigns.mjs":"./scripts/first-project-campaigns.mjs?v=20261229-lock-first",
         "./scripts/first-project-settlement.mjs":"./scripts/first-project-settlement.mjs?v=20261229-lock-first",
         "./scripts/project-approval-queue.mjs":"./scripts/project-approval-queue.mjs?v=20261229-ongoing",
-        "./scripts/canopy-campaigns.mjs":"./scripts/canopy-campaigns.mjs?v=20261229-lock-first",
-        "./scripts/canopy-campaign-editor.mjs":"./scripts/canopy-campaign-editor.mjs?v=20261229-lock-first",
+        "./scripts/canopy-campaigns.mjs":"./scripts/canopy-campaigns.mjs?v=20261231-no-artizen",
+        "./scripts/canopy-campaign-editor.mjs":"./scripts/canopy-campaign-editor.mjs?v=20261231-no-artizen",
         "./scripts/campaign-gift-escrow.mjs":"./scripts/campaign-gift-escrow.mjs?v=20261229-lock-first",
         "./scripts/vendor/busking/campaign-rules.mjs":"./scripts/vendor/busking/campaign-rules.mjs?v=20261229-lock-first",
         "./scripts/vendor/busking/nft-escrow.mjs":"./scripts/vendor/busking/nft-escrow.mjs?v=20261229-gift-escrow",
@@ -70,7 +70,7 @@
         "./scripts/supporter-mint-session.mjs":"./scripts/supporter-mint-session.mjs?v=20261216-wallet-choice",
         "./scripts/canopy-referral-manager.mjs":"./scripts/canopy-referral-manager.mjs?v=20261229-lock-first",
         "./scripts/referral-ongoing.mjs":"./scripts/referral-ongoing.mjs?v=20261231-qr",
-        "./scripts/creator-qr.mjs":"./scripts/creator-qr.mjs?v=20261231-qr",
+        "./scripts/creator-qr.mjs":"./scripts/creator-qr.mjs?v=20261231-no-artizen",
         "./scripts/creator-qr-rules.mjs":"./scripts/creator-qr-rules.mjs?v=20261231-qr",
         "./scripts/canopy-campaign-rules.mjs":"./scripts/canopy-campaign-rules.mjs?v=20261229-lock-first",
         "./scripts/referral-release.mjs":"./scripts/referral-release.mjs?v=20261212-one-click-release",
@@ -92,7 +92,7 @@
         "./scripts/canopy-referral-plan.mjs":"./scripts/canopy-referral-plan.mjs?v=20261229-lock-first",
         "./scripts/canopy-ens-gift.mjs":"./scripts/canopy-ens-gift.mjs?v=f918a9deb07f",
         "./scripts/vendor/busking/canopy-referral-split.mjs":"./scripts/vendor/busking/canopy-referral-split.mjs?v=20261229-lock-first",
-        "./scripts/canopy-ens-home.mjs":"./scripts/canopy-ens-home.mjs?v=20261231-fill-tree",
+        "./scripts/canopy-ens-home.mjs":"./scripts/canopy-ens-home.mjs?v=20261231-no-artizen",
         "./scripts/agency-contract-names.mjs":"./scripts/agency-contract-names.mjs?v=20261216-wallet-choice",
         "./scripts/agency-ens-directory.mjs":"./scripts/agency-ens-directory.mjs?v=20261213-finish-ens",
         "./scripts/supporter-ens-lists.mjs":"./scripts/supporter-ens-lists.mjs?v=20261212-agency-supporters",
@@ -588,7 +588,7 @@
     <div class="spiral-shell">
       <!-- ---- Top toolbar ---- -->
       <nav class="spiral-toolbar" aria-label="Constellation controls">
-        <span class="mode-badge mode-badge--prototype" aria-live="polite"><img class="artizen-logo" src="assets/artizen-logo.png" alt="" /><span class="mode-badge-label">Artizen-backed Prototype Snapshot</span></span>
+        <span class="mode-badge mode-badge--prototype" aria-live="polite"><span class="mode-badge-label">Artizen-backed Prototype Snapshot</span></span>
 
         <label class="canopy-switch" for="canopy-map">
           Map
@@ -1332,7 +1332,7 @@
     <script type="module" src="scripts/agency-contract-names.mjs?v=20261216-wallet-choice"></script>
     <script src="scripts/github-repositories.js"></script>
     <script src="scripts/github-connection.js"></script>
-    <script src="scripts/creator-images.js?v=20261215-inviter-avatar"></script>
+    <script src="scripts/creator-images.js?v=20261231-no-artizen"></script>
     <script src="scripts/project-details.js"></script>
     <script src="scripts/public-source.js"></script>
     <script src="scripts/busking-public-source.js"></script>
@@ -1344,21 +1344,21 @@
     <script src="scripts/repository-activity-ui.js"></script>
     <script src="scripts/supporter-dnfts.js?v=20261212-edition-share"></script>
     <script src="scripts/artizen-financials.js"></script>
-    <script src="scripts/project-ens.js?v=20261212-agency-supporters"></script>
-    <script src="scripts/project-art.js?v=radar-1"></script>
+    <script src="scripts/project-ens.js?v=20261231-no-artizen"></script>
+    <script src="scripts/project-art.js?v=20261231-no-artizen"></script>
     <script src="scripts/graph-identity.js?v=20261212-signed-banner"></script>
     <script src="scripts/connection-layout.js?v=agency-passport-1"></script>
     <script src="scripts/ledger-proof.js"></script>
     <script src="scripts/project-panel.js?v=20261231-qr"></script>
     <script type="module" src="scripts/supporter-mint-cards.mjs?v=20261216-wallet-choice"></script>
-    <script src="scripts/decent-creators.js?v=20261231-qr"></script>
+    <script src="scripts/decent-creators.js?v=20261231-no-artizen"></script>
     <script type="module" src="scripts/radar-ui.mjs?v=20261229-radar-ipfs"></script>
     <script type="module" src="scripts/dreach-panel.mjs"></script>
     <script type="module" src="scripts/creator-project-start.mjs?v=20261228-onboarding-polish"></script>
-    <script type="module" src="scripts/canopy-ens-home.mjs?v=20261231-fill-tree"></script>
+    <script type="module" src="scripts/canopy-ens-home.mjs?v=20261231-no-artizen"></script>
     <script src="scripts/onboarding.js?v=radar-1"></script>
     <script src="scripts/share-view.js"></script>
-    <script src="scripts/spiral.js?v=20261228-radar-access"></script>
+    <script src="scripts/spiral.js?v=20261231-no-artizen"></script>
     <script src="scripts/community-rewards-ui.js"></script>
     <script type="module" src="scripts/canopy-ipfs-ui.mjs"></script>
     <script type="module" src="scripts/creator-grove.mjs?v=20261211-relayed-mint"></script>
@@ -1368,6 +1368,6 @@
     <script type="module" src="scripts/project-supporter-sales.mjs?v=20261213-tokenomics"></script>
     <script type="module" src="scripts/canopy-pinners.mjs?v=20261229-block-repin"></script>
     <script type="module" src="scripts/canopy-fund-us.mjs?v=20261216-wallet-choice"></script>
-    <script type="module" src="scripts/canopy-campaigns.mjs?v=20261229-lock-first"></script>
+    <script type="module" src="scripts/canopy-campaigns.mjs?v=20261231-no-artizen"></script>
   </body>
 </html>

@@ -258,7 +258,7 @@
   function imagePreview(picker) {
     const value = picker.querySelector('input[type="url"]').value.trim(), img = picker.querySelector('[data-image-preview]');
     let src = '';
-    try { if (DecentCreatorRecords.publicArtwork(value)) src = window.DecentCreatorImages?.imageUrl(value) || value; } catch { /* invalid links show the placeholder */ }
+    try { if (DecentCreatorRecords.publicArtwork(value)) src = window.DecentCreatorImages?.imageUrl(value) ?? value; } catch { /* invalid links show the placeholder */ }
     const showPlaceholder = () => { img.hidden = true; img.nextElementSibling.hidden = false; };
     if (!src) { img.removeAttribute('src'); showPlaceholder(); return; }
     img.onerror = showPlaceholder;
