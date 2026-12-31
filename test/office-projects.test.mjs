@@ -127,7 +127,7 @@ test('one inventory retains eight wallet-scoped projects, all exact emblem ident
     assert.ok(n.creatorRecord.projects.some(p => p.key === n.creatorProjectKey));
   }
   const signedCanopy = signed.find(n => n.name === 'DecentCanopy');
-  assert.equal(new URL(signedCanopy.officeProject.url).origin,'https://a-decent-agency.github.io');
+  assert.equal(new URL(signedCanopy.officeProject.url).origin,'https://decentagency.space');
   assert.notEqual(signedCanopy.officeProject.summary,signedCanopy.description);
   assert.notEqual(signedCanopy.officeProject.image,signedCanopy.image);
   assert.equal(signed.find(n => n.name === 'qArt-code').officeProject.url,'');

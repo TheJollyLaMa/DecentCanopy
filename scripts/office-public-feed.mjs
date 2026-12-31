@@ -1,5 +1,5 @@
 // Only these anonymous static exports. Never read the source GitHub Project or the Office's local map.
-export const OFFICE = 'https://a-decent-agency.github.io/';
+export const OFFICE = 'https://decentagency.space/';
 export const SOURCES = Object.freeze({
   board: `${OFFICE}data/project.json`,
   recall: `${OFFICE}data/project-recall.json`,

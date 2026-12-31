@@ -11,7 +11,7 @@ const browser = await chromium.launch();
 try {
   const context = await browser.newContext({ viewport:{ width:1380,height:960 }, permissions:['clipboard-read','clipboard-write'] });
   await context.route('**/api/holder-status?*',route=>route.fulfill({json:{studio:false,campaigns:false,brainstorm:false,brainstormId:null}}));
-  if (offlineOffice) await context.route('https://a-decent-agency.github.io/data/*.json', route => route.abort('failed'));
+  if (offlineOffice) await context.route('https://decentagency.space/data/*.json', route => route.abort('failed'));
   await context.addInitScript(({ signer, guest }) => {
     window.DREACH_STUDIO_ORIGIN = location.origin;
     localStorage.setItem('decentcanopy-tour-v1', 'done');
