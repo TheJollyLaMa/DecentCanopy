@@ -251,6 +251,13 @@ is deliberately separate: the ring shows the creator's own mints listed by that 
 approval and listing each require explicit wallet action; minting is not a sale.
 The creator and project blips themselves still come from signed publications.
 
+**One person, one referral:** Each person earns one Canopy referral, and the
+first join keeps the credit. If this browser already used another wallet on the
+Canopy, the join asks once: **🙋 That's me** stops (switch back to that wallet),
+**🙅 Not me** joins straight away. A steward may ask the same in ✨ For You.
+Referrers can name the person a link is for in **👤 For**; it shows as
+**🎟 Invite for …** when they open it.
+
 **Returning to a Supporter referral:** Open the original campaign with the same
 Base wallet. An existing join and signed first project count; don't start over.
 You may edit the same project's images, but don't replace it or move it from

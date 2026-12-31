@@ -255,3 +255,28 @@
 .rr-gift.is-done .rr-what { color:#7be0a8; }
 .rr-gift.is-blocked { border-color:#c9822b; }
 @media (max-width:520px) { .rr-gift { grid-template-columns:1fr auto; } .rr-gift .rr-to { grid-column:1 / -1; order:3; } }
+/* 🔗 One person, one referral: ❓ hint and ✅ confirmed chips, the steward's ask, the newcomer's alert and the 👤 For field. */
+.sp-flags { display:flex; flex-wrap:wrap; align-items:center; gap:.35rem .5rem; margin:.45rem 0; }
+.sp-chips { display:inline-flex; flex-wrap:wrap; align-items:center; gap:.3rem; }
+.sp-chip { display:inline-flex; flex-wrap:wrap; align-items:center; gap:.25rem; padding:.15rem .55rem; border:1px solid #c9822b; border-radius:999px; background:#2a1f0c; color:#ffe9a8; font-size:.78rem; line-height:1.4; }
+.sp-chip.is-sure { border-color:#2f7a55; background:#0f3324; color:#d6f5e3; }
+.sp-chip .cc-person { font-weight:700; }
+.sp-chip .cc-person > img, .sp-chip .cc-person > span[aria-hidden] { width:16px; height:16px; }
+.sp-flags .sp-ask, .sp-alert .toolbar-btn { background:#ffd76a; color:#10261b; border-color:#ffd76a; font-weight:800; }
+.sp-flags .sp-ask:hover, .sp-flags .sp-ask:focus-visible, .sp-alert .toolbar-btn:hover, .sp-alert .toolbar-btn:focus-visible { background:#fff0b3; border-color:#fff0b3; outline:2px solid #fff3c4; outline-offset:2px; }
+.sp-alert .toolbar-btn.sp-quiet, .same-person-ask .rr-actions .toolbar-btn.sp-quiet { background:transparent; color:#ffe9a8; border-color:#ffd76a; }
+.sp-flags .sp-ask:disabled, .sp-alert .toolbar-btn:disabled { opacity:.65; cursor:progress; }
+.sp-alert { margin:10px 0; padding:10px 12px; border:1px solid #ffd76a; border-radius:12px; background:#2a1f0c; color:#fff3c4; }
+.sp-alert p { margin:0 0 4px; }
+.sp-for { display:inline-flex; margin-left:.4rem; padding:.1rem .5rem; border-radius:999px; background:#ffd76a22; color:#ffe9a8; font-weight:700; }
+.sp-list { display:grid; gap:.35rem; margin:.5rem 0 0; padding:0; list-style:none; }
+.sp-row { display:flex; flex-wrap:wrap; align-items:center; gap:.3rem .6rem; padding:.4rem 0; border-top:1px dashed #759d7855; }
+.sp-row > small { display:inline-flex; flex-wrap:wrap; align-items:center; gap:.3rem; color:#cfe3cf; }
+.sp-row .sp-flags { flex-basis:100%; margin:0; }
+.sp-row.is-counted > small { color:#7be0a8; }
+.same-person-ask .rr-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; margin-top:.6rem; }
+.same-person-ask .rr-actions .toolbar-btn:not(.sp-quiet) { background:#ffd76a; color:#10261b; border-color:#ffd76a; font-weight:800; }
+.cc-link label.cc-for { flex:0 1 11rem; }
+.cc-link label.cc-for > input { min-width:0; width:100%; }
+:is(.sp-flags, .sp-alert, .sp-list, .same-person-ask, .cc-invite) a { color:#ffd76a; font-weight:700; text-decoration:underline; text-underline-offset:2px; }
+:is(.sp-flags, .sp-alert, .sp-list, .same-person-ask, .cc-invite) a:hover, :is(.sp-flags, .sp-alert, .sp-list, .same-person-ask, .cc-invite) a:focus-visible { color:#fff3c4; }

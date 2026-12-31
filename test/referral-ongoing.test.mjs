@@ -4,7 +4,8 @@ import { canRefer, expansionCoverage, ongoingDates, splitReferralPayload } from 
 import { canopyCampaignEntries } from '../scripts/canopy-campaign-rules.mjs';
 import { referralInvite, referralProgress } from '../scripts/canopy-campaigns.mjs';
 import { inviteChoices } from '../scripts/canopy-inviter-card.mjs';
-import { mountReferralOngoing, ongoingNeed, stewardCard, waitingNewcomers } from '../scripts/referral-ongoing.mjs';
+import { mountReferralOngoing, ongoingNeed, stewardCard, waitingList, waitingNewcomers } from '../scripts/referral-ongoing.mjs';
+import { askPair, samePersonSignals } from '../scripts/same-person.mjs';
 import { mountApprovalQueue } from '../scripts/project-approval-queue.mjs';
 
 const owner = '0x807061df657a7697c04045da7d16d941861caabc', jose = '0xe4fa0660aa101c000afd65fec97aa7ec7a544533';
@@ -63,6 +64,49 @@ test('the steward is alerted to keep a slot free for the next newcomer and to re
   assert.equal(entry.title, 'Bring a Canopy creator · ♾ ongoing');
   assert.match(entry.details[0], /^♾ Ongoing · anyone on the Canopy refers/);
   assert.equal(canopyCampaignEntries([wide({ canopyReferrers: false })])[0].title, 'Bring a Canopy creator · signed offer');
+});
+
+test('🔗 same-person signals: ✅ confirmed first, ❓ hints for the steward, and a newcomer counted with a first join waits for nothing', () => {
+  const gus = '0x' + 'a1'.repeat(20), coiB = '0x' + 'b2'.repeat(20), other = '0x' + 'd4'.repeat(20);
+  const c = wide({}, { remainingAwards: 1 });
+  const rec = (wallet, over = {}) => ({ record: { wallet, name: '', ...over } });
+  const kinds = (state, idx, w) => samePersonSignals(state, idx, w).map(r => [r.kind, r.confirmed, r.wallet || '']);
+  // The real case: two waiting newcomers in one offer with one slot; the later one said "not me" on a shared browser.
+  const state = { features, campaigns: [c], claims: [], profileLinks: {}, members: [
+    { campaignId: c.id, wallet: gus, referrer: bert, joinedAt: '2026-12-29T10:00:00Z' },
+    { campaignId: c.id, wallet: coiB, referrer: jose, joinedAt: '2026-12-31T10:00:00Z', sharedBrowser: true, invitedAs: 'Gustavito' }] };
+  const idx = { creators: [rec(gus, { name: 'Gustavito', website: 'https://regengoodroots.org' }), rec(coiB, { name: 'Coi', website: 'https://www.growecosystems.com/' })] };
+  assert.deepEqual(kinds(state, idx, coiB), [['shared-browser', false, ''], ['invited-as', false, ''], ['slots', false, '']]);
+  assert.equal(samePersonSignals(state, idx, coiB).at(-1).text, '2 newcomers wait for 1 slot');
+  assert.deepEqual(askPair(state, idx, gus, c.id), { campaignId: c.id, wallet: coiB, other: gus }, 'the later join is asked about the first');
+  const html = waitingList(state, idx, c, { person: w => `<b>${w.slice(0, 6)}</b>` });
+  assert.equal(html.match(/data-same-ask=/g).length, 1, 'one Ask button, on the later join');
+  assert.match(html, /data-same-ask="ongoing\|0xb2b2b2b2[0-9a-f]{32}\|0xa1a1a1a1/);
+  assert.match(html, /❓[\s\S]*🖥[\s\S]*shared browser[\s\S]*data-cc-tip=/);
+  assert.deepEqual(kinds({ ...state, members: [state.members[0], { ...state.members[1], invitedAs: ' coi ' }] }, idx, coiB).map(k => k[0]),
+    ['shared-browser', 'slots'], 'a name that matches the creator is no hint');
+
+  // Shared site, avatar and ENS with another creator; a shared platform host alone is not a hint.
+  const look = { creators: [rec(gus, { website: 'https://growecosystems.com/about', avatar: 'https://gw.io/ipfs/QmAvatar', projects: [{ ens: 'groweco.eth' }] }),
+    rec(coiB, { website: 'https://github.com/coi', avatar: 'ipfs://QmAvatar', projects: [{ website: 'https://growecosystems.com', ens: 'GROWECO.eth' }] }),
+    rec(other, { website: 'https://github.com/someone-else' })] };
+  assert.deepEqual(kinds({ ...state, members: [] }, look, coiB), [['website', false, gus], ['avatar', false, gus], ['ens', false, gus]]);
+
+  // ✅ confirmed: a profile link, a "not me" answer, and "that's me" (which also leaves the waiting list and the slot count).
+  const linked = { ...state, profileLinks: { [coiB]: { recordWallet: gus, currentWallet: coiB } } };
+  assert.deepEqual(kinds(linked, look, coiB).slice(0, 1), [['linked', true, gus]]);
+  assert.ok(!kinds(linked, look, coiB).some(k => ['website', 'avatar', 'ens'].includes(k[0])), 'confirmed, so no hints about the same wallet');
+  const asked = { ...state, members: [state.members[0], { ...state.members[1], sameAsk: { wallet: gus, at: '2027-01-01T00:00:00Z' } }] };
+  assert.ok(kinds(asked, idx, coiB).some(k => k[0] === 'asked' && !k[1] && k[2] === gus));
+  assert.equal(askPair(asked, idx, gus, c.id), null, 'asked once');
+  const no = { ...asked, members: [state.members[0], { ...asked.members[1], sameAnswer: { wallet: gus, answer: 'no', at: '2027-01-02T00:00:00Z' } }] };
+  assert.deepEqual(kinds(no, idx, coiB)[0], ['said-not', true, gus]);
+  assert.ok(!kinds(no, idx, coiB).some(k => k[0] === 'asked'), 'answered');
+  const counted = { ...state, members: [state.members[0], { ...state.members[1], sameAs: { wallet: gus, at: '2027-01-02T00:00:00Z' } }] };
+  assert.deepEqual(kinds(counted, idx, coiB), [['same-as', true, gus], ['shared-browser', false, ''], ['invited-as', false, '']]);
+  assert.deepEqual(waitingNewcomers(counted, c).map(m => m.wallet), [gus]);
+  assert.equal(ongoingNeed(counted, c, NOW)?.waiting, 1);
+  assert.match(waitingList(counted, idx, c, { person: w => w.slice(0, 6) }), /is-counted[\s\S]*✅ counted with 0xa1a1/);
 });
 
 // A stand-in page with the worker, wallet and fund: enough to run the For You cards and the steward's one press.
