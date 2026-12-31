@@ -1,16 +1,16 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-31T10:23:50.095Z",
+  "generatedAt": "2026-12-31T10:29:47.892Z",
   "repositories": [
     {
       "repo": "a-decent-agency/a-decent-agency.github.io",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:23:33.867Z",
-      "checkedAt": "2026-12-31T10:23:33.867Z",
-      "windowStart": "2026-12-24T10:23:34.362Z",
+      "attemptedAt": "2026-12-31T10:29:33.227Z",
+      "checkedAt": "2026-12-31T10:29:33.227Z",
+      "windowStart": "2026-12-24T10:29:33.606Z",
       "defaultBranch": "main",
       "archived": false,
-      "openIssuesAndPRs": 20,
+      "openIssuesAndPRs": 21,
       "commits7d": 17,
       "capped": true,
       "latestCommit": {
@@ -20,7 +20,17 @@
       },
       "release": null,
       "error": "",
-      "crossReferences": [],
+      "crossReferences": [
+        {
+          "source": "a-decent-agency/a-decent-agency.github.io",
+          "target": "thejollylama/decentcanopy",
+          "kind": "issue",
+          "url": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/59",
+          "date": "2026-12-31T10:28:56Z",
+          "label": "Issue #59",
+          "id": "[\"a-decent-agency/a-decent-agency.github.io\",\"thejollylama/decentcanopy\",\"issue\",\"https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/59\",\"2026-12-31T10:28:56Z\"]"
+        }
+      ],
       "crossReferenceStatus": "ok",
       "referencesCapped": true,
       "work": {
@@ -34,7 +44,16 @@
             "kind": "issue",
             "state": "open",
             "stateReason": "unknown",
-            "updatedAt": "2026-12-31T09:12:02Z"
+            "updatedAt": "2026-12-31T10:28:57Z"
+          },
+          {
+            "number": 59,
+            "title": "Domain-first architecture: make decentagency.space home for the whole ecosystem",
+            "url": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/59",
+            "kind": "issue",
+            "state": "open",
+            "stateReason": "unknown",
+            "updatedAt": "2026-12-31T10:28:56Z"
           },
           {
             "number": 38,
@@ -107,15 +126,6 @@
             "state": "open",
             "stateReason": "unknown",
             "updatedAt": "2026-12-11T00:32:05Z"
-          },
-          {
-            "number": 45,
-            "title": "Calendar: book-by-name and knowledge profiles from ENS",
-            "url": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/45",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-12-11T00:32:04Z"
           }
         ],
         "recent": [
@@ -126,7 +136,16 @@
             "kind": "issue",
             "state": "open",
             "stateReason": "unknown",
-            "updatedAt": "2026-12-31T09:12:02Z"
+            "updatedAt": "2026-12-31T10:28:57Z"
+          },
+          {
+            "number": 59,
+            "title": "Domain-first architecture: make decentagency.space home for the whole ecosystem",
+            "url": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/59",
+            "kind": "issue",
+            "state": "open",
+            "stateReason": "unknown",
+            "updatedAt": "2026-12-31T10:28:56Z"
           },
           {
             "number": 57,
@@ -197,9 +216,9 @@
     {
       "repo": "a-decent-agency/dbuskradio",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:23:33.868Z",
-      "checkedAt": "2026-12-31T10:23:33.868Z",
-      "windowStart": "2026-12-24T10:23:34.370Z",
+      "attemptedAt": "2026-12-31T10:29:33.229Z",
+      "checkedAt": "2026-12-31T10:29:33.229Z",
+      "windowStart": "2026-12-24T10:29:33.630Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 0,
@@ -239,9 +258,9 @@
     {
       "repo": "a-decent-agency/decentjukebox",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:23:37.827Z",
-      "checkedAt": "2026-12-31T10:23:37.827Z",
-      "windowStart": "2026-12-24T10:23:38.184Z",
+      "attemptedAt": "2026-12-31T10:29:36.776Z",
+      "checkedAt": "2026-12-31T10:29:36.776Z",
+      "windowStart": "2026-12-24T10:29:37.111Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 3,
@@ -309,9 +328,9 @@
     {
       "repo": "a-decent-agency/dhearse",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:23:35.917Z",
-      "checkedAt": "2026-12-31T10:23:35.917Z",
-      "windowStart": "2026-12-24T10:23:36.274Z",
+      "attemptedAt": "2026-12-31T10:29:34.996Z",
+      "checkedAt": "2026-12-31T10:29:34.996Z",
+      "windowStart": "2026-12-24T10:29:35.330Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 1,
@@ -361,9 +380,9 @@
     {
       "repo": "a-decent-agency/dmtv",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:23:47.489Z",
-      "checkedAt": "2026-12-31T10:23:47.489Z",
-      "windowStart": "2026-12-24T10:23:47.830Z",
+      "attemptedAt": "2026-12-31T10:29:45.609Z",
+      "checkedAt": "2026-12-31T10:29:45.609Z",
+      "windowStart": "2026-12-24T10:29:45.966Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 0,
@@ -393,9 +412,9 @@
     {
       "repo": "a-decent-agency/dvert",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:23:33.869Z",
-      "checkedAt": "2026-12-31T10:23:33.869Z",
-      "windowStart": "2026-12-24T10:23:34.361Z",
+      "attemptedAt": "2026-12-31T10:29:33.229Z",
+      "checkedAt": "2026-12-31T10:29:33.229Z",
+      "windowStart": "2026-12-24T10:29:33.661Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 0,
@@ -435,15 +454,15 @@
     {
       "repo": "bertux/good-names",
       "status": "unavailable",
-      "attemptedAt": "2026-12-31T10:23:48.903Z",
+      "attemptedAt": "2026-12-31T10:29:46.823Z",
       "error": "fetch failed"
     },
     {
       "repo": "cadcad-org/cadcad",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:23:40.328Z",
-      "checkedAt": "2026-12-31T10:23:40.328Z",
-      "windowStart": "2026-12-24T10:23:40.659Z",
+      "attemptedAt": "2026-12-31T10:29:39.214Z",
+      "checkedAt": "2026-12-31T10:29:39.214Z",
+      "windowStart": "2026-12-24T10:29:39.549Z",
       "defaultBranch": "master",
       "archived": false,
       "openIssuesAndPRs": 11,
@@ -564,9 +583,9 @@
     {
       "repo": "thejollylama/ajollydecentcodecamp",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:23:41.116Z",
-      "checkedAt": "2026-12-31T10:23:41.116Z",
-      "windowStart": "2026-12-24T10:23:41.415Z",
+      "attemptedAt": "2026-12-31T10:29:39.891Z",
+      "checkedAt": "2026-12-31T10:29:39.891Z",
+      "windowStart": "2026-12-24T10:29:40.169Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 1,
@@ -602,9 +621,9 @@
     {
       "repo": "thejollylama/arduino_smarthome",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:23:40.069Z",
-      "checkedAt": "2026-12-31T10:23:40.069Z",
-      "windowStart": "2026-12-24T10:23:40.399Z",
+      "attemptedAt": "2026-12-31T10:29:38.696Z",
+      "checkedAt": "2026-12-31T10:29:38.696Z",
+      "windowStart": "2026-12-24T10:29:39.047Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 1,
@@ -640,9 +659,9 @@
     {
       "repo": "thejollylama/artfi",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:23:33.807Z",
-      "checkedAt": "2026-12-31T10:23:33.807Z",
-      "windowStart": "2026-12-24T10:23:34.363Z",
+      "attemptedAt": "2026-12-31T10:29:33.159Z",
+      "checkedAt": "2026-12-31T10:29:33.159Z",
+      "windowStart": "2026-12-24T10:29:33.615Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 4,
@@ -734,9 +753,9 @@
     {
       "repo": "thejollylama/babelbet",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:23:47.035Z",
-      "checkedAt": "2026-12-31T10:23:47.035Z",
-      "windowStart": "2026-12-24T10:23:47.318Z",
+      "attemptedAt": "2026-12-31T10:29:45.088Z",
+      "checkedAt": "2026-12-31T10:29:45.088Z",
+      "windowStart": "2026-12-24T10:29:45.423Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 5,
@@ -808,9 +827,9 @@
     {
       "repo": "thejollylama/bignuten_vanilla",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:23:37.498Z",
-      "checkedAt": "2026-12-31T10:23:37.498Z",
-      "windowStart": "2026-12-24T10:23:37.789Z",
+      "attemptedAt": "2026-12-31T10:29:36.457Z",
+      "checkedAt": "2026-12-31T10:29:36.457Z",
+      "windowStart": "2026-12-24T10:29:36.766Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 9,
@@ -951,9 +970,9 @@
     {
       "repo": "thejollylama/decent_nda",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:23:45.635Z",
-      "checkedAt": "2026-12-31T10:23:45.635Z",
-      "windowStart": "2026-12-24T10:23:45.943Z",
+      "attemptedAt": "2026-12-31T10:29:43.700Z",
+      "checkedAt": "2026-12-31T10:29:43.700Z",
+      "windowStart": "2026-12-24T10:29:44.034Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 1,
@@ -989,9 +1008,9 @@
     {
       "repo": "thejollylama/decent_ucan_play",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:23:45.846Z",
-      "checkedAt": "2026-12-31T10:23:45.846Z",
-      "windowStart": "2026-12-24T10:23:46.204Z",
+      "attemptedAt": "2026-12-31T10:29:44.130Z",
+      "checkedAt": "2026-12-31T10:29:44.130Z",
+      "windowStart": "2026-12-24T10:29:44.412Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 1,
@@ -1027,9 +1046,9 @@
     {
       "repo": "thejollylama/decentagency",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:23:35.937Z",
-      "checkedAt": "2026-12-31T10:23:35.937Z",
-      "windowStart": "2026-12-24T10:23:36.276Z",
+      "attemptedAt": "2026-12-31T10:29:35.037Z",
+      "checkedAt": "2026-12-31T10:29:35.037Z",
+      "windowStart": "2026-12-24T10:29:35.352Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 1,
@@ -1065,9 +1084,9 @@
     {
       "repo": "thejollylama/decentairdrop",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:23:44.564Z",
-      "checkedAt": "2026-12-31T10:23:44.564Z",
-      "windowStart": "2026-12-24T10:23:44.839Z",
+      "attemptedAt": "2026-12-31T10:29:42.937Z",
+      "checkedAt": "2026-12-31T10:29:42.937Z",
+      "windowStart": "2026-12-24T10:29:43.223Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 3,
@@ -1121,9 +1140,9 @@
     {
       "repo": "thejollylama/decentbusking",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:23:36.157Z",
-      "checkedAt": "2026-12-31T10:23:36.157Z",
-      "windowStart": "2026-12-24T10:23:36.517Z",
+      "attemptedAt": "2026-12-31T10:29:35.096Z",
+      "checkedAt": "2026-12-31T10:29:35.096Z",
+      "windowStart": "2026-12-24T10:29:35.412Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 40,
@@ -1400,9 +1419,9 @@
     {
       "repo": "thejollylama/decentcalendar",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:23:45.132Z",
-      "checkedAt": "2026-12-31T10:23:45.132Z",
-      "windowStart": "2026-12-24T10:23:45.482Z",
+      "attemptedAt": "2026-12-31T10:29:43.695Z",
+      "checkedAt": "2026-12-31T10:29:43.695Z",
+      "windowStart": "2026-12-24T10:29:44.020Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 23,
@@ -1533,18 +1552,18 @@
     {
       "repo": "thejollylama/decentcanopy",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:23:36.095Z",
-      "checkedAt": "2026-12-31T10:23:36.095Z",
-      "windowStart": "2026-12-24T10:23:36.413Z",
+      "attemptedAt": "2026-12-31T10:29:35.081Z",
+      "checkedAt": "2026-12-31T10:29:35.081Z",
+      "windowStart": "2026-12-24T10:29:35.387Z",
       "defaultBranch": "main",
       "archived": false,
-      "openIssuesAndPRs": 48,
-      "commits7d": 4,
+      "openIssuesAndPRs": 49,
+      "commits7d": 5,
       "capped": true,
       "latestCommit": {
-        "sha": "2b1acb5ac05a8a3f60634769f18d2ede4859b1dd",
-        "date": "2026-12-31T10:23:21Z",
-        "url": "https://github.com/TheJollyLaMa/DecentCanopy/commit/2b1acb5ac05a8a3f60634769f18d2ede4859b1dd"
+        "sha": "b52fda5bfb04730598c72e62d95a2d3c5733b3da",
+        "date": "2026-12-31T10:28:59Z",
+        "url": "https://github.com/TheJollyLaMa/DecentCanopy/commit/b52fda5bfb04730598c72e62d95a2d3c5733b3da"
       },
       "release": {
         "tag": "v0.1.0",
@@ -1563,6 +1582,33 @@
       },
       "error": "",
       "crossReferences": [
+        {
+          "source": "thejollylama/decentcanopy",
+          "target": "a-decent-agency/a-decent-agency.github.io",
+          "kind": "pull-request",
+          "url": "https://github.com/TheJollyLaMa/DecentCanopy/pull/242",
+          "date": "2026-12-31T10:29:02Z",
+          "label": "PR #242",
+          "id": "[\"thejollylama/decentcanopy\",\"a-decent-agency/a-decent-agency.github.io\",\"pull-request\",\"https://github.com/TheJollyLaMa/DecentCanopy/pull/242\",\"2026-12-31T10:29:02Z\"]"
+        },
+        {
+          "source": "thejollylama/decentcanopy",
+          "target": "a-decent-agency/a-decent-agency.github.io",
+          "kind": "issue",
+          "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/243",
+          "date": "2026-12-31T10:28:49Z",
+          "label": "Issue #243",
+          "id": "[\"thejollylama/decentcanopy\",\"a-decent-agency/a-decent-agency.github.io\",\"issue\",\"https://github.com/TheJollyLaMa/DecentCanopy/issues/243\",\"2026-12-31T10:28:49Z\"]"
+        },
+        {
+          "source": "thejollylama/decentcanopy",
+          "target": "thejollylama/qart-code",
+          "kind": "issue",
+          "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/243",
+          "date": "2026-12-31T10:28:49Z",
+          "label": "Issue #243",
+          "id": "[\"thejollylama/decentcanopy\",\"thejollylama/qart-code\",\"issue\",\"https://github.com/TheJollyLaMa/DecentCanopy/issues/243\",\"2026-12-31T10:28:49Z\"]"
+        },
         {
           "source": "thejollylama/decentcanopy",
           "target": "a-decent-agency/a-decent-agency.github.io",
@@ -1661,6 +1707,15 @@
         "capped": true,
         "open": [
           {
+            "number": 243,
+            "title": "qArtcode: stylish creator QR codes tied to Agency short links",
+            "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/243",
+            "kind": "issue",
+            "state": "open",
+            "stateReason": "unknown",
+            "updatedAt": "2026-12-31T10:28:49Z"
+          },
+          {
             "number": 238,
             "title": "[Bounty Proposal][Docs] CONTRIBUTING.md contributor guide (setup, checks, PR flow) — $35 USDC",
             "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/238",
@@ -1740,18 +1795,27 @@
             "state": "open",
             "stateReason": "unknown",
             "updatedAt": "2026-12-30T13:49:46Z"
-          },
-          {
-            "number": 229,
-            "title": "About modal & header: surface canopyrepo-dev-fund, fix File an Issue contrast, add circular icon toolbar, remove Admin dev-fund block",
-            "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/229",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-12-30T13:40:51Z"
           }
         ],
         "recent": [
+          {
+            "number": 242,
+            "title": "Show decentagency.space on the Agency map",
+            "url": "https://github.com/TheJollyLaMa/DecentCanopy/pull/242",
+            "kind": "pull-request",
+            "state": "closed",
+            "stateReason": "unknown",
+            "updatedAt": "2026-12-31T10:29:02Z"
+          },
+          {
+            "number": 243,
+            "title": "qArtcode: stylish creator QR codes tied to Agency short links",
+            "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/243",
+            "kind": "issue",
+            "state": "open",
+            "stateReason": "unknown",
+            "updatedAt": "2026-12-31T10:28:49Z"
+          },
           {
             "number": 241,
             "title": "Read Planning Office data from decentagency.space",
@@ -1823,24 +1887,6 @@
             "state": "open",
             "stateReason": "unknown",
             "updatedAt": "2026-12-31T07:27:02Z"
-          },
-          {
-            "number": 234,
-            "title": "CI failing: Refresh Supporter DNFTs",
-            "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/234",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-12-31T06:37:21Z"
-          },
-          {
-            "number": 236,
-            "title": "Contributor request: mixed batch settlement tests for #226",
-            "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/236",
-            "kind": "issue",
-            "state": "open",
-            "stateReason": "unknown",
-            "updatedAt": "2026-12-31T01:24:32Z"
           }
         ]
       }
@@ -1848,9 +1894,9 @@
     {
       "repo": "thejollylama/decentescrow",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:23:43.628Z",
-      "checkedAt": "2026-12-31T10:23:43.628Z",
-      "windowStart": "2026-12-24T10:23:43.920Z",
+      "attemptedAt": "2026-12-31T10:29:42.302Z",
+      "checkedAt": "2026-12-31T10:29:42.302Z",
+      "windowStart": "2026-12-24T10:29:42.652Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 1,
@@ -1886,9 +1932,9 @@
     {
       "repo": "thejollylama/decenthead",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:23:42.553Z",
-      "checkedAt": "2026-12-31T10:23:42.553Z",
-      "windowStart": "2026-12-24T10:23:42.899Z",
+      "attemptedAt": "2026-12-31T10:29:41.241Z",
+      "checkedAt": "2026-12-31T10:29:41.241Z",
+      "windowStart": "2026-12-24T10:29:41.588Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 4,
@@ -1965,9 +2011,9 @@
     {
       "repo": "thejollylama/decentinvoice",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:23:44.309Z",
-      "checkedAt": "2026-12-31T10:23:44.309Z",
-      "windowStart": "2026-12-24T10:23:44.638Z",
+      "attemptedAt": "2026-12-31T10:29:42.772Z",
+      "checkedAt": "2026-12-31T10:29:42.772Z",
+      "windowStart": "2026-12-24T10:29:43.101Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 1,
@@ -2003,9 +2049,9 @@
     {
       "repo": "thejollylama/decentmarket",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:23:43.230Z",
-      "checkedAt": "2026-12-31T10:23:43.230Z",
-      "windowStart": "2026-12-24T10:23:43.536Z",
+      "attemptedAt": "2026-12-31T10:29:41.709Z",
+      "checkedAt": "2026-12-31T10:29:41.709Z",
+      "windowStart": "2026-12-24T10:29:41.977Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 13,
@@ -2200,9 +2246,9 @@
     {
       "repo": "thejollylama/decentpilgrimages",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:23:42.168Z",
-      "checkedAt": "2026-12-31T10:23:42.168Z",
-      "windowStart": "2026-12-24T10:23:42.502Z",
+      "attemptedAt": "2026-12-31T10:29:40.982Z",
+      "checkedAt": "2026-12-31T10:29:40.982Z",
+      "windowStart": "2026-12-24T10:29:41.261Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 5,
@@ -2317,9 +2363,9 @@
     {
       "repo": "thejollylama/decentsubscriptions",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:23:42.093Z",
-      "checkedAt": "2026-12-31T10:23:42.093Z",
-      "windowStart": "2026-12-24T10:23:42.411Z",
+      "attemptedAt": "2026-12-31T10:29:40.902Z",
+      "checkedAt": "2026-12-31T10:29:40.902Z",
+      "windowStart": "2026-12-24T10:29:41.212Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 1,
@@ -2355,9 +2401,9 @@
     {
       "repo": "thejollylama/decentvoyager",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:23:47.207Z",
-      "checkedAt": "2026-12-31T10:23:47.207Z",
-      "windowStart": "2026-12-24T10:23:47.485Z",
+      "attemptedAt": "2026-12-31T10:29:45.605Z",
+      "checkedAt": "2026-12-31T10:29:45.605Z",
+      "windowStart": "2026-12-24T10:29:45.876Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 3,
@@ -2453,9 +2499,9 @@
     {
       "repo": "thejollylama/dlang",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:23:46.009Z",
-      "checkedAt": "2026-12-31T10:23:46.009Z",
-      "windowStart": "2026-12-24T10:23:46.319Z",
+      "attemptedAt": "2026-12-31T10:29:44.293Z",
+      "checkedAt": "2026-12-31T10:29:44.293Z",
+      "windowStart": "2026-12-24T10:29:44.593Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 7,
@@ -2545,9 +2591,9 @@
     {
       "repo": "thejollylama/greenteahut_01",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:23:38.641Z",
-      "checkedAt": "2026-12-31T10:23:38.641Z",
-      "windowStart": "2026-12-24T10:23:39.029Z",
+      "attemptedAt": "2026-12-31T10:29:37.628Z",
+      "checkedAt": "2026-12-31T10:29:37.628Z",
+      "windowStart": "2026-12-24T10:29:38.000Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 2,
@@ -2621,9 +2667,9 @@
     {
       "repo": "thejollylama/jolly-sim-siddhi",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:23:39.410Z",
-      "checkedAt": "2026-12-31T10:23:39.410Z",
-      "windowStart": "2026-12-24T10:23:39.761Z",
+      "attemptedAt": "2026-12-31T10:29:38.467Z",
+      "checkedAt": "2026-12-31T10:29:38.467Z",
+      "windowStart": "2026-12-24T10:29:38.730Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 2,
@@ -2668,9 +2714,9 @@
     {
       "repo": "thejollylama/jollysandbox",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:23:41.752Z",
-      "checkedAt": "2026-12-31T10:23:41.752Z",
-      "windowStart": "2026-12-24T10:23:42.094Z",
+      "attemptedAt": "2026-12-31T10:29:40.277Z",
+      "checkedAt": "2026-12-31T10:29:40.277Z",
+      "windowStart": "2026-12-24T10:29:40.545Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 1,
@@ -2706,9 +2752,9 @@
     {
       "repo": "thejollylama/qart-code",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:23:48.479Z",
-      "checkedAt": "2026-12-31T10:23:48.479Z",
-      "windowStart": "2026-12-24T10:23:48.797Z",
+      "attemptedAt": "2026-12-31T10:29:46.539Z",
+      "checkedAt": "2026-12-31T10:29:46.539Z",
+      "windowStart": "2026-12-24T10:29:46.881Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 0,
@@ -2734,9 +2780,9 @@
     {
       "repo": "thejollylama/thegreenteaparty",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:23:38.533Z",
-      "checkedAt": "2026-12-31T10:23:38.533Z",
-      "windowStart": "2026-12-24T10:23:38.826Z",
+      "attemptedAt": "2026-12-31T10:29:37.468Z",
+      "checkedAt": "2026-12-31T10:29:37.468Z",
+      "windowStart": "2026-12-24T10:29:37.732Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 2,
@@ -2781,9 +2827,9 @@
     {
       "repo": "thejollylama/umbrellaacademy",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:23:40.673Z",
-      "checkedAt": "2026-12-31T10:23:40.673Z",
-      "windowStart": "2026-12-24T10:23:40.997Z",
+      "attemptedAt": "2026-12-31T10:29:39.560Z",
+      "checkedAt": "2026-12-31T10:29:39.560Z",
+      "windowStart": "2026-12-24T10:29:39.846Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 2,
@@ -2828,9 +2874,9 @@
     {
       "repo": "withinthevacuum/w8w-mandala-algorithm",
       "status": "ok",
-      "attemptedAt": "2026-12-31T10:23:47.498Z",
-      "checkedAt": "2026-12-31T10:23:47.498Z",
-      "windowStart": "2026-12-24T10:23:47.859Z",
+      "attemptedAt": "2026-12-31T10:29:45.697Z",
+      "checkedAt": "2026-12-31T10:29:45.697Z",
+      "windowStart": "2026-12-24T10:29:46.005Z",
       "defaultBranch": "main",
       "archived": false,
       "openIssuesAndPRs": 0,
