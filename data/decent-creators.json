@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-31T12:38:34.470Z",
+  "updatedAt": "2026-12-31T13:54:19.489Z",
   "creators": [
     {
       "record": {
@@ -376,9 +376,9 @@
         "version": 2,
         "consent": true,
         "wallet": "0xacd59e854adf632d2322404198624f757c868c97",
-        "revision": 1,
-        "previousCid": null,
-        "updatedAt": "2026-12-31T12:40:40.570Z",
+        "revision": 2,
+        "previousCid": "bafkreifebzyafa5r2irghmfoqnmpfvwmhtexppdsyezfs6lmhmakijmnai",
+        "updatedAt": "2026-12-31T13:56:31.887Z",
         "name": "Coi",
         "bio": "Brazilian agroecologist and founder of GrowEcosystems. My work connects agroforestry, open-source technology, and community-led finance.\n\nIn the last 4 years, through communities like GreenPill Network, AgroforestDAO, Regen Rio de Janeiro, Gardens and Regen Coordination, I’ve explored new ways to fund, coordinate, and sustain ecological regeneration.\n\nI’m particularly interested in what happens after the funding ends, and how coordination infrastructure can be seen as a commons.",
         "website": "https://growecosystems.com/",
@@ -396,6 +396,33 @@
             "ens": "groweco.eth",
             "wallet": "",
             "related": []
+          },
+          {
+            "key": "4e9fc44a-4d12-4149-ab78-9da01d8d7f63",
+            "name": "GreenPill Brasil",
+            "description": "Regenerative Coordination Infrastructure Who we are GreenPill Brasil is a Brazilian community connecting environmentalists, farmers, researchers, developers, cultural practitioners and community or...",
+            "website": "https://giveth.io/project/greenpill-brasil-ecosystem",
+            "image": "https://maroon-improved-elk-171.mypinata.cloud/ipfs/bafkreighix6roz6vfp3qiyrcyh6xevmhauqsqoatm7wqdhaihuag5dgxwa",
+            "status": "active",
+            "archiveId": "",
+            "ens": "greenpillbr.eth",
+            "wallet": "0x7d2d8890d598afcf3351781df844091a08715fc5",
+            "related": [],
+            "repositories": [
+              "https://github.com/bertux/calangohackteam-eth-latam-hackathon-2025",
+              "https://github.com/bertux/cookie-claim",
+              "https://github.com/calangoflux/calangohackteam-eth-latam-hackathon-2025",
+              "https://github.com/cauetomaz/capsula",
+              "https://github.com/cauetomaz/exergiasol",
+              "https://github.com/cauetomaz/gpbr-observer",
+              "https://github.com/cauetomaz/gpbr-toolkit-credit-coomitments-sarafu",
+              "https://github.com/cauetomaz/green-goods",
+              "https://github.com/cauetomaz/legal-templates",
+              "https://github.com/cauetomaz/leis",
+              "https://github.com/cauetomaz/regen-toolkit-gpbr",
+              "https://github.com/cauetomaz/v0.1-uniquefy",
+              "https://github.com/exergiasol/exergiasol"
+            ]
           }
         ],
         "funds": [],
@@ -418,16 +445,51 @@
             "note": "Creator ENS: groweco.eth",
             "evidence": "https://gateway.pinata.cloud/ipfs/bafkreihyjqptkijcgtovyugbjdnwejme6sr6dpiln3re2mphzyxlp63gsu",
             "payout": "not-shared"
+          },
+          {
+            "key": "gv-3409-8a8cad369566c2de2b743c919ede0603",
+            "date": "2026-12-31",
+            "projectKey": "4e9fc44a-4d12-4149-ab78-9da01d8d7f63",
+            "type": "progress",
+            "note": "Linked to Giveth for project updates.",
+            "evidence": "https://giveth.io/project/greenpill-brasil-ecosystem",
+            "payout": "not-shared"
+          },
+          {
+            "key": "banner-v1-d7905fda-6a77-494a-99d3-21d7e9705493",
+            "date": "2026-12-31",
+            "projectKey": "4e9fc44a-4d12-4149-ab78-9da01d8d7f63",
+            "type": "progress",
+            "note": "Updated the project banner.",
+            "evidence": "https://giveth.mypinata.cloud/ipfs/QmS6bgBiwwvquHK1nwGxedh1pY7jpdZUnvChX3qseaEvGC",
+            "payout": "not-shared"
+          },
+          {
+            "key": "ledger-v1-d64555a8-537b-453d-af31-967290f5ed56",
+            "date": "2026-12-31",
+            "projectKey": "4e9fc44a-4d12-4149-ab78-9da01d8d7f63",
+            "type": "progress",
+            "note": "Linked Base contract: Project ledger",
+            "evidence": "https://basescan.org/address/0x7d2d8890d598afcf3351781df844091a08715fc5",
+            "payout": "not-shared"
           }
         ]
       },
-      "cid": "bafkreifebzyafa5r2irghmfoqnmpfvwmhtexppdsyezfs6lmhmakijmnai",
-      "message": "DecentCanopy creator publication v1\n{\"format\":\"decentcanopy-creator\",\"version\":2,\"consent\":true,\"wallet\":\"0xacd59e854adf632d2322404198624f757c868c97\",\"revision\":1,\"previousCid\":null,\"updatedAt\":\"2026-12-31T12:40:40.570Z\",\"name\":\"Coi\",\"bio\":\"Brazilian agroecologist and founder of GrowEcosystems. My work connects agroforestry, open-source technology, and community-led finance.\\n\\nIn the last 4 years, through communities like GreenPill Network, AgroforestDAO, Regen Rio de Janeiro, Gardens and Regen Coordination, I’ve explored new ways to fund, coordinate, and sustain ecological regeneration.\\n\\nI’m particularly interested in what happens after the funding ends, and how coordination infrastructure can be seen as a commons.\",\"website\":\"https://growecosystems.com/\",\"avatar\":\"https://gateway.pinata.cloud/ipfs/bafybeiaycnbvwd2jzpgu53mxc7n2xrwt33uo7mxla7fdd27k76bzp35zdi\",\"location\":null,\"projects\":[{\"key\":\"56212490-7750-4e24-b4e2-183b2eff4541\",\"name\":\"growecosystems\",\"description\":\"we build the tools and economies that sustain the people doing the work in between\",\"website\":\"https://giveth.io/project/growecosystems-brasil\",\"image\":\"https://maroon-improved-elk-171.mypinata.cloud/ipfs/bafkreiashifhyzffdtyex3bbja5yelki5vnfvn2lznfrkris5k2aldm2tu\",\"status\":\"active\",\"archiveId\":\"\",\"ens\":\"groweco.eth\",\"wallet\":\"\",\"related\":[]}],\"funds\":[],\"funding\":[],\"journey\":[{\"key\":\"gv-18760-85aab01c0e1fdb34c21461e7b652c584\",\"date\":\"2026-12-31\",\"projectKey\":\"56212490-7750-4e24-b4e2-183b2eff4541\",\"type\":\"progress\",\"note\":\"Linked to Giveth for project updates.\",\"evidence\":\"https://giveth.io/project/growecosystems-brasil\",\"payout\":\"not-shared\"},{\"key\":\"identity-v1-fa372ae9-51eb-4cb7-b894-1fb9429a3b25\",\"date\":\"2026-12-31\",\"projectKey\":\"\",\"type\":\"progress\",\"note\":\"Creator ENS: groweco.eth\",\"evidence\":\"https://gateway.pinata.cloud/ipfs/bafkreihyjqptkijcgtovyugbjdnwejme6sr6dpiln3re2mphzyxlp63gsu\",\"payout\":\"not-shared\"}]}",
-      "signature": "0x3a592b305565276f0c5d4acf5cd39a77d20f431ed9ee9f8d14fe2a0738a720c13b6ed4b613fcc133008bd48c9211ccdad9d8aafd107d40e4cbeafaa965da22071c",
-      "publishedAt": "2026-12-31T12:38:34.470Z"
+      "cid": "bafkreieqh5kgmupiw34e2dleogeodo5hw25om35gft5uvmlnwmrqr2han4",
+      "message": "DecentCanopy creator publication v1\n{\"format\":\"decentcanopy-creator\",\"version\":2,\"consent\":true,\"wallet\":\"0xacd59e854adf632d2322404198624f757c868c97\",\"revision\":2,\"previousCid\":\"bafkreifebzyafa5r2irghmfoqnmpfvwmhtexppdsyezfs6lmhmakijmnai\",\"updatedAt\":\"2026-12-31T13:56:31.887Z\",\"name\":\"Coi\",\"bio\":\"Brazilian agroecologist and founder of GrowEcosystems. My work connects agroforestry, open-source technology, and community-led finance.\\n\\nIn the last 4 years, through communities like GreenPill Network, AgroforestDAO, Regen Rio de Janeiro, Gardens and Regen Coordination, I’ve explored new ways to fund, coordinate, and sustain ecological regeneration.\\n\\nI’m particularly interested in what happens after the funding ends, and how coordination infrastructure can be seen as a commons.\",\"website\":\"https://growecosystems.com/\",\"avatar\":\"https://gateway.pinata.cloud/ipfs/bafybeiaycnbvwd2jzpgu53mxc7n2xrwt33uo7mxla7fdd27k76bzp35zdi\",\"location\":null,\"projects\":[{\"key\":\"56212490-7750-4e24-b4e2-183b2eff4541\",\"name\":\"growecosystems\",\"description\":\"we build the tools and economies that sustain the people doing the work in between\",\"website\":\"https://giveth.io/project/growecosystems-brasil\",\"image\":\"https://maroon-improved-elk-171.mypinata.cloud/ipfs/bafkreiashifhyzffdtyex3bbja5yelki5vnfvn2lznfrkris5k2aldm2tu\",\"status\":\"active\",\"archiveId\":\"\",\"ens\":\"groweco.eth\",\"wallet\":\"\",\"related\":[]},{\"key\":\"4e9fc44a-4d12-4149-ab78-9da01d8d7f63\",\"name\":\"GreenPill Brasil\",\"description\":\"Regenerative Coordination Infrastructure Who we are GreenPill Brasil is a Brazilian community connecting environmentalists, farmers, researchers, developers, cultural practitioners and community or...\",\"website\":\"https://giveth.io/project/greenpill-brasil-ecosystem\",\"image\":\"https://maroon-improved-elk-171.mypinata.cloud/ipfs/bafkreighix6roz6vfp3qiyrcyh6xevmhauqsqoatm7wqdhaihuag5dgxwa\",\"status\":\"active\",\"archiveId\":\"\",\"ens\":\"greenpillbr.eth\",\"wallet\":\"0x7d2d8890d598afcf3351781df844091a08715fc5\",\"related\":[],\"repositories\":[\"https://github.com/bertux/calangohackteam-eth-latam-hackathon-2025\",\"https://github.com/bertux/cookie-claim\",\"https://github.com/calangoflux/calangohackteam-eth-latam-hackathon-2025\",\"https://github.com/cauetomaz/capsula\",\"https://github.com/cauetomaz/exergiasol\",\"https://github.com/cauetomaz/gpbr-observer\",\"https://github.com/cauetomaz/gpbr-toolkit-credit-coomitments-sarafu\",\"https://github.com/cauetomaz/green-goods\",\"https://github.com/cauetomaz/legal-templates\",\"https://github.com/cauetomaz/leis\",\"https://github.com/cauetomaz/regen-toolkit-gpbr\",\"https://github.com/cauetomaz/v0.1-uniquefy\",\"https://github.com/exergiasol/exergiasol\"]}],\"funds\":[],\"funding\":[],\"journey\":[{\"key\":\"gv-18760-85aab01c0e1fdb34c21461e7b652c584\",\"date\":\"2026-12-31\",\"projectKey\":\"56212490-7750-4e24-b4e2-183b2eff4541\",\"type\":\"progress\",\"note\":\"Linked to Giveth for project updates.\",\"evidence\":\"https://giveth.io/project/growecosystems-brasil\",\"payout\":\"not-shared\"},{\"key\":\"identity-v1-fa372ae9-51eb-4cb7-b894-1fb9429a3b25\",\"date\":\"2026-12-31\",\"projectKey\":\"\",\"type\":\"progress\",\"note\":\"Creator ENS: groweco.eth\",\"evidence\":\"https://gateway.pinata.cloud/ipfs/bafkreihyjqptkijcgtovyugbjdnwejme6sr6dpiln3re2mphzyxlp63gsu\",\"payout\":\"not-shared\"},{\"key\":\"gv-3409-8a8cad369566c2de2b743c919ede0603\",\"date\":\"2026-12-31\",\"projectKey\":\"4e9fc44a-4d12-4149-ab78-9da01d8d7f63\",\"type\":\"progress\",\"note\":\"Linked to Giveth for project updates.\",\"evidence\":\"https://giveth.io/project/greenpill-brasil-ecosystem\",\"payout\":\"not-shared\"},{\"key\":\"banner-v1-d7905fda-6a77-494a-99d3-21d7e9705493\",\"date\":\"2026-12-31\",\"projectKey\":\"4e9fc44a-4d12-4149-ab78-9da01d8d7f63\",\"type\":\"progress\",\"note\":\"Updated the project banner.\",\"evidence\":\"https://giveth.mypinata.cloud/ipfs/QmS6bgBiwwvquHK1nwGxedh1pY7jpdZUnvChX3qseaEvGC\",\"payout\":\"not-shared\"},{\"key\":\"ledger-v1-d64555a8-537b-453d-af31-967290f5ed56\",\"date\":\"2026-12-31\",\"projectKey\":\"4e9fc44a-4d12-4149-ab78-9da01d8d7f63\",\"type\":\"progress\",\"note\":\"Linked Base contract: Project ledger\",\"evidence\":\"https://basescan.org/address/0x7d2d8890d598afcf3351781df844091a08715fc5\",\"payout\":\"not-shared\"}]}",
+      "signature": "0x11eaa4985e5f5f54c041a6ca36255eb9532592ac86ad445b61947420823c09dc63dcb6cd32d8db71af0bcadb22b3384f54a443aa4c61eb1793b556893e0299931b",
+      "publishedAt": "2026-12-31T13:54:19.489Z"
     }
   ],
   "publications": [
+    {
+      "id": "2945895d79fa839fdc70",
+      "wallet": "0xacd59e854adf632d2322404198624f757c868c97",
+      "status": "published",
+      "cid": "bafkreieqh5kgmupiw34e2dleogeodo5hw25om35gft5uvmlnwmrqr2han4",
+      "revision": 2,
+      "updatedAt": "2026-12-31T13:54:19.995Z"
+    },
     {
       "id": "0740aa4b04c73fadb166",
       "wallet": "0xacd59e854adf632d2322404198624f757c868c97",
