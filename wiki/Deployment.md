@@ -36,7 +36,7 @@ GitHub partnership or private-repository permissions.
 
 1. Open [GitHub Settings -> Developer settings -> OAuth Apps -> New OAuth App](https://github.com/settings/applications/new).
 2. Name it **DecentCanopy**, set Homepage URL to `https://thejollylama.github.io/DecentCanopy/`,
-   and Authorization callback URL to `https://api.decentagency.space/github/callback`.
+   and the redirect URI (callback) to `https://api.decentagency.space/github/callback`.
 3. Generate a client secret. Set `GITHUB_OAUTH_CLIENT_ID` and `GITHUB_OAUTH_CLIENT_SECRET`
    as relay Worker secrets (`cd relay && npx wrangler secret put <NAME>`);
    `GITHUB_OAUTH_CALLBACK_URL` (the exact callback above) is in `relay/wrangler.toml`.
