@@ -637,13 +637,16 @@ exact listing URL, then calls Canopy’s `openEmblemOffer`. The project lane
 uses DecentMarket’s `SupporterPurchase` (`js/supporter-purchase.mjs`, `a617442`)
 with Canopy’s ethers runtime and the published collection/minter/listings triple.
 For creator listings, **Buy** starts one purchase of the displayed edition. A
-progress screen blocks other Canopy actions while MetaMask requests an exact
+progress screen blocks other Canopy actions while the buyer's wallet requests an exact
 USDC approval (only when needed) and then purchase confirmation. There is no
 second Canopy confirmation between wallet prompts. Final project success
 requires a matching `Purchased` event and two canonical confirmations. A
-smart-account wallet may wrap the exact call (MetaMask's EIP-7702 account sends
-it through its DelegationManager); the transaction must still come from the buyer
-at the saved nonce and carry the exact call. Canopy
+buyer-sent transaction may wrap the exact call (for example, MetaMask's
+DelegationManager) but must match the saved nonce. Relayed requests must match
+the saved transaction hash and exact account call, and cannot predate the request block. For
+ERC-4337 bundles, Canopy checks the buyer's operation hash with the Base
+EntryPoint and only counts approval or purchase events within that operation.
+An unrelated failure or an ambiguous receipt leaves the request pending. Canopy
 returns to the edition with a receipt, rechecks stock and reads the buyer's
 ERC-1155 balance at the purchase block. The brief notification links to BaseScan;
 explorer indexing can lag. Unknown balances are not shown as zero. A pending local journal permits receipt-only
