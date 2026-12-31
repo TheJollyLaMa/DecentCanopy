@@ -43,7 +43,12 @@ const directory = [
     keywords:['IPFS Implementations Grants','Data Utilities Grants','grants'],
     description:'Grants of $5,000–25,000 fund 1–3 months of open-source IPFS tooling, chosen from proposals to each round\'s requests. No round was open in December 2026: the Winter 2026 requests closed on 15 March, and the next round was expected in late 2026. Canopy has verified the program, not eligibility for a grant.',
     links:[['https://ipfsgrants.io/','Current requests for proposals'],['https://bsky.app/profile/ipfs.tech','Watch for the next round']],
-    fundingEvidence:['https://ipfsfoundation.org/ipfs-data-utilities-grants-year-1-primitives-in-motion/','Year 1: 9 grants, $200,000']}
+    fundingEvidence:['https://ipfsfoundation.org/ipfs-data-utilities-grants-year-1-primitives-in-motion/','Year 1: 9 grants, $200,000']},
+  {id:'radar:octant',name:'Octant',track:FUNDING,websiteUrl:'https://octant.app/',
+    keywords:['Golem Foundation','quadratic funding','public goods','grants'],
+    description:'The Golem Foundation\'s public-goods funding platform. In quadratic funding rounds called epochs, participants direct a matching pool to Ethereum public-goods projects. Projects apply through Atlas with an invitation from the Octant team. Rounds run on Ethereum mainnet, not Base. Canopy could not confirm an open round in December 2026. Canopy has verified the program, not eligibility for a grant.',
+    links:[['https://docs.octant.app/docs/projects/apply-for-funding/','How projects apply'],['https://epoch.octant.app/','Check current rounds']],
+    fundingEvidence:['https://golem.foundation/blog/next-chapter-for-octant','13 epochs, 5,273 ETH in grants']}
 ];
 // Match only reviewed homepages, never an organization name or an arbitrary page on its domain.
 const siteKey = url => url.replace(/^https:\/\/www\./,'https://');

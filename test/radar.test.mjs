@@ -102,7 +102,7 @@ test('Radar separates knowledge from funding without inventing donations or memb
   const {projects,associations}=projection(base,new Map(),[],eth,true);
   const resources=track=>projects.filter(n=>n.track===track).map(n=>[n.name,n.fundingStatus]);
   assert.deepEqual(resources('Intellectual wealth'),[['Precious Plastic','not-identified'],['One Army','not-identified'],['IPFS','not-identified']]);
-  assert.deepEqual(resources('Monetary funding'),[['Giveth','verified'],['GoodDollar','unverified'],['IPFS Grants','verified']]);
+  assert.deepEqual(resources('Monetary funding'),[['Giveth','verified'],['GoodDollar','unverified'],['IPFS Grants','verified'],['Octant','verified']]);
   assert.deepEqual(associations.filter(e=>e.source==='radar:one-army').map(e=>[e.target,e.sourceLabel]),
     [['radar:precious-plastic','Lists as a project']]);
   assert.deepEqual(associations.filter(e=>e.source==='radar:ipfs').map(e=>[e.target,e.sourceLabel]),

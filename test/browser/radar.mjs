@@ -168,7 +168,7 @@ try {
   const select = page.locator('#radar-index'), panel = page.locator('#details-panel.open');
   assert.equal(await page.locator('#canopy-map').inputValue(),'radar');
   assert.deepEqual(await select.locator('optgroup[label="Intellectual wealth"] option').allTextContents(),['Precious Plastic','One Army','IPFS']);
-  assert.deepEqual(await select.locator('optgroup[label="Monetary funding"] option').allTextContents(),['Giveth · verified','GoodDollar · unverified','IPFS Grants · verified']);
+  assert.deepEqual(await select.locator('optgroup[label="Monetary funding"] option').allTextContents(),['Giveth · verified','GoodDollar · unverified','IPFS Grants · verified','Octant · verified']);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
   if (process.env.RADAR_PREVIEW) await page.screenshot({path:process.env.RADAR_PREVIEW});
   const filter = page.getByRole('combobox',{name:'Filter Radar by resource or type'});
