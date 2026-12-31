@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {COMMUNITY,HANDLER,projectSlug,readProject,recipientsFor} from '../scripts/giveth.mjs';
-import {attachment,linked,matches,projection,reportEntry,signedEntry,targetKey} from '../scripts/radar.mjs';
+import {attachment,fundingSource,linked,matches,projection,reportEntry,signedEntry,targetKey} from '../scripts/radar.mjs';
 import {ALLO,MANAGER,concentration,organizations} from '../scripts/radar-organizations.mjs';
 
 const require=createRequire(import.meta.url);
@@ -102,7 +102,8 @@ test('Radar separates knowledge from funding without inventing donations or memb
   const {projects,associations}=projection(base,new Map(),[],eth,true);
   const resources=track=>projects.filter(n=>n.track===track).map(n=>[n.name,n.fundingStatus]);
   assert.deepEqual(resources('Intellectual wealth'),[['Precious Plastic','not-identified'],['One Army','not-identified'],['IPFS','not-identified']]);
-  assert.deepEqual(resources('Monetary funding'),[['Giveth','verified'],['GoodDollar','unverified'],['IPFS Grants','verified'],['Octant','verified']]);
+  assert.deepEqual(resources('Monetary funding'),[['Giveth','verified'],['GoodDollar','unverified'],['IPFS Grants','verified'],['Octant','verified'],
+    ['Karma','unverified'],['Filecoin','verified']]);
   assert.deepEqual(associations.filter(e=>e.source==='radar:one-army').map(e=>[e.target,e.sourceLabel]),
     [['radar:precious-plastic','Lists as a project']]);
   assert.deepEqual(associations.filter(e=>e.source==='radar:ipfs').map(e=>[e.target,e.sourceLabel]),
@@ -112,6 +113,35 @@ test('Radar separates knowledge from funding without inventing donations or memb
   assert.ok(!associations.some(e=>[e.source,e.target].includes('radar:gooddollar')));
   assert.ok(!projects.some(n=>n.kind==='creator'));
   assert.ok(!projection(base,new Map(),[],eth,false).projects.some(n=>n.radar));
+});
+test('a funding report groups an existing community organization once, not a grant award or affiliation',()=>{
+  const org={name:'Music Fund',website:'https://music.example',kind:'organization',role:'spotted'};
+  const node={...fundingSource(org.website,eth),name:org.name};
+  const entry=reportEntry(node,'opportunity','Instruments for schools.','https://music.example/grants');
+  for (const journey of [[entry],[signedEntry(org,eth),entry]]) {
+    const {projects,associations}=projection(graph(record(journey)),new Map(),[],eth,true);
+    const leads=projects.filter(n=>n.id===node.id);
+    assert.equal(leads.length,1);
+    assert.equal(leads[0].track,'Monetary funding');
+    assert.equal(leads[0].fundingStatus,'unverified');
+    assert.equal(leads[0].fundingEvidence,undefined);
+    assert.equal(leads[0].reports[0].evidence,'https://music.example/grants');
+    assert.ok(!associations.some(e=>e.target===node.id));
+  }
+  assert.throws(()=>fundingSource('https://secret@example.org/',eth),/without credentials/);
+  assert.throws(()=>fundingSource('https://giveth.io/project/one',eth),/Giveth project/);
+  assert.throws(()=>reportEntry({...node,websiteUrl:`${org.website}/${'a'.repeat(1180)}`},'opportunity','Too long.',''),/Shorten/);
+});
+test('a community opportunity cannot change a reviewed resource or inherit verification from its domain',()=>{
+  const entry=url=>reportEntry({...fundingSource(url,eth),name:'Claimed name'},'opportunity','New proposal','');
+  const journey=[entry('https://www.filecoin.io'),entry('https://filecoin.io/unreviewed'),entry('https://ipfs.tech')];
+  const {projects}=projection(graph(record(journey)),new Map(),[],eth,true);
+  const filecoin=projects.find(n=>n.id==='radar:filecoin');
+  assert.equal(filecoin.name,'Filecoin');
+  assert.equal(filecoin.fundingStatus,'verified');
+  assert.equal(filecoin.reports.length,1);
+  assert.equal(projects.find(n=>n.websiteUrl==='https://filecoin.io/unreviewed').fundingStatus,'unverified');
+  assert.equal(projects.find(n=>n.id==='radar:ipfs').track,'Intellectual wealth');
 });
 test('signed reports and sightings join reviewed homepages without verifying a lead or trusting a matching name',()=>{
   const journey=[

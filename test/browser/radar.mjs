@@ -99,7 +99,7 @@ try {
       const body = route.request().postDataJSON(), next = R.verify(body,eth.verifyMessage);
       R.assertNext(next,entries[0]);
       assert.equal(next.wallet,me);
-      const cid = 'bafy' + (next.revision===2?'b':'c').repeat(51);
+      const cid = 'bafy' + String.fromCharCode(96+next.revision).repeat(51);
       entries[0]={...body,record:next,cid,publishedAt:when};
       return route.fulfill({json:{status:'published',cid}});
     }
@@ -151,9 +151,15 @@ try {
   await page.getByRole('button',{name:'Sign & share report'}).click();
   await page.getByText('Connect a published creator wallet on Base to share.').waitFor();
   assert.equal(entries[0].record.revision,1);
+  await page.locator('#close-details').click();
+  await page.locator('#radar-drop').click();
+  await page.locator('#radar-funding [name=website]').fill('https://music.example/');
+  await page.locator('#radar-funding').getByText(/published creator wallet/).waitFor();
+  assert.ok(await page.locator('#radar-funding [type=submit]').isDisabled());
   holder=me;
   await page.evaluate(()=>CanopyWalletAccounts.refresh());
   await gate.getByText(/doesn’t hold/).waitFor();
+  assert.equal(await page.locator('#radar-funding').isVisible(),false);
   await page.evaluate(()=>changeRadarWallet(null));
   await gate.getByRole('button',{name:'Connect wallet'}).waitFor();
   await page.keyboard.press('Escape');
@@ -168,7 +174,8 @@ try {
   const select = page.locator('#radar-index'), panel = page.locator('#details-panel.open');
   assert.equal(await page.locator('#canopy-map').inputValue(),'radar');
   assert.deepEqual(await select.locator('optgroup[label="Intellectual wealth"] option').allTextContents(),['Precious Plastic','One Army','IPFS']);
-  assert.deepEqual(await select.locator('optgroup[label="Monetary funding"] option').allTextContents(),['Giveth · verified','GoodDollar · unverified','IPFS Grants · verified','Octant · verified']);
+  assert.deepEqual(await select.locator('optgroup[label="Monetary funding"] option').allTextContents(),
+    ['Giveth · verified','GoodDollar · unverified','IPFS Grants · verified','Octant · verified','Karma · unverified','Filecoin · verified']);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
   if (process.env.RADAR_PREVIEW) await page.screenshot({path:process.env.RADAR_PREVIEW});
   const filter = page.getByRole('combobox',{name:'Filter Radar by resource or type'});
@@ -186,6 +193,13 @@ try {
   await page.locator('#canopy-pinners-dialog').evaluate(d=>d.close());
   await filter.selectOption('Monetary funding');
   await panel.waitFor({state:'hidden'});
+  await select.selectOption('radar:karma');
+  await panel.getByRole('link',{name:/Search funding opportunities/}).waitFor();
+  await panel.getByText(/not a verified grantmaker/).waitFor();
+  await select.selectOption('radar:filecoin');
+  await panel.getByText(/closed on 16 June 2026/).waitFor();
+  assert.equal(await panel.getByRole('link',{name:/Past call/}).getAttribute('href'),'https://filecoin.io/blog/ProPGF-Batch-3-Call-for-Builders');
+  assert.equal(await panel.getByRole('link',{name:/network strategy/}).getAttribute('href'),'https://filecoin.io/blog/the-2026-filecoin-network-strategy');
   await select.selectOption('radar:gooddollar');
   await panel.getByText(/Monetary funding · unverified/).waitFor();
   assert.equal(await panel.getByText(/Find funding for your project/).count(),0);
@@ -254,8 +268,49 @@ try {
   await page.getByText('Published your signed connection.').waitFor();
   assert.equal(entries[0].record.journey.at(-1).note,'Supported Public musician');
   assert.ok(!entries[0].message.includes(eth.id('payment')));
+  await go();
+  const funding = page.locator('#radar-funding'), website = funding.locator('[name=website]');
+  const dropLink = async (target,format,value)=>{
+    const dataTransfer = await page.evaluateHandle(([type,text])=>{
+      const data = new DataTransfer();
+      data.setData(type,text);
+      return data;
+    },[format,value]);
+    await page.dispatchEvent(target,'dragover',{dataTransfer});
+    await page.dispatchEvent(target,'drop',{dataTransfer});
+    await dataTransfer.dispose();
+  };
+  await page.locator('#radar-drop').click();
+  await website.fill('https://www.filecoin.io');
+  assert.equal(await funding.locator('[name=organization]').inputValue(),'Filecoin');
+  await funding.getByText(/Already on Radar/).waitFor();
+  assert.equal(await funding.evaluate(d=>d.scrollWidth<=d.clientWidth),true);
+  await page.keyboard.press('Escape');
+  const article = 'https://filecoin.io/blog/ProPGF-Batch-3-Call-for-Builders';
+  await dropLink('#radar-drop','text/plain',article);
+  assert.equal(await website.inputValue(),'https://filecoin.io/');
+  assert.equal(await funding.locator('[name=evidence]').inputValue(),article);
+  if (process.env.RADAR_FUNDING_PREVIEW) await page.screenshot({path:process.env.RADAR_FUNDING_PREVIEW});
+  await page.keyboard.press('Escape');
+  await dropLink('#radar-drop','text/plain','javascript:alert(1)');
+  await funding.getByText(/public HTTPS/).waitFor();
+  await page.keyboard.press('Escape');
+  assert.equal(entries[0].record.revision,3,'opening, dropping and cancelling must not publish');
+  await page.setViewportSize({width:1360,height:844});
+  await dropLink('#spiral-canvas','text/uri-list','# browser link\r\nhttps://music.example/\r\n');
+  assert.equal(await website.inputValue(),'https://music.example/');
+  await funding.locator('[name=organization]').fill('Music Fund');
+  await funding.locator('[name=details]').fill('Instruments for schools.');
+  await funding.locator('[name=evidence]').fill('https://music.example/round');
+  await funding.getByRole('button',{name:'Sign & share funding lead'}).click();
+  await panel.getByRole('heading',{name:'Music Fund',exact:true}).waitFor();
+  await panel.getByText(/Monetary funding · unverified · community lead/).waitFor();
+  await panel.getByText('Instruments for schools.').waitFor();
+  assert.equal(await panel.getByRole('link',{name:/Evidence/}).getAttribute('href'),'https://music.example/round');
+  assert.equal(entries[0].record.revision,4,'one signed publication for the source and its evidence');
+  assert.equal(await select.locator('optgroup[label="Monetary funding"] option').filter({hasText:'Music Fund · unverified'}).count(),1);
   assert.deepEqual(errors,[]);
-  console.log('Radar: guest, wrong chain, failed read, paused sale, simulated #79 purchase, shared link, relock, filters, mobile, reports, Giveth and private reminders passed.');
+  console.log('Radar: access, simulated #79 purchase, relock, filters, mobile, reports, Giveth, private reminders and funding drop → signed blip passed.');
 } catch (error) {
   const current=browser.contexts()[0]?.pages()[0];
   if (current) console.error('Radar state:',await current.locator('#radar-access').innerText({timeout:1000}));

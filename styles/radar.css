@@ -32,8 +32,22 @@
 @media (max-width:650px) {
   .spiral-toolbar:has(#radar-controls:not([hidden])) :is(.mode-badge,.toolbar-filter:not(:has(#spiral-track-filter)),.toolbar-search,#toggle-focus,#toggle-assoc) { display:none; }
 }
-#radar-controls:not([hidden]) { display:flex; align-items:center; gap:.4rem; }
+#radar-controls:not([hidden]) { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem; }
 #radar-index { max-width:min(45vw,15rem); color:#dcfff7; background:#112c34; border:1px solid #58b3aa; border-radius:8px; padding:.45rem; }
+#radar-drop { min-height:2.35rem; color:#ffdb8a; background:#352a18; border:1px dashed #ffca61; gap:.35rem; }
+#radar-drop:is(:hover,:focus-visible,.is-drop-target), #radar-funding [type=submit] {
+  background:#ffdb8a; color:#241b0c; border-color:#ffdb8a;
+}
+@media (max-width:650px) { #radar-drop span { display:none; } }
+#radar-funding { box-sizing:border-box; width:min(93vw,28rem); max-height:92dvh; border-color:#c69e55; }
+#radar-funding form { gap:.9rem; margin:0; }
+#radar-funding header { display:flex; justify-content:space-between; align-items:center; color:#ffdb8a; }
+#radar-funding label { display:grid; margin:0; }
+#radar-funding :is(input,textarea) { box-sizing:border-box; width:100%; font-size:1rem; }
+#radar-funding button { min-height:2.6rem; min-width:2.6rem; justify-content:center; margin:0; font-weight:700; }
+#radar-funding small { color:#cbd5e1; }
+#radar-funding [role=status] { margin:0; color:#ffdb8a; overflow-wrap:anywhere; }
+#radar-funding [role=status]:empty { display:none; }
 #radar-entry { width:min(92vw,28rem); max-height:90dvh; overflow:auto; }
 #radar-entry [hidden] { display:none; }
 #radar-entry form { display:grid; gap:1rem; }

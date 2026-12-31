@@ -18,6 +18,17 @@ Use **View** to isolate a group or **Explore discoveries** to open a blip. A lis
 
 Grouping isn't a connection. Funding sources aren't linked just because they're in the same group; IPFS links to IPFS Grants because the IPFS Foundation publishes the program as its own. The [Radar directory](../scripts/radar.mjs) keeps these public resources separate from the hourly scan. A new member, signed observation or wallet interaction alone cannot verify funding. Share public evidence of a project funding route for review before changing a lead to verified.
 
+## Add a funding source
+
+1. Drop a single public HTTPS link on the Radar map or **＋ Funding**. On a phone or keyboard, open **＋ Funding** and paste the link.
+2. Use the organization's homepage for **Organization website**. Add its name, what it funds and, if available, a program or round link. Include dates so a closed round doesn't look like a current invitation. A matching homepage adds a report to the existing blip. Drop the exact Filecoin call below to try it: the form fills in Filecoin and keeps the call as evidence. A different page on the same domain isn't a match by itself.
+3. **Sign & share funding lead** publishes one public creator journey update and opens the source on the map. Dropping a link or closing the form never publishes it. New community leads appear under **Monetary funding · unverified**. A **Funding opportunity** report on a community organization also puts it there. Reports never change a reviewed resource's classification or verify a lead.
+
+Two examples in **Monetary funding**:
+
+- [Karma](https://www.karmahq.org/) helps organizations manage grants and track impact. [Search funding opportunities](https://www.karmahq.org/funding-map) and check the individual sponsor's terms. Karma is listed for discovery, not verified as a direct grantmaker.
+- [Filecoin ProPGF](https://www.filpgf.io/propgf/) is a verified milestone-based program. The [$2 million Batch 3 call](https://filecoin.io/blog/ProPGF-Batch-3-Call-for-Builders) [closed](https://app.filpgf.io/programs/1479) on 16 June 2026. Its [2026 network strategy](https://filecoin.io/blog/the-2026-filecoin-network-strategy) describes priorities, not another application window.
+
 ## Bring a project or a connection
 
 - **Your Giveth project:** use the project card or paste its public link in **Start a project**. For an existing Canopy project, paste the link in **Edit project**. Review and sign as usual. No extra account, write to Giveth or transfer of ownership is involved.

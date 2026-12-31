@@ -1,5 +1,5 @@
 import {readProject, observe} from './giveth.mjs';
-import {FUNDING, KNOWLEDGE, attachment, catalog, linked, matches, projection, references, report, reportEntry, reports, roles, sighting, signedEntry, targetKey} from './radar.mjs';
+import {FUNDING, KNOWLEDGE, attachment, catalog, fundingSource, linked, matches, projection, references, report, reportEntry, reports, roles, sighting, signedEntry, targetKey} from './radar.mjs';
 import {explorer, organization, organizations, treasuryWindow} from './radar-organizations.mjs';
 import {radarAccess} from './radar-access.mjs';
 
@@ -39,12 +39,15 @@ function anchors(nodes) {
   const positions = new Map();
   for (const [track,x] of [[KNOWLEDGE,180],[FUNDING,-180]]) {
     const group = nodes.filter(n=>n.track===track);
-    group.forEach((n,i)=>positions.set(n.id,{x,y:(i-(group.length-1)/2)*280}));
+    // Keep new blips inside the original four-row span at the phone's minimum zoom.
+    const step = 840 / Math.max(3,group.length-1);
+    group.forEach((n,i)=>positions.set(n.id,{x,y:(i-(group.length-1)/2)*step}));
   }
   return positions;
 }
 function controls(nodes,note,colors) {
   byId('radar-controls').hidden = false;
+  fundingNodes = nodes;
   const select = byId('radar-index'), filter = byId('spiral-track-filter');
   select.replaceChildren(select.options[0]);
   const groups = document.createElement('optgroup');
@@ -69,7 +72,7 @@ function controls(nodes,note,colors) {
   filter.setAttribute('aria-label','Filter Radar by resource or type');
   filter.append(groups);
   note.textContent = `${coverage}. Public sources and signed member reports. Reports do not verify funding.`;
-  document.querySelector('.spiral-hint').textContent = 'Filter by resource in View · ? = unidentified recipient';
+  document.querySelector('.spiral-hint').textContent = 'Drop a funding link · ? = unidentified recipient';
 }
 const link = (href,label) => `<a class="radar-link" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`;
 function timeline(node) {
@@ -216,6 +219,88 @@ form.onsubmit = async event => {
   finally { submit.disabled = false; }
 };
 
+const funding = byId('radar-funding'), drop = byId('radar-drop');
+const leadForm = funding.querySelector('form'), lead = leadForm.elements;
+const leadStatus = funding.querySelector('[role=status]'), publishLead = funding.querySelector('[type=submit]');
+let fundingNodes = [];
+function readSource() {
+  const node = fundingSource(lead.website.value,window.ethers);
+  const existing = fundingNodes.find(n=>n.id===node.id);
+  if (existing && existing.kind!=='organization') throw new Error('This link belongs to a project. Enter the funding organization’s website.');
+  if (existing) {
+    lead.organization.value = existing.name;
+    lead.organization.readOnly = true;
+    leadStatus.textContent = `Already on Radar · adding a report to ${existing.name}.`;
+  }
+  return node;
+}
+function previewSource() {
+  if (lead.organization.readOnly) lead.organization.value = '';
+  lead.organization.readOnly = false;
+  leadStatus.textContent = '';
+  if (!profile(viewer())) {
+    leadStatus.textContent = 'Connect a published creator wallet on Base to share.';
+    return;
+  }
+  if (!lead.website.value) return;
+  // Move an exact directory reference into evidence; never infer a sponsor from a domain.
+  const program = fundingNodes.find(n=>n.track===FUNDING &&
+    (n.fundingEvidence?.[0]===lead.website.value || n.links?.some(([href])=>href===lead.website.value)));
+  if (program && program.websiteUrl!==lead.website.value && !lead.evidence.value) {
+    lead.evidence.value = lead.website.value;
+    lead.website.value = program.websiteUrl;
+  }
+  try { readSource(); }
+  catch (error) { leadStatus.textContent = error.message; }
+}
+lead.website.oninput = previewSource;
+function openFunding(link) {
+  if (!viewer()) return;
+  leadForm.reset();
+  lead.website.value = link;
+  previewSource();
+  publishLead.disabled = !profile(viewer());
+  funding.showModal();
+  (lead.organization.readOnly ? lead.details : link && !leadStatus.textContent ? lead.organization : lead.website).focus();
+}
+drop.onclick = () => openFunding('');
+funding.querySelector('[type=button]').onclick = () => funding.close();
+for (const zone of [drop,byId('spiral-canvas')]) {
+  zone.addEventListener('dragover',event=>{
+    if (byId('radar-controls').hidden || !viewer()) return;
+    event.preventDefault();
+    drop.classList.add('is-drop-target');
+  });
+  zone.addEventListener('dragleave',()=>drop.classList.remove('is-drop-target'));
+  zone.addEventListener('drop',event=>{
+    if (byId('radar-controls').hidden || !viewer()) return;
+    event.preventDefault();
+    drop.classList.remove('is-drop-target');
+    const data = event.dataTransfer;
+    const links = (data.getData('text/uri-list') || data.getData('text/plain'))
+      .split(/\r?\n/).map(line=>line.trim()).filter(line=>line && !line.startsWith('#'));
+    openFunding(links.length===1 ? links[0] : '');
+    if (links.length!==1) leadStatus.textContent = 'Drop one public HTTPS link or paste it here.';
+  });
+}
+leadForm.onsubmit = async event => {
+  event.preventDefault();
+  if (publishLead.disabled) return;
+  publishLead.disabled = true;
+  try {
+    const node = readSource();
+    node.name = lead.organization.value.trim();
+    if (!node.name || node.name.length>100) throw new Error('Add an organization name of up to 100 characters.');
+    const entry = reportEntry(node,'opportunity',lead.details.value,lead.evidence.value);
+    const destination = window.CanopyShareView.create(location.href,{entity:node.id,details:true});
+    const warning = await share(viewer(),entry,text=>{ leadStatus.textContent = text; });
+    if (!warning && funding.open) location.assign(destination);
+  } catch (error) {
+    leadStatus.textContent = error.message;
+    publishLead.disabled = false;
+  }
+};
+
 const inbox = byId('canopy-for-you'), store = window.DecentForYouItems ||= new Map();
 let epoch = 0, pending = new Map(), lastWallet, checked = 0, inboxNotice = '';
 function publish(items) {
@@ -297,6 +382,8 @@ const {enter, viewer, verify} = radarAccess(profile, () => {
     lookup++;
     dialog.close();
     form.reset();
+    funding.close();
+    leadForm.reset();
     document.querySelector('[data-radar-report]')?.reset();
   }
   void check();
