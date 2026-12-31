@@ -6,6 +6,9 @@ name = "decentcanopy-relay"
 main = "worker.mjs"
 compatibility_date = "2026-12-01"
 compatibility_flags = ["nodejs_compat"]
+# Workers Custom Domain: creates only the api host record in the decentagency.space zone.
+routes = [{ pattern = "api.decentagency.space", custom_domain = true }]
+workers_dev = true
 
 [vars]
 GITHUB_REPOSITORY = "TheJollyLaMa/DecentCanopy"
