@@ -572,7 +572,8 @@ button.sale-edition-front { cursor: pointer; }
 .creator-sale-offer :is(button,a):focus-visible { outline: 2px solid #ffe7a0; outline-offset: 2px; }
 .creator-sale-offer [role=status]:empty,.sale-status:empty { display: none; }
 .creator-sale-buy { padding: .65rem 1.65rem; min-height: 44px; background: var(--sale-accent,#b2f6ce); color: #0d2016; border: 0; border-radius: 2rem; font: 750 1rem system-ui; cursor: pointer; }
-.creator-sale-offer button:disabled { opacity: .58; cursor: default; }
+.creator-sale-offer button:disabled, .creator-sale-buy:disabled { opacity: .58; cursor: default; }
+.creator-sale-buy:disabled { color: #d5e2db; background: #32473e; }
 .sale-wallet-progress :is(img,small,[data-offer=price],p:has([data-offer=version])) { display: none; }
 .creator-sale-market { display: block; color: #b2f6ce; margin: .5rem 0; }
 .creator-sale-dialog [data-back], .creator-sale-dialog [data-reconcile] { margin: .5rem 0; }

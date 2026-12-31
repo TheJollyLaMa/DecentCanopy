@@ -7,16 +7,36 @@ import { NFT, SELLER } from './supporter-connections.mjs';
 
 const same = (a, b) => typeof a === 'string' && typeof b === 'string' && a.toLowerCase() === b.toLowerCase();
 const lifetime = 90_000;
+const outsideWindow = (ms, now) => ms > now + 10_000 || ms + lifetime <= now;
 export function expiry(timestamp, now = Date.now()) {
   const ms = timestamp * 1000;
-  if (!Number.isSafeInteger(ms) || ms > now + 10_000 || ms + lifetime <= now) throw new Error('Base block is stale or unavailable');
+  if (!Number.isSafeInteger(ms) || outsideWindow(ms, now)) throw new Error('Base block is stale or unavailable');
   return ms + lifetime;
+}
+
+// A device clock can disagree with Base. Check an independent, fresh Canopy
+// response rather than treating the RPC's own timestamp as proof of freshness.
+async function saleClockOffset() {
+  const started = Date.now();
+  const response = await fetch(`community-rewards.json?clock=${crypto.randomUUID()}`, {
+    method: 'HEAD', cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(5000),
+  });
+  const server = Date.parse(response.headers.get('date'));
+  // Pages can cache the file but stamp Date at the edge. For a cache hit,
+  // require the per-request Fastly start time to corroborate that Date.
+  const edge = Number(response.headers.get('x-timer')?.match(/^S(\d+(?:\.\d+)?),/)?.[1]) * 1000;
+  const fresh = Number(response.headers.get('age')) === 0 || Math.abs(edge - server) < 5000;
+  if (!response.ok || !fresh || !Number.isFinite(server) ||
+      Math.abs(server - started) > 10 * 60_000) {
+    throw new Error('Could not verify Base time. Set your device clock to automatic and check offers again.');
+  }
+  return server - started;
 }
 
 const purchaseBlocks = new Map();
 export async function onBase(read, minimumBlock = 0) {
   const ethers = window.ethers;
-  let reason;
+  let reason, clock;
   for (const rpc of window.CanopySupporterModel.CHAINS[8453].rpcs) {
     const req = new ethers.FetchRequest(rpc);
     req.timeout = 8000;
@@ -28,9 +48,12 @@ export async function onBase(read, minimumBlock = 0) {
         if (await provider.getBlockNumber() < minimumBlock + 1) throw new Error('RPC has not confirmed the purchase block yet');
         block = await provider.getBlock(minimumBlock);
       }
-      expiry(block?.timestamp);
+      const offset = Number.isSafeInteger(block?.timestamp) && outsideWindow(block.timestamp * 1000, Date.now())
+        ? await (clock ??= saleClockOffset()) : 0;
+      expiry(block?.timestamp, Date.now() + offset);
       const rows = await read({ provider, ethers, blockTag: block.number });
-      return { rows, block: block.number, expiresAt: expiry(block.timestamp) };
+      // Consumers compare deadlines to Date.now(), not the server clock.
+      return { rows, block: block.number, expiresAt: expiry(block.timestamp, Date.now() + offset) - offset };
     } catch (error) { reason = error; }
     finally { provider.destroy(); }
   }

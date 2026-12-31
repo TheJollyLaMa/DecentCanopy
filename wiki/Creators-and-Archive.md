@@ -628,7 +628,11 @@ At most one visible creator is checked automatically per map visit. Other
 checks require interaction; there is no polling. Legacy escrow discovery uses
 read-only batches of 32 calls at a fixed block and stops above 128 listings;
 the project reader stops above 100 seller listing IDs. Observations expire 90
-seconds after the block timestamp. Expiry disables buying without dismissing
+seconds after the block timestamp. If a device clock would reject the block,
+Canopy checks the time on a fresh response from the site. This can
+correct up to ten minutes of device drift without extending the offer window.
+If time cannot be verified, enable automatic date and time and check offers again.
+Expiry disables buying without dismissing
 the selected card. **Recheck availability** updates it in place; a vanished
 listing is never silently replaced by a different purchase.
 

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import model from '../scripts/supporter-dnft-model.js';
-import { officialRows, expiry, picturesFor, listingPictures } from '../scripts/creator-sale-inventory.mjs';
+import { officialRows, expiry, onBase, picturesFor, listingPictures } from '../scripts/creator-sale-inventory.mjs';
 import { orbitSlots, orbitWallet } from '../scripts/creator-sale-orbits.mjs';
 import { canopySupporters, projectEmblem } from '../scripts/canopy-emblems.mjs';
 
@@ -68,6 +68,37 @@ test('no scan for a GitHub/repository/foreign-chain discovery match alone; stale
   assert.throws(() => expiry(100, 1000), /stale/);
   assert.throws(() => expiry(undefined), /stale/);
   assert.equal(expiry(100, 102000), 190000);
+});
+
+test('a fast buyer clock can verify a fresh offer without renewing stale quotes or trusting a cached clock', async t => {
+  const server = Date.parse('2026-12-31T14:52:53Z');
+  let now = server, timestamp = server / 1000 - 8;
+  const headers = { date: new Date(server).toUTCString(), age: '0' };
+  t.mock.method(Date, 'now', () => now);
+  const head = t.mock.method(globalThis, 'fetch', async () => new Response(null, { headers }));
+  const previous = globalThis.window;
+  t.after(() => { if (previous === undefined) delete globalThis.window; else globalThis.window = previous; });
+  globalThis.window = { CanopySupporterModel: { CHAINS: { 8453: { rpcs: ['https://base.test'] } } },
+    ethers: { FetchRequest: class {}, JsonRpcProvider: class {
+      getNetwork = async () => ({ chainId: 8453n });
+      getBlock = async () => ({ number: 100, timestamp });
+      destroy() {}
+    } } };
+  const offer = async ({ blockTag }) => blockTag;
+  assert.equal((await onBase(offer)).expiresAt - now, 82_000);
+  assert.equal(head.mock.callCount(), 0);
+  now += 135_000;
+  const result = await onBase(offer);
+  assert.equal(result.rows, 100);
+  assert.equal(result.expiresAt - now, 82_000);
+  headers.age = '120';
+  await assert.rejects(onBase(offer), /automatic/);
+  headers['x-timer'] = `S${server / 1000}.388891,VS0,VE0`;
+  assert.equal((await onBase(offer)).expiresAt - now, 82_000);
+  await assert.rejects(onBase(async () => { now += 82_000; }), /stale/);
+  now = server + 135_000;
+  timestamp = server / 1000 - 90;
+  await assert.rejects(onBase(() => assert.fail('stale inventory must not be read')), /stale/);
 });
 
 test('collectible art is bound to the live token URI; missing fronts do not borrow the project portrait', () => {
