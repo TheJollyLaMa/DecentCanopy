@@ -43,10 +43,10 @@
     <link rel="stylesheet" href="styles/canopy-campaigns.css?v=20270101-one-person" />
     <link rel="stylesheet" href="styles/canopy-inviter.css?v=20270101-one-person" />
     <link rel="stylesheet" href="styles/creator-start.css?v=20261231-fill-tree" />
-    <link rel="stylesheet" href="styles/radar.css?v=20261228-radar-access" />
+    <link rel="stylesheet" href="styles/radar.css?v=20261231-funding-drop" />
     <script type="importmap">
       {"imports":{
-        "./scripts/radar.mjs":"./scripts/radar.mjs?v=20261229-radar-ipfs",
+        "./scripts/radar.mjs":"./scripts/radar.mjs?v=20261231-funding-drop",
         "./scripts/radar-access.mjs":"./scripts/radar-access.mjs?v=20261228-radar-access",
         "./scripts/canopy-emblems.mjs":"./scripts/canopy-emblems.mjs?v=20261228-canopy-25",
         "./scripts/canopy-wallet.mjs":"./scripts/canopy-wallet.mjs?v=20261229-ambire",
@@ -392,6 +392,21 @@
         <button type="button" class="toolbar-btn" data-access-back>← Whole Canopy</button>
       </div>
     </dialog>
+    <dialog id="radar-funding" class="participation-dialog" aria-labelledby="radar-funding-title">
+      <form class="reward-form">
+        <header>
+          <h2 id="radar-funding-title">＋ Funding source</h2>
+          <button type="button" class="toolbar-btn" aria-label="Close funding source">×</button>
+        </header>
+        <label>Organization website<input name="website" type="url" placeholder="https://…" maxlength="2048" required></label>
+        <label>Organization name<input name="organization" maxlength="100" required></label>
+        <label>What do they fund?<textarea name="details" rows="3" maxlength="600" placeholder="Who can apply? Include dates if you know them." required></textarea></label>
+        <label>Program or round link (optional)<input name="evidence" type="url" placeholder="https://…" maxlength="2048"></label>
+        <small>New leads are unverified. Your name, links and notes will be public in your signed creator journey on IPFS.</small>
+        <button type="submit" class="toolbar-btn">Sign &amp; share funding lead</button>
+        <p role="status"></p>
+      </form>
+    </dialog>
     <dialog id="radar-entry" class="participation-dialog" aria-labelledby="radar-title">
       <form class="reward-form">
         <button type="button" class="toolbar-btn" data-radar-close>Close ×</button>
@@ -605,6 +620,7 @@
         <div id="radar-controls" hidden>
           <select id="radar-index" aria-label="Explore On The Radar"><option value="">Explore discoveries</option></select>
           <button type="button" class="toolbar-btn" data-radar-add>＋ Add</button>
+          <button type="button" class="toolbar-btn" id="radar-drop" aria-haspopup="dialog" aria-controls="radar-funding">＋ Funding <span>· drop a link</span></button>
         </div>
         <div class="toolbar-sep" role="separator"></div>
 
@@ -1353,7 +1369,7 @@
     <script src="scripts/project-panel.js?v=20261231-qr"></script>
     <script type="module" src="scripts/supporter-mint-cards.mjs?v=20261216-wallet-choice"></script>
     <script src="scripts/decent-creators.js?v=20261231-no-artizen"></script>
-    <script type="module" src="scripts/radar-ui.mjs?v=20261229-radar-ipfs"></script>
+    <script type="module" src="scripts/radar-ui.mjs?v=20261231-funding-drop"></script>
     <script type="module" src="scripts/dreach-panel.mjs"></script>
     <script type="module" src="scripts/creator-project-start.mjs?v=20261228-onboarding-polish"></script>
     <script type="module" src="scripts/canopy-ens-home.mjs?v=20261231-no-artizen"></script>

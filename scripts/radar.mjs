@@ -48,7 +48,18 @@ const directory = [
     keywords:['Golem Foundation','quadratic funding','public goods','grants'],
     description:'The Golem Foundation\'s public-goods funding platform. In quadratic funding rounds called epochs, participants direct a matching pool to Ethereum public-goods projects. Projects apply through Atlas with an invitation from the Octant team. Rounds run on Ethereum mainnet, not Base. Canopy could not confirm an open round in December 2026. Canopy has verified the program, not eligibility for a grant.',
     links:[['https://docs.octant.app/docs/projects/apply-for-funding/','How projects apply'],['https://epoch.octant.app/','Check current rounds']],
-    fundingEvidence:['https://golem.foundation/blog/next-chapter-for-octant','13 epochs, 5,273 ETH in grants']}
+    fundingEvidence:['https://golem.foundation/blog/next-chapter-for-octant','13 epochs, 5,273 ETH in grants']},
+  {id:'radar:karma',name:'Karma',track:FUNDING,websiteUrl:'https://www.karmahq.org/',
+    keywords:['grants','RFPs','funding map','impact reporting'],
+    description:'Find grants, bounties and requests for proposals. Karma helps organizations run programs, track milestones and report impact. Check each sponsor’s rules and deadline. Karma itself is not a verified grantmaker here.',
+    links:[['https://www.karmahq.org/funding-map','Search funding opportunities']]},
+  {id:'radar:filecoin',name:'Filecoin',track:FUNDING,websiteUrl:'https://filecoin.io/',
+    keywords:['FIL-ProPGF','public goods','grants','storage'],
+    description:'Filecoin’s ProPGF program funds work on its network through milestone-based grants. Batch 3’s $2 million General Track closed on 16 June 2026. The strategy explains the focus on paid storage and adoption. Check the program for new calls.',
+    links:[['https://www.filpgf.io/propgf/','ProPGF program and timeline'],
+      ['https://filecoin.io/blog/ProPGF-Batch-3-Call-for-Builders','Past call for builders'],
+      ['https://filecoin.io/blog/the-2026-filecoin-network-strategy','2026 network strategy']],
+    fundingEvidence:['https://app.filpgf.io/programs/1479','Batch 3 · applications closed']}
 ];
 // Match only reviewed homepages, never an organization name or an arbitrary page on its domain.
 const siteKey = url => url.replace(/^https:\/\/www\./,'https://');
@@ -68,13 +79,14 @@ const publicUrl = value => {
       url.href.length > 2048) throw new Error('Enter a public HTTPS link without credentials.');
   return url;
 };
+const givethProject = url => ['giveth.io','www.giveth.io'].includes(url.hostname) && url.pathname.startsWith('/project/');
 export const roles = {
   spotted:'Spotted', supported:'Supported', code:'Contributed code to', introduced:'Made introductions for',
   helped:'Helped', participates:'Participates in', voted:'Voted in', funded:'Funded a pool on'
 };
 export const reports = {opportunity:'Funding opportunity',learning:'Learning resource',welcome:'Welcoming experience',changing:'Changes underway',
   caution:'Concern',followup:'Follow-up'};
-const webId = (eth,url) => `radar:web:${eth.id(url)}`;
+const radarTarget = (eth,url) => sites.get(siteKey(url)) || `radar:web:${eth.id(url)}`;
 export function report(entry) {
   const tag = entry.key?.match(/^radar-note-([a-z]+)-[a-f0-9]{16}$/)?.[1];
   if (!Object.hasOwn(reports,tag) || entry.type!=='progress' || entry.projectKey) return null;
@@ -90,8 +102,16 @@ export function reportEntry(node,tag,text,evidence) {
   if (!Object.hasOwn(reports,tag) || !text.trim() || text.length>600) throw new Error('Describe what changed in up to 600 characters.');
   const website = publicUrl(node.websiteUrl).href;
   const note = `${reports[tag]} · ${node.name.replace(/\s+/g,' ')}\n${website}\n${text.trim()}`;
+  if (note.length>1200) throw new Error('Shorten the website link or details to fit a 1,200-character journey update.');
   return {key:`radar-note-${tag}-${crypto.randomUUID().replaceAll('-','').slice(0,16)}`,date:new Date().toISOString().slice(0,10),
     type:'progress',projectKey:'',note,evidence:evidence ? publicUrl(evidence).href : ''};
+}
+
+export function fundingSource(website,eth) {
+  const url = publicUrl(website);
+  if (givethProject(url))
+    throw new Error('Use ＋ Add for a Giveth project, not a funding source.');
+  return {id:radarTarget(eth,url.href),websiteUrl:url.href};
 }
 
 // A project-scoped journey link keeps v2 signatures portable. Fingerprint the
@@ -117,7 +137,7 @@ export function mergeFields(project, source, link, eth) {
 export function connection({role, kind, name, website, source}) {
   if (!Object.hasOwn(roles,role) || !['project','organization'].includes(kind)) throw new Error('Choose a connection and type.');
   const url = publicUrl(source?.website || website);
-  if (!source && ['giveth.io','www.giveth.io'].includes(url.hostname) && url.pathname.startsWith('/project/'))
+  if (!source && givethProject(url))
     throw new Error('Look up the Giveth project before sharing.');
   const label = (source?.name || name || '').trim();
   if (!label || label.length > 100) throw new Error('Add a name of up to 100 characters.');
@@ -181,7 +201,7 @@ export function projection(graph, projects, unknown, eth, radar, organizations =
   };
   const edge = (source,target,label) => edges.set(`${source}:${target}:${label}`,{source,target,type:'radar',sourceLabel:label});
   const timeline = [];
-  const targetFor = url => sites.get(siteKey(url)) || webId(eth,url);
+  const targetFor = url => radarTarget(eth,url);
   if (radar) for (const {id,name,keywords = [],fundingVia,...source} of directory) {
     const monetary = source.track === FUNDING;
     const fundingStatus = monetary ? (source.fundingEvidence ? 'verified' : 'unverified') : 'not-identified';
@@ -230,7 +250,15 @@ export function projection(graph, projects, unknown, eth, radar, organizations =
   for (const note of timeline.sort((a,b)=>b.date.localeCompare(a.date))) {
     const target = targetFor(note.website);
     add(target,'organization',note.name,{websiteUrl:note.website,sourceLabel:'Community report · not independently verified'});
-    (nodes.get(target).reports ||= []).push(note);
+    const node = nodes.get(target);
+    if (note.tag==='opportunity' && node.track==='Radar' && node.kind==='organization' && !node.organization) {
+      node.track = FUNDING;
+      node.tags.push(FUNDING);
+      node.fundingStatus = 'unverified';
+      node.radarLabel = 'Funding · unverified';
+      node.sourceLabel = `${FUNDING} · unverified · community lead`;
+    }
+    (node.reports ||= []).push(note);
   }
   const resolved = new Set();
   for (const source of projects.values()) {
