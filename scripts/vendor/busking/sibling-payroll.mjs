@@ -1,4 +1,4 @@
-// Vendored unchanged (apart from this header) from TheJollyLaMa/DecentBusking js/sibling-payroll.mjs at commit 310b472 (Apache-2.0; see NOTICE).
+// Vendored unchanged (apart from this header) from TheJollyLaMa/DecentBusking js/sibling-payroll.mjs at commit 1b1ab41 (Apache-2.0; see NOTICE).
 // Shared repo-dev payroll for Decent repositories that settle through one Base Settlement Router.
 // Each owner panel lists a sibling repository's pending GitHub payroll and pays it from that
 // repository's own router allocation, so one Monday session covers every repo.
@@ -12,12 +12,12 @@ const MAX_BATCH = 20;
 export const SIBLING_PAYROLL_REPOS = Object.freeze([
   Object.freeze({
     repo: 'TheJollyLaMa/DecentBusking', label: 'DecentBusking', icon: '🎸', fundSlug: 'dbusk-repo-dev',
-    defaultCurrency: 'ETH', settleWithTxOnly: true,
+    defaultCurrency: 'ETH',
     fundMetadataUri: 'https://thejollylama.github.io/DecentBusking/payroll-assets.json#dbusk-repo-dev',
   }),
   Object.freeze({
     repo: 'TheJollyLaMa/DecentCanopy', label: 'DecentCanopy', icon: '🌳', fundSlug: 'decentcanopy-repo-dev',
-    defaultCurrency: 'ART', settleWithTxOnly: false,
+    defaultCurrency: 'ART',
     fundMetadataUri: 'https://thejollylama.github.io/DecentCanopy/payroll-assets.json#decentcanopy-repo-dev',
   }),
 ]);
@@ -297,7 +297,7 @@ export async function fundSiblingAllocation({ source, signer, ethers, asset, sym
 
 const SETTLE_TIP = 'Payouts come from this repository\'s own fund on the shared Base router. Anything needing judgement '
   + '(moved wallets, pinner or airdrop rewards, retained credit) stays in its home panel. After paying, run that '
-  + 'repository\'s Settle Payroll workflow so its GitHub ledger records the transaction.';
+  + 'repository\'s Settle Payroll workflow with the transaction hash; one run records every entry that transaction paid.';
 
 function element(doc, tag, className, text) {
   const node = doc.createElement(tag);
@@ -314,21 +314,29 @@ function link(doc, href, text) {
   return anchor;
 }
 
+function copyButton(doc, text) {
+  const button = element(doc, 'button', 'sibling-payroll-copy', '📋');
+  button.type = 'button';
+  button.title = 'Copy transaction hash';
+  button.setAttribute('aria-label', 'Copy transaction hash');
+  button.addEventListener('click', async () => {
+    const view = doc.defaultView;
+    try {
+      await view.navigator.clipboard.writeText(text);
+      button.textContent = '✅';
+    } catch {
+      button.textContent = '⚠️';
+    }
+    view.setTimeout(() => { button.textContent = '📋'; }, 1500);
+  });
+  return button;
+}
+
 function settleNote(doc, source, payment) {
   const note = element(doc, 'div', 'sibling-payroll-settle');
   note.append('📒 Record it: run ', link(doc, `https://github.com/${source.repo}/actions/workflows/settle-payroll.yml`,
-    `${source.label} Settle Payroll`), ' with ');
-  if (source.settleWithTxOnly) {
-    note.append('tx ', element(doc, 'code', '', payment.txHash), '.');
-  } else {
-    note.append('these inputs:');
-    const list = element(doc, 'ul');
-    for (const row of payment.rows) {
-      list.append(element(doc, 'li', '', `${row.entry.contributorGithub} · ${row.entry.issueRef} · ${entryRole(row.entry)} · ${row.currency} · ${payment.txHash}`));
-    }
-    note.append(list);
-  }
-  note.append(' ', link(doc, `https://basescan.org/tx/${payment.txHash}`, 'BaseScan ↗'));
+    `${source.label} Settle Payroll`), ' with tx ', element(doc, 'code', '', payment.txHash), ' ',
+  copyButton(doc, payment.txHash), ' ', link(doc, `https://basescan.org/tx/${payment.txHash}`, 'BaseScan ↗'));
   return note;
 }
 

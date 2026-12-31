@@ -180,3 +180,112 @@ test('accrues and settles only the selected currency, role, contributor, and iss
   assert.equal(accounts.contributors[0].usdcPending, 2.25);
   assert.equal(accounts.contributors[0].usdcEarned, 0);
 });
+const ethers = require('../relay/node_modules/ethers');
+const { readSettlementInputs, settleFromTransaction } = require('../scripts/settlePayroll');
+const PAYROLL_CONFIG = require('../payroll-assets.json');
+
+const routerEvents = new ethers.Interface(['event PayrollPaid(bytes32 indexed fundId,address indexed asset,address indexed recipient,uint256 amount,bytes32 workReference,bytes32 repositoryIdHash,bytes32 contributorIdHash,string metadataUri,bytes32 metadataHash)']);
+const builderWallet = '0x1111111111111111111111111111111111111111';
+const thinkerWallet = '0x2222222222222222222222222222222222222222';
+const payoutHash = `0x${'ab'.repeat(32)}`;
+
+function paidEntry(overrides) {
+  return { issueRef: 'TheJollyLaMa/DecentCanopy#223', currency: 'USDC', fund: PAYROLL_CONFIG.fundSlug, ...overrides };
+}
+
+function settlementFixture() {
+  const implementer = paidEntry({ contributor: builderWallet, contributorGithub: 'builder', role: 'implementer', amount: '8' });
+  const originator = paidEntry({ contributor: thinkerWallet, contributorGithub: 'thinker', role: 'idea-originator', amount: '2' });
+  const unpaid = paidEntry({ contributor: builderWallet, contributorGithub: 'builder', role: 'implementer', amount: '5', issueRef: 'TheJollyLaMa/DecentCanopy#224' });
+  return {
+    implementer, originator, unpaid,
+    queue: { pending: [implementer, originator, unpaid], settled: [] },
+    accounts: { contributors: [
+      { github: 'builder', walletAddress: builderWallet, usdcPending: 13, usdcEarned: 0 },
+      { github: 'thinker', walletAddress: thinkerWallet, usdcPending: 2, usdcEarned: 0 },
+    ] },
+  };
+}
+
+function routerLog(entry, { router = PAYROLL_CONFIG.routerAddress, ...overrides } = {}) {
+  const asset = PAYROLL_CONFIG.assets[entry.currency];
+  const reference = `${entry.issueRef}:${entry.contributorGithub}:${entry.role}:${entry.currency}`;
+  const values = {
+    fundId: ethers.id(PAYROLL_CONFIG.fundSlug), asset: asset.address, recipient: entry.contributor,
+    amount: ethers.parseUnits(entry.amount, asset.decimals), workReference: ethers.id(reference),
+    repositoryIdHash: ethers.id('TheJollyLaMa/DecentCanopy'), contributorIdHash: ethers.id(entry.contributorGithub),
+    metadataUri: 'https://github.com/TheJollyLaMa/DecentCanopy/issues/223', metadataHash: ethers.ZeroHash, ...overrides,
+  };
+  const { data, topics } = routerEvents.encodeEventLog('PayrollPaid', Object.values(values));
+  return { address: router, data, topics };
+}
+
+function baseWith(logs, confirmations = 3) {
+  const blockHash = ethers.id('block-100');
+  return {
+    send: async method => (method === 'eth_chainId' ? '0x2105' : null),
+    getTransactionReceipt: async () => ({ status: 1, blockNumber: 100, blockHash, logs }),
+    getBlockNumber: async () => 99 + confirmations,
+    getBlock: async () => ({ hash: blockHash }),
+  };
+}
+
+function settleWith(fixture, logs, filters = {}, confirmations) {
+  return settleFromTransaction({
+    queue: fixture.queue, accounts: fixture.accounts, config: PAYROLL_CONFIG, txHash: payoutHash, filters,
+    provider: baseWith(logs, confirmations), ethers, settledAt: '2026-12-31T00:00:00.000Z', settledBy: 'TheJollyLaMa',
+  });
+}
+
+test('one batch payout hash settles every entry it paid and leaves the rest pending', async () => {
+  const fixture = settlementFixture();
+  const { implementer, originator, unpaid } = fixture;
+  const settled = await settleWith(fixture, [routerLog(implementer), routerLog(originator), routerLog(unpaid, { router: thinkerWallet })]);
+  assert.deepEqual(settled.map(entry => entry.role), ['implementer', 'idea-originator']);
+  assert.ok(settled.every(entry => entry.txHash === payoutHash));
+  assert.deepEqual(fixture.queue.pending, [unpaid]);
+  assert.equal(fixture.accounts.contributors[0].usdcPending, 5);
+  assert.equal(fixture.accounts.contributors[0].usdcEarned, 8);
+});
+
+test('a hash that paid a different amount, recipient or entry settles nothing', async () => {
+  for (const logs of [
+    [routerLog(settlementFixture().implementer, { amount: ethers.parseUnits('7', 6) })],
+    [routerLog(settlementFixture().implementer, { recipient: thinkerWallet })],
+    [routerLog(settlementFixture().implementer, { workReference: ethers.id('TheJollyLaMa/DecentCanopy#999:builder:implementer:USDC') })],
+  ]) {
+    const fixture = settlementFixture();
+    await assert.rejects(settleWith(fixture, logs), /does not prove payment/);
+    assert.equal(fixture.queue.pending.length, 3);
+    assert.equal(fixture.queue.settled.length, 0);
+  }
+});
+
+test('settlement needs only the hash; filters narrow it, and unconfirmed payouts wait', async () => {
+  assert.deepEqual(readSettlementInputs({ INPUT_TX_HASH: payoutHash, INPUT_ROLE: 'any', INPUT_CURRENCY: 'any' }),
+    { contributorGithub: '', issueRef: '', role: '', currency: '', txHash: payoutHash });
+  assert.throws(() => readSettlementInputs({}), /32-byte transaction hash/);
+
+  const fixture = settlementFixture();
+  const logs = [routerLog(fixture.implementer), routerLog(fixture.originator)];
+  const exact = { contributorGithub: 'thinker', issueRef: 'TheJollyLaMa/DecentCanopy#223', role: 'idea-originator', currency: 'USDC' };
+  await assert.rejects(settleWith(fixture, logs, exact, 1), /two Base confirmations/);
+  await assert.rejects(settleWith(fixture, logs, { ...exact, contributorGithub: 'builder', role: 'implementer', issueRef: 'TheJollyLaMa/DecentCanopy#224' }),
+    /does not exactly pay/);
+  const settled = await settleWith(fixture, logs, exact);
+  assert.deepEqual(settled.map(entry => entry.contributorGithub), ['thinker']);
+  assert.equal(fixture.queue.pending.length, 2);
+});
+
+test('a rate-limited Base RPC falls through to the next one', async () => {
+  const fixture = settlementFixture();
+  const limited = { send: async () => { throw Object.assign(new Error('server response 403 Forbidden'), { code: 'SERVER_ERROR' }); } };
+  const settled = await settleFromTransaction({
+    queue: fixture.queue, accounts: fixture.accounts, config: PAYROLL_CONFIG, txHash: payoutHash,
+    providers: [limited, baseWith([routerLog(fixture.implementer)])], ethers, settledAt: '2026-12-31T00:00:00.000Z', settledBy: 'TheJollyLaMa',
+  });
+  assert.equal(settled.length, 1);
+  await assert.rejects(settleFromTransaction({
+    queue: fixture.queue, accounts: fixture.accounts, config: PAYROLL_CONFIG, txHash: payoutHash, providers: [limited], ethers,
+  }), /403/);
+});

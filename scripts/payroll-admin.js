@@ -6,7 +6,7 @@
   const DEV_FUND_TOP_UP_USDC = '10';
   // Shared with DecentBusking: its queue is shown and paid here from its own router fund.
   let siblingModule;
-  const loadSiblingPayroll = () => (siblingModule ||= import('./vendor/busking/sibling-payroll.mjs?v=20261229-sibling-payroll'));
+  const loadSiblingPayroll = () => (siblingModule ||= import('./vendor/busking/sibling-payroll.mjs?v=20261231-tx-settle'));
 
   function claimantOf(row) {
     return String(row?.github || row?.claimant || '').toLowerCase();
@@ -384,8 +384,11 @@
           : authorization.hasPayrollRole
             ? 'Switch the connected wallet to Base.'
             : 'Connected owner wallet does not have PAYROLL_ROLE on the router.');
+      const settleLink = '<a href="https://github.com/TheJollyLaMa/DecentCanopy/actions/workflows/settle-payroll.yml" target="_blank" rel="noopener noreferrer">Settle Payroll</a>';
       const handoff = status === 'paid'
-        ? `<div class="payroll-ledger-handoff">After the transaction confirms, run <a href="https://github.com/TheJollyLaMa/DecentCanopy/actions/workflows/settle-payroll.yml" target="_blank" rel="noopener noreferrer">Settle Payroll</a> with contributor <code>${escapeHtml(entry.contributorGithub)}</code>, issue <code>${escapeHtml(entry.issueRef)}</code>, role <code>${escapeHtml(role)}</code>, currency <code>${escapeHtml(currency)}</code>${paidTx ? `, and tx hash <code>${escapeHtml(paidTx)}</code> (<a href="${explorerTransactionUrl(paidTx)}" target="_blank" rel="noopener noreferrer">BaseScan</a>)` : '.'} The workflow records the payout in this repository.`
+        ? `<div class="payroll-ledger-handoff">📒 Record it: run ${settleLink} with ${paidTx
+          ? `tx <code>${escapeHtml(paidTx)}</code> <button type="button" class="payroll-copy-tx" data-copy-tx="${escapeHtml(paidTx)}" title="Copy transaction hash" aria-label="Copy transaction hash">📋</button> <a href="${explorerTransactionUrl(paidTx)}" target="_blank" rel="noopener noreferrer">BaseScan ↗</a>`
+          : 'the payout transaction hash'}. One run records every entry that transaction paid.</div>`
         : '';
       return `<article class="payroll-entry">
         <div class="payroll-entry-top">
@@ -615,6 +618,16 @@
     }
   }
 
+  async function copyTransactionHash(button) {
+    try {
+      await navigator.clipboard.writeText(button.dataset.copyTx);
+      button.textContent = '✅';
+    } catch {
+      button.textContent = '⚠️';
+    }
+    setTimeout(() => { button.textContent = '📋'; }, 1500);
+  }
+
   function openPanel(event) {
     if (!isOwnerWallet(state.wallet)) return;
     panelOpener = event?.currentTarget || treeButton;
@@ -725,6 +738,11 @@
       if (event.target.closest('[data-fund-dev]')) fundDevAllocation();
     });
     entriesEl.addEventListener('click', event => {
+      const copy = event.target.closest('[data-copy-tx]');
+      if (copy) {
+        copyTransactionHash(copy);
+        return;
+      }
       const button = event.target.closest('[data-pay-index]');
       if (button) payEntry(Number(button.dataset.payIndex));
     });

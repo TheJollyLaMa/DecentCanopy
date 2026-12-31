@@ -202,7 +202,6 @@
 .sibling-payroll-status[data-kind="error"] { color: #fca5a5; }
 .sibling-payroll-status[data-kind="success"] { color: #a7f3d0; }
 .sibling-payroll-settle { margin-top: 0.5rem; padding: 0.55rem 0.75rem; border: 1px solid rgba(103, 232, 249, 0.25); border-radius: 0.6rem; color: #cbd5e1; font-size: 0.78rem; line-height: 1.5; overflow-wrap: anywhere; }
-.sibling-payroll-settle ul { margin: 0.3rem 0; padding-left: 1.1rem; }
 
 .payroll-entries {
   min-height: 0;
@@ -366,6 +365,31 @@
 .payroll-ledger-handoff code {
   color: #a5f3fc;
   overflow-wrap: anywhere;
+}
+
+.payroll-ledger-handoff a {
+  color: #67e8f9;
+  font-weight: 700;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(103, 232, 249, 0.45);
+}
+
+.payroll-copy-tx,
+.sibling-payroll-copy {
+  padding: 0.05rem 0.4rem;
+  border: 1px solid rgba(103, 232, 249, 0.35);
+  border-radius: 0.45rem;
+  background: rgba(103, 232, 249, 0.12);
+  color: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.payroll-copy-tx:hover,
+.payroll-copy-tx:focus-visible,
+.sibling-payroll-copy:hover,
+.sibling-payroll-copy:focus-visible {
+  background: rgba(103, 232, 249, 0.25);
 }
 
 @media (max-width: 600px) {

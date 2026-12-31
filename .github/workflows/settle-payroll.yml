@@ -3,19 +3,25 @@ name: Settle Payroll
 on:
   workflow_dispatch:
     inputs:
-      contributor_github:
-        description: Contributor GitHub username
+      tx_hash:
+        description: Confirmed Base payout transaction hash (single or batch). One run settles every entry it paid.
         required: true
+        type: string
+      contributor_github:
+        description: Contributor GitHub username (optional filter)
+        required: false
         type: string
       issue_ref:
-        description: Issue ref to settle, for example owner/repo#123
-        required: true
+        description: Issue ref, for example owner/repo#123 (optional filter)
+        required: false
         type: string
       role:
-        description: Queue entry role
-        required: true
+        description: Queue entry role (optional filter)
+        required: false
         type: choice
+        default: any
         options:
+          - any
           - contributor
           - implementer
           - idea-originator
@@ -23,16 +29,14 @@ on:
           - airdrop
           - pinner
       currency:
-        description: Configured payout asset
-        required: true
+        description: Payout asset (optional filter)
+        required: false
         type: choice
+        default: any
         options:
+          - any
           - ART
           - USDC
-      tx_hash:
-        description: Confirmed Base transaction hash
-        required: true
-        type: string
 
 permissions:
   contents: write
@@ -58,7 +62,10 @@ jobs:
           git fetch --depth=1 origin main
           git checkout -B main FETCH_HEAD
 
-      - name: Move pending entries to settled
+      - name: Install ethers for the Base proof
+        run: npm ci --prefix relay --omit=dev --ignore-scripts
+
+      - name: Move paid entries to settled
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           INPUT_CONTRIBUTOR_GITHUB: ${{ github.event.inputs.contributor_github }}
