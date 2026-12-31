@@ -10,6 +10,7 @@ import { walletHtml } from './wallet-display.mjs';
 import { assertSplitTerms, canonicalGift, canopyWide, canRefer, exactEth, isSplitReferral, referralPrizes } from './canopy-referral-plan.mjs';
 import { campaignRewards } from './first-project-settlement.mjs';
 import { walletAppRow } from './wallet-app-links.mjs';
+import { twinStop } from './same-person.mjs';
 
 const lower = value => String(value || '').toLowerCase();
 const short = wallet => `${wallet.slice(0, 6)}…${wallet.slice(-4)}`;
@@ -145,7 +146,8 @@ let current = null;
 
 /**
  * Shows the card for an arrival invite. `campaigns` is the mounted campaigns module:
- * { state, viewer, refresh, withBusy, join(campaignId, referrer), openDialog(campaignId), creators }.
+ * { state, viewer, refresh, withBusy, join(campaignId, referrer, { invitedAs, sharedBrowser }), openDialog(campaignId), creators,
+ *   person(wallet) → HTML, nameOf(wallet), sameBrowser(wallet) → another wallet this browser used on the Canopy, or null }.
  */
 export function mountInviterCard({ doc = document, invite, campaigns, resumeFor = '' }) {
   const win = doc.defaultView;
@@ -157,6 +159,7 @@ export function mountInviterCard({ doc = document, invite, campaigns, resumeFor 
     <form method="dialog" class="inviter-card">
       <span class="inviter-ufo" aria-hidden="true">🛸</span>
       <h2 id="cc-inviter-title">Who brought you here?</h2>
+      <p class="inviter-for" data-inviter-for hidden></p>
       <button type="button" class="inviter-info" aria-label="How Canopy referrals work" aria-expanded="false" aria-controls="cc-inviter-about">ⓘ</button>
       <ol id="cc-inviter-about" class="inviter-info-text" hidden></ol>
       <div class="inviter-actions" data-inviter-wallets hidden></div>
@@ -172,6 +175,11 @@ export function mountInviterCard({ doc = document, invite, campaigns, resumeFor 
       <ol class="inviter-path" aria-label="Your path" hidden></ol>
       </details>
       <p class="inviter-status" role="status" aria-live="polite"></p>
+      <div class="inviter-same" data-inviter-same hidden>
+        <p data-inviter-same-text></p>
+        <div class="inviter-actions"><button type="button" class="inviter-confirm" data-inviter-same-answer="me">🙋 That’s me</button>
+          <button type="button" class="inviter-skip" data-inviter-same-answer="not">🙅 Not me</button></div>
+      </div>
       <div class="inviter-actions" data-view="ask">
         <p data-split-prizes hidden></p>
         <span data-wallet-apps hidden></span>
@@ -188,11 +196,12 @@ export function mountInviterCard({ doc = document, invite, campaigns, resumeFor 
   const title = $('#cc-inviter-title'), about = $('#cc-inviter-about'), chipBox = $('.inviter-chips');
   const path = $('.inviter-path'), status = $('.inviter-status'), skip = $('[data-view="ask"] .inviter-skip');
   const confirm = $('[data-view="ask"] .inviter-confirm'), askActions = $('[data-view="ask"]'), pathActions = $('[data-view="path"]');
+  const sameBox = $('[data-inviter-same]'), forChip = $('[data-inviter-for]');
   const listeners = new AbortController();
   const walletChoices = $('[data-inviter-wallets]'), walletApps = $('[data-wallet-apps]'), accounts = win.CanopyWalletAccounts;
   let recoveryFrom = '', searching, connecting = '', baseAfterConnect = false, switching = false;
   let view = '', preview = false, chosen = '', touched = false, busy = false, lastError = '', chipKey = null, pathKey = '', aboutKey = '', legsKey = '';
-  let canCloseAsk = false;
+  let canCloseAsk = false, sameKey = '';
   let creatorIndex = null, creatorLoaded = false, loading = false;
   const creators = () => campaigns.creators();
   const label = wallet => referrerLabel(win, wallet, creators);
@@ -307,6 +316,17 @@ export function mountInviterCard({ doc = document, invite, campaigns, resumeFor 
     confirm.hidden = noWallet;
     confirm.textContent = me ? '👽 That’s them' : wallet?.address ? '⛓️ Switch to Base' : '👛 Connect on Base';
     confirm.disabled = busy || switching || !state || closed || (!!me && (!chosen || !!problem));
+    // One alert in place of the join when this browser already used another wallet on the Canopy.
+    const twin = me && chosen && !problem && !closed && split && campaigns.sameBrowser ? campaigns.sameBrowser(me) : null;
+    sameBox.hidden = !twin;
+    if (twin) {
+      confirm.hidden = true;
+      if (sameKey !== twin.wallet) {
+        sameKey = twin.wallet;
+        $('[data-inviter-same-text]').innerHTML = `🔗 This browser also used ${campaigns.person(twin.wallet)}. Is that you too? One person, one referral.`;
+      }
+      sameBox.querySelectorAll('button').forEach(button => { button.disabled = busy; });
+    }
     status.textContent = busy ? '✍️ Joining… Open your wallet if the signature prompt does not appear.'
       : switching ? '⛓️ Switching to Base · approve in your wallet if it asks' : lastError || problem;
   }
@@ -440,6 +460,9 @@ export function mountInviterCard({ doc = document, invite, campaigns, resumeFor 
     $('[data-inviter-steps]').hidden = view !== 'path';
     path.hidden = pathActions.hidden = view !== 'path';
     if (view !== 'ask') chipBox.hidden = true;
+    sameBox.hidden = true;
+    forChip.hidden = view !== 'ask' || !invite.invitedAs;
+    if (!forChip.hidden) forChip.textContent = `🎟 Invite for ${invite.invitedAs}`;
     renderAbout();
     if (view === 'wallet') {
       $('[data-split-prizes]').hidden = true;
@@ -454,7 +477,8 @@ export function mountInviterCard({ doc = document, invite, campaigns, resumeFor 
   }
   function firstControl() {
     if (view === 'wallet') return walletChoices.querySelector('button') || skip;
-    return view === 'ask' ? chipBox.querySelector('[tabindex="0"]') || (confirm.hidden ? walletApps.querySelector('a') || skip : confirm) :
+    return view === 'ask' ? chipBox.querySelector('[tabindex="0"]') || (!sameBox.hidden ? sameBox.querySelector('button')
+      : confirm.hidden ? walletApps.querySelector('a') || skip : confirm) :
       $('[data-inviter-start]').hidden ? $('[data-inviter-steps] summary') : $('[name="project"]');
   }
 
@@ -526,12 +550,15 @@ export function mountInviterCard({ doc = document, invite, campaigns, resumeFor 
       return;
     }
     if (!campaigns.viewer()) { await connect(); return; }
-    if (!chosen) return;
+    if (!chosen || !sameBox.hidden) return;
+    await joinNow();
+  });
+  async function joinNow(hints = {}) {
     busy = true;
     lastError = '';
     render();
     try {
-      await campaigns.withBusy(() => campaigns.join(invite.campaignId, chosen));
+      await campaigns.withBusy(() => campaigns.join(invite.campaignId, chosen, { invitedAs: invite.invitedAs || '', ...hints }));
       dialog.classList.add('is-welcomed');
     } catch (error) {
       lastError = error.shortMessage || error.message || 'Could not join';
@@ -540,6 +567,16 @@ export function mountInviterCard({ doc = document, invite, campaigns, resumeFor 
       busy = false;
       render();
     }
+  }
+  // 🙋 stops here without a signature (the first join keeps the credit); 🙅 joins in the same press, marked as a shared browser.
+  sameBox.addEventListener('click', event => {
+    const button = event.target.closest('[data-inviter-same-answer]');
+    if (!button || busy) return;
+    const twin = campaigns.sameBrowser(campaigns.viewer());
+    if (!twin || !chosen) { render(); return; }
+    if (button.dataset.inviterSameAnswer === 'not') { void joinNow({ sharedBrowser: true }); return; }
+    lastError = twinStop(twin, campaigns.nameOf(twin.wallet));
+    render();
   });
   win.addEventListener('decentcanopy:wallet-change', () => {
     if (resumeFor && campaigns.viewer() !== resumeFor) { finish(true); return; }

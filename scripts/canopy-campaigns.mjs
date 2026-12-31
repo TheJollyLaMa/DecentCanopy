@@ -7,7 +7,7 @@ import { firstProjectAuthorization, rewardChips, ROUTER_ABI } from './first-proj
 import { REWARD_ASSETS, campaignRewards, payClaim, readPaymentJournal, rewardJournal, rewardSupported, sendFirstProjectReward,
   reconcileFirstProjectReward, releaseFirstProjectReward } from './first-project-settlement.mjs';
 import { CANOPY_CAMPAIGN_KINDS, CAMPAIGN_ASSETS, isCanopyCampaign, referralLink, parseReferralParams,
-  claimPaymentReference, campaignMoney, isEnsName } from './canopy-campaign-rules.mjs';
+  claimPaymentReference, campaignMoney, isEnsName, inviteName, namedInvite } from './canopy-campaign-rules.mjs';
 import { openCanopyCampaignEditor } from './canopy-campaign-editor.mjs';
 import { BASE_RPC, FUND_ASSET_ORDER, contributionUnits, readCanopyFunds, formatFundUnits } from './canopy-funds.mjs';
 import { renderCampaignPayrollTrail } from './campaign-payroll.mjs';
@@ -15,6 +15,7 @@ import { assertSplitTerms, canopyWide, canRefer, exactEth, isSplitReferral, refe
 import { openReferralManager } from './canopy-referral-manager.mjs';
 import { mountReferralRelease } from './referral-release.mjs';
 import { mountReferralOngoing } from './referral-ongoing.mjs';
+import { browserTwin, mountSamePerson, seenWallets, twinAlert, twinStop } from './same-person.mjs';
 import { personHtml } from './wallet-display.mjs';
 import { forYouSignal } from './for-you-signal.mjs';
 import { giftLotLines, manageGiftLot, readGiftLots, withGiftEscrow } from './campaign-gift-escrow.mjs';
@@ -197,9 +198,10 @@ export function storedInvite(storage) {
   try { return parseReferralParams(new URLSearchParams(JSON.parse(storage.getItem(INVITE_KEY) || 'null') || {}).toString()); }
   catch { return null; }
 }
+const savedInvite = (campaignId, ref, invitedAs) => JSON.stringify({ canopyReferral: campaignId, ref, ...(invitedAs ? { for: invitedAs } : {}) });
 export function rememberInvite(storage, search) {
   const invite = parseReferralParams(search);
-  if (invite) try { storage.setItem(INVITE_KEY, JSON.stringify({ canopyReferral: invite.campaignId, ref: invite.referrer || invite.referrerName || '' })); } catch {}
+  if (invite) try { storage.setItem(INVITE_KEY, savedInvite(invite.campaignId, invite.referrer || invite.referrerName || '', invite.invitedAs)); } catch {}
   return invite;
 }
 export function landingInvite(linkedInvite, resolvedInvite, params) {
@@ -211,8 +213,8 @@ export async function resolveInvite(storage, invite, resolveName) {
   if (!invite?.referrerName || invite.referrer) return invite;
   const wallet = lower(await Promise.resolve().then(() => resolveName(invite.referrerName)).catch(() => ''));
   if (!/^0x[0-9a-f]{40}$/.test(wallet)) return invite;
-  try { storage.setItem(INVITE_KEY, JSON.stringify({ canopyReferral: invite.campaignId, ref: wallet })); } catch {}
-  return { campaignId: invite.campaignId, referrer: wallet };
+  try { storage.setItem(INVITE_KEY, savedInvite(invite.campaignId, wallet, invite.invitedAs)); } catch {}
+  return { campaignId: invite.campaignId, referrer: wallet, ...(invite.invitedAs ? { invitedAs: invite.invitedAs } : {}) };
 }
 
 import { ensNameOf, ensWalletOf } from './primary-ens.mjs';
@@ -266,6 +268,14 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
     return w?.address && w.chainId === 8453 ? lower(w.address) : '';
   };
   const isAdmin = () => !!owner && viewer() === lower(owner);
+  // 👤 For: the name a referrer gives their next invite link; 🙅 "not me" answers stay for this page view.
+  let inviteFor = '';
+  const notMe = new Set();
+  const sameBrowser = me => {
+    const twin = browserTwin(state, creatorIndex, seenWallets(win.localStorage), me);
+    return twin && !notMe.has(`${lower(me)}:${twin.wallet}`) ? twin : null;
+  };
+  const invitedFor = campaignId => { const saved = storedInvite(win.sessionStorage); return saved?.campaignId === campaignId ? saved.invitedAs || '' : ''; };
   // .eth gifts register on Ethereum, so their steward controls stay usable while the admin wallet is there.
   const ensAdmin = () => { const w = win.decentCanopyWallet; return !!owner && [1, 8453].includes(w?.chainId) && lower(w?.address) === lower(owner); };
   const ensSigner = async () => {
@@ -337,7 +347,8 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
   }
   const fresh = async input => { await refresh(); return command(input); };
   // The signed join records the campaign terms version; callers show the terms before joining.
-  async function join(campaignId, referrer = '') {
+  // A split Canopy referral also carries the invite's name (`invitedAs`) and a 🙅 "not me" from the browser alert (`sharedBrowser`).
+  async function join(campaignId, referrer = '', { invitedAs = '', sharedBrowser = false } = {}) {
     const seen = canopyCampaigns(state).find(c => c.id === campaignId), acceptedBy = viewer();
     await refresh();
     const campaign = canopyCampaigns(state).find(c => c.id === campaignId);
@@ -354,8 +365,10 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
       const invite = referralInvite(state, { campaignId, referrer }, viewer(), Date.now(), creatorIndex);
       if (invite.problem) throw new Error(invite.problem);
     }
+    const named = inviteName(invitedAs), hints = isSplitReferral(campaign) && referrer
+      ? { ...(named ? { invitedAs: named } : {}), ...(sharedBrowser ? { sharedBrowser: true } : {}) } : {};
     await command({ action: 'join', campaignId: campaign.id, acceptTerms: true, termsVersion: campaign.version,
-      ...(referrer ? { referrer } : {}) }, acceptedBy);
+      ...(referrer ? { referrer } : {}), ...hints }, acceptedBy);
     notice('✓ Joined.');
     if (referrer) try { win.sessionStorage.removeItem(INVITE_KEY); } catch {}
     return campaign;
@@ -440,7 +453,10 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
         linkNames.set(wallet, name);
         for (const card of dialog.querySelectorAll('[data-template="supporter-referral"][data-cc-campaign]')) {
           const input = card.querySelector('[data-cc-link]');
-          if (input && viewer() === wallet) try { input.value = referralLink(card.dataset.ccCampaign, wallet, win.location.href, name); } catch {}
+          if (input && viewer() === wallet) try {
+            input.dataset.ccBase = referralLink(card.dataset.ccCampaign, wallet, win.location.href, name);
+            input.value = namedInvite(input.dataset.ccBase, inviteFor);
+          } catch {}
         }
       });
     }
@@ -551,9 +567,12 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
     if (!me) body = `<p class="fp-muted">👛 Connect on Base to join${inv ? ` · invited by ${person(inv.referrer)}` : ''}</p>`;
     else if (target) body = `<p class="fp-muted">👛 Connect your current wallet ${person(target, true)} on Base to continue this referral.</p>`;
     else if (r.role === 'none' && !(wide && mayRefer)) {
-      const invited = inv && !inv.problem;
-      body = `${inv ? `<p class="cc-invite">${invited ? `🌱 Invited by ${person(inv.referrer)}` : esc(inv.problem)}</p>` : ''}
-        ${phase === 'open' && !inv?.problem && (invited || !wide && canRefer(c, me)) ? `<div class="cc-row"><button type="button" class="toolbar-btn" data-cc-join="${esc(c.id)}"${invited ? ` data-cc-ref="${esc(inv.referrer)}"` : ''}>
+      const invited = inv && !inv.problem, named = invited && invite.invitedAs ? ` <span class="sp-for">🎟 Invite for ${esc(invite.invitedAs)}</span>` : '';
+      // One alert before signing when this browser already used a wallet on the Canopy.
+      const twin = invited && phase === 'open' && isSplitReferral(c) ? sameBrowser(me) : null;
+      body = `${inv ? `<p class="cc-invite">${invited ? `🌱 Invited by ${person(inv.referrer)}` : esc(inv.problem)}${named}</p>` : ''}
+        ${twin ? twinAlert(twin, { person, attrs: ` data-cc-same-campaign="${esc(c.id)}" data-cc-ref="${esc(inv.referrer)}"` })
+          : phase === 'open' && !inv?.problem && (invited || !wide && canRefer(c, me)) ? `<div class="cc-row"><button type="button" class="toolbar-btn" data-cc-join="${esc(c.id)}"${invited ? ` data-cc-ref="${esc(inv.referrer)}"` : ''}>
           ${invited ? '✍️ Join via invite' : '✍️ Join · get my link'}</button></div>` : ''}${wide && !invited ? `<p class="fp-muted">${creatorIndex
           ? '🌱 New here? Open a Canopy creator’s link to join · 🌳 creators on the Canopy get their own 🔗 link here' : '⏳ Checking the Canopy…'}</p>` : ''}`;
     } else {
@@ -567,7 +586,9 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
         const art = p.image ? picture(p.image) : '';
         return `<button type="button" class="fp-project" data-creator-studio data-creator-wallet="${esc(me)}" data-project-key="${esc(p.key)}" data-campaign="${esc(c.id)}" aria-haspopup="dialog">${art ? `<img src="${esc(art)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<span aria-hidden="true">🌱</span>'}<span>${esc(p.name)}<small>✦ Mint a Supporter series</small></span></button>`;
       }).join('');
-      const referee = r.role === 'referee' ? `<ol class="fp-steps cc-steps">
+      const counted = r.member?.sameAs?.wallet ? `<p class="cc-invite">✅ Counted with your first join · ${person(r.member.sameAs.wallet)} keeps the referral</p>` : '';
+      const twin = r.role === 'referee' && !counted && !r.ownClaim && isSplitReferral(c) ? sameBrowser(me) : null;
+      const referee = r.role === 'referee' ? `${counted}${twin ? twinAlert(twin, { person, attrs: ` data-cc-same-campaign="${esc(c.id)}"` }) : ''}<ol class="fp-steps cc-steps">
         ${step('done', '🤝', 'Joined through your referrer', '✓')}
         ${step(stateOf(published, !published), '<img class="fp-step-icon" src="assets/ipfs-logo.png" alt="" width="24" height="24">', 'Publish creator &amp; project', published ? '✓' : '➜', `${published && isSplitReferral(c) ? '<span>Edit your existing first project; do not replace or reorder it. Profile art is optional.</span>' : ''}<button type="button" class="toolbar-btn" data-creator-open>🌱 My creator</button>`)}
         ${step(r.ownClaim ? 'done' : published ? 'waiting' : 'todo', '⚸', 'Steward approval', r.ownClaim ? '✓' : published ? '⏳' : '', '', tipSlot(['👀 A steward checks your signed project', '⚸ They approve it on the creator minter', '✦ Mint from your project panel'], 'About approval'))}
@@ -578,7 +599,8 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
       const referred = r.referred.map(item => `<li class="cc-referred">${person(item.wallet)}<small>🗓️ ${esc(day(item.joinedAt))}</small>
         ${item.claim ? claimBadge(item.claim) : claimsOpen(c, now) ? `<label class="fp-compact">🧾<span class="sr-only">Their Supporter mint transaction</span><input data-cc-mint maxlength="66" placeholder="their mint tx 0x…"></label>
           <button type="button" class="fp-icon-btn" data-cc-claim-referral="${esc(c.id)}" data-cc-subject="${esc(item.wallet)}" aria-label="Submit their mint">🧾</button>` : '<span class="fp-muted">⏳</span>'}</li>`).join('');
-      body = `${referee}${link ? `<div class="cc-row cc-link"><label class="fp-compact">🔗<span class="sr-only">My referral link</span><input readonly value="${esc(link)}" data-cc-link></label>
+      body = `${referee}${link ? `<div class="cc-row cc-link"><label class="fp-compact">🔗<span class="sr-only">My referral link</span><input readonly value="${esc(namedInvite(link, inviteFor))}" data-cc-link data-cc-base="${esc(link)}"></label>
+        <label class="fp-compact cc-for">👤 For<input data-cc-for maxlength="60" placeholder="their name" autocomplete="off" value="${esc(inviteFor)}"></label>
         <button type="button" class="fp-icon-btn" data-cc-copy aria-label="Copy my referral link">📋</button></div>` : wide && r.role === 'referee' ? '<p class="fp-muted">🔗 Your own link appears here once your creator profile is published</p>' : ''}
         <p class="cc-meta">🤝 ${r.referred.length} referred · 🎁 ${r.earned} earned</p>${referred ? `<ul class="cc-referred-list">${referred}</ul>` : ''}${ensBlock(c, me)}`;
     }
@@ -948,6 +970,12 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
     await fresh({ action: 'choose-ens-name', ...ref, giftId: award.id, label: pick.label });
     notice(`✍️ ${pick.name} chosen · a steward registers it for you.`);
   });
+  dialog.addEventListener('input', event => {
+    if (!event.target.matches('[data-cc-for]')) return;
+    inviteFor = event.target.value;
+    const link = event.target.closest('.cc-link')?.querySelector('[data-cc-link]');
+    if (link?.dataset.ccBase) link.value = namedInvite(link.dataset.ccBase, inviteFor);
+  });
   dialog.addEventListener('click', event => {
     if (event.target === dialog) { dialog.close(); return; }
     if (event.target.closest('[data-creator-open]')) { dialog.close(); return; }
@@ -965,8 +993,23 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
         () => { input.select(); notice('Select and copy the link.'); });
     }
     if (button.dataset.ccJoin) void guard(async () => {
-      const campaign = await join(button.dataset.ccJoin, button.dataset.ccRef || '');
+      const campaign = await join(button.dataset.ccJoin, button.dataset.ccRef || '', { invitedAs: invitedFor(button.dataset.ccJoin) });
       notice(campaign.template === 'pinner' ? '✓ Joined.' : '✓ Joined · 🔗 copy your link below.');
+    });
+    if (button.dataset.ccSame) void guard(async () => {
+      const me = viewer(), twin = sameBrowser(me), campaignId = button.dataset.ccSameCampaign;
+      if (!twin) return render();
+      if (button.dataset.ccSame === 'not') {
+        // Already joined: nothing to sign unless a steward asks. Otherwise the join goes ahead, marked as a shared browser.
+        if (twin.joined) { notMe.add(`${me}:${twin.wallet}`); return render(); }
+        await join(campaignId, button.dataset.ccRef || '', { invitedAs: invitedFor(campaignId), sharedBrowser: true });
+        return notice('✓ Joined · 🔗 copy your link below.');
+      }
+      // The worker links two joins of one offer; any other first join keeps the credit by switching back to it.
+      const linkable = twin.joined && (state?.members || []).some(m => m.campaignId === twin.joined.campaignId && lower(m.wallet) === twin.wallet);
+      if (!linkable) return notice(twinStop(twin, nameOf(twin.wallet)));
+      await fresh({ action: 'same-person', campaignId: twin.joined.campaignId, other: twin.wallet, answer: 'yes' });
+      notice('✅ Counted with your first join');
     });
     if (button.dataset.ccClaimPinner) void guard(async () => {
       await fresh({ action: 'claim', campaignId: button.dataset.ccClaimPinner });
@@ -1111,7 +1154,7 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
   // Only an explicit invite link should open the campaign dialog if the card cannot load.
   async function showInviterCard(invite, resumeFor = '') {
     try {
-      const { mountInviterCard } = await import('./canopy-inviter-card.mjs?v=20261231-no-artizen');
+      const { mountInviterCard } = await import('./canopy-inviter-card.mjs?v=20270101-one-person');
       if (resumeFor) {
         const index = await loadCreators();
         const pending = pendingInvite(resumeFor);
@@ -1123,7 +1166,8 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
         if (tour?.open && !doc.getElementById('tour-back')?.disabled) return;
         tour?.close();
       }
-      mountInviterCard({ doc, invite, resumeFor, campaigns: { state: () => state, viewer, refresh, withBusy, join, openDialog, creators: loadCreators } });
+      mountInviterCard({ doc, invite, resumeFor, campaigns: { state: () => state, viewer, refresh, withBusy, join, openDialog, creators: loadCreators,
+        person, nameOf, sameBrowser } });
     } catch (error) {
       console.warn('[Canopy inviter card]', error);
       if (!resumeFor) openDialog(invite.campaignId);
@@ -1134,7 +1178,7 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
   config = policy.firstProject; settings = assets;
   owner = accounts.contributors?.find(c => c.role === 'owner')?.walletAddress;
   if (!win.ethers?.isAddress(owner) || settings.chainId !== 8453 || !win.ethers.isAddress(settings.routerAddress)) throw new Error('Campaign owner/router configuration is invalid');
-  const releases = mountReferralRelease({ win, doc, root: payroll.querySelector('[data-referral-release]'), api, config: () => config, person,
+  const releases = mountReferralRelease({ win, doc, root: payroll.querySelector('[data-referral-release]'), api, config: () => config, person, index: () => creatorIndex,
     payee: address => person(address, true), nameOf, notice, run: guard, pay,
     sendReward: async item => {
       if (!item) throw new Error('No gift is ready to send; ↻ refresh');
@@ -1144,6 +1188,7 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
   win.addEventListener('decentcanopy:canopy-campaigns', () => void releases.detect());
   mountReferralOngoing({ win, doc, root: admin.querySelector('[data-referral-ongoing]'), api, person, progress: referralProgress,
     linkName, creators: loadCreators, notice, run: guard });
+  mountSamePerson({ win, doc, api, person, nameOf, notice, run: guard });
   void import('./supporter-list-held.mjs').then(m => m.mountListNudge({ win, doc })).catch(error => console.warn('[Canopy list nudge]', error));
   void import('./supporter-payouts.mjs').then(m => m.mountSaleInbox({ win, doc })).catch(error => console.warn('[Canopy sale inbox]', error));
   const linkedInvite = rememberInvite(win.sessionStorage, win.location.search);

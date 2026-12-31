@@ -207,3 +207,11 @@ dialog.inviter-prompt {
   .inviter-card { padding: 32px 14px 18px; }
   .inviter-step { gap: 6px; padding: 6px; }
 }
+/* 🎟 A named invite and the one-person alert (same-person.mjs). */
+.cc-inviter .inviter-for { margin: 0; padding: 3px 12px; border-radius: 999px; background: rgba(242, 209, 123, .16); color: #ffe9a8; font-size: .8rem; font-weight: 600; overflow-wrap: anywhere; }
+.cc-inviter .inviter-same { display: grid; gap: 8px; max-width: 100%; padding: 10px 12px; border: 1px solid #f2d17b; border-radius: 12px; background: rgba(42, 31, 12, .9); color: #fff3c4; font-size: .82rem; text-align: center; }
+.cc-inviter .inviter-same p { margin: 0; overflow-wrap: anywhere; }
+.cc-inviter .inviter-same .cc-person { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; }
+.cc-inviter .inviter-same .cc-person > img, .cc-inviter .inviter-same .cc-person > span[aria-hidden] { width: 18px; height: 18px; border-radius: 50%; object-fit: cover; }
+.cc-inviter .inviter-same a { color: #ffd76a; font-weight: 700; text-decoration: underline; }
+.cc-inviter .inviter-same .inviter-skip { opacity: 1; color: #fff3c4; border-color: #f2d17b; }

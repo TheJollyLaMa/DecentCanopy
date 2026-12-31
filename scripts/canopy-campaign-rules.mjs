@@ -168,13 +168,27 @@ export function referralLink(campaignId, wallet, base, ensName = '') {
   url.searchParams.set('ref', isEnsName(name) ? name : wallet.toLowerCase());
   return url.href;
 }
-/** `referrer` is a wallet; an ENS `ref` arrives as `referrerName` and still needs resolving. */
+/** The newcomer a referrer named for an invite (`for=`): one line, at most 60 characters, no control characters or `<>`. */
+export function inviteName(value) {
+  const name = String(value ?? '').replace(/[\u0000-\u001f\u007f-\u009f<>]/g, ' ').replace(/\s+/g, ' ').trim();
+  return name.slice(0, 60).replace(/[\ud800-\udbff]$/, '').trim();
+}
+/** Adds `&for=<name>` to a referral link; an empty name leaves the link as it is. */
+export function namedInvite(link, name) {
+  const who = inviteName(name), url = new URL(link);
+  if (url.searchParams.has('for')) url.searchParams.delete('for');
+  const search = url.search.replace(/^\?/, '');
+  if (who) url.search = `${search ? `${search}&` : ''}for=${encodeURIComponent(who)}`;
+  return url.href;
+}
+/** `referrer` is a wallet; an ENS `ref` arrives as `referrerName` and still needs resolving. A named invite adds `invitedAs`. */
 export function parseReferralParams(search) {
   const params = new URLSearchParams(search);
   const campaignId = params.get('canopyReferral') || '', ref = (params.get('ref') || '').trim().toLowerCase();
   if (!CAMPAIGN_ID.test(campaignId)) return null;
-  if (WALLET.test(ref)) return { campaignId, referrer: ref };
-  return isEnsName(ref) ? { campaignId, referrer: '', referrerName: ref } : { campaignId, referrer: '' };
+  const invitedAs = inviteName(params.get('for')), named = invitedAs ? { invitedAs } : {};
+  if (WALLET.test(ref)) return { campaignId, referrer: ref, ...named };
+  return isEnsName(ref) ? { campaignId, referrer: '', referrerName: ref, ...named } : { campaignId, referrer: '', ...named };
 }
 
 // Worker payment references: once per campaign, referrer and referred creator.

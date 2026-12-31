@@ -20,6 +20,8 @@ test('a referred newcomer with a detected first mint is queued to claim until so
   assert.match(releaseCard(item, { person: w => w.slice(0, 6), steward: jolly }), /#85[\s\S]*data-referral-release="c1\|0x405b/);
   assert.match(releaseCard(item, { person: w => w.slice(0, 6), steward: '0x' + '1'.repeat(40) }), /Waiting for/);
   assert.equal(unclaimedReferrals(state, Date.parse('2026-12-21T00:00:00Z')).length, 0);
+  const counted = { ...state, members: [{ ...member, sameAs: { wallet: jolly, at: '2026-12-11T00:00:00Z' } }, state.members[1]] };
+  assert.equal(unclaimedReferrals(counted, now).length, 0, '✅ counted with a first join: one person, one referral');
 });
 
 test('claims move from review to pay and leave the queue once paid with nothing owed', () => {

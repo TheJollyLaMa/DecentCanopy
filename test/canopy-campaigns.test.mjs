@@ -3,8 +3,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import {
   canopyCampaignPayload, campaignEditorValues, workerReady, fundAvailability, campaignNextStep, referralLink, parseReferralParams,
-  claimPaymentReference, canopyCampaignEntries, isCanopyCampaign,
+  claimPaymentReference, canopyCampaignEntries, isCanopyCampaign, namedInvite,
 } from '../scripts/canopy-campaign-rules.mjs';
+import { SEEN_WALLETS_KEY, browserTwin, rememberWallet, seenWallets } from '../scripts/same-person.mjs';
 import { heldSupporters, savedDraftId } from '../scripts/canopy-campaign-editor.mjs';
 import {
   campaignPhase, claimsOpen, canopyCampaigns, referralProgress, referralInvite, recordedInviter, pinnerProgress, claimEvidence,
@@ -238,6 +239,53 @@ test('invite links survive the session and round-trip through the URL', () => {
   assert.equal(parseReferralParams('?canopyReferral=bad id'), null);
   storage.setItem(INVITE_KEY, '{broken');
   assert.equal(storedInvite(storage), null);
+});
+
+test('👤 a named invite adds &for= to the link and the newcomer’s join carries it as invitedAs', async () => {
+  const link = referralLink('supporter-referral-1', A, 'https://thejollylama.github.io/DecentCanopy/');
+  assert.equal(namedInvite(link, ''), link, 'no name, no change');
+  const named = namedInvite(link, '  José  <b>Coi</b>\n ');
+  assert.equal(named, `${link}&for=${encodeURIComponent('José b Coi /b')}`, 'one line, no <>, URL-encoded');
+  assert.equal(namedInvite(named, 'Ana'), `${link}&for=Ana`, 'a new name replaces the old one');
+  assert.equal(new URL(namedInvite(link, 'x'.repeat(80))).searchParams.get('for').length, 60);
+  const storage = memory();
+  const invite = rememberInvite(storage, new URL(named).search);
+  assert.deepEqual(invite, { campaignId: 'supporter-referral-1', referrer: A, invitedAs: 'José b Coi /b' });
+  assert.deepEqual(storedInvite(storage), invite, 'the name survives the session');
+  assert.deepEqual(parseReferralParams('?canopyReferral=c1&ref=x.eth&for=%00%20'), { campaignId: 'c1', referrer: '', referrerName: 'x.eth' });
+  const byName = rememberInvite(storage, '?canopyReferral=c1&ref=x.eth&for=Coi');
+  assert.deepEqual(await resolveInvite(storage, byName, async () => B), { campaignId: 'c1', referrer: B, invitedAs: 'Coi' });
+  assert.deepEqual(storedInvite(storage), { campaignId: 'c1', referrer: B, invitedAs: 'Coi' });
+});
+
+test('🖥 this browser remembers ten wallets and points a newcomer at the one already on the Canopy', () => {
+  const storage = memory();
+  for (let i = 0; i < 12; i++) rememberWallet(storage, `0x${String(i).padStart(2, '0').repeat(20)}`);
+  rememberWallet(storage, A.toUpperCase().replace('0X', '0x'));
+  rememberWallet(storage, 'not a wallet');
+  const seen = seenWallets(storage);
+  assert.equal(seen.length, 10);
+  assert.equal(seen[0], A, 'newest first, lowercase');
+  assert.ok(!seen.includes('0x' + '00'.repeat(20)), 'the oldest drop off');
+  const broken = { getItem() { throw new Error('blocked'); }, setItem() { throw new Error('full'); } };
+  assert.deepEqual(seenWallets(broken), []);
+  assert.deepEqual(rememberWallet(broken, B), [B], 'storage errors never break a join');
+  storage.setItem(SEEN_WALLETS_KEY, '{oops');
+  assert.deepEqual(seenWallets(storage), []);
+
+  const c = { id: 'ref', application: 'decentcanopy', template: 'supporter-referral' };
+  const state = { campaigns: [c], claims: [], profileLinks: {},
+    members: [{ campaignId: 'ref', wallet: A, referrer: C, joinedAt: '2026-12-29T10:00:00Z' }] };
+  const twin = browserTwin(state, null, [D, A, B], B);
+  assert.deepEqual([twin.wallet, twin.referralJoin.wallet, twin.joined], [A, A, null], 'D is nobody on the Canopy; A joined first');
+  assert.equal(browserTwin(state, { creators: [{ record: { wallet: D } }] }, [D, A], B).wallet, D, 'a creator counts too');
+  assert.equal(browserTwin(state, null, [A], A), null, 'never yourself');
+  assert.equal(browserTwin({ ...state, profileLinks: { [B]: { recordWallet: A } } }, null, [A], B), null, 'a linked wallet is the worker’s call');
+  state.members.push({ campaignId: 'ref', wallet: B, referrer: D, joinedAt: '2026-12-31T10:00:00Z' });
+  assert.equal(browserTwin(state, null, [A], B).joined.wallet, B, 'after joining, the earlier join still asks');
+  assert.equal(browserTwin(state, null, [B], A), null, 'a later join never asks the first');
+  state.members[1].sharedBrowser = true;
+  assert.equal(browserTwin(state, null, [A], B), null, '🙅 answered once');
 });
 
 test('previewing a referral does not turn ordinary navigation into another invite link', () => {

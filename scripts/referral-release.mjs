@@ -2,6 +2,8 @@
 // The steward gets a badge and one Release button; the referrer and the new creator get a ✨ For You card to claim.
 import { exactEth, isSplitReferral } from './canopy-referral-plan.mjs';
 import { campaignRewards } from './first-project-settlement.mjs';
+import { samePersonFlags } from './same-person.mjs';
+import { infoTip } from './vendor/busking/pinner-tip.mjs';
 
 const MULTICALL3 = '0xcA11bde05977b3631167028862bE2a173976CA11';
 const LOG_RPC = 'https://base-rpc.publicnode.com';
@@ -10,11 +12,11 @@ const OPEN = ['published', 'paused', 'closed'];
 const lower = value => String(value || '').toLowerCase();
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-// Referred newcomers in claimable split offers that nobody has claimed for yet.
+// Referred newcomers in claimable split offers that nobody has claimed for yet. One counted with their first join (`sameAs`) never claims.
 export function unclaimedReferrals(state, now = Date.now()) {
   const offers = (state?.campaigns || []).filter(c => isSplitReferral(c) && OPEN.includes(c.status) && now <= Date.parse(c.claimDeadline));
   return offers.flatMap(c => (state.members || [])
-    .filter(m => m.campaignId === c.id && m.referrer && m.newcomer?.nextTokenId && m.wallet !== m.referrer &&
+    .filter(m => m.campaignId === c.id && m.referrer && m.newcomer?.nextTokenId && m.wallet !== m.referrer && !m.sameAs &&
       !(state.claims || []).some(q => q.campaignId === c.id && q.subjectWallet === m.wallet))
     .map(m => ({ campaign: c, subject: lower(m.wallet), referrer: lower(m.referrer), newcomer: m.newcomer })));
 }
@@ -114,7 +116,7 @@ const basketHtml = (rows, payee) => rows.length ? `<ul class="rr-basket" aria-la
     `<span class="rr-to">${esc(row.role)} · ${payee(row.wallet)}</span><span class="rr-mark" role="img" aria-label="${esc(label)}" title="${esc(label)}">${mark}</span></li>`;
 }).join('')}</ul>` : '';
 
-export function releaseCard(item, { person, payee = person, steward, state }) {
+export function releaseCard(item, { person, payee = person, steward, state, flags = '' }) {
   const at = ROADMAP.indexOf(item.stage);
   const proof = item.mint?.mintTxHash ? `<a class="rr-link" href="https://basescan.org/tx/${esc(item.mint.mintTxHash)}" target="_blank" rel="noopener">✦ Supporter #${esc(item.mint.tokenId)} ↗</a>` : '';
   const steps = ROADMAP.map((s, i) => `<li class="${i < at ? 'done' : i === at ? 'current' : ''}">${STEP[s]}</li>`).join('');
@@ -128,7 +130,7 @@ export function releaseCard(item, { person, payee = person, steward, state }) {
           <p>🔐 A new payee is enabled on the payout router once; that also lets other funds pay them.</p></div>`
       : `<p class="fp-muted">⏳ Waiting for ${person(item.referrer)} or ${person(item.subject)} to tap Claim in their ✨ For You</p>`;
   return `<article class="cc-card referral-release"><div class="cc-card-head"><span aria-hidden="true">🎁</span>
-    <strong>${person(item.subject)} minted · referred by ${person(item.referrer)}</strong></div>
+    <strong>${person(item.subject)} minted · referred by ${person(item.referrer)}</strong></div>${flags}
     <p class="cc-meta">${esc(item.campaign.title)} ${proof}</p><ol class="rr-steps">${steps}</ol>${basketHtml(rows, payee)}${action}</article>`;
 }
 
@@ -140,7 +142,8 @@ export function claimCard(item, me, { person }) {
     <button type="button" class="toolbar-btn" data-referral-claim="${esc(item.campaign.id)}|${esc(item.subject)}">🎁 Claim</button></article>`;
 }
 
-export function mountReferralRelease({ win = window, doc = document, root, api, config, person, payee = person, nameOf = wallet => wallet, notice, run, pay, sendReward }) {
+export function mountReferralRelease({ win = window, doc = document, root, api, config, person, payee = person, nameOf = wallet => wallet, notice, run, pay, sendReward,
+  index = () => null }) {
   const store = win.DecentForYouItems ||= new Map();
   const mints = new Map();
   let reading = null;
@@ -161,7 +164,15 @@ export function mountReferralRelease({ win = window, doc = document, root, api, 
     const moving = queue.filter(i => canRelease(i, me));
     const gifts = moving.reduce((sum, i) => sum + toSend(basketRows(state, i)), 0);
     const all = moving.length > 1 ? `<button type="button" class="toolbar-btn rr-all" data-referral-release-all>🎁 Release all ${moving.length} referrals${gifts ? ` · ${gifts} gifts` : ''}</button>` : '';
-    if (root) root.innerHTML = isSteward && queue.length ? `<h4>🎁 Referral rewards to release</h4>${all}${queue.map(i => releaseCard(i, { person, payee, steward: me, state })).join('')}` : '';
+    // ❓/✅ same-person chips sit beside each newcomer still to claim; they never hold back 🎁 Release.
+    const shown = queue.map(i => i.subject);
+    const flags = i => i.stage === 'claim' ? samePersonFlags(state, index(), i.subject, i.campaign.id, { person, shown }) : '';
+    if (root) {
+      root.innerHTML = isSteward && queue.length ? `<h4>🎁 Referral rewards to release</h4>${all}${queue.map(i => releaseCard(i, { person, payee, steward: me, state, flags: flags(i) })).join('')}` : '';
+      root.querySelectorAll?.('[data-cc-tip]').forEach(slot => {
+        try { slot.replaceWith(infoTip(doc, JSON.parse(slot.dataset.ccTip), slot.dataset.ccTipLabel)); } catch { slot.remove(); }
+      });
+    }
     badge(isSteward ? moving.length : 0);
     const mine = queue.filter(i => i.stage === 'claim' && me && [i.referrer, i.subject].includes(me));
     store.set('referral-claim', mine.map(i => ({ wallet: me, key: `referral-claim:${i.campaign.id}:${i.subject}`,
