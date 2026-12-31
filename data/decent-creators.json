@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-31T13:54:19.489Z",
+  "updatedAt": "2026-12-31T14:52:53.793Z",
   "creators": [
     {
       "record": {
@@ -376,9 +376,9 @@
         "version": 2,
         "consent": true,
         "wallet": "0xacd59e854adf632d2322404198624f757c868c97",
-        "revision": 2,
-        "previousCid": "bafkreifebzyafa5r2irghmfoqnmpfvwmhtexppdsyezfs6lmhmakijmnai",
-        "updatedAt": "2026-12-31T13:56:31.887Z",
+        "revision": 3,
+        "previousCid": "bafkreieqh5kgmupiw34e2dleogeodo5hw25om35gft5uvmlnwmrqr2han4",
+        "updatedAt": "2026-12-31T14:55:08.938Z",
         "name": "Coi",
         "bio": "Brazilian agroecologist and founder of GrowEcosystems. My work connects agroforestry, open-source technology, and community-led finance.\n\nIn the last 4 years, through communities like GreenPill Network, AgroforestDAO, Regen Rio de Janeiro, Gardens and Regen Coordination, I’ve explored new ways to fund, coordinate, and sustain ecological regeneration.\n\nI’m particularly interested in what happens after the funding ends, and how coordination infrastructure can be seen as a commons.",
         "website": "https://growecosystems.com/",
@@ -394,8 +394,25 @@
             "status": "active",
             "archiveId": "",
             "ens": "groweco.eth",
-            "wallet": "",
-            "related": []
+            "wallet": "0xacd59e854adf632d2322404198624f757c868c97",
+            "related": [],
+            "repositories": [
+              "https://github.com/cauetomaz/atlas-vivo",
+              "https://github.com/cauetomaz/capsula",
+              "https://github.com/cauetomaz/exergiasol",
+              "https://github.com/cauetomaz/gpbr-observer",
+              "https://github.com/cauetomaz/gpbr-toolkit-credit-coomitments-sarafu",
+              "https://github.com/cauetomaz/green-goods",
+              "https://github.com/cauetomaz/grow-observer",
+              "https://github.com/cauetomaz/legal-templates",
+              "https://github.com/cauetomaz/leis",
+              "https://github.com/cauetomaz/observatory-unknown",
+              "https://github.com/cauetomaz/onda-jukebox",
+              "https://github.com/cauetomaz/praca-social",
+              "https://github.com/cauetomaz/v0.1-uniquefy",
+              "https://github.com/exergiasol/exergiasol",
+              "https://github.com/sumitrabliss/paradise-n-genesis"
+            ]
           },
           {
             "key": "4e9fc44a-4d12-4149-ab78-9da01d8d7f63",
@@ -472,16 +489,105 @@
             "note": "Linked Base contract: Project ledger",
             "evidence": "https://basescan.org/address/0x7d2d8890d598afcf3351781df844091a08715fc5",
             "payout": "not-shared"
+          },
+          {
+            "key": "banner-v1-b9189933-ea7b-4e21-9099-445cd12d83ae",
+            "date": "2026-12-31",
+            "projectKey": "56212490-7750-4e24-b4e2-183b2eff4541",
+            "type": "progress",
+            "note": "Updated the project banner.",
+            "evidence": "https://gateway.pinata.cloud/ipfs/bafkreiaicm5xgiohk7fxa7nxzo6qtlhzryjgl73oeta4xl6sdpfpbvyvsi",
+            "payout": "not-shared"
+          },
+          {
+            "key": "ledger-v1-af6e7b02-ebcd-4337-866f-fdc6ab1dc51c",
+            "date": "2026-12-31",
+            "projectKey": "56212490-7750-4e24-b4e2-183b2eff4541",
+            "type": "progress",
+            "note": "Linked Base contract: Project ledger",
+            "evidence": "https://basescan.org/address/0xa5fcf326042362998096b8965d2fb849a07c713a",
+            "payout": "not-shared"
+          },
+          {
+            "key": "ledger-v1-d8914d26-ad42-4bba-ad92-9662711e3421",
+            "date": "2026-12-31",
+            "projectKey": "56212490-7750-4e24-b4e2-183b2eff4541",
+            "type": "progress",
+            "note": "Linked Base contract: Project ledger",
+            "evidence": "https://basescan.org/address/0x66fd19ff700e4bf51e63633268544ea3ad109cd3",
+            "payout": "not-shared"
+          },
+          {
+            "key": "ledger-v1-2383c18a-c93a-46c8-bed9-6f4be2bc00e0",
+            "date": "2026-12-31",
+            "projectKey": "56212490-7750-4e24-b4e2-183b2eff4541",
+            "type": "progress",
+            "note": "Linked Base contract: Project ledger",
+            "evidence": "https://basescan.org/address/0x6114ce7621893cd0de1e8118db5951ab7035dacc",
+            "payout": "not-shared"
+          },
+          {
+            "key": "ledger-v1-c729f9d2-1ede-4b66-abd4-6755f607c15d",
+            "date": "2026-12-31",
+            "projectKey": "56212490-7750-4e24-b4e2-183b2eff4541",
+            "type": "progress",
+            "note": "Linked Base contract: Project ledger",
+            "evidence": "https://basescan.org/address/0xb8baa793ad82c7b6c9cbb662598392a8e11c9117",
+            "payout": "not-shared"
+          },
+          {
+            "key": "ledger-v1-7e68af3c-d335-4ed4-989e-7524df052f11",
+            "date": "2026-12-31",
+            "projectKey": "56212490-7750-4e24-b4e2-183b2eff4541",
+            "type": "progress",
+            "note": "Linked Base contract: Project ledger",
+            "evidence": "https://basescan.org/address/0x367445cbae91cf402308c19f17991dc8772ecb29",
+            "payout": "not-shared"
+          },
+          {
+            "key": "ledger-v1-111cae65-c5e1-42a2-a19c-008213e0cbc7",
+            "date": "2026-12-31",
+            "projectKey": "56212490-7750-4e24-b4e2-183b2eff4541",
+            "type": "progress",
+            "note": "Linked Base contract: Project ledger",
+            "evidence": "https://basescan.org/address/0x9c9df8150f9b014f287ac3263a6e650dba453c89",
+            "payout": "not-shared"
+          },
+          {
+            "key": "ledger-v1-3538b130-ad51-408e-aa95-aadd7f87e98f",
+            "date": "2026-12-31",
+            "projectKey": "56212490-7750-4e24-b4e2-183b2eff4541",
+            "type": "progress",
+            "note": "Linked Base contract: Project ledger",
+            "evidence": "https://basescan.org/address/0x12bf6eb348566f2ae2c90dd919025520856236bc",
+            "payout": "not-shared"
+          },
+          {
+            "key": "ledger-v1-48d8d953-cf46-42e0-9e85-509c6fb9527e",
+            "date": "2026-12-31",
+            "projectKey": "56212490-7750-4e24-b4e2-183b2eff4541",
+            "type": "progress",
+            "note": "Linked Base contract: Project ledger",
+            "evidence": "https://basescan.org/address/0xfe635634a0093bc6e0c8fc02424aba04e8cb9267",
+            "payout": "not-shared"
           }
         ]
       },
-      "cid": "bafkreieqh5kgmupiw34e2dleogeodo5hw25om35gft5uvmlnwmrqr2han4",
-      "message": "DecentCanopy creator publication v1\n{\"format\":\"decentcanopy-creator\",\"version\":2,\"consent\":true,\"wallet\":\"0xacd59e854adf632d2322404198624f757c868c97\",\"revision\":2,\"previousCid\":\"bafkreifebzyafa5r2irghmfoqnmpfvwmhtexppdsyezfs6lmhmakijmnai\",\"updatedAt\":\"2026-12-31T13:56:31.887Z\",\"name\":\"Coi\",\"bio\":\"Brazilian agroecologist and founder of GrowEcosystems. My work connects agroforestry, open-source technology, and community-led finance.\\n\\nIn the last 4 years, through communities like GreenPill Network, AgroforestDAO, Regen Rio de Janeiro, Gardens and Regen Coordination, I’ve explored new ways to fund, coordinate, and sustain ecological regeneration.\\n\\nI’m particularly interested in what happens after the funding ends, and how coordination infrastructure can be seen as a commons.\",\"website\":\"https://growecosystems.com/\",\"avatar\":\"https://gateway.pinata.cloud/ipfs/bafybeiaycnbvwd2jzpgu53mxc7n2xrwt33uo7mxla7fdd27k76bzp35zdi\",\"location\":null,\"projects\":[{\"key\":\"56212490-7750-4e24-b4e2-183b2eff4541\",\"name\":\"growecosystems\",\"description\":\"we build the tools and economies that sustain the people doing the work in between\",\"website\":\"https://giveth.io/project/growecosystems-brasil\",\"image\":\"https://maroon-improved-elk-171.mypinata.cloud/ipfs/bafkreiashifhyzffdtyex3bbja5yelki5vnfvn2lznfrkris5k2aldm2tu\",\"status\":\"active\",\"archiveId\":\"\",\"ens\":\"groweco.eth\",\"wallet\":\"\",\"related\":[]},{\"key\":\"4e9fc44a-4d12-4149-ab78-9da01d8d7f63\",\"name\":\"GreenPill Brasil\",\"description\":\"Regenerative Coordination Infrastructure Who we are GreenPill Brasil is a Brazilian community connecting environmentalists, farmers, researchers, developers, cultural practitioners and community or...\",\"website\":\"https://giveth.io/project/greenpill-brasil-ecosystem\",\"image\":\"https://maroon-improved-elk-171.mypinata.cloud/ipfs/bafkreighix6roz6vfp3qiyrcyh6xevmhauqsqoatm7wqdhaihuag5dgxwa\",\"status\":\"active\",\"archiveId\":\"\",\"ens\":\"greenpillbr.eth\",\"wallet\":\"0x7d2d8890d598afcf3351781df844091a08715fc5\",\"related\":[],\"repositories\":[\"https://github.com/bertux/calangohackteam-eth-latam-hackathon-2025\",\"https://github.com/bertux/cookie-claim\",\"https://github.com/calangoflux/calangohackteam-eth-latam-hackathon-2025\",\"https://github.com/cauetomaz/capsula\",\"https://github.com/cauetomaz/exergiasol\",\"https://github.com/cauetomaz/gpbr-observer\",\"https://github.com/cauetomaz/gpbr-toolkit-credit-coomitments-sarafu\",\"https://github.com/cauetomaz/green-goods\",\"https://github.com/cauetomaz/legal-templates\",\"https://github.com/cauetomaz/leis\",\"https://github.com/cauetomaz/regen-toolkit-gpbr\",\"https://github.com/cauetomaz/v0.1-uniquefy\",\"https://github.com/exergiasol/exergiasol\"]}],\"funds\":[],\"funding\":[],\"journey\":[{\"key\":\"gv-18760-85aab01c0e1fdb34c21461e7b652c584\",\"date\":\"2026-12-31\",\"projectKey\":\"56212490-7750-4e24-b4e2-183b2eff4541\",\"type\":\"progress\",\"note\":\"Linked to Giveth for project updates.\",\"evidence\":\"https://giveth.io/project/growecosystems-brasil\",\"payout\":\"not-shared\"},{\"key\":\"identity-v1-fa372ae9-51eb-4cb7-b894-1fb9429a3b25\",\"date\":\"2026-12-31\",\"projectKey\":\"\",\"type\":\"progress\",\"note\":\"Creator ENS: groweco.eth\",\"evidence\":\"https://gateway.pinata.cloud/ipfs/bafkreihyjqptkijcgtovyugbjdnwejme6sr6dpiln3re2mphzyxlp63gsu\",\"payout\":\"not-shared\"},{\"key\":\"gv-3409-8a8cad369566c2de2b743c919ede0603\",\"date\":\"2026-12-31\",\"projectKey\":\"4e9fc44a-4d12-4149-ab78-9da01d8d7f63\",\"type\":\"progress\",\"note\":\"Linked to Giveth for project updates.\",\"evidence\":\"https://giveth.io/project/greenpill-brasil-ecosystem\",\"payout\":\"not-shared\"},{\"key\":\"banner-v1-d7905fda-6a77-494a-99d3-21d7e9705493\",\"date\":\"2026-12-31\",\"projectKey\":\"4e9fc44a-4d12-4149-ab78-9da01d8d7f63\",\"type\":\"progress\",\"note\":\"Updated the project banner.\",\"evidence\":\"https://giveth.mypinata.cloud/ipfs/QmS6bgBiwwvquHK1nwGxedh1pY7jpdZUnvChX3qseaEvGC\",\"payout\":\"not-shared\"},{\"key\":\"ledger-v1-d64555a8-537b-453d-af31-967290f5ed56\",\"date\":\"2026-12-31\",\"projectKey\":\"4e9fc44a-4d12-4149-ab78-9da01d8d7f63\",\"type\":\"progress\",\"note\":\"Linked Base contract: Project ledger\",\"evidence\":\"https://basescan.org/address/0x7d2d8890d598afcf3351781df844091a08715fc5\",\"payout\":\"not-shared\"}]}",
-      "signature": "0x11eaa4985e5f5f54c041a6ca36255eb9532592ac86ad445b61947420823c09dc63dcb6cd32d8db71af0bcadb22b3384f54a443aa4c61eb1793b556893e0299931b",
-      "publishedAt": "2026-12-31T13:54:19.489Z"
+      "cid": "bafkreidzxbjn6uuwwqa3w3cf6hqrvrqrrt6wwbjo4nivszscmveaoaq3me",
+      "message": "DecentCanopy creator publication v1\n{\"format\":\"decentcanopy-creator\",\"version\":2,\"consent\":true,\"wallet\":\"0xacd59e854adf632d2322404198624f757c868c97\",\"revision\":3,\"previousCid\":\"bafkreieqh5kgmupiw34e2dleogeodo5hw25om35gft5uvmlnwmrqr2han4\",\"updatedAt\":\"2026-12-31T14:55:08.938Z\",\"name\":\"Coi\",\"bio\":\"Brazilian agroecologist and founder of GrowEcosystems. My work connects agroforestry, open-source technology, and community-led finance.\\n\\nIn the last 4 years, through communities like GreenPill Network, AgroforestDAO, Regen Rio de Janeiro, Gardens and Regen Coordination, I’ve explored new ways to fund, coordinate, and sustain ecological regeneration.\\n\\nI’m particularly interested in what happens after the funding ends, and how coordination infrastructure can be seen as a commons.\",\"website\":\"https://growecosystems.com/\",\"avatar\":\"https://gateway.pinata.cloud/ipfs/bafybeiaycnbvwd2jzpgu53mxc7n2xrwt33uo7mxla7fdd27k76bzp35zdi\",\"location\":null,\"projects\":[{\"key\":\"56212490-7750-4e24-b4e2-183b2eff4541\",\"name\":\"growecosystems\",\"description\":\"we build the tools and economies that sustain the people doing the work in between\",\"website\":\"https://giveth.io/project/growecosystems-brasil\",\"image\":\"https://maroon-improved-elk-171.mypinata.cloud/ipfs/bafkreiashifhyzffdtyex3bbja5yelki5vnfvn2lznfrkris5k2aldm2tu\",\"status\":\"active\",\"archiveId\":\"\",\"ens\":\"groweco.eth\",\"wallet\":\"0xacd59e854adf632d2322404198624f757c868c97\",\"related\":[],\"repositories\":[\"https://github.com/cauetomaz/atlas-vivo\",\"https://github.com/cauetomaz/capsula\",\"https://github.com/cauetomaz/exergiasol\",\"https://github.com/cauetomaz/gpbr-observer\",\"https://github.com/cauetomaz/gpbr-toolkit-credit-coomitments-sarafu\",\"https://github.com/cauetomaz/green-goods\",\"https://github.com/cauetomaz/grow-observer\",\"https://github.com/cauetomaz/legal-templates\",\"https://github.com/cauetomaz/leis\",\"https://github.com/cauetomaz/observatory-unknown\",\"https://github.com/cauetomaz/onda-jukebox\",\"https://github.com/cauetomaz/praca-social\",\"https://github.com/cauetomaz/v0.1-uniquefy\",\"https://github.com/exergiasol/exergiasol\",\"https://github.com/sumitrabliss/paradise-n-genesis\"]},{\"key\":\"4e9fc44a-4d12-4149-ab78-9da01d8d7f63\",\"name\":\"GreenPill Brasil\",\"description\":\"Regenerative Coordination Infrastructure Who we are GreenPill Brasil is a Brazilian community connecting environmentalists, farmers, researchers, developers, cultural practitioners and community or...\",\"website\":\"https://giveth.io/project/greenpill-brasil-ecosystem\",\"image\":\"https://maroon-improved-elk-171.mypinata.cloud/ipfs/bafkreighix6roz6vfp3qiyrcyh6xevmhauqsqoatm7wqdhaihuag5dgxwa\",\"status\":\"active\",\"archiveId\":\"\",\"ens\":\"greenpillbr.eth\",\"wallet\":\"0x7d2d8890d598afcf3351781df844091a08715fc5\",\"related\":[],\"repositories\":[\"https://github.com/bertux/calangohackteam-eth-latam-hackathon-2025\",\"https://github.com/bertux/cookie-claim\",\"https://github.com/calangoflux/calangohackteam-eth-latam-hackathon-2025\",\"https://github.com/cauetomaz/capsula\",\"https://github.com/cauetomaz/exergiasol\",\"https://github.com/cauetomaz/gpbr-observer\",\"https://github.com/cauetomaz/gpbr-toolkit-credit-coomitments-sarafu\",\"https://github.com/cauetomaz/green-goods\",\"https://github.com/cauetomaz/legal-templates\",\"https://github.com/cauetomaz/leis\",\"https://github.com/cauetomaz/regen-toolkit-gpbr\",\"https://github.com/cauetomaz/v0.1-uniquefy\",\"https://github.com/exergiasol/exergiasol\"]}],\"funds\":[],\"funding\":[],\"journey\":[{\"key\":\"gv-18760-85aab01c0e1fdb34c21461e7b652c584\",\"date\":\"2026-12-31\",\"projectKey\":\"56212490-7750-4e24-b4e2-183b2eff4541\",\"type\":\"progress\",\"note\":\"Linked to Giveth for project updates.\",\"evidence\":\"https://giveth.io/project/growecosystems-brasil\",\"payout\":\"not-shared\"},{\"key\":\"identity-v1-fa372ae9-51eb-4cb7-b894-1fb9429a3b25\",\"date\":\"2026-12-31\",\"projectKey\":\"\",\"type\":\"progress\",\"note\":\"Creator ENS: groweco.eth\",\"evidence\":\"https://gateway.pinata.cloud/ipfs/bafkreihyjqptkijcgtovyugbjdnwejme6sr6dpiln3re2mphzyxlp63gsu\",\"payout\":\"not-shared\"},{\"key\":\"gv-3409-8a8cad369566c2de2b743c919ede0603\",\"date\":\"2026-12-31\",\"projectKey\":\"4e9fc44a-4d12-4149-ab78-9da01d8d7f63\",\"type\":\"progress\",\"note\":\"Linked to Giveth for project updates.\",\"evidence\":\"https://giveth.io/project/greenpill-brasil-ecosystem\",\"payout\":\"not-shared\"},{\"key\":\"banner-v1-d7905fda-6a77-494a-99d3-21d7e9705493\",\"date\":\"2026-12-31\",\"projectKey\":\"4e9fc44a-4d12-4149-ab78-9da01d8d7f63\",\"type\":\"progress\",\"note\":\"Updated the project banner.\",\"evidence\":\"https://giveth.mypinata.cloud/ipfs/QmS6bgBiwwvquHK1nwGxedh1pY7jpdZUnvChX3qseaEvGC\",\"payout\":\"not-shared\"},{\"key\":\"ledger-v1-d64555a8-537b-453d-af31-967290f5ed56\",\"date\":\"2026-12-31\",\"projectKey\":\"4e9fc44a-4d12-4149-ab78-9da01d8d7f63\",\"type\":\"progress\",\"note\":\"Linked Base contract: Project ledger\",\"evidence\":\"https://basescan.org/address/0x7d2d8890d598afcf3351781df844091a08715fc5\",\"payout\":\"not-shared\"},{\"key\":\"banner-v1-b9189933-ea7b-4e21-9099-445cd12d83ae\",\"date\":\"2026-12-31\",\"projectKey\":\"56212490-7750-4e24-b4e2-183b2eff4541\",\"type\":\"progress\",\"note\":\"Updated the project banner.\",\"evidence\":\"https://gateway.pinata.cloud/ipfs/bafkreiaicm5xgiohk7fxa7nxzo6qtlhzryjgl73oeta4xl6sdpfpbvyvsi\",\"payout\":\"not-shared\"},{\"key\":\"ledger-v1-af6e7b02-ebcd-4337-866f-fdc6ab1dc51c\",\"date\":\"2026-12-31\",\"projectKey\":\"56212490-7750-4e24-b4e2-183b2eff4541\",\"type\":\"progress\",\"note\":\"Linked Base contract: Project ledger\",\"evidence\":\"https://basescan.org/address/0xa5fcf326042362998096b8965d2fb849a07c713a\",\"payout\":\"not-shared\"},{\"key\":\"ledger-v1-d8914d26-ad42-4bba-ad92-9662711e3421\",\"date\":\"2026-12-31\",\"projectKey\":\"56212490-7750-4e24-b4e2-183b2eff4541\",\"type\":\"progress\",\"note\":\"Linked Base contract: Project ledger\",\"evidence\":\"https://basescan.org/address/0x66fd19ff700e4bf51e63633268544ea3ad109cd3\",\"payout\":\"not-shared\"},{\"key\":\"ledger-v1-2383c18a-c93a-46c8-bed9-6f4be2bc00e0\",\"date\":\"2026-12-31\",\"projectKey\":\"56212490-7750-4e24-b4e2-183b2eff4541\",\"type\":\"progress\",\"note\":\"Linked Base contract: Project ledger\",\"evidence\":\"https://basescan.org/address/0x6114ce7621893cd0de1e8118db5951ab7035dacc\",\"payout\":\"not-shared\"},{\"key\":\"ledger-v1-c729f9d2-1ede-4b66-abd4-6755f607c15d\",\"date\":\"2026-12-31\",\"projectKey\":\"56212490-7750-4e24-b4e2-183b2eff4541\",\"type\":\"progress\",\"note\":\"Linked Base contract: Project ledger\",\"evidence\":\"https://basescan.org/address/0xb8baa793ad82c7b6c9cbb662598392a8e11c9117\",\"payout\":\"not-shared\"},{\"key\":\"ledger-v1-7e68af3c-d335-4ed4-989e-7524df052f11\",\"date\":\"2026-12-31\",\"projectKey\":\"56212490-7750-4e24-b4e2-183b2eff4541\",\"type\":\"progress\",\"note\":\"Linked Base contract: Project ledger\",\"evidence\":\"https://basescan.org/address/0x367445cbae91cf402308c19f17991dc8772ecb29\",\"payout\":\"not-shared\"},{\"key\":\"ledger-v1-111cae65-c5e1-42a2-a19c-008213e0cbc7\",\"date\":\"2026-12-31\",\"projectKey\":\"56212490-7750-4e24-b4e2-183b2eff4541\",\"type\":\"progress\",\"note\":\"Linked Base contract: Project ledger\",\"evidence\":\"https://basescan.org/address/0x9c9df8150f9b014f287ac3263a6e650dba453c89\",\"payout\":\"not-shared\"},{\"key\":\"ledger-v1-3538b130-ad51-408e-aa95-aadd7f87e98f\",\"date\":\"2026-12-31\",\"projectKey\":\"56212490-7750-4e24-b4e2-183b2eff4541\",\"type\":\"progress\",\"note\":\"Linked Base contract: Project ledger\",\"evidence\":\"https://basescan.org/address/0x12bf6eb348566f2ae2c90dd919025520856236bc\",\"payout\":\"not-shared\"},{\"key\":\"ledger-v1-48d8d953-cf46-42e0-9e85-509c6fb9527e\",\"date\":\"2026-12-31\",\"projectKey\":\"56212490-7750-4e24-b4e2-183b2eff4541\",\"type\":\"progress\",\"note\":\"Linked Base contract: Project ledger\",\"evidence\":\"https://basescan.org/address/0xfe635634a0093bc6e0c8fc02424aba04e8cb9267\",\"payout\":\"not-shared\"}]}",
+      "signature": "0x7ef6af60d0ec97f86d17044056113f2183c881a28f9e6b5ce4d565edf6d3547771c618ba6818c7880fee9a946ff9759a08477baa7bc00a3f54c2a4226e81f94f1b",
+      "publishedAt": "2026-12-31T14:52:53.793Z"
     }
   ],
   "publications": [
+    {
+      "id": "c1b2ccd8ac52217634b8",
+      "wallet": "0xacd59e854adf632d2322404198624f757c868c97",
+      "status": "published",
+      "cid": "bafkreidzxbjn6uuwwqa3w3cf6hqrvrqrrt6wwbjo4nivszscmveaoaq3me",
+      "revision": 3,
+      "updatedAt": "2026-12-31T14:52:54.341Z"
+    },
     {
       "id": "2945895d79fa839fdc70",
       "wallet": "0xacd59e854adf632d2322404198624f757c868c97",
