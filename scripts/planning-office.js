@@ -1,7 +1,7 @@
 (function (root) {
   'use strict';
   const JOLLY = '0x807061df657a7697c04045da7d16d941861caabc';
-  const OFFICE = 'https://a-decent-agency.github.io/';
+  const OFFICE = 'https://decentagency.space/';
   const model = root.CanopySupporterModel;
   const isJolly = node => node?.kind === 'creator' && node.creatorRecord?.wallet?.toLowerCase() === JOLLY;
   function rows(agency, progress, board) {
