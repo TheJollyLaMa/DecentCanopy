@@ -10,13 +10,63 @@ const TOKEN_ABI = [
 // Canonical ERC-4337 EntryPoints v0.6, v0.7 and v0.8 (same address on Base).
 const ENTRY_POINTS = ['0x5ff137d4b0fdcd49dca30c7cf57e578a026d2789', '0x0000000071727de22e5e9d8baf0edac6f37da032',
   '0x4337084d9e255ff0702461cf8895ce9e3b5ff108'];
-const USER_OPERATION = ['event UserOperationEvent(bytes32 indexed userOpHash,address indexed sender,address indexed paymaster,uint256 nonce,bool success,uint256 actualGasCost,uint256 actualGasUsed)'];
+const ACCOUNT_CALL = '(address to,uint256 value,bytes data)';
+const ACCOUNT_METHODS = [
+  `function executeBySender(${ACCOUNT_CALL}[] calls)`,
+  `function execute(${ACCOUNT_CALL}[] calls,bytes signature)`,
+  `function executeMultiple((${ACCOUNT_CALL}[] calls,bytes signature)[] batches)`,
+  'function execute(address to,uint256 value,bytes data)',
+];
+const mismatch = 'Transaction does not match the saved purchase/approval and exact nonce';
+const unverified = 'Wallet operation does not match the saved purchase/approval. Keep the pending receipt; do not resend.';
 const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
 const requireValue = (condition, message) => { if (!condition) throw new Error(message); };
 const uint = value => typeof value === 'string' && /^(0|[1-9]\d{0,77})$/.test(value) && BigInt(value) < 2n ** 256n;
 const serial = JSON.stringify;
 export const purchaseJournalKey = (config, buyer, listingId) =>
   `decentmarket:supporter-purchase:8453:${config.listingsAddress.toLowerCase()}:${buyer.toLowerCase()}:${listingId}`;
+
+function matchingCalls(data, expected) {
+  const method = new ethers.Interface(ACCOUNT_METHODS).parseTransaction({ data });
+  requireValue(method, unverified);
+  const calls = method.name === 'executeMultiple' ? Array.from(method.args.batches).flatMap(batch => batch.calls)
+    : method.args.calls || [method.args];
+  return calls.filter(call => same(call.to, expected.to) && call.value === expected.value && same(call.data, expected.data));
+}
+
+async function bundledStep(provider, tx, receipt, buyer, expected) {
+  const gas = same(tx.to, ENTRY_POINTS[0]) ? 'uint256,uint256,uint256,uint256,uint256' : 'bytes32,uint256,bytes32';
+  const op = `(address sender,uint256 nonce,bytes initCode,bytes callData,${gas},bytes,bytes)`;
+  const entry = new ethers.Interface([
+    `function handleOps(${op}[] ops,address)`,
+    `function handleAggregatedOps((${op}[] ops,address,bytes)[] groups,address)`,
+    `function getUserOpHash(${op}) view returns(bytes32)`,
+    'event BeforeExecution()',
+    'event UserOperationEvent(bytes32 indexed userOpHash,address indexed sender,address indexed paymaster,uint256 nonce,bool success,uint256 actualGasCost,uint256 actualGasUsed)',
+  ]);
+  const bundle = entry.parseTransaction(tx);
+  requireValue(receipt.status === 1 && ['handleOps', 'handleAggregatedOps'].includes(bundle?.name), unverified);
+  // Use plain arrays: flatMap on an ethers Result can return [0] for an empty match.
+  const ops = bundle.args.ops ? Array.from(bundle.args.ops) : Array.from(bundle.args.groups).flatMap(group => group.ops);
+  const matches = ops.flatMap((item, index) => same(item.sender, buyer)
+    ? matchingCalls(item.callData, expected).map(() => index) : []);
+  requireValue(matches.length === 1, unverified);
+  const index = matches[0], selected = ops[index];
+
+  // The EntryPoint ends each operation's logs with its UserOperationEvent, in input order.
+  const boundaries = [];
+  for (const [i, log] of receipt.logs.entries()) {
+    if (!same(log.address, tx.to)) continue;
+    const event = entry.parseLog(log);
+    if (event?.name === 'BeforeExecution' || event?.name === 'UserOperationEvent') boundaries.push({ i, event });
+  }
+  requireValue(boundaries.length === ops.length + 1 && boundaries[0].event.name === 'BeforeExecution', unverified);
+  const { i, event } = boundaries[index + 1];
+  requireValue(event.name === 'UserOperationEvent' && same(event.args.sender, buyer) && event.args.nonce === selected.nonce, unverified);
+  const hash = await provider.call({ to: tx.to, data: entry.encodeFunctionData('getUserOpHash', [selected]), blockTag: receipt.blockNumber });
+  requireValue(same(event.args.userOpHash, hash), unverified);
+  return { reverted: !event.args.success, logs: receipt.logs.slice(boundaries[index].i + 1, i) };
+}
 
 export class SupporterPurchase {
   constructor({ config, creator, projectKey, listingId, quantity }, { provider, storage, getWallet, confirm }) {
@@ -130,28 +180,31 @@ export class SupporterPurchase {
     hash ||= session.pending.hash;
     requireValue(/^0x[0-9a-f]{64}$/i.test(hash || ''), 'Enter the exact wallet transaction hash');
     const expected = this.expected(session, session.pending.step), tx = await this.provider.getTransaction(hash);
-    // Smart-account wallets (e.g. MetaMask's EIP-7702 DelegationManager) may wrap the exact call; sender, nonce,
-    // the embedded calldata and the exact receipt event below still bind the hash to this step. When a bundler or
-    // relayer broadcasts it (e.g. Ambire paying gas in USDC), sender and nonce are the relayer's: the buyer's
-    // UserOperationEvent (or a call into the buyer's own account) after the saved block binds it instead.
-    const exact = tx && (same(tx.to, expected.to) ? tx.value === expected.value && same(tx.data, expected.data) :
-      String(tx.data).toLowerCase().includes(expected.data.slice(2).toLowerCase()));
-    const relayed = tx && !same(tx.from, session.buyer), mismatch = 'Transaction does not match the saved purchase/approval and exact nonce';
-    requireValue(exact && (relayed ? session.pending.block !== undefined : tx.nonce === session.pending.nonce), mismatch);
+    requireValue(tx, mismatch);
+    const bundled = ENTRY_POINTS.includes(String(tx.to).toLowerCase());
+    const relayed = bundled || !same(tx.from, session.buyer);
+    if (relayed) {
+      // A relayer's nonce cannot identify the buyer's request. Never substitute a different bundle.
+      requireValue(session.pending.block !== undefined && same(session.pending.hash, hash) && same(tx.hash, hash), unverified);
+      if (!bundled) requireValue(same(tx.to, session.buyer) && matchingCalls(tx.data, expected).length === 1, unverified);
+    } else {
+      const exact = same(tx.to, expected.to) ? tx.value === expected.value && same(tx.data, expected.data) :
+        String(tx.data).toLowerCase().includes(expected.data.slice(2).toLowerCase());
+      requireValue(exact && tx.nonce === session.pending.nonce, mismatch);
+    }
     const receipt = await this.provider.getTransactionReceipt(hash);
     if (!receipt || await this.provider.getBlockNumber() - receipt.blockNumber + 1 < 2) return { pending: true };
+    if (relayed) requireValue(same(receipt.hash, hash) && receipt.blockNumber >= session.pending.block, unverified);
+    const outcome = bundled ? await bundledStep(this.provider, tx, receipt, session.buyer, expected) :
+      { reverted: receipt.status === 0, logs: receipt.logs };
     requireValue((await this.provider.getBlock(receipt.blockNumber))?.hash === receipt.blockHash, 'Purchase receipt is not in the canonical Base block');
     requireValue(this.storage.getItem(key) === raw, 'Purchase progress changed during receipt verification; reload it');
-    const userOps = new ethers.Interface(USER_OPERATION);
-    const op = relayed && receipt.logs.filter(log => ENTRY_POINTS.includes(String(log.address).toLowerCase()))
-      .map(log => userOps.parseLog(log)).find(e => e?.name === 'UserOperationEvent' && same(e.args.sender, session.buyer));
-    requireValue(!relayed || receipt.blockNumber >= session.pending.block && (op || same(tx.to, session.buyer)), mismatch);
-    if (receipt.status === 0 || op && !op.args.success) {
+    if (outcome.reverted) {
       session.pending = null; this.storage.setItem(key, serial(session)); return { reverted: true };
     }
     requireValue(receipt.status === 1, 'Purchase receipt status is unavailable');
     const step = session.pending.step, iface = new ethers.Interface(step === 'approve' ? TOKEN_ABI : SELLER_LISTINGS_ABI);
-    const events = receipt.logs.filter(log => same(log.address, expected.to)).map(log => iface.parseLog(log)).filter(Boolean);
+    const events = outcome.logs.filter(log => same(log.address, expected.to)).map(log => iface.parseLog(log)).filter(Boolean);
     const purchased = events.find(e => e.name === 'Purchased' && e.args.listingId === BigInt(session.listingId) &&
         same(e.args.buyer, session.buyer) && same(e.args.seller, session.seller || session.creator) &&
         e.args.quantity === BigInt(session.quantity) && same(e.args.payToken, session.payToken) &&

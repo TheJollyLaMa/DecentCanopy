@@ -124,36 +124,87 @@ test('receipt-only recovery accepts a wallet-wrapped call only from the buyer at
   } finally { delete globalThis.ethers; }
 });
 
-test('receipt-only recovery accepts a bundler-relayed approval only when the buyer’s user operation ran after the saved block', async () => {
+test('relayed checkout belongs to one exact buyer operation, not another call or failure in the bundle', async () => {
   globalThis.ethers = ethers;
   try {
     const { SupporterPurchase, purchaseJournalKey } = await import('../scripts/vendor/market/supporter-purchase.mjs');
     const token = new ethers.Interface(['function approve(address,uint256)', 'event Approval(address indexed owner,address indexed spender,uint256 value)']);
-    const entry = new ethers.Interface(['event UserOperationEvent(bytes32 indexed userOpHash,address indexed sender,address indexed paymaster,uint256 nonce,bool success,uint256 actualGasCost,uint256 actualGasUsed)']);
+    const packed = '(address,uint256,bytes,bytes,bytes32,uint256,bytes32,bytes,bytes)';
+    const entry = new ethers.Interface([`function handleOps(${packed}[],address)`, `function getUserOpHash(${packed}) view returns(bytes32)`,
+      'event BeforeExecution()', 'event UserOperationEvent(bytes32 indexed userOpHash,address indexed sender,address indexed paymaster,uint256 nonce,bool success,uint256 actualGasCost,uint256 actualGasUsed)']);
+    const account = new ethers.Interface(['function executeBySender((address,uint256,bytes)[])']);
     const ENTRY_POINT = '0x0000000071727De22E5E9d8BAf0edAc6f37da032', bundler = `0x${'43'.repeat(20)}`, total = 10_000_000n, storage = new Map();
     const key = purchaseJournalKey(config, buyer, '5'), call = token.encodeFunctionData('approve', [config.listingsAddress, total]);
     const session = pending => JSON.stringify({ format: 'decentmarket-supporter-purchase', version: 2, chainId: 8453, buyer, creator, seller: creator,
       projectKey, collection: config.collectionAddress, minter: config.minterAddress, listings: config.listingsAddress, listingId: '5',
       quantity: '1', payToken: CREATOR_USDC, total: String(total), tokenId: '88', pending: { step: 'approve', nonce: 7, hash: ethers.id('relayed'), ...pending } });
-    const userOp = (sender, success = true) => ({ ...entry.encodeEventLog('UserOperationEvent', [ethers.id('op'), sender, ethers.ZeroAddress, 0n, success, 1n, 1n]), address: ENTRY_POINT });
+    const op = (sender, nonce, data = call, to = CREATOR_USDC, value = 0n) => [sender, nonce, '0x',
+      account.encodeFunctionData('executeBySender', [[[to, value, data]]]), ethers.ZeroHash, 1n, ethers.ZeroHash, '0x', '0x'];
+    const wanted = op(buyer, 42n), unrelated = op(buyer, 41n, '0x12345678'), other = op(creator, 5n);
+    const listings = new ethers.Interface(SELLER_LISTINGS_ABI);
+    const purchase = op(buyer, 43n, listings.encodeFunctionData('purchaseWithToken', [5n, 1n, total]), config.listingsAddress);
+    const purchased = { ...listings.encodeEventLog('Purchased', [5n, buyer, creator, 1n, CREATOR_USDC, total]), address: config.listingsAddress };
+    const marker = { ...entry.encodeEventLog('BeforeExecution', []), address: ENTRY_POINT };
+    const outcome = (item, success = true, hash = ethers.id(`op:${item[1]}`)) => ({
+      ...entry.encodeEventLog('UserOperationEvent', [hash, item[0], ethers.ZeroAddress, item[1], success, 1n, 1n]), address: ENTRY_POINT });
     const approval = { ...token.encodeEventLog('Approval', [buyer, config.listingsAddress, total]), address: CREATOR_USDC };
-    const relayed = { from: bundler, to: ENTRY_POINT, nonce: 120206, value: 0n, data: `0x765e827f${'00'.repeat(96)}${call.slice(2)}${'00'.repeat(28)}` };
+    const hash = ethers.id('relayed');
     let tx, receipt;
+    function bundle(ops, logs) {
+      tx = { hash, from: bundler, to: ENTRY_POINT, nonce: 120206, value: 0n, data: entry.encodeFunctionData('handleOps', [ops, bundler]) };
+      receipt = { hash, status: 1, blockNumber: 100, blockHash: 'canonical', logs: [marker, ...logs] };
+    }
     const client = new SupporterPurchase({ config, creator, projectKey, listingId: '5', quantity: '1' }, {
       provider: { getNetwork: async () => ({ chainId: 8453n }), getTransaction: async () => tx, getBlockNumber: async () => 101,
+        call: async request => {
+          assert.equal(request.blockTag, 100);
+          assert.equal(request.to, ENTRY_POINT);
+          const item = JSON.parse(storage.get(key)).pending.step === 'approve' ? wanted : purchase;
+          assert.equal(request.data, entry.encodeFunctionData('getUserOpHash', [item]));
+          return ethers.id(`op:${item[1]}`);
+        },
         getBlock: async () => ({ hash: 'canonical' }), getTransactionReceipt: async () => receipt },
       storage: { getItem: k => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, v), removeItem: k => storage.delete(k) },
       getWallet: async () => ({ address: buyer, check: async () => {} }), confirm: () => false });
-    const fine = { status: 1, blockNumber: 100, blockHash: 'canonical', logs: [userOp(buyer), approval] };
-    for (const [pending, r] of [[{}, fine], [{ block: 100 }, { ...fine, logs: [userOp(creator), approval] }], [{ block: 101 }, fine]]) {
-      storage.set(key, session(pending)); tx = relayed; receipt = r;
-      await assert.rejects(client.reconcile(), /does not match/);
+    async function staysPending(pending = { block: 100 }, error = /does not match/) {
+      const saved = session(pending);
+      storage.set(key, saved);
+      await assert.rejects(client.reconcile(hash), error);
+      assert.equal(storage.get(key), saved);
+      await assert.rejects(client.execute(), /pending or unknown/);
     }
-    storage.set(key, session({ block: 100 })); receipt = { ...fine, logs: [userOp(buyer, false)] };
-    assert.equal((await client.reconcile()).reverted, true, 'a failed user operation frees the journal instead of trapping the buyer');
-    storage.set(key, session({ block: 100 })); receipt = fine;
+    bundle([wanted], [approval, outcome(wanted)]);
+    await staysPending({});
+    await staysPending({ block: 101 });
+    await staysPending({ block: 100, hash: ethers.id('different transaction') });
+    bundle([unrelated, other], [outcome(unrelated, false), outcome(other)]);
+    await staysPending();
+    for (const wrong of [op(buyer, 42n, call, creator), op(buyer, 42n, call, CREATOR_USDC, 1n)]) {
+      bundle([wrong], [outcome(wrong, false)]);
+      await staysPending();
+    }
+    bundle([wanted, op(buyer, 43n)], [outcome(wanted, false), approval, outcome(op(buyer, 43n))]);
+    await staysPending();
+    bundle([wanted], [outcome(unrelated, false)]);
+    await staysPending();
+    bundle([wanted], [outcome(wanted, false, ethers.id('wrong op'))]);
+    await staysPending();
+    bundle([wanted], []);
+    receipt.status = 0;
+    await staysPending();
+    bundle([wanted], [outcome(wanted, false)]);
+    assert.equal((await client.reconcile()).reverted, true, 'only the verified failure can free the journal');
+    assert.equal(JSON.parse(storage.get(key)).pending, null);
+    bundle([other, wanted], [approval, outcome(other), outcome(wanted)]);
+    await staysPending(undefined, /Receipt lacks/);
+    bundle([unrelated, wanted], [outcome(unrelated, false), approval, outcome(wanted)]);
     assert.equal((await client.reconcile()).completed, 'approve');
     assert.equal(JSON.parse(storage.get(key)).approve.blockNumber, 100);
+    bundle([purchase, other], [outcome(purchase), purchased, outcome(other)]);
+    await staysPending({ block: 100, step: 'purchase' }, /Receipt lacks/);
+    bundle([purchase, other], [purchased, outcome(purchase), outcome(other, false)]);
+    assert.equal((await client.reconcile()).completed, 'purchase');
+    assert.equal(storage.has(key), false);
   } finally { delete globalThis.ethers; }
 });
 
