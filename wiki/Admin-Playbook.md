@@ -134,7 +134,7 @@ Reuse: [settlement code](../scripts/first-project-settlement.mjs) adapts DecentB
 1. Expand **Payroll**, refresh, and inspect the pending entry and configured allocation balance.
 2. **Pay from fund** checks the owner, Base, router role, fund, asset, recipient and global work-reference replay guard.
 3. Approve a recipient only when appropriate, then confirm the payout. The panel will not overwrite a different existing identity.
-4. After Base confirmation, run [Settle Payroll](https://github.com/TheJollyLaMa/DecentCanopy/actions/workflows/settle-payroll.yml) with the exact contributor, issue reference, role, currency and **payout** transaction hash.
+4. After Base confirmation, run [Settle Payroll](https://github.com/TheJollyLaMa/DecentCanopy/actions/workflows/settle-payroll.yml) with the **payout** transaction hash (📋 copy it from the paid row). Each entry it settles is checked against that transaction's `PayrollPaid` events on Base; the other inputs only narrow the run.
 5. Verify the workflow succeeds and the entry moves from pending to settled. It records a verified payment; it does not send another one.
 
 Never supply an approval or deposit hash to settlement. If payment confirmed but ledger update failed, recover with the same payout hash, not another payment. Historical `airdrop`/ART entries remain settleable; new joining rewards are disabled.

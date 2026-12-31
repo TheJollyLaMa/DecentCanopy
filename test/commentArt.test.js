@@ -69,7 +69,7 @@ test('production comments retain their message and visible branded art', () => {
   }
 });
 
-test('settlement requires an exact ledger selector and a confirmed transaction hash', () => {
+test('settlement requires a confirmed transaction hash and validates optional filters', () => {
   const valid = {
     contributorGithub: 'builder',
     issueRef: 'TheJollyLaMa/DecentCanopy#42',
@@ -78,7 +78,8 @@ test('settlement requires an exact ledger selector and a confirmed transaction h
     txHash: `0x${'a'.repeat(64)}`,
   };
   assert.equal(validateSettlementInputs(valid), undefined);
-  assert.throws(() => validateSettlementInputs({ ...valid, issueRef: '' }), /all required/);
+  assert.equal(validateSettlementInputs({ txHash: valid.txHash }), undefined);
+  assert.throws(() => validateSettlementInputs({ ...valid, issueRef: '42' }), /owner\/repo#123/);
   assert.throws(() => validateSettlementInputs({ ...valid, role: 'owner' }), /unsupported payroll role/);
   assert.throws(() => validateSettlementInputs({ ...valid, currency: 'BNUT' }), /unsupported payroll asset/);
   assert.throws(() => validateSettlementInputs({ ...valid, txHash: 'pending' }), /32-byte transaction hash/);
