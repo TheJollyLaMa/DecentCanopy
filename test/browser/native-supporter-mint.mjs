@@ -60,7 +60,7 @@ try{
           window.pinned=await opts.body.get('file').text(); window.pins=(window.pins||0)+1;return Response.json({Hash:cid});
         }
         if(path.startsWith('http://127.0.0.1:5001/api/v0/pin/ls?'))return Response.json({Keys:{[cid]:{Type:'recursive'}}});
-        if(path==='https://decentcanopy-relay.onrender.com/supporter-editions'){
+        if(path==='https://api.decentagency.space/supporter-editions'){
           const b=JSON.parse(opts.body);
           if(!window.signedSave.includes(`Edition hash: ${window.ethers.id(b.metadata)}\n`)||b.signature!=='fixture-edition-signature') throw Error('Wrong edition save authorization');
           if(window.fixture.communityOffline) return Response.json({error:'Community save unavailable'},{status:503});

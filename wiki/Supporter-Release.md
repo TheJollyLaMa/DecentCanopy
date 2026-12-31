@@ -96,9 +96,9 @@ existing reviewed mint/announcement path without duplicating signing code.
   archive remains the entire tagged repository. Review the site pin contents
   and size before approving metadata; do not describe the two publishers as
   producing identical site CIDs.
-- The **Render blueprint is the optional publishing/OAuth relay**, not the
-  static frontend: `npm ci --prefix relay --omit=dev`,
-  `node relay/server.js`, `/health`. Do not deploy the relay as the card site.
+- The **relay Worker (`relay/wrangler.toml`) is the optional publishing/OAuth relay**, not the
+  static frontend; the suspended Render blueprint runs the same
+  `node relay/server.js` with `/health`. Do not deploy the relay as the card site.
 - Shared renderer serves the tagged site separately from Head card assets,
   uses a clean Chromium context, reduced motion and a five-second settle.
   Canopy also loads CDN/browser assets and public data; inspect the actual
