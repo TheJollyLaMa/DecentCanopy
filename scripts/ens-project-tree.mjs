@@ -1,4 +1,4 @@
-import { checkSubname, ensNameControl, subnameTransaction, validEnsName } from './canopy-ens-home.mjs';
+import { checkSubname, contenthashUri, ensNameControl, ipfsContenthash, subnameTransaction, validEnsName } from './canopy-ens-home.mjs';
 import { ENS_MAINNET } from './vendor/busking/ens-name-gift.mjs';
 import { withBase } from './creator-history-reader.mjs';
 import { parseEditions, formatEditions, SUPPORTER_EDITIONS, MAX_BYTES } from './supporter-ens-lists.mjs';
@@ -11,11 +11,13 @@ export const TREE_TEXTS = ['display', 'description', 'avatar', 'header', 'url', 
 export const TREE_ABI = [
   'function addr(bytes32,uint256) view returns(bytes)',
   'function text(bytes32,string) view returns(string)',
+  'function contenthash(bytes32) view returns(bytes)',
   'function setAddr(bytes32,uint256,bytes)',
   'function setText(bytes32,string,string)',
+  'function setContenthash(bytes32,bytes)',
   'function multicall(bytes[]) returns(bytes[])',
 ];
-const ADDRESS = /^0x[0-9a-f]{40}$/i, HASH = /^0x[0-9a-f]{64}$/;
+const ADDRESS = /^0x[0-9a-f]{40}$/i, HASH = /^0x[0-9a-f]{64}$/, SITE_URI = /^ipfs:\/\/baf[a-z2-7]{20,100}$/;
 const lower = value => String(value || '').toLowerCase();
 const check = (ok, message) => { if (!ok) throw Error(message); };
 export const withinProject = (name, project) => typeof name === 'string' && typeof project === 'string' && (name === project || name.endsWith(`.${project}`));
@@ -194,12 +196,13 @@ export async function readTreeName(eth, name, account, provider) {
 }
 
 async function readTreeRecords(eth, control, provider) {
-  if (!control.resolver) return { ...control, address: '0x', records: {} };
+  if (!control.resolver) return { ...control, address: '0x', records: {}, contenthash: '' };
   const resolver = new eth.Contract(control.resolver, TREE_ABI, provider);
-  const [address, values] = await Promise.all([resolver.addr(control.node, BASE_COIN),
-    Promise.all(TREE_TEXTS.map(key => resolver.text(control.node, key)))]);
+  const [address, values, hash] = await Promise.all([resolver.addr(control.node, BASE_COIN),
+    Promise.all(TREE_TEXTS.map(key => resolver.text(control.node, key))), resolver.contenthash(control.node).catch(() => null)]);
   check(address === '0x' || ADDRESS.test(address), 'The Base ENS address has an unsupported format.');
-  return { ...control, address: lower(address), records: Object.fromEntries(TREE_TEXTS.map((key, i) => [key, values[i]])) };
+  return { ...control, address: lower(address), records: Object.fromEntries(TREE_TEXTS.map((key, i) => [key, values[i]])),
+    contenthash: hash === null ? null : contenthashUri(hash) };
 }
 
 async function treeRequestStates(eth, requests, account, { provider, base = work => withBase(eth, work) }) {
@@ -210,6 +213,9 @@ async function treeRequestStates(eth, requests, account, { provider, base = work
   for (const row of requests) {
     check(validEnsName(row.project) && validEnsName(row.name) && withinProject(row.name, row.project), 'ENS change is outside this project.');
     check(row.name !== row.project || !row.address, 'A Supporter update must not change the project payment address.');
+    // Only the explicit 📦 Refresh sites round sets a contenthash, and only on a project's own name.
+    if (row.contenthash) check(row.name === row.project && SITE_URI.test(row.contenthash) && ipfsContenthash(row.contenthash),
+      'A website update must be a CIDv1 IPFS pin for the project name itself.');
     textRecords(row.records, row.project);
   }
   const addresses = [...new Set(requests.map(row => row.address).filter(Boolean))];
@@ -221,6 +227,7 @@ async function treeRequestStates(eth, requests, account, { provider, base = work
     const current = states[i];
     check(current.owner ? current.editsRecords && current.resolver : requests[i].name !== requests[i].project && !current.resolver,
       `This wallet cannot manage ${requests[i].name}. Create the project home or check its owner and resolver first.`);
+    check(!requests[i].contenthash || typeof current.contenthash === 'string', `The resolver for ${requests[i].name} does not expose a website contenthash.`);
   }
   return states;
 }
@@ -233,6 +240,10 @@ function recordCalls(eth, row, current, groups, changes) {
     changes.push({ name: row.name, resolver: current.resolver, key: 'Base address', current: current.address, value: row.address });
     calls.push(iface.encodeFunctionData('setAddr', [current.node, BASE_COIN, row.address]));
   }
+  if (row.contenthash && row.contenthash !== (current.contenthash || '')) {
+    changes.push({ name: row.name, resolver: current.resolver, key: 'contenthash', current: current.contenthash || '', value: row.contenthash });
+    calls.push(iface.encodeFunctionData('setContenthash', [current.node, ipfsContenthash(row.contenthash)]));
+  }
   for (const [key, value] of Object.entries(wanted)) if (value && value !== (current.records[key] || '')) {
     changes.push({ name: row.name, resolver: current.resolver, key, current: current.records[key] || '', value });
     calls.push(iface.encodeFunctionData('setText', [current.node, key, value]));
@@ -244,6 +255,7 @@ function recordCalls(eth, row, current, groups, changes) {
 export async function prepareTreeStep(eth, requests, account, options) {
   check(requests.length > 0 && requests.length <= 64 && requests.every(row => row.project === requests[0].project),
     'Review one project at a time, with at most 64 names.');
+  check(!requests.some(row => row.contenthash), 'Website updates use 📦 Refresh sites in the batch review.');
   const states = await treeRequestStates(eth, requests, account, options), { provider } = options;
   const iface = new eth.Interface(TREE_ABI), groups = new Map(), changes = [];
   for (let i = 0; i < requests.length; i++) {
@@ -336,6 +348,7 @@ const BATCH_EVENTS = [
   'event NameWrapped(bytes32 indexed node,bytes name,address owner,uint32 fuses,uint64 expiry)',
   'event AddressChanged(bytes32 indexed node,uint256 coinType,bytes newAddress)',
   'event TextChanged(bytes32 indexed node,string indexed indexedKey,string key,string value)',
+  'event ContenthashChanged(bytes32 indexed node,bytes hash)',
 ];
 
 export async function checkedTreeBatch(eth, entry, result, provider) {
@@ -386,6 +399,8 @@ export async function checkedTreeBatch(eth, entry, result, provider) {
           args.label === eth.id(change.name.split('.')[0]) && lower(args.owner) === change.value;
       if (change.key === 'Base address') return event.name === 'AddressChanged' && args.node === node &&
         args.coinType === BigInt(BASE_COIN) && lower(args.newAddress) === change.value;
+      if (change.key === 'contenthash') return event.name === 'ContenthashChanged' && args.node === node &&
+        contenthashUri(args.hash) === change.value;
       return event.name === 'TextChanged' && args.node === node && args.key === change.key && args.value === change.value;
     });
   }
