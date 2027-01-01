@@ -83,11 +83,15 @@
   }
   const wallet = () => window.decentCanopyWallet?.address?.toLowerCase() || null;
   const walletProvider = () => window.CanopyWalletAccounts ? window.CanopyWalletAccounts.provider : window.ethereum;
+  let issuedLink = () => '';
   function panelUrl(address, projectKey = '') {
+    const entity = projectKey ? `decent-project:${address}:${projectKey}` : `decent-creator:${address}`;
+    const issued = issuedLink(entity);
+    if (issued) return issued;
     const url = new URL('index.html', location.href);
     url.searchParams.set('canopy', 'creators');
     url.searchParams.set('view', '1');
-    url.searchParams.set('entity', projectKey ? `decent-project:${address}:${projectKey}` : `decent-creator:${address}`);
+    url.searchParams.set('entity', entity);
     url.searchParams.set('details', '1');
     return url.href;
   }
@@ -276,10 +280,15 @@
     uploads++; button.disabled = true; picker.dataset.state = 'busy';
     try {
       const { prepareAndUpload, walletSigner, UPLOAD_STAGES } = await import(new URL('creator-image-upload.mjs', scriptUrl || new URL('scripts/', document.baseURI)).href);
-      const { url } = await prepareAndUpload(file, { address: selected, signer: walletSigner(raw, selected),
-        name: target.id ? target.id : `project-${target.dataset.field}`, onStage: stage => { note.textContent = UPLOAD_STAGES[stage]; } });
-      if (generation !== request || wallet() !== selected || !target.isConnected) throw new Error('The wallet or editor changed during the upload.');
-      target.value = url;
+      const result = await prepareAndUpload(file, { address: selected, signer: walletSigner(raw, selected), shape: picker.dataset.shape,
+        name: target.id ? target.id : `project-${target.dataset.field}`, onStage: stage => {
+          if (generation !== request || wallet() !== selected || raw !== walletProvider() || !target.isConnected || !byId('creator-dialog').open) {
+            throw new Error('The wallet or editor changed during the upload.');
+          }
+          note.textContent = UPLOAD_STAGES[stage];
+        } });
+      if (!result) { note.textContent = 'Crop cancelled. Image unchanged.'; delete picker.dataset.state; return; }
+      target.value = result.url;
       target.dispatchEvent(new Event('input', { bubbles: true }));
       picker.dataset.state = 'done';
     } catch (error) {
@@ -789,7 +798,7 @@
     copy: 'M8 8h12v13H8z M16 5V3H4v14h1',
   };
   // 🔳 opens scripts/creator-qr.mjs in place (creator-portfolio.mjs and project-panel.js handle the press).
-  const qrButton = (e, entity, name, image, cls, label) => `<button class="${cls}" type="button" data-qr-entity="${e(entity)}" data-qr-name="${e(name)}" data-qr-image="${e(image || '')}" aria-haspopup="dialog" aria-label="${e(label)}" title="${e(label)}">🔳</button>`;
+  const qrButton = (e, entity, name, image, cls, label) => `<button class="${cls}" type="button" data-qr-entity="${e(entity)}" data-qr-name="${e(name)}" data-qr-image="${e(image || '')}" aria-haspopup="dialog" aria-label="${e(label)}" title="${e(label)}"><img class="qart-icon" src="assets/qart-icon.webp" alt=""></button>`;
   const icon = key => `<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="${profileIcons[key]}"/></svg>`;
   function creatorHeader(node, own, published, e) {
     const r = node.creatorRecord, room = rabbitHoleUrl(r.wallet);
@@ -899,12 +908,7 @@
       ${funding.length ? `<div class="details-group"><h3>Funding sources · self-reported</h3><ul>${funding.map(f => `<li><strong>${e(f.name)}</strong> · ${e(f.status)}${f.amount !== null ? ` · ${e(f.amount)} ${e(f.currency)}` : ''}<small>As of ${e(f.asOf)}${f.projectKey ? ` · ${e(r.projects.find(p => p.key === f.projectKey)?.name)}` : ''}${f.fundRef ? ` · via ${e(fundName(f.fundRef))}` : ''}</small><p>${e(f.note)}</p>${link(f.website, 'Source')}${f.txHash ? link(`${DecentLedgerProof.CHAINS[f.chain].explorer}/tx/${f.txHash}`, 'Payment transaction') : ''}</li>`).join('')}</ul><p class="details-muted">Exploring, applying, and pledges are not receipts. Only transfers checked on the public ledger are verified.</p></div>` : ''}
       ${journey.length ? `<div class="details-group"><h3>Journey &amp; progress</h3><ul>${journey.map(j => `<li><strong>${e(j.date)} · ${e(j.type)}</strong>${j.projectKey ? `<small>${e(r.projects.find(p => p.key === j.projectKey)?.name)}</small>` : ''}<p>${e(j.note)}</p>${link(j.evidence, 'Evidence / update')}</li>`).join('')}</ul></div>` : ''}</div>`;
   }
-  const projectUrl = (address, key) => {
-    const url = new URL(panelUrl(address));
-    url.searchParams.set('entity', `decent-project:${address}:${key}`);
-    return url.href;
-  };
-  const projectEnsFields = (r, p) => ({ description: p.description, website: p.website, fallbackUrl: projectUrl(r.wallet, p.key),
+  const projectEnsFields = (r, p) => ({ description: p.description, website: p.website, fallbackUrl: panelUrl(r.wallet, p.key),
     image: p.image, banner: p.banner ?? DecentCreatorRecords.projectBanner(r, p.key), wallet: p.wallet || r.wallet });
   // Names and Canopy values that CanopyEnsHome compares with live ENS records.
   // `supporters` says whose editions feed the name's supporter lists; every entry knows all project keys so one chain scan serves the wallet.
@@ -960,9 +964,13 @@
       status(`🪪 ${name} is yours. Sign & publish to show it on your panel.`);
     } });
   }
-  window.DecentCreators = { overlay, openEditor, renderDetails, ensEntries, linkProjectEns, publishRadar,
+  window.DecentCreators = { overlay, openEditor, renderDetails, ensEntries, linkProjectEns, publishRadar, issuedLink: entity => issuedLink(entity),
     publicRecords:() => index.creators.map(entry=>entry.record) };
   document.addEventListener('DOMContentLoaded', () => {
+    if (window.fetch) import('./creator-qr-rules.mjs').then(async ({ goManifest, shortLink }) => {
+      const directory = await goManifest();
+      issuedLink = entity => shortLink(directory, entity);
+    }).catch(error => console.warn('[Canopy] Using direct panel links', error));
     const form = byId('creator-form');
     document.addEventListener('click', event => {
       if (event.target.closest('[data-dreach-close]')) {

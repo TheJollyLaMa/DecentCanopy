@@ -9,13 +9,13 @@ const wallet = `0x${'ab'.repeat(20)}`, other = `0x${'cd'.repeat(20)}`;
 const creator = `decent-creator:${wallet}`, project = `decent-project:${wallet}:field`;
 const manifest = { version: 1, links: [
   { slug: 'ab-creator', kind: 'creator', name: 'AB', entity: `decent-creator:0x${'AB'.repeat(20)}`, target: 'https://example.test/' },
-  { slug: 'field', kind: 'project', name: 'Field', entity: project, target: 'https://example.test/field' },
+  { slug: 'ab-creator/field', kind: 'project', name: 'Field', entity: project, target: 'https://example.test/field' },
   { slug: 'Bad Slug', kind: 'creator', entity: `decent-creator:${other}` },
 ] };
 
 test('🔳 encodes the Agency short link when /go/index.json lists the entity, otherwise the Canopy panel link', () => {
   assert.deepEqual(qrTarget(creator, manifest), { url: `${GO_HOME}ab-creator/`, short: true });
-  assert.equal(shortLink(manifest, project), `${GO_HOME}field/`);
+  assert.equal(shortLink(manifest, project), `${GO_HOME}ab-creator/field/`);
   assert.equal(shortLink({ ...manifest, links: [{ ...manifest.links[1], kind: 'creator' }] }, project), '', 'kind must match the entity');
   for (const missing of [null, { version: 2, links: manifest.links }, { version: 1 }, manifest]) {
     const id = missing === manifest ? `decent-creator:${other}` : creator;
@@ -25,6 +25,18 @@ test('🔳 encodes the Agency short link when /go/index.json lists the entity, o
     assert.deepEqual(view.read(url), { entity: id, details: true }, 'the fallback opens that creator’s panel');
   }
   assert.throws(() => deepLink('decent-project:0x12'), /Not a Canopy/);
+});
+
+test('a project path stays under the issuing creator and contains exactly two safe segments', () => {
+  const [parent, child] = manifest.links;
+  for (const slug of ['field','other/field','ab-creator/../field','ab-creator/%2f','ab-creator/field?x',
+    'ab-creator//field','ab-creator/field#','ab-creator/field/more','ab-creator/\\field', ['ab-creator/field']]) {
+    assert.equal(shortLink({version:1,links:[parent,{...child,slug}]},project), '');
+  }
+  assert.equal(shortLink({version:1,links:[{...parent,slug:child.slug}]},creator), '');
+  const target = qrTarget(project, manifest);
+  assert.equal(new URL(studioUrl(withReferral(target.url,{campaignId:'ongoing',ref:'maker.eth'}))).searchParams.get('data'),
+    `${GO_HOME}ab-creator/field/?canopyReferral=ongoing&ref=maker.eth`);
 });
 
 test('the manifest read falls back on 404, bad JSON shapes and a slow or offline network', async () => {

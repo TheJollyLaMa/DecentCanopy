@@ -445,6 +445,20 @@ img[data-creator-image][hidden] { display: none !important; }
 }
 .creator-dialog .reward-form ::placeholder { color: #9fb3a6; -webkit-text-fill-color: #9fb3a6; opacity: 1; }
 .creator-dialog .reward-form input:-webkit-autofill { -webkit-text-fill-color: #f1f5f9; box-shadow: 0 0 0 1000px #0b1a14 inset; }
+.creator-frame { box-sizing:border-box; width:min(94vw,520px); max-height:94dvh; overflow:auto; padding:16px; color:#e8f4dc; background:#0f231c; border:1px solid #668979; border-radius:20px; font: .92rem/1.4 system-ui,sans-serif; }
+.creator-frame::backdrop { background:#07140dd9; }
+.creator-frame h2 { margin:0 0 12px; font-size:1.12rem; }
+.creator-frame canvas { display:block; width:min(100%,52dvh); height:auto; margin:auto; background:#173a2c; border-radius:12px; cursor:grab; touch-action:none; }
+.creator-frame canvas:active { cursor:grabbing; }
+.creator-frame[data-shape=avatar] canvas { border-radius:50%; }
+.creator-frame[data-shape=banner] canvas { width:100%; }
+.creator-frame label, .creator-frame div { display:flex; align-items:center; gap:8px; }
+.creator-frame input { min-width:0; flex:1; accent-color:#86efac; height:34px; }
+.creator-frame output { min-width:4ch; font-variant-numeric:tabular-nums; }
+.creator-frame div { flex-wrap:wrap; margin-top:12px; }
+.creator-frame button { min-height:42px; padding:6px 10px; border-radius:20px; background:#19372f; color:#f1f5f9; border:1px solid #668979; cursor:pointer; font-weight:bold; }
+.creator-frame [data-use] { color:#112719; background:#d5edba; margin-left:auto; }
+.creator-frame :focus-visible { outline:3px solid #fde68a; outline-offset:2px; }
 .creator-image-picker { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 14px; align-items: center; padding: 12px; border: 1px dashed #5e846b; border-radius: 16px; background: #0d201980; }
 .creator-image-picker[data-shape="banner"] { grid-template-columns: minmax(0, 1fr); }
 .creator-image-thumb { display: grid; place-items: center; width: 76px; height: 76px; overflow: hidden; border: 2px solid #86efac55; border-radius: 50%; background: #16382d; font-size: 1.8rem; }
@@ -463,7 +477,15 @@ img[data-creator-image][hidden] { display: none !important; }
 .creator-image-picker[data-state="done"] { border-style: solid; border-color: #86efac; }
 /* 🔳 Creator/project QR modal (scripts/creator-qr.mjs). The code always sits on white so it scans. */
 .creator-qr-dialog { width: min(460px, calc(100vw - 1.5rem)); max-height: 94dvh; overflow: auto; box-sizing: border-box; padding: 18px 20px 14px; border: 1px solid #668979; border-radius: 20px; background: #0f231c; color: #e8f4dc; font: .9rem/1.5 system-ui, sans-serif; }
-.creator-qr-dialog:has([data-qr-customize][aria-pressed=true]) { width: min(1100px, 96vw); }
+.qart-icon { display:inline-block; width:30px; height:30px; border-radius:4px; vertical-align:middle; }
+.creator-qr-dialog[open]:has([data-qr-customize][aria-pressed=true]) {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-rows:auto minmax(160px,1fr) auto;
+  width:min(1160px,98vw); height:94dvh; max-width:98vw; padding:0;
+}
+.creator-qr-dialog:has([data-qr-customize][aria-pressed=true]) .creator-qr-head { padding:5px 8px; min-width:0; }
+.creator-qr-dialog:has([data-qr-customize][aria-pressed=true]) .creator-qr-head h2 { white-space:nowrap; text-overflow:ellipsis; overflow:hidden; }
+.creator-qr-dialog:has([data-qr-customize][aria-pressed=true]) .creator-qr-actions { grid-area:1/2; align-items:center; padding-right:6px; }
+.creator-qr-dialog:has([data-qr-customize][aria-pressed=true]) .creator-qr-status { grid-column:1/-1; margin:0; min-height:0; text-align:center; }
 .creator-qr-dialog::backdrop { background: #07140dc9; }
 .creator-qr-head { display: flex; align-items: center; gap: 12px; }
 .creator-qr-head h2 { flex: 1; min-width: 0; margin: 0; font-size: 1.05rem; overflow-wrap: anywhere; }
@@ -482,5 +504,5 @@ img[data-creator-image][hidden] { display: none !important; }
 .creator-qr-actions .toolbar-btn:disabled { opacity: .55; cursor: progress; }
 .creator-qr-actions [hidden], .creator-qr-dialog [data-qr-body][hidden] { display: none; }
 .creator-qr-status { min-height: 1.5em; margin: 10px 0 0; color: #c7e6cf; }
-.creator-qr-studio { margin-top: 14px; }
-.creator-qr-studio iframe { display: block; width: 100%; height: min(72dvh, 760px); border: 0; border-radius: 14px; background: #ffffff; }
+.creator-qr-studio { grid-area:2/1/3/-1; min-height:0; }
+.creator-qr-studio iframe { display:block; width:100%; height:100%; border:0; background:#0f231c; }

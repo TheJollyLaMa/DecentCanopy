@@ -169,8 +169,9 @@ export function open({ wallet = '', name = '', description = '', adding = false,
     if (!file || busy) return;
     lock(true); artStatus.textContent = 'Preparing your image in this tab…';
     try {
-      const prepared = await prepareImage(file);
+      const prepared = await prepareImage(file, { shape:'square' });
       if (!dialog.open) return;
+      if (!prepared) { artStatus.textContent = 'Crop cancelled. Image unchanged.'; return; }
       release(); blob = prepared; fileUrl = URL.createObjectURL(blob); url.value = ''; artControls();
       artStatus.textContent = '✅ Image ready. It uploads to public IPFS when you continue.';
     } catch (e) { artStatus.textContent = `${e.message} ${fileUrl ? 'Your previous image is unchanged.' : 'No image added.'}`; }

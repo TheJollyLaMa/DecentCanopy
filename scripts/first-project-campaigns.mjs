@@ -79,8 +79,11 @@ export function firstProjectDraft(startsAt, endsAt, claimDeadline, extra = {}) {
 }
 export function canopyProjectLink(wallet, key) {
   if (!/^0x[0-9a-f]{40}$/i.test(wallet || '') || !/^[a-zA-Z0-9_-]{1,50}$/.test(key || '')) throw new Error('Choose your published Canopy project');
+  const entity = `decent-project:${wallet.toLowerCase()}:${key}`;
+  const issued = globalThis.DecentCreators?.issuedLink?.(entity);
+  if (issued) return issued;
   const url = new URL(globalThis.location?.pathname || '/DecentCanopy/',globalThis.location?.origin || 'https://thejollylama.github.io');
-  url.search=new URLSearchParams({canopy:'creators',view:'1',entity:`decent-project:${wallet.toLowerCase()}:${key}`,focus:'1',details:'1'});
+  url.search=new URLSearchParams({canopy:'creators',view:'1',entity,focus:'1',details:'1'});
   return url.href;
 }
 export function formatRewardUnits(units, assetId) {

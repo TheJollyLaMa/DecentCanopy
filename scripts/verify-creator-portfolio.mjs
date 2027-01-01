@@ -32,6 +32,9 @@ try {
       } };
   }, { signer, guest });
   const page = await context.newPage(), errors = [];
+  await context.route('https://decentagency.space/go/index.json', route => route.fulfill({json:{version:1,links:[
+    {kind:'creator',slug:'thejollylama',entity:`decent-creator:${signer}`}
+  ]}}));
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(url.href, { waitUntil:'domcontentloaded' });
   const panel = page.locator('#details-panel.open'), owner = panel.getByRole('button', { name:'Edit my creator profile' });
@@ -68,7 +71,7 @@ try {
   await panel.getByRole('button',{name:'Share creator panel and map location'}).click();
   await page.waitForFunction(() => document.querySelector('#share-details-status').textContent.includes('copied'));
   const shared = new URL(await page.evaluate(() => navigator.clipboard.readText()));
-  assert.equal(shared.searchParams.get('entity'),`decent-creator:${signer}`); assert.equal(shared.searchParams.get('details'),'1');
+  assert.equal(shared.href,'https://decentagency.space/go/thejollylama/');
   await wallet.click();
   await panel.getByRole('button',{name:'Connect wallet',exact:true}).click();
   await wallet.click();
@@ -96,7 +99,9 @@ try {
   assert.ok(await list.evaluate(el => el.scrollHeight > el.clientHeight));
   const cards = list.locator('.creator-project-card:visible');
   assert.equal(await cards.count(),await page.evaluate(() => GTPData.getProjects().filter(n => n.officeProject).length));
-  assert.equal(await cards.locator('[data-creator-studio]').count(),7);
+  const projectKeys = await page.evaluate(signer =>
+    DecentCreators.publicRecords().find(r=>r.wallet===signer).projects.map(p=>p.key).sort(), signer);
+  assert.deepEqual(await cards.locator('[data-creator-studio]').evaluateAll(items=>items.map(b=>b.dataset.projectKey).sort()),projectKeys);
   await search.fill('DMTv'); assert.equal(await cards.count(),1);
   await cards.first().locator('summary').click();
   assert.equal(await cards.locator('[data-creator-studio],[data-project-sales]').count(),0);

@@ -47,7 +47,24 @@ Only your wallet can revise its signed record. Referencing an archived project d
 
 The **Decent Creator** panel opens with the signed portrait and profile banner, primary ENS artwork (if available), name and bio. A published profile banner does not require an ENS name; a live ENS header can fill an empty banner. Upload authorization stores the image on IPFS; **Sign & publish** includes its URL in your signed profile. The wallet icon distinguishes your current account from the profile signer. Choosing another account in your wallet does not grant it edit rights. The file cabinet opens this exact revision on IPFS; the share icon copies a link to the selected blip and panel. The Rabbit Hole’s copy button shares a room invite instead. A private, unlisted room is not advertised to visitors.
 
-**🔳 QR code** sits beside share on a published creator panel, each published project card and the project panel. One press opens the code in place, styled with the creator’s colours and centred portrait or project art; it uses error correction H and is darkened to at least 7:1 contrast on white so it scans. It encodes the A Decent Agency short link (`decentagency.space/go/<slug>/`) when [`/go/index.json`](https://decentagency.space/go/index.json) lists that creator or project, otherwise the Canopy panel link. Download it as PNG or SVG; no wallet or signature is needed. A connected viewer who can refer in an ongoing campaign also sees **add my referral**, which adds the same `canopyReferral` + `ref` pair as their referral link. **🎨 Customize** opens the [qArt-code studio](https://thejollylama.github.io/qArt-code/) in the modal, prefilled with that link.
+**Panel share and QR** use the [Agency directory](https://decentagency.space/go/):
+`/go/<creator>/` or `/go/<creator>/<project>/`, for example [BigNuten](https://decentagency.space/go/thejollylama/bignuten/).
+The short address redirects to the same signed entity on the current Canopy origin.
+Unlisted entries and offline reads use direct panel links. **Share view** still copies the
+full camera, filters and layers. ENS suggestions use the same paths as fallbacks, not in
+place of a creator's own website. They do not write resolver records automatically.
+
+The QR-framed [qArt-code Supporter design](https://gateway.pinata.cloud/ipfs/bafkreif3f5phhxr46nrfivux6vknvpnvfoeq63b6xheivchmsyiiukidem)
+opens a scannable code in place. Only the toolbar uses that front; the code keeps the
+creator or project art, error correction H and at least 7:1 contrast on white.
+Download PNG or SVG without signing. **Add my referral** keeps `canopyReferral` and `ref`.
+**Customize** opens the [studio](https://thejollylama.github.io/qArt-code/) edge to edge with the link prefilled.
+
+**Frame your image** opens before a portrait, project cover or banner upload. Drag or
+use arrow keys to move, zoom and recenter. Portraits use a round preview of a square
+image; banners use a 3:1 frame and can trim at the edges on different screens.
+**Use crop** continues the normal flow; **Cancel** or Escape keeps the previous
+image without uploading or signing. Token artwork skips this editor.
 
 Every visitor can search the creator’s projects. Expand one for its site, repositories and **Open project blip**. The signer can edit a published project, start a series or open the illustrated **Add a project** tile. Its leaves sway three times, then on hover or keyboard focus; this is not the mint-gated entrance animation.
 
@@ -250,6 +267,11 @@ continue**. Canopy verifies your published project and steward approvals, saves
 the public edition, and compares the retrieved file against your review. A
 community save asks for one free signature, not a transaction. No provider
 choice, download or file ID is needed. A failed save does not enable minting.
+
+**Edition saved · not minted** means the public file is ready, not that any token
+exists. From **For You**, **Resume saved series** checks the same browser's saved
+progress against Base without sending anything. If a transaction is pending,
+check its receipt instead of submitting again.
 
 On the **same card**, read the Base fee and choose **Confirm mint in wallet**
 only when ready. If fee lookup fails, retry the estimate; don't start over.

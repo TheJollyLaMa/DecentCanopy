@@ -52,6 +52,7 @@ export async function uploadPublicImage(blob, {
 
 export async function prepareAndUpload(file, options = {}) {
   options.onStage?.('prepare');
-  const blob = await prepareImage(file, { allowGif: options.allowGif });
+  const blob = await prepareImage(file, { allowGif: options.allowGif, shape: options.shape });
+  if (!blob) return null;
   return { blob, url: await uploadPublicImage(blob, options) };
 }

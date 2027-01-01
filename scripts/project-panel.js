@@ -100,7 +100,7 @@
       ${officeUrl ? tool('', 'Open project planning source', '⌂', officeUrl) : ''}
       ${own && signed ? tool(`data-ens-home="${e(r.wallet)}" data-ens-project="${e(p.key)}" aria-haspopup="dialog"`, p.ens ? 'ENS home · save updates' : 'Give this project an ENS home', '🪪<span class="ens-pending-dot" data-ens-pending hidden></span>') : ''}
       ${!node.creatorDraft ? tool('data-project-share', 'Share this project and map location', '↗') : ''}
-      ${p && !node.creatorDraft ? tool(`data-qr-entity="decent-project:${e(r.wallet)}:${e(p.key)}" data-qr-name="${e(name)}" data-qr-image="${e(p.image || r.avatar || '')}" aria-haspopup="dialog"`, 'QR code for this project', '🔳') : ''}
+      ${p && !node.creatorDraft ? tool(`data-qr-entity="decent-project:${e(r.wallet)}:${e(p.key)}" data-qr-name="${e(name)}" data-qr-image="${e(p.image || r.avatar || '')}" aria-haspopup="dialog"`, 'QR code for this project', '<img class="qart-icon" src="assets/qart-icon.webp" alt="">') : ''}
       ${tool('data-dreach disabled aria-haspopup="dialog" aria-controls="canopy-dreach"', 'Open Decent OutReach', DREACH)}
       </div><h2 class="details-title">${e(name)}</h2>${excerpt ? `<p class="project-lede">${e(excerpt)}</p>` : ''}</header>`;
     const canAdopt = !p && planned?.adoptable && !planned.external && root.decentCanopyWallet?.address?.toLowerCase() === root.CanopyPlanningOffice?.JOLLY &&
