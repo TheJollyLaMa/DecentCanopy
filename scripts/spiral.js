@@ -333,7 +333,10 @@
       if (!initial) {
         buildGlobalNeighbors();
         if (editionNodes.size && ![...trackSel.options].some(o=>o.value==='edition')) trackSel.add(new Option('Supporter editions','edition'));
-        buildLayout(false); scheduleRender();
+        const atHome = whole && !selectedNode && !cameraAnimation && sameCamera({zoom,pan},homeCamera);
+        buildLayout(false);
+        if (atHome) applyHomeCamera(false);
+        scheduleRender();
         updateCreatorPaths();
         if (selectedNode?.officeProject?.role==='umbrella')
           window.CanopyProjectPanel.updateAgencySeries(detailsContentEl,selectedNode,{projects:allProjects,associations:allAssociations});
@@ -554,12 +557,16 @@
     new ResizeObserver(resizeWholeCanvas).observe(canvas.parentElement);
   }
 
+  function sameCamera(a,b) {
+    return Math.abs(a.zoom-b.zoom)<1e-6 && Math.hypot(a.pan.x-b.pan.x,a.pan.y-b.pan.y)<.01;
+  }
+
   function resizeWholeCanvas() {
     const wrap=canvas.parentElement;
     if (wrap.clientWidth===cw() && wrap.clientHeight===ch() && dpr===(window.devicePixelRatio || 1)) return;
     // A late header or legend measurement must not replace a shared or
     // panned camera with the (possibly much smaller) filtered bounds.
-    const atHome=zoom===homeCamera.zoom && pan.x===homeCamera.pan.x && pan.y===homeCamera.pan.y;
+    const atHome=sameCamera({zoom,pan},homeCamera);
     resizeCanvas();
     buildLayout(false);
     if (atHome && !selectedNode) applyHomeCamera(false);
@@ -659,6 +666,8 @@
       if (state.z !== undefined) {
         zoom = clamp(state.z, minZoom(), MAX_ZOOM);
         pan = { x: -state.x * zoom, y: -state.y * zoom };
+      } else if (whole && state.layout==='mandala' && focusMode && selectedNode) {
+        ({ zoom, pan } = focusTarget(selectedNode));
       } else if (focusMode && selectedNode) {
         zoom = 1.2;
         const area=mapArea();
@@ -684,13 +693,18 @@
         throw new Error('Browser-local imported blips and private drafts cannot be shared as public data.');
       }
       const camera = cameraAnimation ? { pan: cameraAnimation.toPan, zoom: cameraAnimation.toZoom } : { pan, zoom };
+      // Mandala fits its sectors to the screen. Refit automatic views on
+      // the recipient's device; keep an intentional pan or zoom verbatim.
+      const autoFit = whole && mapLayout==='mandala' && (selectedNode
+        ? focusMode && sameCamera(camera,focusTarget(selectedNode))
+        : sameCamera(camera,homeCamera));
       const url = window.CanopyShareView.create(window.location.href, {
         q: filterSearch, entity: selectedNode?.id, fund: fundCanopyId,
         track: filterTrack, status: filterStatus, focus: focusMode, lines: showAssoc,
         ...(isAgencyMode ? { lens: agencyLens } : {}),
         ...(whole ? { layout: mapLayout, layers: [...layerBar.querySelectorAll('[data-layer][aria-pressed=true]')].map(el=>el.dataset.layer).join(',') || 'none' } : {}),
         details: detailsPanel.classList.contains('open'),
-        x: -camera.pan.x / camera.zoom, y: -camera.pan.y / camera.zoom, z: camera.zoom
+        ...(!autoFit ? {x: -camera.pan.x / camera.zoom, y: -camera.pan.y / camera.zoom, z: camera.zoom} : {})
       });
       window.history.replaceState(null, '', url);
       await navigator.clipboard.writeText(url);

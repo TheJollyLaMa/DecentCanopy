@@ -7,6 +7,7 @@ const site = 'http://127.0.0.1:41771';
 const mime = {js:'text/javascript',mjs:'text/javascript',html:'text/html',css:'text/css',json:'application/json',
   png:'image/png',svg:'image/svg+xml',webp:'image/webp',jpg:'image/jpeg'};
 const browser = await chromium.launch();
+let desktopOverview;
 try {
   for (const [width,height] of [[1024,768],[390,844]]) {
     const page = await browser.newPage({viewport:{width,height},hasTouch:width<600,isMobile:width<600,
@@ -92,6 +93,8 @@ try {
     const checkControls=async()=>{
       const issues=await page.evaluate(()=>{
         const canvas=document.querySelector('#spiral-canvas').getBoundingClientRect(), boxes=[], issues=[];
+        const toolbar=document.querySelector('.spiral-toolbar').getBoundingClientRect();
+        if (toolbar.top<parseFloat(getComputedStyle(document.querySelector('.whole-mode')).paddingTop)-1) issues.push('toolbar behind header');
         for (const button of document.querySelectorAll('.creator-sale-badge,.spiral-legend button')) {
           const b=button.getBoundingClientRect();
           if (button.scrollWidth>button.clientWidth+1 || button.scrollHeight>button.clientHeight+1) issues.push('clipped '+button.textContent);
@@ -116,6 +119,15 @@ try {
       },n.name),`${n.name} fully visible`);
     }
     await checkControls();
+    if (width===1024) {
+      await press(page.locator('#share-view'));
+      await page.waitForFunction(()=>location.search.includes('layers='));
+      desktopOverview=page.url();
+    } else {
+      await open(desktopOverview);
+      await checkControls();
+      assert.deepEqual(await positions(),initial,'desktop overview refits the phone');
+    }
     const shot=async suffix=>{
       if (process.env.MAP_SHOTS) await page.screenshot({path:`${process.env.MAP_SHOTS}${suffix}-${width}x${height}.png`});
     };
@@ -141,6 +153,13 @@ try {
     await count('repository','contract');
     assert.deepEqual(await positions(),initial);
     assert.equal(await page.locator('#toggle-assoc').getAttribute('aria-pressed'),'false');
+    await press(page.locator('#zoom-in')); await frame();
+    const zoomed=await positions();
+    assert.notDeepEqual(zoomed,initial);
+    await press(page.locator('#share-view'));
+    await open(page.url());
+    assert.deepEqual(await positions(),zoomed,'manual zoom survives sharing');
+    await open(url);
     for (const order of [['repository','contract'],['contract','repository']]) {
       for (const k of order) {await press(layer(k)); await frame(); assert.deepEqual(await positions(),initial);}
       await count();
@@ -154,6 +173,7 @@ try {
     await page.fill('#spiral-search','no matching blip here');
     await press(page.locator('#spiral-empty button'));
     await count();
+    await checkControls();
     await press(layer('creator')); await frame();
     assert.equal(await badges.count(),0);
     await page.selectOption('#spiral-track-filter','edition');

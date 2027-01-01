@@ -1172,6 +1172,7 @@ button.sale-edition-front { cursor: pointer; }
    after the header reflows. The canvas is never underneath either strip. */
 .whole-mode {
   height: 100dvh;
+  overflow: clip;
   padding-top: var(--decent-head-height, 94px);
   display: grid;
   grid-template: auto minmax(0,1fr) auto / minmax(0,1fr);
