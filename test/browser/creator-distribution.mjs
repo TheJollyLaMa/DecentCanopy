@@ -43,6 +43,8 @@ try {
   await frame.getByRole('button',{name:'Add Token'}).click();
   await frame.getByText('Ready').waitFor();
   await page.locator('[data-tab=basket]').click();
+  await page.waitForFunction(()=>document.querySelector('form [name=front]').nextElementSibling.src.startsWith('data:image/'));
+  assert.ok(await page.evaluate(()=>document.querySelector('[data-tab=basket] img').naturalWidth>0), 'basket tab icon loads');
   await page.locator('.basket-choices button').click();
   const input=name=>page.locator(`form [name="${name}"]`), add=()=>page.locator('[data-add]').click();
   const status=pattern=>page.locator('[role=status]').filter({hasText:pattern}).waitFor();
@@ -57,7 +59,7 @@ try {
   await input('title').fill('Mixed');await input('price').fill('12.35');
   const gif={name:'face.gif',mimeType:'image/gif',buffer:Buffer.from('R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==','base64')};
   for(const name of ['front','back']) await input(name).setInputFiles(gif);
-  await page.locator('form img:not([hidden])').nth(1).waitFor();
+  await page.waitForFunction(()=>[...document.querySelectorAll('form [type=file] + img')].every(i=>i.src.startsWith('data:image/gif')));
   assert.ok(await page.locator('dialog').evaluate(d=>d.scrollWidth<=d.clientWidth+1));
   const download=page.waitForEvent('download');
   await page.locator('button[type=submit]').click();
