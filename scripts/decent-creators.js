@@ -255,8 +255,8 @@
     const banner = shape === 'banner';
     return `<div class="creator-image-picker" data-image-picker data-shape="${shape}"><span class="creator-image-thumb" aria-hidden="true">`
       + `<img data-image-preview alt="" referrerpolicy="no-referrer" hidden><span>${shape === 'banner' ? '🏞️' : '🌱'}</span></span>`
-      + `<div class="creator-image-controls"><strong>${banner ? 'Project banner' : 'Project cover'}</strong><small>${banner ? 'Optional wide header. Not used on the token.' : 'Appears on your project and prefills the front of a new Supporter edition.'}</small><button type="button" class="creator-image-upload" data-image-upload>📷 ${esc(uploadLabel)}</button>`
-      + '<input type="file" accept="image/png,image/jpeg,image/webp" data-image-file hidden>'
+      + `<div class="creator-image-controls"><strong>${banner ? 'Project banner' : 'Project cover'}</strong><small>${banner ? 'Optional wide 3:1 header. GIFs stay animated. Not used on the token.' : 'Appears on your project and prefills the front of a new Supporter edition.'}</small><button type="button" class="creator-image-upload" data-image-upload>📷 ${esc(uploadLabel)}</button>`
+      + `<input type="file" accept="image/png,image/jpeg,image/webp${banner ? ',image/gif' : ''}" data-image-file hidden>`
       + field(name, label, value, 'url') + '<small data-image-status role="status" aria-live="polite"></small></div></div>';
   }
   function imagePreview(picker) {
@@ -281,6 +281,7 @@
     try {
       const { prepareAndUpload, walletSigner, UPLOAD_STAGES } = await import(new URL('creator-image-upload.mjs', scriptUrl || new URL('scripts/', document.baseURI)).href);
       const result = await prepareAndUpload(file, { address: selected, signer: walletSigner(raw, selected), shape: picker.dataset.shape,
+        allowGif: picker.dataset.shape === 'banner',
         name: target.id ? target.id : `project-${target.dataset.field}`, onStage: stage => {
           if (generation !== request || wallet() !== selected || raw !== walletProvider() || !target.isConnected || !byId('creator-dialog').open) {
             throw new Error('The wallet or editor changed during the upload.');

@@ -29,6 +29,7 @@ try {
   await page.goto(home+'/?canopy=creators');
   await page.waitForFunction(w=>window.decentCanopyWallet?.address?.toLowerCase()===w,wallet);
   await page.evaluate(()=>DecentCreators.openEditor());
+  await page.locator('#creator-form .creator-roadmap button[aria-label$="🎨 Artwork"]').click();
   const file = {name:'split.png',mimeType:'image/png',buffer:Buffer.from(await page.evaluate(()=>{
     const c=document.createElement('canvas'); c.width=3000; c.height=1800;
     const ctx=c.getContext('2d'); ctx.fillStyle='#00ff00'; ctx.fillRect(0,0,c.width,c.height);
@@ -83,11 +84,23 @@ try {
       b.close(); return result;
     }),[width,height,true]);
   }
+  // Canvas cropping would flatten an animation, so banner GIFs skip the frame and upload as-is.
+  const gif = {name:'banner.gif',mimeType:'image/gif',buffer:Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7','base64')};
+  const bannerPicker = page.locator('#creator-dialog [data-shape=banner]').first();
+  assert.match(await bannerPicker.locator('[data-image-file]').getAttribute('accept'),/image\/gif/);
+  await bannerPicker.locator('[data-image-file]').setInputFiles(gif);
+  await bannerPicker.locator('[data-image-status]').filter({hasText:'Upload declined'}).waitFor();
+  assert.equal(await dialog.count(),0);
+  assert.equal(await page.evaluate(()=>window.prompts),2);
+  assert.equal(await banner.inputValue(),prior);
+  await picker.setInputFiles(gif);
+  await page.locator('[data-shape=avatar] [data-image-status]').filter({hasText:'Choose a PNG, JPG or WebP image.'}).waitFor();
+  assert.equal(await page.evaluate(()=>window.prompts),2);
   await picker.setInputFiles(file);
   await dialog.waitFor();
   await page.evaluate(()=>window.dispatchEvent(new Event('decentcanopy:wallet-change')));
   await dialog.getByRole('button',{name:'Use crop'}).tap();
-  await page.locator('[data-image-status]').filter({hasText:'wallet or editor changed'}).waitFor();
-  assert.equal(await page.evaluate(()=>window.prompts),1);
-  console.log('PASS: portrait and banner crop pixels, zoom, recenter, keyboard, drag, touch, cancel, rejected upload and wallet change.');
+  await page.locator('[data-image-status]').filter({hasText:'wallet or editor changed'}).waitFor({state:'attached'});
+  assert.equal(await page.evaluate(()=>window.prompts),2);
+  console.log('PASS: portrait and banner crop pixels, zoom, recenter, keyboard, drag, touch, cancel, rejected upload, animated banner GIF and wallet change.');
 } finally { await browser.close(); }
