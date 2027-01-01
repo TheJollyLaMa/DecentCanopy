@@ -137,6 +137,7 @@
   let dpr = 1;
   let cameraAnimation = null;
   let activityReplay = null;
+  let purchaseWave = null;
   let graphIdentity;
   let connectionPositions = new Map();
   let connectionSignature = '';
@@ -1400,13 +1401,13 @@
     const communityPulsing = showRepositoryActivity() && window.CanopyRepositoryActivityUI?.pulses().length > 0 ||
       window.CanopyLedgerThreads?.pulses(now).length > 0 && isCreatorMode && showAssoc && zoom >= NEAR_LOD_ZOOM;
     if (activityReplay && !replaying) activityReplay = null;
-    if (needRender || animating || arranging || replaying || heating || communityPulsing) {
+    if (needRender || animating || arranging || replaying || heating || communityPulsing || purchaseWave) {
       needRender = false;
       render();
     }
     if (animating || arranging || needRender || replaying) {
       if (!rafId) rafId = requestAnimationFrame(onAnimFrame);
-    } else if ((heating || communityPulsing) && !rafId && !ambientTimer) {
+    } else if ((heating || communityPulsing || purchaseWave) && !rafId && !ambientTimer) {
       // Ambient heat and traveling lights do not need a full canvas redraw at display refresh rate.
       ambientTimer = window.setTimeout(() => {
         ambientTimer = null;
@@ -1459,7 +1460,81 @@
     if (isCreatorMode && showAssoc && lod === 'near') drawLedgerPulses(focusContext, world);
     drawNodes(lod, focusContext, world);
     drawActivityReplay();
+    if (purchaseWave) drawPurchaseWave(purchaseWave);
 
+    ctx.restore();
+  }
+
+  function startPurchaseWave({ tokenId, creator, projectKey }) {
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    if (motion.matches || document.hidden) return;
+    purchaseWave?.stop();
+    const sprite = document.createElement('video');
+    sprite.muted = sprite.playsInline = true;
+    sprite.src = 'assets/blue-sprite.mp4';
+    sprite.playbackRate = 2;
+    sprite.className = 'purchase-sprite';
+    sprite.setAttribute('aria-hidden', 'true');
+    // One decoder supplies both the chart and a glimmer above a modal backdrop.
+    const dialog = document.activeElement?.closest('dialog[open]') || document.querySelector('dialog[open]');
+    dialog?.append(sprite);
+    const wallet = creator?.toLowerCase();
+    const ids = [nodes.find(n => n.kind === 'edition' && n.id.endsWith(`:${tokenId}`))?.id,
+      `decent-project:${wallet}:${projectKey}`, `decent-creator:${wallet}`];
+    const stop = () => {
+      clearTimeout(timeout);
+      motion.removeEventListener('change', stop);
+      document.removeEventListener('visibilitychange', stop);
+      sprite.pause();
+      sprite.remove();
+      purchaseWave = null;
+      scheduleRender();
+    };
+    const timeout = setTimeout(stop, 5200);
+    motion.addEventListener('change', stop);
+    document.addEventListener('visibilitychange', stop);
+    purchaseWave = { ids, sprite, started: performance.now(), stop };
+    sprite.play().catch(error => {
+      if (error.name !== 'AbortError') console.warn('[Canopy purchase animation]', error);
+    });
+    scheduleRender();
+  }
+
+  function drawPurchaseWave({ ids, sprite, started }) {
+    const elapsed = performance.now() - started;
+    const bounds = worldBounds(0);
+    const visible = n => n && !screenMap?.blocked.has(n.id) && pointInBounds(n.x,n.y,bounds,0);
+    const origin = ids.map(id => nodeMap[id]).find(visible) || screenToWorld(cw()/2, ch()/2);
+    const reach = Math.hypot(cw(),ch()) / zoom;
+    const arrival = n => 3300 * Math.hypot(n.x-origin.x, n.y-origin.y) / reach;
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    ctx.fillStyle = '#8fffff';
+    ctx.strokeStyle = '#58efff';
+    ctx.lineWidth = 1.3 / zoom;
+    if (showAssoc) for (const {source,target,priority} of relationEdges) {
+      if (!visible(source) || !visible(target)) continue;
+      const a = arrival(source), b = arrival(target);
+      const t = (elapsed - Math.min(a,b)) / Math.max(420, Math.abs(a-b));
+      if (t < 0 || t > 1) continue;
+      const point = window.CanopyRepositoryActivity.curvePoint(source, target, priority, a < b ? t : 1-t);
+      ctx.beginPath();
+      ctx.arc(point.x,point.y,1.6/zoom,0,Math.PI*2);
+      ctx.fill();
+    }
+    for (const n of nodes) {
+      if (!visible(n)) continue;
+      const t = (elapsed - arrival(n)) / 1800;
+      if (t < 0 || t > 1) continue;
+      const major = n === origin || n.kind === 'creator';
+      ctx.globalAlpha = Math.sin(t*Math.PI) * (major ? .95 : .55);
+      const width = (n === origin ? 250 : major ? 145 : 46) / zoom;
+      if (sprite.readyState >= 2) ctx.drawImage(sprite,n.x-width/2,n.y-width*9/32,width,width*9/16);
+      ctx.beginPath();
+      ctx.arc(n.x,n.y,(major ? 14+21*t : 3)/zoom,0,Math.PI*2);
+      if (major) ctx.stroke();
+      else ctx.fill();
+    }
     ctx.restore();
   }
 
@@ -2267,7 +2342,9 @@
       if ((['creator','edition'].includes(selectedNode?.kind) || selectedNode?.creatorRecord || selectedNode?.officeProject) && detailsPanel?.classList.contains('open')) showDetails(selectedNode);
     });
     window.addEventListener('decentcanopy:purchase-confirmed', ({detail}) => {
-      if (!detail || !detailsPanel?.classList.contains('open')) return;
+      if (!detail) return;
+      if (/^0x[\da-f]{64}$/i.test(detail.hash)) startPurchaseWave(detail);
+      if (!detailsPanel?.classList.contains('open')) return;
       const owner = selectedNode?.creatorRecord?.wallet?.toLowerCase();
       if ((selectedNode?.kind === 'edition' && selectedNode.id.split(':').at(-1) === detail.tokenId) ||
           (owner && owner === detail.creator?.toLowerCase() && (!selectedNode.creatorProjectKey || selectedNode.creatorProjectKey === detail.projectKey)) ||

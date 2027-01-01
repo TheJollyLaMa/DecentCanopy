@@ -1,5 +1,5 @@
 import { NFT, SELLER, MINTER, filters, indexLog, forWallet, HASH } from './creator-history-index.mjs';
-import { receiptActivity } from './creator-history-proofs.mjs';
+import { CREDIT, receiptActivity } from './creator-history-proofs.mjs';
 import { SELLER_LISTINGS_ABI } from './vendor/market/supporter-listings.mjs';
 
 const PUBLIC = 'https://base-rpc.publicnode.com', BASE = 'https://mainnet.base.org', ARCHIVE = 'https://base.gateway.tenderly.co';
@@ -43,6 +43,38 @@ export function recentWindow(wallet, eth, until) {
   }, [PUBLIC, ARCHIVE]);
 }
 
+export const WITHDRAWN = 'event Withdrawn(address indexed account,address indexed token,uint256 amount)';
+
+// Unlike NFT transfers, credits include royalty-only and fee-only recipients.
+// Scan contiguous windows backwards, stopping each asset at its last full withdrawal.
+export function creditWindow(wallet, eth, through, owed) {
+  const iface = new eth.Interface([CREDIT, WITHDRAWN]);
+  const topics = [[iface.getEvent('Credited').topicHash, iface.getEvent('Withdrawn').topicHash], eth.zeroPadValue(wallet, 32)];
+  return withBase(eth, async (provider, url) => {
+    if (await provider.getBlockNumber() < through) throw Error('Credit history reader is behind the balance.');
+    const span = url === PUBLIC ? 40000 : 500;
+    const left = new Map(owed), closed = new Set(), hints = new Map(), waiting = new Map();
+    for (let end = through, page = 0; end >= 0 && page < 8; end -= span, page++) {
+      const logs = await provider.getLogs({ address: SELLER, topics, fromBlock: Math.max(0,end-span+1), toBlock: end });
+      if (logs.length > 512) throw Error('Too many Market credits.');
+      for (const log of logs.sort((a,b) => b.blockNumber-a.blockNumber || b.index-a.index)) {
+        if (log.removed || log.address.toLowerCase() !== SELLER || !HASH.test(log.transactionHash)) continue;
+        const { name, args } = iface.parseLog(log), asset = args.token.toLowerCase();
+        if (args.account.toLowerCase() !== wallet || !left.has(asset)) continue;
+        if (name === 'Withdrawn') { closed.add(asset); continue; }
+        const tx = log.transactionHash.toLowerCase();
+        hints.set(tx, { tx, block: log.blockNumber });
+        if (!closed.has(asset)) {
+          waiting.set(`${tx}:${log.index}`, { asset, amount: args.amount, block: log.blockNumber });
+          left.set(asset, left.get(asset) - args.amount);
+        }
+      }
+      if (hints.size >= 12 || ![...left].some(([asset, n]) => n > 0n && !closed.has(asset))) break;
+    }
+    return { hints: [...hints.values()].slice(0,12), waiting, left };
+  }, [PUBLIC, ARCHIVE]);
+}
+
 // Optional independent index lookup. No API key, claims or explorer-provided prices.
 // One address page, restricted again locally to the Base collection and wallet.
 export async function indexedHints(wallet) {
@@ -58,7 +90,7 @@ export async function indexedHints(wallet) {
 }
 
 export async function verifyPage(hints, wallet, eth) {
-  let pending = [...hints], rows = [], unresolved = 0;
+  let pending = [...hints], rows = [], credits = [], unresolved = 0;
   for (const url of [BASE, ARCHIVE]) {
     if (!pending.length) break;
     try {
@@ -69,7 +101,7 @@ export async function verifyPage(hints, wallet, eth) {
           await Promise.all(pending.slice(n, n + 4).map(async h => {
             try {
               const proof = await receiptActivity(h.tx, wallet, { provider, eth, head });
-              rows.push(...proof.rows); unresolved += proof.unresolved;
+              rows.push(...proof.rows); credits.push(...proof.credits); unresolved += proof.unresolved;
             } catch { failed.push(h); }
           }));
         }
@@ -77,7 +109,7 @@ export async function verifyPage(hints, wallet, eth) {
       }, [url]);
     } catch { /* Try the other reader; failed receipts stay explicitly unknown. */ }
   }
-  return { rows, unavailable: pending, unresolved };
+  return { rows, credits, unavailable: pending, unresolved };
 }
 
 export async function activeListings(provider, eth, wallet, at) {

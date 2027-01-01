@@ -40,7 +40,7 @@ function artProof(value,label) {
 function proofs(d) {
   return artProof(d.image,'Token front')+(d.back?.trim()?artProof(d.back,'Token back'):'');
 }
-const pickArt = (key,label) => `<button type="button" class="mint-quiet" data-mint-pick="${key}">📷 ${label}</button><input type="file" data-mint-file="${key}" accept="image/png,image/jpeg,image/webp" hidden>`;
+const pickArt = (key,label) => `<button type="button" class="mint-quiet" data-mint-pick="${key}">📷 ${label}</button><input type="file" data-mint-file="${key}" accept="image/png,image/jpeg,image/webp,image/gif" hidden>`;
 function watchPreviews() {
   for(const img of body.querySelectorAll('.mint-art img')) {
     const note=img.previousElementSibling;
@@ -51,7 +51,7 @@ function watchPreviews() {
 }
 function titleCard(s) {
   const d=s.d;
-  return `<section aria-label="Collectible artwork"><strong>Collectible artwork</strong><div data-art-proofs>${proofs(d)}</div><p class="mint-hint">${s.project.image?'Keep your project cover or choose a different file.':'Choose the front collectors will see.'} Uploading is public and does not change your project.</p>`+
+  return `<section aria-label="Collectible artwork"><strong>Collectible artwork</strong><div data-art-proofs>${proofs(d)}</div><p class="mint-hint">${s.project.image?'Keep your project cover or choose a different file.':'Choose the front collectors will see.'} Both sides accept animated GIFs, PNG, JPG or WebP up to 8 MB each. Uploads are public; GIFs are shared unchanged.</p>`+
     pickArt('image','Upload front artwork')+`</section>`+field('name','Edition name',d.name,'maxlength="120"')+
     `<label>What will this edition support?<textarea data-field="description" maxlength="1200" rows="2">${esc(d.description)}</textarea></label>`+
     `<details><summary>Artwork links &amp; optional back</summary>${field('image','Front image · HTTPS or IPFS',d.image,'maxlength="2048"')}${pickArt('back','Upload optional back')}${field('back','Back image · HTTPS or IPFS',d.back,'maxlength="2048"')}</details>`+
@@ -313,7 +313,7 @@ body.addEventListener('change',event=>{
     s.w ||= mintWallet(s.owner);
     await s.w.check();
     const signer=walletSigner(walletProvider(),s.owner);
-    const {url}=await prepareAndUpload(file,{address:s.owner,name:`supporter-${key==='image'?'front':'back'}`,
+    const {url}=await prepareAndUpload(file,{address:s.owner,allowGif:true,name:`supporter-${key==='image'?'front':'back'}`,
       signer:{async signMessage(message){await s.w.check(); return signer.signMessage(message);}},
       onStage:stage=>{if(state===s && stage!=='done') status.textContent=UPLOAD_STAGES[stage];}});
     await s.w.check(); if(state!==s) return;

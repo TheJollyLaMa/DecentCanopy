@@ -597,6 +597,11 @@ button.sale-edition-front { cursor: pointer; }
 .creator-sale-coin .edition-owned-count { top: -25%; left: -20%; font-size: .6rem; }
 .edition-owned-count[hidden] { display: none; }
 .edition-rain { position: fixed; inset: 0; pointer-events: none; z-index: 19; overflow: hidden; }
+.purchase-sprite {
+  position: absolute; inset: 0; margin: auto; z-index: 18; width: 100%; height: 100%;
+  object-fit: contain; pointer-events: none; mix-blend-mode: screen; opacity: .65;
+}
+@media (prefers-reduced-motion: reduce) { .purchase-sprite { display: none; } }
 .edition-rain > div { position: absolute; bottom: 12%; inset-inline: 0; text-align: center; font-size: clamp(1.4rem,5vw,3rem); }
 .edition-rain i { position: absolute; left: var(--x); top: -3rem; width: 2rem; height: 2rem; text-align: center; color: #f9dda6; animation: edition-shower 2.4s var(--delay) ease-in both; }
 .edition-rain img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: .4rem; }

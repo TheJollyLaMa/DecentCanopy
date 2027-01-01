@@ -9,6 +9,10 @@ const owner='0x807061df657a7697c04045da7d16d941861caabc', key='cd695985-650e-472
 const campaign='a0000000-0000-4000-b000-000000000001', cid='baf'+'a'.repeat(55), journal=`decentmarket:creator-supporter:${owner}:${key}`;
 const firstProject='b0000000-0000-4000-b000-000000000002';
 const artCid='bafkrei'+'b'.repeat(52), artUrl=`https://gateway.pinata.cloud/ipfs/${artCid}`;
+const gif=Buffer.from('R0lGODlhAwACAPAAAAAA/wAAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQACgAAACwAAAAAAwACAAACAoRfACH5BAAKAAAALAAAAAADAAIAgACAAAAAAAIChF8AOw==','base64');
+const backGif=Buffer.from(gif);backGif[13]=255;
+const gifUrl=letter=>`https://gateway.pinata.cloud/ipfs/bafkrei${letter.repeat(52)}`;
+const frontUrl=gifUrl('c'), backUrl=gifUrl('d');
 const cfg=JSON.parse(await readFile(new URL('community-rewards.json',root),'utf8'));
 cfg.firstProject.runtimeHashes=Object.fromEntries(['collection','minter','listings'].map(k=>[k,ethers.keccak256('0x6000')]));
 const signed=JSON.parse(await readFile(new URL('data/decent-creators.json',root),'utf8'));
@@ -20,6 +24,7 @@ try{
     const u=new URL(route.request().url()), path=u.pathname;
     if(u.hostname==='api.github.com'&&path.endsWith('/commits/main')) return route.fulfill({json:{sha:'1'.repeat(40)}});
     if(u.hostname==='raw.githubusercontent.com'&&path.endsWith('/data/decent-creators.json')) return route.fulfill({json:signed});
+    if(u.href===frontUrl || u.href===backUrl) return route.fulfill({contentType:'image/gif',body:u.href===frontUrl?gif:backGif});
     if(u.origin!==home) return route.abort();
     if(path==='/') return route.fulfill({contentType:'text/html',body:`<!doctype html><meta name="viewport" content="width=device-width">
       <link rel="stylesheet" href="/styles/project-panel.css"><script src="/ethers.js"></script><script src="/scripts/creator-records.js"></script>
@@ -33,7 +38,7 @@ try{
   async function visit(){
     await page.goto(home);
     await page.evaluate(installWallet,{owner,key});
-    await page.evaluate(async ({cid,artCid})=>{
+    await page.evaluate(async ({cid,artCid,frontUrl,backUrl})=>{
       const request=window.ethereum.request;
       window.ethereum.request=async arg=>{
         if(arg.method!=='personal_sign') return request(arg);
@@ -50,10 +55,20 @@ try{
         const path=String(url);
         if(path==='https://decentbusking.onrender.com/api/ipfs/submission-upload-url'){
           const auth=JSON.parse(opts.body);
-          if(auth.type!=='image/webp'||auth.purpose!=='submission'||auth.signature!=='fixture-signature'||auth.name!=='supporter-front.webp') throw Error('Unexpected artwork upload');
+          if(auth.purpose!=='submission'||auth.signature!=='fixture-signature') throw Error('Unexpected artwork upload');
+          if(auth.type==='image/gif' && /^supporter-(front|back)\.gif$/.test(auth.name))
+            return Response.json({url:`https://fixture.invalid/${auth.name}`});
+          if(auth.type!=='image/webp'||auth.name!=='supporter-front.webp') throw Error('Unexpected artwork format');
           return Response.json({url:'https://fixture.invalid/art'});
         }
         if(path==='https://fixture.invalid/art')return Response.json({data:{cid:artCid}});
+        if(path.startsWith('https://fixture.invalid/supporter-')){
+          const file=opts.body.get('file');
+          if(file.type!=='image/gif'||!path.endsWith('/'+file.name)) throw Error('Wrong GIF upload');
+          (window.gifBytes||={})[file.name]=Array.from(new Uint8Array(await file.arrayBuffer()));
+          return Response.json({data:{cid:(file.name.includes('front')?frontUrl:backUrl).split('/').pop()}});
+        }
+        if(path===frontUrl && window.fixture.badArt) return new Response('not the uploaded animation');
         if(path.startsWith('http://127.0.0.1:5001/api/v0/add?')){
           window.desktopAttempts=(window.desktopAttempts||0)+1;
           if(window.fixture.desktopOffline) throw Error('IPFS Desktop offline');
@@ -72,7 +87,7 @@ try{
       };
       await import('/scripts/supporter-mint-cards.mjs'); await import('/scripts/creator-grove.mjs');
       window.CanopyEnsHome = { tree: async options => { window.ensHandoff = options; } };
-    },{cid,artCid});
+    },{cid,artCid,frontUrl,backUrl});
   }
   const card=page.locator('#canopy-mint-cards'), action=k=>card.locator(`[data-mint-action="${k}"]`), field=k=>card.locator(`[data-field="${k}"]`);
   const click=async k=>{
@@ -103,6 +118,17 @@ try{
       await change({rejectUpload:true});await choose();await status(/signature declined/);assert.equal(await field('image').inputValue(),'https://art.example/front.webp');
       await change({rejectUpload:false});await choose();await status(/selected for this edition/);
       assert.equal(await field('image').inputValue(),artUrl);assert.deepEqual(await txs(),[]);
+      const uploadGif=(side,buffer)=>card.locator(`[data-mint-file=${side}]`).setInputFiles({name:'face.gif',mimeType:'image/gif',buffer});
+      await uploadGif('image',Buffer.from('not a GIF'));await status(/Choose a GIF/);
+      await change({badArt:true});await uploadGif('image',gif);await status(/matching artwork/);
+      assert.equal(await field('image').inputValue(),artUrl);
+      await change({badArt:false});
+      for(const [side,buffer,url] of [['image',gif,frontUrl],['back',backGif,backUrl]]){
+        await uploadGif(side,buffer);
+        await page.waitForFunction(({side,url})=>document.querySelector(`[data-field=${side}]`).value===url,{side,url});
+        await status(/selected for this edition/);
+      }
+      assert.deepEqual(await page.evaluate(()=>window.gifBytes),{'supporter-front.gif':[...gif],'supporter-back.gif':[...backGif]});
     }
     await click('plan');await field('list').fill('3');await field('price').fill('1.234567');
     assert.equal(await field('drop').count(),0);assert.equal(await card.getByText(/give away|airdrop/i).filter({visible:true}).count(),0);
@@ -130,8 +156,9 @@ try{
     await click('review');
     assert.equal(await card.locator('.mint-balance').first().innerText(),'Mint 10 · Keep 7 · List 3');
     assert.match(await card.innerText(),upload?/3\.27% creator royalty/:/5\.00% creator royalty/);
-    assert.equal(await card.locator('img[alt="Token front"]').getAttribute('src'),upload?artUrl:'https://art.example/front.webp');
-    assert.equal(await card.locator('img[alt="Token back"]').getAttribute('src'),'https://art.example/back.webp');
+    assert.equal(await card.locator('img[alt="Token front"]').getAttribute('src'),upload?frontUrl:'https://art.example/front.webp');
+    assert.equal(await card.locator('img[alt="Token back"]').getAttribute('src'),upload?backUrl:'https://art.example/back.webp');
+    if(upload) await page.waitForFunction(()=>[...document.querySelectorAll('.mint-art img')].filter(i=>i.naturalWidth===3).length===2);
   }
   await visit();await page.getByRole('button',{name:'Mint',exact:true}).click();await ready();await design();
   const nodeHistory=`decentcanopy:canopy-pinned:${owner}`;
@@ -171,14 +198,15 @@ try{
   assert.deepEqual(await txs(),[]);
   const metadata=await page.evaluate(()=>JSON.parse(window.pinned));
   assert.equal(metadata.properties.royalty_bps,327);
-  assert.equal(metadata.properties.decentProjectId,`decent-project:${owner}:${key}`);assert.equal(metadata.image,artUrl);
-  assert.equal(metadata.properties.back_image,'https://art.example/back.webp');assert.equal(metadata.properties.supply,'10');
+  assert.equal(metadata.properties.decentProjectId,`decent-project:${owner}:${key}`);assert.equal(metadata.image,frontUrl);
+  assert.equal(metadata.properties.back_image,backUrl);assert.equal(metadata.properties.supply,'10');
   await visit();await change({approved:true,mismatch:true});await page.getByRole('button',{name:'Mint',exact:true}).click();
   await click('restore');await action('quote').waitFor();assert.match(await card.innerText(),/Edition saved · not minted/);
   assert.equal(await card.locator('img[alt="Token front"]').count(),0);
   await click('quote');await status(/saved progress was kept/);assert.equal(await action('send').count(),0);
   await change({mismatch:false});await click('quote');await action('send').waitFor();
-  assert.equal(await card.locator('img[alt="Token front"]').getAttribute('src'),artUrl);
+  assert.equal(await card.locator('img[alt="Token front"]').getAttribute('src'),frontUrl);
+  assert.equal(await card.locator('img[alt="Token back"]').getAttribute('src'),backUrl);
   assert.match(await card.innerText(),/3.27% creator royalty/);assert.deepEqual(await txs(),[]);
   assert.equal(await page.evaluate(()=>window.communityPins||0),0);
   await change({reject:true});await send();await status(/rejected/);assert.equal((await read()).pending,null);assert.deepEqual(await txs(),[]);

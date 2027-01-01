@@ -40,6 +40,8 @@ try {
     await page.goto(origin);
     await page.evaluate(async ({ buyer, creator, row, logs, functions, sale, mode }) => {
       const eth = window.ethers;
+      window.confirmed = [];
+      window.addEventListener('decentcanopy:purchase-confirmed', e => window.confirmed.push(e.detail.hash));
       const txs = window.sends = [], sign = () => new Promise(resolve => { window.answer = resolve; });
       let allowance = mode === 'sellout' || mode === 'reject' ? BigInt(row.priceUnits) : 0n;
       const price = BigInt(row.priceUnits);
@@ -97,14 +99,17 @@ try {
       await page.evaluate(() => window.answer(true));
     }
     await progress.getByText('Confirm your purchase in your wallet.').waitFor();
+    assert.deepEqual(await page.evaluate(()=>window.confirmed), []);
     await page.evaluate(ok => window.answer(ok), mode !== 'reject');
     if (mode === 'reject') {
       await progress.getByText(/Request declined in your wallet/).waitFor();
       await progress.getByRole('button', { name: 'Back to editions' }).click();
       assert.equal(await gallery.locator('.buy-receipt').count(), 0);
+      assert.deepEqual(await page.evaluate(()=>window.confirmed), []);
     } else {
       if (mode === 'recover') {
         await progress.getByText(/Receipt wait interrupted/).waitFor();
+        assert.deepEqual(await page.evaluate(()=>window.confirmed), []);
         await progress.getByRole('button', { name: 'Verify receipt only' }).click();
       }
       const receipt = gallery.locator('.buy-receipt');
@@ -116,6 +121,7 @@ try {
       assert.equal(await gallery.locator('.edition-rain').count(), mode === 'buy' ? 1 : 0);
       assert.match(await toast.innerText(), resale ? /11\.08 USDC · Base block 101/ : /10 USDC · Base block 101/);
       assert.match(await toast.locator('a').getAttribute('href'), /^https:\/\/basescan.org\/tx\/0x[\da-f]{64}$/);
+      assert.deepEqual(await page.evaluate(()=>window.confirmed), [(await toast.locator('a').getAttribute('href')).split('/').pop()]);
       assert.equal(await page.evaluate(() => window.refreshBlock), 101);
       if (mode === 'buy') {
         await toast.waitFor({ state: 'detached', timeout: 12000 });

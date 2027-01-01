@@ -10,18 +10,23 @@ export function publicImage(value) {
   return url.href;
 }
 
-export async function prepareImage(file) {
+export async function prepareImage(file, { allowGif = false } = {}) {
   if (file.size > 8 * 1024 * 1024) throw new Error('Choose an image of 8 MB or less.');
   const header = new Uint8Array(await file.slice(0, 12).arrayBuffer());
   const match = (start, bytes) => bytes.every((n, i) => header[start + i] === n);
-  if (!(match(0, [255,216,255]) || match(0, [137,80,78,71,13,10,26,10]) ||
-      (match(0, [82,73,70,70]) && match(8, [87,69,66,80])))) throw new Error('Choose a PNG, JPG or WebP image.');
+  const gif = allowGif && /^GIF8[79]a$/.test(String.fromCharCode(...header.slice(0, 6)));
+  if (!(gif || match(0, [255,216,255]) || match(0, [137,80,78,71,13,10,26,10]) ||
+      (match(0, [82,73,70,70]) && match(8, [87,69,66,80])))) {
+    throw new Error(allowGif ? 'Choose a GIF, PNG, JPG or WebP image.' : 'Choose a PNG, JPG or WebP image.');
+  }
   const original = URL.createObjectURL(file);
   try {
     const img = new Image(); img.src = original; await img.decode();
     const w = img.naturalWidth, h = img.naturalHeight;
     // The browser has already decoded the photo; drawing it into a ≤1200 px canvas is cheap, so 48–108 MP phone photos are fine.
     if (!w || !h || w * h > 120e6) throw new Error('Choose an image of 120 megapixels or less.');
+    // Canvas exports only a single frame. Publish the decoded GIF's original bytes.
+    if (gif) return file.slice(0, file.size, 'image/gif');
     const scale = Math.min(1, 1200 / Math.max(w, h));
     const canvas = document.createElement('canvas');
     canvas.width = Math.max(1, Math.round(w * scale)); canvas.height = Math.max(1, Math.round(h * scale));

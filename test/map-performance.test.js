@@ -20,7 +20,7 @@ test('ambient frames yield to timers; interactions preempt the wait without dupl
     requestAnimationFrame: fn => { const id = ++nextId; frames.set(id, fn); return id; },
     cancelAnimationFrame: id => frames.delete(id),
     stepCameraAnimation: () => moving, stepConnectionLayout: () => false,
-    whole: null, hiddenLayers: new Set(), zoom: 1, FAR_LOD_ZOOM: .78,
+    whole: null, hiddenLayers: new Set(), zoom: 1, FAR_LOD_ZOOM: .78, purchaseWave: null,
     nodes: [{}], render: () => { rendered++; duringRender(); }
   };
   vm.createContext(sandbox);
@@ -61,6 +61,13 @@ test('ambient frames yield to timers; interactions preempt the wait without dupl
   assert.equal(rendered, count + 1, 'a synchronous artwork completion must not lose its invalidation');
   assert.equal(frames.size, 0);
   assert.equal(timers.size, 0, 'motion disabled leaves the canvas idle after the requested render');
+  sandbox.purchaseWave = {};
+  schedule(); tick();
+  assert.equal(timers.size,1,'a purchase uses the existing ambient timer');
+  assert.equal(frames.size,0);
+  sandbox.purchaseWave = null;
+  schedule(); tick();
+  assert.equal(timers.size,0,'the chart rests again after the purchase wave');
   ambient = true; sandbox.whole = {};
   sandbox.hiddenLayers.add('repository');
   schedule(); tick();

@@ -491,6 +491,17 @@
       else window.addEventListener('resize', publishHeight);
     }
     const aboutScene = document.querySelector('.about-forest-scene');
+    const sprite = aboutScene?.querySelector('video');
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    function syncSprite() {
+      if (!sprite) return;
+      if (!aboutDialog.open || motion.matches || document.hidden) sprite.pause();
+      else sprite.play().catch(error => {
+        if (error.name !== 'AbortError') console.warn('[Canopy About animation]', error);
+      });
+    }
+    motion.addEventListener('change', syncSprite);
+    document.addEventListener('visibilitychange', syncSprite);
     linePathsWithTrees(header);
     linePathsWithTrees(aboutScene);
     animateCanopyCritters(header);
@@ -500,9 +511,10 @@
     walletButton?.addEventListener('click', connectWallet);
     aboutButton?.addEventListener('click', () => {
       aboutDialog?.showModal();
+      syncSprite();
       refreshAboutRoutes?.();
     });
-    aboutDialog?.addEventListener('close', () => refreshAboutRoutes?.());
+    aboutDialog?.addEventListener('close', () => { syncSprite(); refreshAboutRoutes?.(); });
     aboutDialog?.addEventListener('animationend', event => {
       if (event.target === aboutDialog && event.animationName === 'canopy-dialog-in') refreshAboutRoutes?.();
     });

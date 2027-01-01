@@ -7,6 +7,8 @@ const ROUTED = 'event NftGiftSent(address indexed sender,address indexed recipie
 const lower = a => a.toLowerCase();
 const market = a => a === SELLER || a === ESCROW;
 const ZERO = `0x${'0'.repeat(40)}`;
+export const CREDIT = 'event Credited(address indexed account,address indexed token,uint256 amount)';
+const SETTLED = 'event SaleSettled(uint256 indexed listingId,uint256 sellerProceeds,address royaltyReceiver,uint256 royaltyAmount,address feeRecipient,uint256 platformFee)';
 const baseKind = (from, to) => from === ZERO ? 'mint' : to === ZERO ? 'burn' : from === to ? 'self' :
   market(to) ? 'deposit' : market(from) ? 'withdrawal' : 'transfer';
 
@@ -19,9 +21,9 @@ export async function receiptActivity(tx, wallet, { provider, eth, head }) {
       r.logs.length > 1024 || !HASH.test(r.blockHash)) throw new Error('Receipt missing, reverted, oversized or unconfirmed.');
   const block = await provider.getBlock(r.blockNumber);
   if (block?.hash !== r.blockHash) throw new Error('Noncanonical receipt.');
-  const ni = new eth.Interface(TRANSFERS), si = new eth.Interface([PURCHASE, 'event SaleSettled(uint256 indexed listingId,uint256 sellerProceeds,address royaltyReceiver,uint256 royaltyAmount,address feeRecipient,uint256 platformFee)']), oi = new eth.Interface(OFFICIAL);
+  const ni = new eth.Interface(TRANSFERS), si = new eth.Interface([PURCHASE, SETTLED, CREDIT]), oi = new eth.Interface(OFFICIAL);
   const gi = new eth.Interface([GIFT]), ri = new eth.Interface([ROUTED]);
-  const rows = [], events = [];
+  const rows = [], events = [], credits = [];
   for (const l of [...r.logs].sort((a, b) => a.index - b.index)) {
     if (l.removed || !Number.isSafeInteger(l.index) || (l.blockHash && l.blockHash !== r.blockHash) ||
         (l.transactionHash && lower(l.transactionHash) !== lower(tx))) throw new Error('Inconsistent receipt log.');
@@ -47,7 +49,8 @@ export async function receiptActivity(tx, wallet, { provider, eth, head }) {
     const { a, address } = e;
     if (e.name === 'Purchased') {
       const side = address === SELLER, buyer = lower(a.buyer), seller = side ? lower(a.seller) : null;
-      if (buyer !== wallet && seller !== wallet) continue;
+      const prior = side ? events.slice(Math.max(0,n-3), n) : [];
+      if (buyer !== wallet && seller !== wallet && !prior.some(f => f.name === 'Credited' && lower(f.a.account) === wallet)) continue;
       const qty = side ? a.quantity : a.amount;
       // Both fixed contracts emit Purchased before a single ERC-1155 delivery.
       // Do not pair across purchases or substitute a batch of the same token.
@@ -57,19 +60,40 @@ export async function receiptActivity(tx, wallet, { provider, eth, head }) {
       if (++listingChecks > 16) { unresolved++; continue; }
       const abi = side ? SELLER_LISTINGS_ABI : OFFICIAL, method = side ? 'getListing' : 'listings';
       const asset = lower(side ? a.payToken : a.paymentToken);
+      let creator;
       try {
         const listing = await new eth.Contract(address, abi, provider)[method](a.listingId, { blockTag: r.blockNumber });
+        if (side) creator = lower(listing.creator);
         if (lower(side ? listing.collection : listing.nftContract) !== NFT || String(listing.tokenId) !== d.tokenId ||
             (side ? lower(listing.seller) !== seller || lower(listing.payToken) !== asset :
               asset !== ZERO && lower(listing.priceToken) !== asset)) { unresolved++; continue; }
       } catch { unresolved++; continue; }
       Object.assign(d, { kind: 'purchase', buyer, seller, market: address, total: String(a.totalPaid), asset });
-      const split = side && events.find(f => f.address === address && f.name === 'SaleSettled' &&
-        f.index > e.index && f.index < d.index && f.a.listingId === a.listingId)?.a;
+      const next = events[n+1];
+      const split = side && next?.name === 'SaleSettled' && next.index === e.index + 1 &&
+        next.index < d.index && next.a.listingId === a.listingId && next.a;
       if (split && split.sellerProceeds + split.royaltyAmount + split.platformFee === a.totalPaid) {
         d.split = { seller: String(split.sellerProceeds), royalty: String(split.royaltyAmount), agency: String(split.platformFee) };
+        // DecentSupporterListings emits only nonzero credits, in this order,
+        // immediately before Purchased. Equal shares can belong to one wallet.
+        const parts = [
+          [seller === creator ? 'creator' : 'resale', seller, split.sellerProceeds],
+          ['royalty', lower(split.royaltyReceiver), split.royaltyAmount],
+          ['fee', lower(split.feeRecipient), split.platformFee],
+        ].filter(([, , amount]) => amount > 0n);
+        if (split.royaltyAmount && (seller === creator || lower(split.royaltyReceiver) !== creator)) continue;
+        const logs = prior.slice(-parts.length);
+        if (!parts.every(([, account, amount], i) => {
+          const log = logs[i];
+          return log?.name === 'Credited' && log.index === e.index - parts.length + i &&
+            lower(log.a.account) === account && lower(log.a.token) === asset && log.a.amount === amount;
+        })) continue;
+        parts.forEach(([role, account, amount], i) => {
+          if (account === wallet) credits.push({ tx, block: d.block, index: logs[i].index, asset, amount, creator,
+            role, tokenId: d.tokenId, quantity: d.quantity, timestamp: d.timestamp });
+        });
       }
-    } else if (e.name !== 'SaleSettled') {
+    } else if (address === MINTER || address === GIFT_ROUTER) {
       const mintGift = address === MINTER, recipient = lower(a.recipient), giver = lower(mintGift ? a.creator : a.sender);
       if ((giver !== wallet && recipient !== wallet) || a.amount <= 0n ||
           (!mintGift && (lower(a.collection) !== NFT || a.standard !== 1n))) continue;
@@ -79,7 +103,7 @@ export async function receiptActivity(tx, wallet, { provider, eth, head }) {
     }
   }
   if ((await provider.getBlock(r.blockNumber))?.hash !== r.blockHash) throw new Error('Receipt changed during verification.');
-  return { rows: rows.filter(t => [t.from, t.to, t.seller, t.giver].includes(wallet)), unresolved };
+  return { rows: rows.filter(t => [t.from, t.to, t.seller, t.giver].includes(wallet)), credits, unresolved };
 }
 
 export function payment(t, eth) {

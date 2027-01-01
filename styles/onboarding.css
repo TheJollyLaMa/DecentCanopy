@@ -301,50 +301,6 @@
   margin: 0.15rem 0;
 }
 
-.about-build-actions {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
-  gap: 0.65rem;
-}
-
-#canopy-about-dialog .about-build-actions > * {
-  display: grid;
-  place-items: center;
-  padding: 0.6rem 0.7rem;
-  min-height: 44px;
-  text-align: center;
-  font: 700 0.88rem/1.4 system-ui, sans-serif;
-  text-decoration: none;
-  border: 1px solid #7af0c699;
-  border-radius: 1.5rem;
-  cursor: pointer;
-}
-
-.about-build-actions .about-issue-button {
-  color: #04121c;
-  background: linear-gradient(135deg, #7af0c6, #8ff0ff);
-}
-
-#canopy-about-dialog .about-build-actions > :is(:hover, :focus-visible) {
-  box-shadow: 0 0 0 3px rgba(122, 240, 198, 0.3);
-}
-
-#canopy-about-dialog .about-build-actions > :focus-visible {
-  outline: 2px solid #ffe36b;
-  outline-offset: 3px;
-}
-
-.about-build-actions .about-issue-button:active { background: #ffe58f; }
-.about-build-actions .about-issue-button:is(:disabled, [aria-disabled="true"]) {
-  background: #b8c7d7;
-  cursor: not-allowed;
-}
-
-.about-build-actions .about-repo-link {
-  color: #a7f3d0;
-  background: #092433;
-}
-
 .about-build code {
   white-space: nowrap;
 }

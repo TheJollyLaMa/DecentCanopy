@@ -27,45 +27,49 @@
 .wallet-status-message:empty { display: none; }
 
 .canopy-tools {
-  position: relative;
+  position: absolute;
+  inset: auto 0 0;
+  transform: translateY(50%);
   z-index: 3;
-  grid-column: 1 / -1;
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 44px));
   justify-content: center;
   align-items: center;
-  flex-wrap: wrap;
-  gap: clamp(6px, 2vw, 12px);
+  gap: clamp(3px, 1vw, 9px);
 }
 
-.canopy-tools button {
+.canopy-tools > :is(button, a) {
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  box-sizing: border-box;
+  width: 100%;
+  aspect-ratio: 1;
+  min-width: 0;
   padding: 0;
   border: 1px solid #54c6ae;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 15%, #184953, #091528 75%);
   color: #ffe58f;
-  font: 1.2rem/1 system-ui, sans-serif;
+  font: clamp(16px, 5vw, 21px)/1 system-ui, sans-serif;
+  text-decoration: none;
   cursor: pointer;
   box-shadow: 0 3px 10px #02081288;
 }
 
 .canopy-tools [data-canopy-supporter] {
-  width: 44px;
-  height: 44px;
-  margin-inline: clamp(2px, 1vw, 8px);
   border: 2px solid #ffe58f;
   box-shadow: 0 0 12px #fbbf2455;
 }
 
+.canopy-tools > a { color: #a4ffdf; }
+.canopy-tools svg { width: 56%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+#about-issue-button, .about-fund { color: #04121c; background: linear-gradient(135deg, #7af0c6, #8ff0ff); }
 .canopy-tools img { width: 100%; height: 100%; border-radius: 50%; }
 .canopy-tools button:is(:disabled, [aria-disabled="true"]) { border-color: #95a4b6; cursor: not-allowed; box-shadow: none; }
 .canopy-tools button:is(:disabled, [aria-disabled="true"]) img { filter: grayscale(1); opacity: 0.6; }
-.canopy-tools button:hover:not(:disabled, [aria-disabled="true"]) { border-color: #ffe58f; box-shadow: 0 0 15px #7af0c677; }
-.canopy-tools button:focus-visible { outline: 3px solid #ffe58f; outline-offset: 3px; }
-.canopy-tools button:is(:hover, :focus-visible, [aria-disabled="true"]:focus)::after {
+.canopy-tools > :hover:not(:disabled, [aria-disabled="true"]), .about-fund:hover { border-color: #ffe58f; box-shadow: 0 0 15px #7af0c677; }
+.canopy-tools > :focus-visible, .about-fund:focus-visible { outline: 3px solid #ffe58f; outline-offset: 2px; }
+.canopy-tools > :is(:hover, :focus-visible, [aria-disabled="true"]:focus)::after {
   content: attr(aria-label);
   box-sizing: border-box;
   position: absolute;
@@ -650,15 +654,60 @@ img[data-wallet-icon] {
   animation: about-firefly-drift 16s linear infinite;
 }
 
-.canopy-about-dialog > :not(.about-forest-scene):not(form) {
+.canopy-about-dialog > :not(form) {
   position: relative;
   z-index: 1;
+}
+
+.about-banner {
+  margin: .65rem -10px 2.55rem;
+}
+
+.about-fund {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 50%;
+  translate: -50% -50%;
+  padding: 8px 16px;
+  min-height: 44px;
+  border-radius: 99px;
+  border: 2px solid #bcffef;
+  box-shadow: 0 0 23px #0de8fb55;
+  cursor: pointer;
+  white-space: nowrap;
+  font: 800 .94rem/1.2 system-ui, sans-serif;
+}
+
+.about-sprite {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mask-image: radial-gradient(ellipse closest-side, #000 65%, transparent);
+  mix-blend-mode: screen;
+}
+
+@media (max-width: 430px) {
+  .canopy-about-dialog { padding-inline: 16px; width: calc(100vw - 14px); }
+  .about-fund span { display: none; }
+}
+@keyframes fund-wiggle {
+  0%, 80%, 100% { rotate: 0deg; }
+  85%, 95% { rotate: -2deg; }
+  90% { rotate: 2deg; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .about-fund:not(:hover, :focus) { animation: fund-wiggle 5s ease-in-out infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .about-sprite { display: none; }
 }
 
 .about-forest-scene {
   position: relative;
   height: 130px;
-  margin: 0 0 1rem;
   border: 1px solid rgba(110, 231, 183, 0.18);
   border-radius: 1rem;
   background: radial-gradient(ellipse at center, rgba(16, 91, 72, 0.28), rgba(4, 10, 25, 0.5));
