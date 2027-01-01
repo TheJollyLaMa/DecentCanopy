@@ -198,14 +198,12 @@
 .ankh-right[data-for-you-new] .ankh-coin { animation: ankh-energy 4s ease-in-out infinite, for-you-glow 1.4s ease-in-out infinite alternate; }
 @keyframes for-you-glow { to { border-color: #f2d17b; color: #fff7d6; } }
 .for-you-ping {
-  position: absolute; top: calc(100% + 8px); right: 0; z-index: 55; padding: 7px 11px; border: 1px solid #f2d17b;
+  grid-column: 1 / -1; justify-self: center; z-index: 2; padding: 7px 11px; border: 1px solid #f2d17b;
   border-radius: 12px; color: #fff7d6; background: rgba(4, 10, 25, .94); font: 700 12px/1.2 system-ui, sans-serif;
-  white-space: nowrap; cursor: pointer; box-shadow: 0 0 14px #f2d17b55;
+  overflow-wrap: anywhere; cursor: pointer; box-shadow: 0 0 14px #f2d17b55;
 }
 .for-you-ping:hover, .for-you-ping:focus-visible { outline: none; color: #04101c; background: #f2d17b; }
-.ankh-right:has(.ankh-grove[aria-expanded="true"]) .for-you-ping { display: none; }
 .for-you-ping[hidden] { display: none; }
-@media (max-width: 620px) { .for-you-ping { position: fixed; top: 86px; right: 8px; } }
 .for-you-burst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; z-index: 3; }
 .for-you-burst i {
   position: absolute; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: #f2d17b; box-shadow: 0 0 6px #f2d17b;

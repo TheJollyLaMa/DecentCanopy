@@ -132,8 +132,9 @@ Rewards come from Canopy campaigns paid from the `dcanopy-pinners` router fund. 
 | 📌 `dcanopy-pinners` | Pinner campaign rewards |
 | 🤝 `dcanopy-referral` | Referral rewards when a referred creator mints their own Supporter series |
 | 🎉 `decentcanopy-promotionals` | Onboarding and other promotional campaigns |
+| 🛠️ `decentcanopy-repo-dev` | [Development payroll](Development-Payroll.md#dev-fund-and-monday-payroll) · Base USDC only |
 
-Anyone can contribute ETH, USDC or Ommm on Base. The panel checks the network, fund, asset approval and balance, simulates the call, then journals the transaction hash until the router's `FundFunded` event proves it. An unresolved contribution blocks another send until **Check** resolves it. A contribution is a public, final transfer to the router fund, not a purchase or an investment.
+Anyone can contribute ETH, USDC or Ommm to campaigns on Base, or USDC to development. The panel checks the network, fund, asset approval and balance, simulates the call, then journals the transaction hash until the router's `FundFunded` event proves it. An unresolved contribution blocks another send until **Check** resolves it. A contribution is a public, final transfer to the router fund, not a purchase or an investment.
 
 ### 🎁 Campaigns
 

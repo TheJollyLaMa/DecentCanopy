@@ -3,7 +3,6 @@
 
   const ROLES = new Set(['contributor', 'implementer', 'idea-originator', 'tester', 'airdrop', 'pinner']);
   const walletProvider = () => window.CanopyWalletAccounts ? window.CanopyWalletAccounts.provider : window.ethereum;
-  const DEV_FUND_TOP_UP_USDC = '10';
   // Shared with DecentBusking: its queue is shown and paid here from its own router fund.
   let siblingModule;
   const loadSiblingPayroll = () => (siblingModule ||= import('./vendor/busking/sibling-payroll.mjs?v=20261231-tx-settle'));
@@ -63,7 +62,6 @@
     busyIndex: null,
     adminBusy: false,
     campaignBusy: false,
-    fundBusy: false,
     siblingBusy: false,
     error: null,
     localTxByReference: new Map(),
@@ -271,20 +269,10 @@
     }).join('');
     fundSummaryEl.innerHTML =
       `<div class="payroll-fund-asset"><strong>${escapeHtml(state.config.fundSlug)} · ${fund.exists ? fund.active ? 'active' : 'inactive' : 'not created'}</strong><span>Shared router fund</span></div>${records}`;
-    if (isOwnerWallet(state.wallet) && state.config.assets.USDC && (fund.active || !fund.exists)) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'payroll-fund-button';
-      button.dataset.fundDev = '';
-      button.disabled = anyBusy();
-      button.textContent = state.fundBusy ? '⏳ Funding…'
-        : fund.exists ? `➕ Add ${DEV_FUND_TOP_UP_USDC} USDC` : `🌱 Open dev fund + add ${DEV_FUND_TOP_UP_USDC} USDC`;
-      fundSummaryEl.append(button);
-    }
   }
 
   function anyBusy() {
-    return state.busyIndex !== null || state.adminBusy || state.campaignBusy || state.fundBusy || state.siblingBusy;
+    return state.busyIndex !== null || state.adminBusy || state.campaignBusy || state.siblingBusy;
   }
 
   function setPayrollBusy(key, value) {
@@ -303,35 +291,6 @@
       throw new Error('Connect the registered repository owner wallet before moving funds.');
     }
     return signer;
-  }
-
-  // One press: opens decentcanopy-repo-dev if missing, then deposits the standard top-up.
-  async function fundDevAllocation() {
-    if (anyBusy()) return;
-    setPayrollBusy('fundBusy', true);
-    let message = '';
-    let kind = 'success';
-    try {
-      validConfig();
-      const [sibling, signer] = await Promise.all([loadSiblingPayroll(), ownerSigner()]);
-      const asset = state.config.assets.USDC;
-      const result = await sibling.fundSiblingAllocation({
-        source: sibling.siblingSource('TheJollyLaMa/DecentCanopy'),
-        signer,
-        ethers,
-        asset,
-        amountUnits: ethers.parseUnits(DEV_FUND_TOP_UP_USDC, asset.decimals),
-        onStep: text => setStatus(text),
-      });
-      message = `✅ ${result.amountText} added to ${state.config.fundSlug}${result.createdTxHash ? ' (fund opened)' : ''}.`;
-    } catch (error) {
-      message = `Funding failed: ${error.shortMessage || error.message || 'wallet or router error'}`;
-      kind = 'error';
-    } finally {
-      setPayrollBusy('fundBusy', false);
-    }
-    await refresh();
-    setStatus(message, kind);
   }
 
   async function refreshSiblingPayroll() {
@@ -724,6 +683,9 @@
       renderFundSummary();
       renderEntries();
     });
+    window.addEventListener('decentcanopy:funds-changed', event => {
+      if (event.detail?.slug === state.config?.fundSlug && panel.classList.contains('open') && !anyBusy()) refresh();
+    });
     panel.addEventListener('keydown', event => {
       if (event.key === 'Escape') closePanel();
       if (event.key !== 'Tab') return;
@@ -733,9 +695,6 @@
       const last = controls[controls.length - 1];
       if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
       else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
-    });
-    fundSummaryEl?.addEventListener('click', event => {
-      if (event.target.closest('[data-fund-dev]')) fundDevAllocation();
     });
     entriesEl.addEventListener('click', event => {
       const copy = event.target.closest('[data-copy-tx]');

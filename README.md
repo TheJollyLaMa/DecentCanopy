@@ -43,9 +43,10 @@ release labeled **beta / preview**; [release notes](wiki/Release-Notes-v0.1.0.md
 record the scope. Shared Head verification at Base block **53547424** checked
 the exact frozen metadata, 1,000 minted editions, at least 12 confirmations,
 active 10 USDC listing and escrow stock (1,000 then, not live availability).
-Current About uses the existing external checkout, which rechecks price/stock.
+The header and About use the shared in-app checkout for the current Base listing
+(#25, not the original #9). It rechecks the metadata, price and stock.
 
-- [Support Canopy — 10 USDC](https://thejollylama.github.io/DecentHead/supporter/buy.html?chainId=8453&escrow=0x31b07b83e99A9bdF379bf40225b8A80d3804C89d&listingId=9&priceUSDC=10000000)
+- [Support Canopy — 10 USDC](https://thejollylama.github.io/DecentCanopy/?supporters=1)
 - [Verified public mint/listing evidence](https://github.com/TheJollyLaMa/DecentCanopy/releases/download/v0.1.0/supporter-minted.json)
 - [Mint receipt](https://basescan.org/tx/0xde8d3fbf8dcc7f602e3c848c1eb4dd33bc582492fa68cb13864203c4aae7b041)
 
@@ -309,7 +310,7 @@ No expanded allowance is enabled yet; current size and repository-count limits r
 1. Click the header **IPFS** orb: it opens the **📡 Pinner Canopy** (also in the right ankh menu and About). The map shows every branch's data hanging from the Canopy and the pinners holding it.
 2. Under the map, **📌 Pin & earn with** picks a branch: 🌳 Canopy here, or 🎸 DecentBusking, which hands off to its own program. Under **My node**, follow the checklist: wallet, published creator record, IPFS Desktop, **📌 Pin the Canopy**, then **Join**. A steward approves the node.
 3. The verifier probes your node about hourly. A full New York day with 20+ checks at 90%+ passing counts toward pinner campaigns paid from `dcanopy-pinners`. Checks are not payments. See [Canopy pinner network](wiki/IPFS-and-Pinning.md#canopy-pinner-network).
-4. **⚸ ✨ Fund Us ✨ ⚸** shows each fund's balance and lets anyone add ETH, USDC or Ommm on Base.
+4. **⚸ ✨ Fund Us ✨ ⚸** shows balances and accepts ETH, USDC or Ommm for campaigns, or Base USDC for development.
 
 ### Contributing code and ideas
 
@@ -380,7 +381,7 @@ scripts/
 
 The header and About modal share tree-lined SVG pathways and species-specific canopy-to-canopy
 critter routes. Modal critters stop when it closes; reduced-motion preferences disable movement.
-Artizen labels in the body toolbar and About modal use the logo also used by ArtFi.
+The circular shortcuts below the header and in About have hover and keyboard descriptions.
 
 ### Flow
 
@@ -778,7 +779,7 @@ Anyone can help keep the dataset decentralized:
 - **Hold the whole Canopy:** **📡 Pinner Canopy** pins every CID in the [Canopy pin manifest](wiki/IPFS-and-Pinning.md#three-kinds-of-records) to IPFS Desktop, six at a time. That covers Canopy creators and sites, ENS art, and DecentMarket Supporter DNFT metadata/art/media.
 - **Branches:** each data-producing dapp runs its own [pinning branch](wiki/IPFS-and-Pinning.md#pinning-branches) and fund. DecentBusking's music is rewarded in DecentBusking, so the Canopy manifest leaves those CIDs out and no CID is paid twice.
 - **Earn:** published Canopy creators enroll their node with a signed **Join**, and a steward approves it. The shared verifier on the DecentBusking worker (`/api/canopy/pinners`) probes the ownership marker and random manifest CIDs about hourly. A full New York day with 20+ checks at 90%+ passing counts toward pinner campaigns paid from `dcanopy-pinners`.
-- **Fund it:** **⚸ ✨ Fund Us ✨ ⚸** shows `dcanopy-pinners`, `dcanopy-referral` and `decentcanopy-promotionals` balances on the Base router and accepts ETH, USDC or Ommm from anyone.
+- **Fund it:** **⚸ ✨ Fund Us ✨ ⚸** shows `dcanopy-pinners`, `dcanopy-referral` and `decentcanopy-promotionals` balances on the Base router and accepts ETH, USDC or Ommm from anyone. The **Development** card accepts Base USDC for [contributor payroll](wiki/Development-Payroll.md#dev-fund-and-monday-payroll).
 
 Probes show availability from your peer, not exclusive storage. Sybil resistance is limited to the creator gate and steward approval. Qualifying days are not payments; a published campaign, a funded pot and Base settlement are required. Setup and limits: [Canopy pinner network](wiki/IPFS-and-Pinning.md#canopy-pinner-network). The former $0.10 USDC weekly program is retired.
 
@@ -916,7 +917,7 @@ DecentCanopy prioritizes stewardship visibility and cross-project coordination o
 
 ## Contributor Payroll
 
-New contributors: open **About → Build the canopy with us → File an Issue**. It opens the [`contributor-request.yml`](.github/ISSUE_TEMPLATE/contributor-request.yml) template (GitHub username, wallet, what you want to help with, links) so the owner can whitelist you in `contributor-accounts.json`. Then pitch ideas or pick up bounty issues.
+New contributors: open **About → File an Issue**. It opens the [`contributor-request.yml`](.github/ISSUE_TEMPLATE/contributor-request.yml) template (GitHub username, wallet, what you want to help with, links) so the owner can whitelist you in `contributor-accounts.json`. Then pitch ideas or pick up bounty issues.
 
 Merged pull requests can queue new rewards from linked issues labeled `bounty: <amount> USDC`. Duplicate labels for the same token are rejected. Optional `idea-credit: @username` splits each bounty 80/20; amounts beyond ledger precision are rejected, not rounded. Testing uses `test-bounty: <amount> USDC`, `/test-complete`, and owner-only `/test-approved`. Legacy asset configuration remains only for historical ledger compatibility and settlement.
 
@@ -986,22 +987,14 @@ Independent community release integration is tracked in
 [Market #72](https://github.com/TheJollyLaMa/DecentMarket/issues/72), building on
 creator authorization #47 rather than duplicating the minter in Canopy.
 
-**About → DecentCanopy editions** has only Canopy's matching editions in a searchable one-edition rolodex,
-not an all-at-once token wall. Previous/Next, left/right arrow keys on the stage,
-horizontal trackpad scrolling and touch swipes browse it. Search matches project,
-description, metadata type/category, chain, version and `available`/`legacy`.
-Matched official release dates (or declared metadata release dates) order newest
-first; undated editions follow with no invented date or cross-chain token-ID
-chronology. Scan timestamps never determine release age.
-Share [Canopy's editions directly](https://thejollylama.github.io/DecentCanopy/?supporters=1)
-to open About at the rolodex without overlaying the first-visit tour. The
+The **Canopy Supporter #79** icon in the header and About stays gray until you
+connect a wallet. Select it to buy one edition for 10 USDC on Base using the
+same in-place checkout as the project shelves. The wallet confirms any needed
+allowance and the purchase. Participation stays free.
+Share [Canopy's Supporter shortcut](https://thejollylama.github.io/DecentCanopy/?supporters=1)
+to open About without starting checkout or overlaying the first-visit tour. The
 [beginner tour link](https://thejollylama.github.io/DecentCanopy/?tour=1)
 explicitly reopens the five-step tour, including for returning visitors.
-
-About uses one live-inventory **DecentCanopy editions** section. The duplicate
-static token-79 checkout and repeated support copy have been removed. The
-inventory card retains its current-listing **Support on DecentMarket** link and the buyer's live purchase checks;
-opening About does not request a wallet. No token or payment is required to participate.
 
 For **all A Decent Series Supporters**, use
 [Market's Supporter DNFT Star, Canopy selected](https://thejollylama.github.io/DecentMarket/?supporters=1&chainId=8453&nftContract=0xe63EC9f8228720bAAC2fD528C0A6d06B3Dc5439B&tokenId=79).
@@ -1014,8 +1007,8 @@ injected-wallet/ethers UMD header. Adapted Planning Office
 exact allowance, context guards and receipt/event checks rather than importing its
 ES-module wallet session/progress-feed dependencies. Added exact frozen-URI checking.
 Model tests exercise approvals, rejected consent, changed price/account, failed
-receipts and event mismatch; the panel browser verifier covers About's scope,
-inline consent, narrow layouts and themed links. Matching sidepanel rolodexes and
+receipts and event mismatch; the panel browser verifier covers About's shortcuts,
+wallet state, funding destinations, narrow layouts and themed links. Matching sidepanel rolodexes and
 held-edition reads remain separate.
 
 Project, repository, and creator detail sidepanels use the same rolodex for

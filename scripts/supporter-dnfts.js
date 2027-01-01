@@ -234,37 +234,56 @@
       if (section.isConnected) section.append(element('p', 'Base trade history unavailable.', 'details-muted'));
     }
   }
-  function mountSeries() {
-    const container = document.getElementById('canopy-supporter-series');
-    if (!container || container.dataset.loaded) return;
-    container.dataset.loaded = 'true';
-    const linked = new URLSearchParams(root.location.search).get('supporters') === '1';
-    if (linked) {
-      document.getElementById('decent-head-about-button').click();
-      container.scrollIntoView({ block: 'start' });
-    }
-    let timer;
-    const activity = root.CanopyRepositoryActivityUI;
-    const ready = activity?.getData() ? Promise.resolve('') : Promise.race([
-      activity?.load(),
-      new Promise((resolve, reject) => { timer = setTimeout(() => reject(new Error('release mirror read timed out')), 12000); }),
-    ]).then(() => '', error => `Official release artwork/date mirrors unavailable: ${error.message}. Cached metadata, if present, is still shown.`)
-      .finally(() => clearTimeout(timer));
-    Promise.all([load(), ready]).then(([data, warning]) => {
-      container.replaceChildren();
-      container.append(element('p', `Public contract / escrow inventory observed ${data.generatedAt}. Prices and stock are snapshots; buyer checkout rechecks them. No equity or financial return promised. Incomplete chains remain labeled on each edition.`, 'details-muted'));
-      if (warning) container.append(element('p', warning, 'details-muted'));
-      rolodex(container, tokensForNode(data, { kind: 'repository', repoUrl: 'https://github.com/TheJollyLaMa/DecentCanopy' }), data);
-      if (linked) {
-        container.scrollIntoView({ block: 'start' });
-        container.querySelector('input')?.focus({ preventScroll: true });
+  function mountSupporterButtons() {
+    const buttons = document.querySelectorAll('[data-canopy-supporter]');
+    const note = document.getElementById('about-supporter-note');
+    const about = document.getElementById('canopy-about-dialog');
+    if (!buttons.length || !note || !about) return;
+    let opening = false;
+    function refresh() {
+      const connected = !!root.decentCanopyWallet?.address;
+      const label = connected ? 'Buy Canopy Supporter #79 · 10 USDC on Base' : 'Connect a wallet to buy Canopy Supporter #79';
+      note.textContent = `${label}. Participation is free.`;
+      for (const button of buttons) {
+        button.setAttribute('aria-disabled', String(!connected));
+        button.setAttribute('aria-label', label);
       }
-    }).catch(error => {
-      container.dataset.loaded = '';
-      container.replaceChildren(element('p', `Supporter inventory unavailable: ${error.message}`));
-      const retry = element('button', 'Retry Supporter inventory'); retry.type = 'button';
-      retry.addEventListener('click', mountSeries); container.append(retry);
-    });
+    }
+    refresh();
+    root.addEventListener('decentcanopy:wallet-change', refresh);
+    async function openCheckout(event) {
+      const button = event.currentTarget;
+      const buyer = root.decentCanopyWallet?.address;
+      const parent = button.closest('dialog');
+      if (opening || !buyer || button.getAttribute('aria-disabled') === 'true') return;
+      opening = true;
+      button.setAttribute('aria-busy', 'true');
+      try {
+        const [{ canopySupporters }, { openEmblemOffer }] = await Promise.all([
+          import('./canopy-emblems.mjs'), import('./canopy-emblem-checkout.mjs'),
+        ]);
+        if ((parent && !parent.open) || (!parent && document.querySelector('dialog[open]')) || root.decentCanopyWallet?.address !== buyer) return;
+        const item = canopySupporters.find(entry => entry.project === 'thejollylama/decentcanopy' && entry.tokenId === '79');
+        if (!item) throw new Error('The Canopy Supporter listing is missing.');
+        openEmblemOffer(item, button, parent ? '← Back to About' : '← Back to Canopy', true);
+      } catch (error) {
+        console.error('[Canopy Supporter]', error);
+        if (!about.open) document.getElementById('decent-head-about-button').click();
+        note.textContent = `Checkout unavailable: ${error.message}`;
+      } finally {
+        opening = false;
+        button.removeAttribute('aria-busy');
+      }
+    }
+    for (const button of buttons) {
+      button.addEventListener('click', openCheckout);
+      // Keep the disconnected explanation reachable by keyboard and touch.
+      button.disabled = false;
+    }
+    if (new URLSearchParams(root.location.search).get('supporters') === '1') {
+      document.getElementById('decent-head-about-button').click();
+      about.querySelector('[data-canopy-supporter]').focus({ preventScroll: true });
+    }
   }
   function mount(container, node) {
     if (!container || !node || !['project', 'repository', 'creator', 'initiative', 'product'].includes(node.kind)) return;
@@ -289,7 +308,7 @@
     });
   }
   if (root.addEventListener) {
-    root.addEventListener('DOMContentLoaded', mountSeries);
+    root.addEventListener('DOMContentLoaded', mountSupporterButtons);
     root.addEventListener('decentcanopy:wallet-change', () => {
       for (const [view, check] of ownedViews) {
         if (view.isConnected) check();
@@ -297,7 +316,7 @@
       }
     });
   }
-  const api = { load, tokensForNode, mount, rolodex, mountSeries };
+  const api = { load, tokensForNode, mount, rolodex };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CanopySupporterDNFTs = api;
 }(typeof window !== 'undefined' ? window : globalThis));

@@ -10,6 +10,8 @@ export const PRESETS = Object.freeze({
   usdc: Object.freeze(['1', '5', '13', '21', '108']),
   ommm: Object.freeze(['108', '1111', '10000']),
 });
+const DEVELOPMENT_PRESETS = ['1', '5', '10', '21', '108'];
+const presetsFor = (fund, asset) => fund.asset ? DEVELOPMENT_PRESETS : PRESETS[asset];
 const BASESCAN = 'https://basescan.org';
 
 // Bar widths are relative within one asset only: ETH, USDC and Ommm are never compared or summed.
@@ -57,6 +59,14 @@ export function mountFundUs({ dialog, doc = document }) {
     if (line) { line.textContent = text; line.classList.toggle('is-error', error); }
   };
 
+  function selectFund(fund, nextAsset) {
+    const chosen = fund.asset || (FUND_ASSET_ORDER.includes(nextAsset) ? nextAsset : assetId);
+    if (chosen !== assetId || fund.asset !== canopyFund(slug).asset) {
+      amount = presetsFor(fund, chosen)[2];
+    }
+    slug = fund.slug;
+    assetId = chosen;
+  }
   function fundCards() {
     const list = el('div', undefined, 'cp-fund-cards');
     list.setAttribute('role', 'radiogroup');
@@ -75,7 +85,7 @@ export function mountFundUs({ dialog, doc = document }) {
       card.append(head);
       const rows = el('span', undefined, 'cp-fund-bars');
       const entry = bars.find(item => item.slug === fund.slug);
-      for (const asset of FUND_ASSET_ORDER) {
+      for (const asset of fund.asset ? [fund.asset] : FUND_ASSET_ORDER) {
         const bar = entry?.bars.find(item => item.asset === asset);
         const row = el('span', undefined, `cp-fund-bar${!bar || bar.empty ? ' is-empty' : ''}`);
         const track = el('span', undefined, 'cp-fund-track');
@@ -89,14 +99,14 @@ export function mountFundUs({ dialog, doc = document }) {
       }
       card.append(rows, el('small', fund.note, 'cp-fund-note'));
       card.setAttribute('aria-label', `${fund.label} fund. ${fund.note}`);
-      card.addEventListener('click', () => { slug = fund.slug; render(); root.querySelector('.cp-fund-card.is-selected')?.focus(); });
+      card.addEventListener('click', () => { selectFund(fund); render(); root.querySelector('.cp-fund-card.is-selected')?.focus(); });
       list.append(card);
     }
     list.addEventListener('keydown', event => {
       if (!['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft'].includes(event.key)) return;
       event.preventDefault();
       const at = CANOPY_FUNDS.findIndex(fund => fund.slug === slug);
-      slug = CANOPY_FUNDS[(at + (['ArrowDown', 'ArrowRight'].includes(event.key) ? 1 : -1) + CANOPY_FUNDS.length) % CANOPY_FUNDS.length].slug;
+      selectFund(CANOPY_FUNDS[(at + (['ArrowDown', 'ArrowRight'].includes(event.key) ? 1 : -1) + CANOPY_FUNDS.length) % CANOPY_FUNDS.length]);
       render();
       root.querySelector('.cp-fund-card.is-selected')?.focus();
     });
@@ -105,22 +115,23 @@ export function mountFundUs({ dialog, doc = document }) {
 
   function form() {
     const node = el('form', undefined, 'cp-fund-form');
+    const fund = canopyFund(slug);
     node.noValidate = true;
     const assets = el('div', undefined, 'cp-segment');
     assets.setAttribute('role', 'group');
     assets.setAttribute('aria-label', 'Asset');
-    for (const id of FUND_ASSET_ORDER) {
+    for (const id of fund.asset ? [fund.asset] : FUND_ASSET_ORDER) {
       const asset = REWARD_ASSETS[id];
       const pick = el('button', `${asset.icon} ${asset.symbol}`);
       pick.type = 'button';
       pick.disabled = busy;
       pick.setAttribute('aria-pressed', String(assetId === id));
-      pick.addEventListener('click', () => { assetId = id; amount = PRESETS[id][Math.min(2, PRESETS[id].length - 1)]; render(); });
+      pick.addEventListener('click', () => { selectFund(fund, id); render(); });
       assets.append(pick);
     }
     const presets = el('div', undefined, 'cp-presets');
     presets.setAttribute('aria-label', `Quick ${REWARD_ASSETS[assetId].symbol} amounts`);
-    for (const value of PRESETS[assetId]) {
+    for (const value of presetsFor(fund, assetId)) {
       const chip = el('button', value, `cp-pill${value === amount ? ' is-selected' : ''}`);
       chip.type = 'button';
       chip.disabled = busy;
@@ -134,7 +145,7 @@ export function mountFundUs({ dialog, doc = document }) {
     const preview = el('p', '', 'cp-fund-preview');
     preview.setAttribute('aria-live', 'polite');
     const summary = () => {
-      try { return `→ ${formatFundUnits(contributionUnits(amount, assetId).toString(), assetId, { maxFraction: 18 })} into ${canopyFund(slug).icon} ${canopyFund(slug).label}`; }
+      try { return `→ ${formatFundUnits(contributionUnits(amount, assetId).toString(), assetId, { maxFraction: 18 })} into ${fund.icon} ${fund.label} (${slug})`; }
       catch (error) { return error.message; }
     };
     preview.textContent = summary();
@@ -215,8 +226,9 @@ export function mountFundUs({ dialog, doc = document }) {
   function render() {
     root.replaceChildren();
     const head = el('div', undefined, 'cp-section-head');
-    head.append(el('p', 'Grow the funds that reward pinners, referrals and promotions.', 'cp-lede'),
-      infoTip(doc, ['1 · Pick a fund · 2 · Pick Ξ ETH, 💵 USDC or 🕉 Ommm · 3 · Confirm on Base.',
+    head.append(el('p', 'Support development, pinners, referrals and promotions.', 'cp-lede'),
+      infoTip(doc, ['1 · Pick a fund · 2 · Choose the amount · 3 · Confirm on Base.',
+        'Development pays contributors in USDC. Campaign funds accept ETH, USDC or Ommm.',
         'Deposits go into that named fund on the shared settlement router. Campaigns pay from it; a deposit does not guarantee any particular payout.',
         'Each asset keeps its own balance: nothing is exchanged. USDC and Ommm use one exact approval, never unlimited.',
         'Funds are owner-managed and recoverable, not withdrawable escrow.'], 'How Fund Us works'));
@@ -251,11 +263,7 @@ export function mountFundUs({ dialog, doc = document }) {
   win.addEventListener('decentcanopy:wallet-change', () => { if (dialog.open && !busy) render(); });
   return {
     open(nextSlug, nextAsset) {
-      if (nextSlug && CANOPY_FUNDS.some(fund => fund.slug === nextSlug) && !busy) slug = nextSlug;
-      if (!busy && nextAsset !== assetId && FUND_ASSET_ORDER.includes(nextAsset)) {
-        assetId = nextAsset;
-        amount = PRESETS[assetId][2];
-      }
+      if (!busy) selectFund(canopyFund(nextSlug || slug), nextAsset);
       if (!busy) { message = ''; failed = false; receipt = null; }
       render();
       if (!dialog.open) dialog.showModal();

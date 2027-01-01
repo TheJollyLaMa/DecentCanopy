@@ -29,18 +29,18 @@
     <link rel="icon" href="assets/decentcanopy-ens-favicon.png" type="image/png" />
     <link rel="apple-touch-icon" href="assets/decentcanopy-ens-favicon.png" />
     <link rel="stylesheet" href="styles/spiral.css?v=20270101-layers" />
-    <link rel="stylesheet" href="styles/decent-head.css?v=20261231-no-artizen" />
-    <link rel="stylesheet" href="styles/payroll.css?v=20261231-tx-settle" />
+    <link rel="stylesheet" href="styles/decent-head.css?v=20270101-about" />
+    <link rel="stylesheet" href="styles/payroll.css?v=20270101-about" />
     <link rel="stylesheet" href="styles/participation.css?v=20261231-no-artizen" />
-    <link rel="stylesheet" href="styles/onboarding.css" />
+    <link rel="stylesheet" href="styles/onboarding.css?v=20270101-about" />
     <link rel="stylesheet" href="styles/creator-grove.css" />
     <link rel="stylesheet" href="styles/creators.css?v=20261231-qr" />
     <link rel="stylesheet" href="styles/project-panel.css?v=agency-passport-1" />
     <link rel="stylesheet" href="styles/first-project.css" />
-  <link rel="stylesheet" href="styles/supporter-dnfts.css?v=20261213-tokenomics" />
+  <link rel="stylesheet" href="styles/supporter-dnfts.css?v=20270101-about" />
     <link rel="stylesheet" href="styles/canopy-dcal.css?v=20261229-pinner-preset" />
-    <link rel="stylesheet" href="styles/canopy-pinners.css" />
-    <link rel="stylesheet" href="styles/canopy-campaigns.css?v=20270101-one-person" />
+    <link rel="stylesheet" href="styles/canopy-pinners.css?v=20270101-about" />
+    <link rel="stylesheet" href="styles/canopy-campaigns.css?v=20270101-about" />
     <link rel="stylesheet" href="styles/canopy-inviter.css?v=20270101-one-person" />
     <link rel="stylesheet" href="styles/creator-start.css?v=20261231-fill-tree" />
     <link rel="stylesheet" href="styles/radar.css?v=20261231-funding-drop" />
@@ -49,6 +49,7 @@
         "./scripts/radar.mjs":"./scripts/radar.mjs?v=20261231-funding-drop",
         "./scripts/radar-access.mjs":"./scripts/radar-access.mjs?v=20261228-radar-access",
         "./scripts/canopy-emblems.mjs":"./scripts/canopy-emblems.mjs?v=20261228-canopy-25",
+        "./scripts/canopy-funds.mjs":"./scripts/canopy-funds.mjs?v=20270101-about",
         "./scripts/canopy-wallet.mjs":"./scripts/canopy-wallet.mjs?v=20261229-ambire",
         "./scripts/first-project-campaigns.mjs":"./scripts/first-project-campaigns.mjs?v=20261229-lock-first",
         "./scripts/first-project-settlement.mjs":"./scripts/first-project-settlement.mjs?v=20261229-lock-first",
@@ -139,7 +140,7 @@
         </button>
         <button id="decent-head-about-button" class="decent-head-title" type="button" aria-haspopup="dialog" aria-controls="canopy-about-dialog">
           <span class="head-title-copy">
-            <span>DecentCanopy</span>
+            <span>Decent<wbr>Canopy</span>
             <small>Connected Stewardship</small>
             <small class="head-frankenstein-subtitle">(Another Decent Frankenstein)</small>
           </span>
@@ -177,7 +178,6 @@
             <span class="ankh-coin" aria-hidden="true">☥</span>
             <span class="for-you-count" data-for-you-count hidden></span>
           </button>
-          <button type="button" class="for-you-ping" data-for-you-open data-for-you-ping hidden>🎁 A gift is waiting for you ✨</button>
           <ul id="ankh-menu-right" class="ankh-menu" role="menu" aria-label="Creator menu" hidden>
             <li role="none"><button type="button" role="menuitem" data-for-you-open>✨ For You <span class="for-you-count" data-for-you-count hidden></span></button></li>
             <li role="none"><button type="button" role="menuitem" data-open-creator-dcal>☿🗓️ DCal ⨘ 🜐</button></li>
@@ -205,6 +205,14 @@
         </div>
       </div>
       <p id="wallet-status-message" class="wallet-status-message" role="status" aria-live="polite"></p>
+      <button type="button" class="for-you-ping" data-for-you-open data-for-you-ping hidden>🎁 A gift is waiting for you ✨</button>
+      <div class="canopy-tools" role="group" aria-label="Canopy shortcuts">
+        <button type="button" data-fund-us-open aria-label="Fund Us" aria-haspopup="dialog">⚸</button>
+        <button type="button" data-canopy-pinners-open aria-label="Pinner Canopy" aria-haspopup="dialog">📡</button>
+        <button type="button" data-canopy-supporter disabled aria-label="Connect a wallet to buy the Canopy Supporter token" aria-haspopup="dialog"><img src="assets/ens-projects/decentcanopy-avatar.webp" alt="" /></button>
+        <button type="button" data-creator-open aria-label="My creator · Create or edit my profile" aria-haspopup="dialog" aria-controls="creator-dialog">🌱</button>
+        <button type="button" data-first-project-open aria-label="First Project incentive" aria-haspopup="dialog" aria-controls="first-project-dialog">🎁</button>
+      </div>
     </header>
 
     <dialog id="canopy-wallet-picker" class="participation-dialog wallet-picker" aria-labelledby="canopy-wallet-title">
@@ -244,6 +252,42 @@
       </div>
       <p class="canopy-about-kicker">A living map of connected work</p>
       <h1 id="canopy-about-title">About DecentCanopy</h1>
+      <div class="canopy-tools" role="group" aria-label="Explore and support Canopy">
+        <button id="map-key-open" type="button" aria-label="Map key and display settings" aria-haspopup="dialog" aria-controls="map-key-dialog">🗺️</button>
+        <button type="button" data-creator-open aria-label="Create or edit my Decent Creator" aria-haspopup="dialog" aria-controls="creator-dialog">🌱</button>
+        <button type="button" data-canopy-supporter disabled aria-label="Connect a wallet to buy the Canopy Supporter token" aria-haspopup="dialog" aria-describedby="about-supporter-note"><img src="assets/ens-projects/decentcanopy-avatar.webp" alt="" /></button>
+        <button type="button" data-first-project-open aria-label="First Project incentive" aria-haspopup="dialog" aria-controls="first-project-dialog">🎁</button>
+      </div>
+      <p id="about-supporter-note" role="status">Connect a wallet to buy Canopy Supporter #79. Participation is free.</p>
+      <div class="about-build-actions">
+        <button class="about-issue-button" type="button" data-fund-us-open>⚸ ✨ Fund Us ✨ ⚸</button>
+        <a class="about-repo-link" href="https://github.com/TheJollyLaMa/DecentCanopy" target="_blank" rel="noopener noreferrer">View repository ↗</a>
+        <a class="about-repo-link" href="https://github.com/TheJollyLaMa/DecentCanopy/issues" target="_blank" rel="noopener noreferrer">Open issues ↗</a>
+        <a id="about-issue-button" class="about-issue-button" href="https://github.com/TheJollyLaMa/DecentCanopy/issues/new?template=contributor-request.yml&amp;title=Contributor%20request%3A%20" target="_blank" rel="noopener noreferrer">File an Issue</a>
+      </div>
+      <section class="about-build" aria-labelledby="about-build-title">
+        <h2 id="about-build-title">🌱 Build the canopy with us</h2>
+        <p>Open source and community-built. Ideas and fixes start as GitHub issues; contributors earn on the auto payroll.</p>
+        <ol>
+          <li><strong>File an issue</strong> to join the contributor whitelist.</li>
+          <li><strong>Pitch ideas or pick up issues.</strong> Funded <code>bounty</code> labels specify USDC; the idea's author shares 20% via <code>idea-credit</code>.</li>
+          <li><strong>Ship it.</strong> Merged work is queued on the payroll automatically and paid out on Base.</li>
+        </ol>
+        <h3 class="about-rewards-title">📡 Hold the canopy together</h3>
+        <ol class="cp-about-flow" aria-label="Your computer plus IPFS Desktop plus your wallet plus Canopy checks earns campaign rewards">
+          <li><span aria-hidden="true">💻</span><small>your node</small></li>
+          <li aria-hidden="true" class="cp-about-op">+</li>
+          <li><img src="assets/ipfs-logo.png" alt="" /><small>IPFS Desktop</small></li>
+          <li aria-hidden="true" class="cp-about-op">+</li>
+          <li><img src="assets/metamask-logo.png" alt="" data-wallet-icon /><small>your wallet</small></li>
+          <li aria-hidden="true" class="cp-about-op">=</li>
+          <li><span aria-hidden="true">Ξ 💵 🕉 ✦</span><small>campaign rewards</small></li>
+        </ol>
+        <p class="about-rewards-note">Pin every Canopy project, creator and Supporter record. Free to join with a published creator; signing sends no transaction.</p>
+        <div class="about-build-actions">
+          <button class="about-repo-link" type="button" data-canopy-pinners-open>📡 Pinner Canopy</button>
+        </div>
+      </section>
       <p>
         DecentCanopy helps communities see the projects, people, funds, and relationships that make a resilient
         creative ecosystem. Follow the connections, explore their sources, and find the wider forest around each
@@ -277,45 +321,8 @@
       <p>
         New here? The <strong>🧭 Tour</strong> walks you through the map and lets you choose your own view.
       </p>
-      <button id="map-key-open" class="toolbar-btn" type="button" aria-haspopup="dialog" aria-controls="map-key-dialog">Map key &amp; display settings</button>
-      <button class="toolbar-btn" data-creator-open type="button">Create / edit my Decent Creator</button>
-      <button class="toolbar-btn" data-first-project-open type="button" aria-haspopup="dialog" aria-controls="first-project-dialog">First Project · creator incentive</button>
       <p><a href="https://github.com/TheJollyLaMa/DecentCanopy/tree/main/wiki" target="_blank" rel="noopener noreferrer">Read the canopy wiki</a> · Creator guides, pinning and contributing.</p>
       <p class="canopy-about-note">DecentCanopy grew from the early Green Tea Party meeting circles. The network is still growing.</p>
-      <section class="about-supporter" aria-labelledby="canopy-series-title">
-        <h2 id="canopy-series-title">DecentCanopy editions</h2>
-        <p>Only this project's editions belong in About. Support The Jolly LaMa and one another; participation in Canopy stays free.</p>
-        <div id="canopy-supporter-series"><p>Loading the public Supporter inventory…</p></div>
-      </section>
-      <section class="about-build" aria-labelledby="about-build-title">
-        <h2 id="about-build-title">🌱 Build the canopy with us</h2>
-        <p>Open source and community-built. Ideas and fixes start as GitHub issues; contributors earn on the auto payroll.</p>
-        <ol>
-          <li><strong>File an issue</strong> to join the contributor whitelist.</li>
-          <li><strong>Pitch ideas or pick up issues.</strong> Funded <code>bounty</code> labels specify USDC; the idea's author shares 20% via <code>idea-credit</code>.</li>
-          <li><strong>Ship it.</strong> Merged work is queued on the payroll automatically and paid out on Base.</li>
-        </ol>
-        <h3 class="about-rewards-title">📡 Hold the canopy together</h3>
-        <ol class="cp-about-flow" aria-label="Your computer plus IPFS Desktop plus your wallet plus Canopy checks earns campaign rewards">
-          <li><span aria-hidden="true">💻</span><small>your node</small></li>
-          <li aria-hidden="true" class="cp-about-op">+</li>
-          <li><img src="assets/ipfs-logo.png" alt="" /><small>IPFS Desktop</small></li>
-          <li aria-hidden="true" class="cp-about-op">+</li>
-          <li><img src="assets/metamask-logo.png" alt="" data-wallet-icon /><small>your wallet</small></li>
-          <li aria-hidden="true" class="cp-about-op">=</li>
-          <li><span aria-hidden="true">Ξ 💵 🕉 ✦</span><small>campaign rewards</small></li>
-        </ol>
-        <p class="about-rewards-note">Pin every Canopy project, creator and Supporter record. Free to join with a published creator; signing sends no transaction.</p>
-        <div class="about-build-actions">
-          <button class="about-repo-link" type="button" data-canopy-pinners-open>📡 Pinner Canopy</button>
-          <button class="about-issue-button" type="button" data-fund-us-open>⚸ ✨ Fund Us ✨ ⚸</button>
-        </div>
-        <div class="about-build-actions">
-          <a class="about-repo-link" href="https://github.com/TheJollyLaMa/DecentCanopy" target="_blank" rel="noopener noreferrer">View repository ↗</a>
-          <a class="about-repo-link" href="https://github.com/TheJollyLaMa/DecentCanopy/issues" target="_blank" rel="noopener noreferrer">Open issues ↗</a>
-          <a id="about-issue-button" class="about-issue-button" href="https://github.com/TheJollyLaMa/DecentCanopy/issues/new?template=contributor-request.yml&amp;title=Contributor%20request%3A%20" target="_blank" rel="noopener noreferrer">File an Issue</a>
-        </div>
-      </section>
     </dialog>
 
     <dialog id="pin-yourself-dialog" class="pin-yourself-dialog" aria-labelledby="pin-yourself-title">
@@ -665,8 +672,6 @@
         <button id="creator-grove-open" class="toolbar-btn" type="button" aria-haspopup="dialog" hidden>🌳 Project canopy</button>
         <button id="share-view" class="toolbar-btn" type="button" title="Copy a link to this map view">Share view</button>
         <span id="share-view-status" class="creator-service-status" role="status"></span>
-        <button data-creator-open class="toolbar-btn" type="button" aria-haspopup="dialog" aria-controls="creator-dialog">My creator</button>
-        <button data-first-project-open class="toolbar-btn" type="button" aria-haspopup="dialog" aria-controls="first-project-dialog">First Project</button>
         <span id="creator-service-status" class="creator-service-status" role="status"></span>
         <button id="payroll-open-button" class="toolbar-btn payroll-open-button" type="button" aria-controls="payroll-panel" aria-expanded="false" hidden>
           💸 Payroll
@@ -1318,7 +1323,7 @@
     <script src="https://cdn.jsdelivr.net/npm/ethers@6.14.4/dist/ethers.umd.min.js"></script>
     <script src="scripts/decent-head.js?v=20261229-ambire"></script>
     <script src="scripts/canopy-radio.js?v=20261213-radio-broadcast"></script>
-    <script src="scripts/payroll-admin.js?v=20261231-tx-settle"></script>
+    <script src="scripts/payroll-admin.js?v=20270101-about"></script>
     <script src="scripts/router-admin.js?v=20261216-wallet-choice"></script>
     <script>
       // Close details panel button wired here before spiral.js so it works
@@ -1359,7 +1364,7 @@
     <script type="module" src="scripts/office-projects.mjs?v=agency-passport-1"></script>
     <script src="scripts/repository-activity.js"></script>
     <script src="scripts/repository-activity-ui.js"></script>
-    <script src="scripts/supporter-dnfts.js?v=20261212-edition-share"></script>
+    <script src="scripts/supporter-dnfts.js?v=20270101-about"></script>
     <script src="scripts/artizen-financials.js"></script>
     <script src="scripts/project-ens.js?v=20261231-no-artizen"></script>
     <script src="scripts/project-art.js?v=20261231-no-artizen"></script>
@@ -1385,7 +1390,7 @@
     <script type="module" src="scripts/canopy-dcal.mjs?v=20261229-pinner-preset"></script>
     <script type="module" src="scripts/project-supporter-sales.mjs?v=20261213-tokenomics"></script>
     <script type="module" src="scripts/canopy-pinners.mjs?v=20261229-block-repin"></script>
-    <script type="module" src="scripts/canopy-fund-us.mjs?v=20261216-wallet-choice"></script>
+    <script type="module" src="scripts/canopy-fund-us.mjs?v=20270101-about"></script>
     <script type="module" src="scripts/canopy-campaigns.mjs?v=20270101-one-person"></script>
   </body>
 </html>

@@ -6,16 +6,16 @@ const path = require('node:path');
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 const HEAD_SHA = '599241344849af1921f6a9a59431f4b2f300d417';
 
-test('About has one project-editions section, not a duplicate static checkout', () => {
+test('About leads with contribution and pinning actions, not a separate inventory or static checkout', () => {
   const html = read('index.html');
-  const card = html.match(/<section class="about-supporter[\s\S]*?<\/section>/)?.[0];
-  assert.ok(card);
-  assert.match(card, /id="canopy-series-title"/);
-  assert.match(card, /id="canopy-supporter-series"/);
-  assert.match(card, /participation in Canopy stays free/);
-  assert.doesNotMatch(html, /id="canopy-supporter-buy"|id="canopy-purchase-status"|Support DecentCanopy/);
-  assert.equal((html.match(/<section class="about-supporter/g) || []).length, 1);
-  assert.doesNotMatch(card, /onclick|<script/);
+  const about = html.match(/<dialog id="canopy-about-dialog"[\s\S]*?<\/dialog>/)[0];
+  const [actions, story] = about.split('DecentCanopy helps communities');
+  assert.ok(story?.includes('DecentCanopy grew from'));
+  assert.match(actions, /data-fund-us-open[\s\S]*View repository[\s\S]*Open issues[\s\S]*File an Issue/);
+  assert.match(actions, /Build the canopy with us[\s\S]*Hold the canopy together[\s\S]*data-canopy-pinners-open/);
+  assert.match(actions, /data-canopy-supporter disabled/);
+  assert.doesNotMatch(html, /id="canopy-supporter-series"|id="canopy-supporter-buy"|DecentCanopy editions/);
+  assert.doesNotMatch(read('scripts/payroll-admin.js'), /fundDevAllocation|fundSiblingAllocation/);
   const inventory = JSON.parse(read('data/supporter-dnfts.json'));
   assert.ok(['ok', 'partial', 'unavailable'].includes(inventory.chains['8453'].status));
 });
