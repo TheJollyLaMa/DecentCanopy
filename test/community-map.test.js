@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const Identity = require('../scripts/graph-identity');
 const Layout = require('../scripts/connection-layout');
+const Whole = require('../scripts/whole-canopy');
 const ENS = require('../scripts/project-ens');
 const Agency = require('../scripts/data-adapter/agency-adapter');
 const data = () => JSON.parse(fs.readFileSync(require.resolve('../data/agency-map.json'), 'utf8'));
@@ -205,6 +206,62 @@ test('real map has finite distinct coordinates and avatar clearance; interpolati
   assert.deepEqual(Layout.interpolate(from, to, 0.5), { x: 100, y: 60 });
   assert.deepEqual(Layout.interpolate(from, to, 1), to);
   assert.deepEqual(Layout.interpolate(from, to, 0, true), to);
+});
+
+test('Whole Canopy masks both endpoints after expansion, including the two observed snapshot shapes', () => {
+  for (const [edition,total,links,remaining,kept] of [[10,186,542,68,164],[8,184,533,66,153]]) {
+    const nodes = Object.entries({creator:6,project:52,edition,repository:53,contract:65})
+      .flatMap(([kind,count])=>Array.from({length:count},(_,i)=>({kind,id:`${kind}${i}`})));
+    const edges = Array.from({length:links},(_,i)=>({
+      source:nodes[i%remaining].id,
+      target:nodes[i<kept ? (i*3+1)%remaining : remaining+i%(total-remaining)].id
+    }));
+    const hidden = new Set(['repository','contract']);
+    const view = Whole.project(nodes,edges,hidden);
+    assert.equal(view.nodes.length,remaining);
+    assert.deepEqual(view.edges,edges.slice(0,kept));
+    for (const first of hidden) {
+      const mask = new Set(hidden);
+      mask.delete(first);
+      const partial = Whole.project(nodes,edges,mask);
+      assert.ok(partial.nodes.some(n=>n.kind===first));
+      assert.ok(partial.nodes.every(n=>!mask.has(n.kind)));
+      mask.clear();
+      assert.deepEqual(Whole.project(nodes,edges,mask),{nodes,edges});
+    }
+    const only = Whole.project(nodes,edges,new Set(['creator','project','repository','contract']));
+    assert.equal(only.nodes.length,edition);
+    assert.ok(only.nodes.every(n=>n.kind==='edition'));
+    assert.deepEqual(Whole.project(nodes,edges,new Set(Object.keys(Whole.layers))),{nodes:[],edges:[]});
+  }
+});
+
+test('mandala uses recorded groups, one shared point, a separate unassigned area and outer resource lanes', () => {
+  const creators=['a','b','c','d','e','f'].map(id=>({id,kind:'creator'}));
+  const projects=Array.from({length:24},(_,i)=>({id:`p${i}`,kind:'project'}));
+  const nodes=[...creators,...projects,{id:'shared',kind:'project'},{id:'catalog',kind:'project'},
+    {id:'repo',kind:'repository'},{id:'base',kind:'contract'}];
+  const edges=[
+    ...projects.map(n=>({source:'a',target:n.id,type:'creator-associated'})),
+    {source:'a',target:'shared',type:'creator-associated'},
+    {source:'shared',target:'b',type:'creator-associated'},
+    {source:'c',target:'catalog',type:'supports-project'},
+    {source:'p1',target:'repo',type:'repository-link'},
+    {source:'p1',target:'base',type:'contract-link'}
+  ];
+  const layout=(ns,es)=>Whole.mandala(ns,es,1,Layout.solve,398);
+  const pos=layout(nodes,edges);
+  assert.equal(pos.size,nodes.length);
+  assert.deepEqual(layout([...nodes].reverse(),[...edges].reverse()),pos);
+  const distance=(a,b={x:0,y:0})=>Math.hypot(a.x-b.x,a.y-b.y);
+  assert.ok(distance(pos.get('shared'),{x:(pos.get('a').x+pos.get('b').x)/2,y:(pos.get('a').y+pos.get('b').y)/2})<30);
+  assert.ok(distance(pos.get('catalog'))<distance(pos.get('c')));
+  assert.ok(distance(pos.get('repo'))>distance(pos.get('p1')));
+  assert.ok(distance(pos.get('base'))>distance(pos.get('repo')));
+  for (const n of projects) assert.ok(distance(pos.get(n.id),pos.get('a'))<distance(pos.get(n.id),pos.get('d')));
+  const added=layout([...nodes,{id:'new',kind:'project'}],[...edges,{source:'a',target:'new',type:'creator-associated'}]);
+  assert.ok(distance(added.get('d'),pos.get('d'))<10);
+  for (const [id,p] of pos) for (const [other,q] of pos) if (id!==other) assert.ok(distance(p,q)>0);
 });
 
 test('validated Agency refresh updates shared selectors atomically, retains prior graph on failure, and detects unchanged snapshots', async () => {

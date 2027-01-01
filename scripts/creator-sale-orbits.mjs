@@ -108,8 +108,8 @@ export function createSaleOrbits(wrap, read = readOrbit, repaint = () => {}) {
     v.distance = Math.max(66, ring * 9.6);
     v.root.style.setProperty('--spread', `${v.distance}px`);
     v.root.dataset.count = String(limit);
-    v.badge.textContent = v.state === 'loading' ? 'Checking…' : rows.length ? `Editions · ${rows.length}` : 'Editions';
-    v.badge.setAttribute('aria-label', `${v.name}: ${rows.length ? `${rows.length} verified listings` : 'check Supporter listings'}`);
+    v.badge.textContent = v.state === 'loading' ? 'Checking…' : rows.length && !wrap.closest('.whole-mode') ? `Editions · ${rows.length}` : 'Editions';
+    v.badge.setAttribute('aria-label', `${v.name}: Editions · ${rows.length ? `${rows.length} verified listings` : 'check Supporter listings'}`);
     const coins = new Map([...v.root.querySelectorAll('.creator-sale-coin')].map(c => [c.dataset.key, c]));
     v.rail.hidden = ring === limit;
     slots.forEach(({ row:r, edition, key, resale }, i) => {
@@ -221,7 +221,7 @@ export function createSaleOrbits(wrap, read = readOrbit, repaint = () => {}) {
   return function sync(places) {
     const seen = new Set(), anchors = new Map();
     let bounds;
-    for (const { node, x, y, radius, hovered, editions } of places) {
+    for (const { node, x, y, radius, hovered, editions, badge, width, height } of places) {
       const wallet = orbitWallet(node);
       if (!wallet) continue;
       const v = views.get(wallet) || make(node, wallet);
@@ -231,9 +231,20 @@ export function createSaleOrbits(wrap, read = readOrbit, repaint = () => {}) {
       if (v.root.style.transform !== position) v.root.style.transform = position;
       const r = Math.round(radius);
       if (v.radius !== r) { v.radius = r; v.root.style.setProperty('--node-r', `${r}px`); }
+      if (badge) {
+        v.root.style.setProperty('--badge-x',`${badge.x-Math.round(x)}px`);
+        v.root.style.setProperty('--badge-y',`${badge.y-Math.round(y)}px`);
+        // Near an edge or another creator the badge opens the same complete
+        // gallery instead of expanding inaccessible coins off the canvas.
+        const extent=Math.max(v.distance,r+27)+32;
+        const railClipped = !v.rail.hidden && (y+extent+55>height || Math.min(x,width-x)<Math.min(160,innerWidth*.4));
+        const tight = x<extent || y<extent || x+extent>width || y+extent>height ||
+          railClipped || places.some(p=>p.node!==node && Math.hypot(p.badge.x-x,p.badge.y-y)<extent+38);
+        v.root.toggleAttribute('data-compact',tight);
+      }
       if (v.centerHover !== hovered) { v.centerHover = hovered; highlight(v, hovered || v.inside); }
       if (v.state === 'ready' && !fresh(v)) expire(v);
-      if (v.editions.length) {
+      if (v.editions.length && !v.root.hasAttribute('data-compact')) {
         bounds ||= wrap.querySelector('canvas').getBoundingClientRect();
         for (const coin of v.coins.querySelectorAll('[data-edition]')) {
           const box = coin.getBoundingClientRect();

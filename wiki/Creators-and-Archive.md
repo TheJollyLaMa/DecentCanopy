@@ -10,6 +10,18 @@ The small radio under the header subtitle starts on WQXR classical at 8% volume.
 
 The archived project and fund dataset is frozen by [the archive manifest](../data/artizen-archive.json). It retains Seasons 4-7; it is not a Season 6-only dataset. Submitted, curated and funded links mean different things. A submission does not establish fund membership. Neither a relationship nor an archived amount establishes that a payout was actually received. The refresh script refuses to overwrite the frozen snapshot.
 
+### Whole Canopy layers
+
+Find a creator by name. Press **Repositories** and **Base contracts** in the bottom legend to peel away those layers without moving the camera. Each button shows its total in the loaded graph, not a live on-chain count. A dashed border means off. Use Tab and Space or Enter, or tap. Swipe the toolbar sideways for more actions on a narrow screen.
+
+**View**, status, search and Focus still work together. View → Creators includes context, but hidden layers stay off even when a neighbor matches. Hiding a selection closes its card. **Connections** controls lines separately. **Show all** restores layers; on an empty map it also clears the filters. **Share view** remembers the layout, layers, filters, selection and camera, not a frozen copy of the data. Automatic Mandala views refit the recipient’s screen; manual pans and zooms keep their coordinates. Older links start with all layers on.
+
+In **Mandala**, each gold creator has a sector. Directly associated projects sit nearby, shared projects appear once between groups and work without a creator association sits in the center. Repositories and Base contracts form the outer rings. Closeness does **not** prove ownership. Select or zoom in for detail: names, controls and selected paths take priority over the full web of blips and lines. Press **Mandala** to compare the **Classic** connection layout; press **Classic** to return.
+
+Edition points remain around their issuer’s position even with Creators off. An observed edition isn't necessarily for sale. Open **Editions** for the inventory gallery, including when there isn't room to expand a ring. Turning off Supporter editions hides those map controls, not the offer checks on cards or direct edition links.
+
+Geometry credit: [@withinthevacuum’s W8W Mandala Algorithm](https://github.com/withinthevacuum/W8W-Mandala-Algorithm/blob/2ce630844d72e489f33b333d75f2f197de390ee2/web/mandala-generator.html#L660) inspired the angular spacing and fit. Canopy uses its own recorded links, Radar-style anchors and weighted layout solver, without copying image-generator source, random jitter or duplicate nodes.
+
 ## Add your Decent Creator
 
 **Start a project** in the Canopy menu, or choose **Start my project** after joining through a referral. Name it, describe it, preview it and review the native creator editor. A name, artwork, or purchase does not create a public project. Your panel uses the same signed creator records and sidepanel as other creators; it grants no administrative permissions.

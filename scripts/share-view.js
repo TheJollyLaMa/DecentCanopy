@@ -1,6 +1,6 @@
 (function (root) {
   'use strict';
-  const KEYS = ['q', 'entity', 'fund', 'track', 'status', 'lens', 'focus', 'lines', 'details', 'x', 'y', 'z'];
+  const KEYS = ['q', 'entity', 'fund', 'track', 'status', 'lens', 'focus', 'lines', 'layers', 'layout', 'details', 'x', 'y', 'z'];
   function read(url) {
     const params = new URL(url).searchParams;
     if (!params.has('view')) return null;
@@ -16,6 +16,15 @@
       } else if (['x', 'y', 'z'].includes(key)) {
         if (!value.trim() || !Number.isFinite(Number(value))) throw new Error('Invalid shared view camera.');
         state[key] = Number(value);
+      } else if (key === 'layers' || key === 'layout') {
+        if (params.has('canopy') && params.get('canopy') !== 'creators') throw new Error('Map layers require Whole Canopy.');
+        if (key === 'layout' && !['classic','mandala'].includes(value)) throw new Error('Invalid map layout.');
+        if (key === 'layers' && value !== 'none') {
+          const kinds = value.split(',');
+          if (kinds.some(kind => !['creator','project','edition','repository','contract','fund'].includes(kind)) ||
+              new Set(kinds).size !== kinds.length) throw new Error('Invalid map layers.');
+        }
+        state[key] = value;
       } else if (key === 'lens') {
         if (!['all', 'offers', 'needs', 'crossovers'].includes(value)) throw new Error('Invalid shared capability lens.');
         if (params.get('canopy') !== 'agency') throw new Error('Capability lenses require the agency map.');
@@ -24,7 +33,7 @@
     }
     if (['x', 'y', 'z'].some(key => key in state)) {
       if (!['x', 'y', 'z'].every(key => key in state) || Math.abs(state.x) > 1e7 || Math.abs(state.y) > 1e7
-        || state.z < .35 || state.z > 8) throw new Error('Shared view camera is out of range.');
+        || state.z < (state.layout ? .05 : .35) || state.z > 8) throw new Error('Shared view camera is out of range.');
     }
     return state;
   }

@@ -193,7 +193,7 @@ A hands-on tour of what's here. Each item links to the detailed section below.
 ### Visiting the canopy
 
 1. Open https://thejollylama.github.io/DecentCanopy/. Whole Canopy is the Decent Creators map, without duplicate Artizen archive blips. The **Map** dropdown lists DecentAgency first, followed by Whole Canopy, Green Tea and the Artizen archive last. The **🧭 Tour** opens on a first visit and can be replayed from the toolbar.
-2. **Explore:** scroll to zoom and drag to pan. Click any blip to open its card. Use **View** to switch between all entities, projects, funds, or creators, and search for anything by name. Selecting a fund opens its own fund canopy; use the return control to come back.
+2. **Explore:** scroll to zoom and drag to pan. Click any blip to open its card. Use **View** to switch between all entities, projects, funds, or creators, and search by name. On Whole Canopy, press **Repositories** and **Base contracts** in the legend to hide both without moving the other blips. **Share view** remembers the layers. Press **Mandala** to compare with Classic. [How to read the map](wiki/Creators-and-Archive.md#whole-canopy-layers).
 3. **Make it your view (optional):** in the tour, pick your creator card or add a local one. The canopy then opens on you. This is a browser-local preference; clear it from **Participate / import**.
 4. **ⓘ Data notes:** the tab on the right edge holds snapshot dates, counts, and limits. Click to stash it.
 5. **Canopy switch:** choose **Green Tea canopy** (or `/?canopy=green-tea`) for The Green Tea Party cluster.

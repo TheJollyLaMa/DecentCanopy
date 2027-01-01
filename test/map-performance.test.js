@@ -20,6 +20,7 @@ test('ambient frames yield to timers; interactions preempt the wait without dupl
     requestAnimationFrame: fn => { const id = ++nextId; frames.set(id, fn); return id; },
     cancelAnimationFrame: id => frames.delete(id),
     stepCameraAnimation: () => moving, stepConnectionLayout: () => false,
+    whole: null, hiddenLayers: new Set(), zoom: 1, FAR_LOD_ZOOM: .78,
     nodes: [{}], render: () => { rendered++; duringRender(); }
   };
   vm.createContext(sandbox);
@@ -60,6 +61,13 @@ test('ambient frames yield to timers; interactions preempt the wait without dupl
   assert.equal(rendered, count + 1, 'a synchronous artwork completion must not lose its invalidation');
   assert.equal(frames.size, 0);
   assert.equal(timers.size, 0, 'motion disabled leaves the canvas idle after the requested render');
+  ambient = true; sandbox.whole = {};
+  sandbox.hiddenLayers.add('repository');
+  schedule(); tick();
+  assert.equal(timers.size,0,'a hidden repository layer does not keep heat animation alive');
+  sandbox.hiddenLayers.clear();
+  schedule(); tick();
+  assert.equal(timers.size,1,'heat resumes when repositories return');
 });
 
 test('heat is derived once per node per second, shared by edges and refreshed on snapshot change', async () => {
