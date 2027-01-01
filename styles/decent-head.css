@@ -684,8 +684,7 @@ img[data-wallet-icon] {
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  mask-image: radial-gradient(ellipse closest-side, #000 65%, transparent);
+  object-fit: fill;
   mix-blend-mode: screen;
 }
 

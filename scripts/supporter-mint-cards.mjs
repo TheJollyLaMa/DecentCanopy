@@ -102,8 +102,7 @@ const unsent = j => !j.pending && !j.lastRevertedHash && Object.keys(j.completed
 function transactionCard(s) {
   const client=s.client,m=client.manifest,j=client.session, step=client.nextStep(), terms=m.version===2?m:j.listTerms;
   let result='';
-  if(j.completed.mint) result+=`<div class="mint-receipts">✦ #${esc(j.tokenId)} ${receipt(j.completed.mint.hash,'Mint receipt')}${j.completed.list?' · '+receipt(j.completed.list.hash,'Listing #'+j.listingId):''}</div>`+
-    action('arrival','See your project enter the canopy',true)+action('ens-tree','Review project ENS & version children',true);
+  if(j.completed.mint) result+=`<div class="mint-receipts">✦ #${esc(j.tokenId)} ${receipt(j.completed.mint.hash,'Mint receipt')}${j.completed.list?' · '+receipt(j.completed.list.hash,'Listing #'+j.listingId):''}</div>`;
   if(j.lastRevertedHash) result+=`<p>Your earlier transaction reverted. ${receipt(j.lastRevertedHash,'View receipt')}</p>`;
   if(j.pending) {
     title.textContent='Check your receipt';
@@ -139,7 +138,7 @@ function transactionCard(s) {
     const q=client.quote;
     result+=`<p class="mint-balance">Base · execution gas cap ${ethers.formatEther(q.gasLimit*q.maxFeePerGas)} ETH. Network data fees are additional.</p>`+
       action('send',`${label} in wallet`);
-  } else result+=action('quote','Get gas estimate');
+  } else if(s.retry) result+=action('retry','Retry');
   if(unsent(j)) result+=action('revise','Change this unminted draft',true);
   if(dropping) result+=action('edit-drop','Edit remaining recipients',true);
   return result;
@@ -170,15 +169,39 @@ async function setup(s) {
 }
 async function guarded(s,fn) {
   if(!s || s.busy || s!==state) return;
+  clearTimeout(s.refresh);
+  s.retry=false;
   s.busy=true; buttonsDisabled(true); status.textContent='Checking…';
   try { await fn(); }
   catch(error) {
     if(s!==state) return;
     if(s.client?.progressVerified === false) { s.client=null; s.stage='restore'; }
-    if(s.stage==='wallet' && s.client) s.client.quote=null;
+    if(s.stage==='wallet' && s.client) {
+      s.client.quote=null;
+      s.retry=!s.client.session.pending && !!s.client.nextStep();
+    }
     paint(s); status.textContent=error.shortMessage || error.message || 'Request failed. No completion verified.';
   } finally { if(s===state) { s.busy=false; buttonsDisabled(false); } }
 }
+async function estimate(s) {
+  const client=s.client, step=client.nextStep();
+  if(!step || client.session.pending) return;
+  if(step==='mint' && !s.hasProof && client.manifest.version===4) {
+    status.textContent='Checking your saved edition on public IPFS…';
+    await checkSavedEdition(client.manifest);
+    s.hasProof=Boolean(savedEditionDraft(client.manifest));
+  }
+  status.textContent='Checking the Base network fee…';
+  const quote=await client.quoteNext();
+  if(state!==s) return;
+  status.textContent=''; paint(s);
+  s.refresh=setTimeout(()=>refreshEstimate(s),Math.max(0,quote.expires-Date.now()));
+}
+function refreshEstimate(s) {
+  if(!s || state!==s || s.stage!=='wallet' || document.hidden || !s.client?.quote || Date.now()<s.client.quote.expires) return;
+  void guarded(s,()=>estimate(s));
+}
+document.addEventListener('visibilitychange',()=>refreshEstimate(state));
 async function openMint(owner,key,campaign='',trigger=document.activeElement) {
   if(dialog.open) return;
   state?.w?.provider.destroy();
@@ -211,12 +234,17 @@ function enterCanopy(s) {
   if(campaignId(m.referral?.referralCampaignId)) extra.referralCampaignId=m.referral.referralCampaignId;
   if(campaignId(m.firstProjectCampaign)) extra.canopyCampaign=m.firstProjectCampaign;
   if(j.listingId!=null) extra.listingId=j.listingId;
-  dialog.close();
   window.dispatchEvent(new CustomEvent('decentcanopy:show-mint-arrival',{detail:extra}));
+}
+function finished(client) {
+  const {session:j,manifest:m}=client;
+  return !!j.completed.mint && !j.pending && !client.nextStep() &&
+    (m.version!==4 || ((m.plan.list==='0' || !!j.completed.list) && (m.plan.airdrop==='0' || !!j.recipients)));
 }
 async function act(s,key) {
   remember(s);
-  if(key==='art'||key==='wallet') return stage(s,key);
+  if(key==='art') return stage(s,key);
+  if(key==='wallet'||key==='retry') { stage(s,'wallet'); return estimate(s); }
   if(key==='plan') { if(s.stage==='art') editionFields(s.d); return stage(s,'plan'); }
   if(key==='review'){ fitPlan(s); mintPlan(s.d);return stage(s,'review'); }
   await setup(s);
@@ -227,8 +255,6 @@ async function act(s,key) {
     if(!s.client.session.pending && s.client.nextStep()==='mint') {
       const saved=savedEditionDraft(s.client.manifest);
       if(saved) Object.assign(s.d,saved,{listTouched:true});
-      s.hasProof=Boolean(saved) && await checkSavedEdition(s.client.manifest)
-        .catch(error=>{ console.warn('[Supporter edition] Saved copy not confirmed yet:',error.message); return false; });
     }
   } else if(key==='save') {
     status.textContent='Checking your published project and steward approval…';
@@ -242,28 +268,13 @@ async function act(s,key) {
     if(key==='set-list') await locked(()=>client.prepareListing(m.plan.list,offerUnits(s.d.price.trim())));
     else if(key==='edit-drop') { s.d.rows=j.recipients.map(r=>`${r.address} ${r.quantity}`).join('\n');return stage(s,'recipients'); }
     else if(key==='set-drop') await locked(()=>client.prepareRecipients(parseRecipients(s.d.rows)));
-    else if(key==='quote') {
-      if(client.nextStep()==='mint' && !s.hasProof && m.version===4) {
-        status.textContent='Checking your saved edition on public IPFS…';
-        await checkSavedEdition(m); s.hasProof=Boolean(savedEditionDraft(m));
-      }
-      await client.quoteNext();
-    }
     else if(key==='reconcile') {
       await locked(async()=>{await client.verifyProgress(); await client.reconcile(j.pending.hash || s.d.hash.trim());});
     } else if(key==='send') {
-      if(j.pending || !client.quote || Date.now()>=client.quote.expires) throw Error('Get a fresh gas estimate for this exact step before confirming.');
+      if(j.pending) throw Error('Check the existing receipt before continuing.');
+      if(!client.quote || Date.now()>=client.quote.expires) return estimate(s);
       status.textContent='Waiting for your wallet and Base confirmations…';
       await locked(async()=>{ await currentProject(s.owner,s.key); await s.w.check(); await client.execute(); });
-    } else if(key==='arrival') {
-      await client.verifyProgress(); if(!j.completed.mint) throw Error('No verified mint receipt.'); return enterCanopy(s);
-    } else if(key==='ens-tree') {
-      await client.verifyProgress();
-      if(!j.completed.mint || !window.CanopyEnsHome?.tree) throw Error('A verified mint and the Canopy ENS tools are required.');
-      const edition = {collection:m.collection,tokenId:String(j.tokenId),mintHash:j.completed.mint.hash,metadataURI:m.metadataURI};
-      const tree = await window.CanopyEnsHome.tree({wallet:s.owner,focusKey:s.key,edition});
-      dialog.close();
-      return tree;
     } else if(key==='archive'||key==='revise') return stage(s,key);
     else if(key==='new'||key==='revise-confirm') {
       await locked(async()=>{
@@ -272,22 +283,21 @@ async function act(s,key) {
         if(key==='revise-confirm') {
           if(!unsent(j)) throw Error('This is no longer an unsent draft. Reopen the series to reconcile it.');
         } else {
-          if(j.pending || client.nextStep() || !j.completed.mint ||
-            (m.version===4 && ((m.plan.list!=='0' && !j.completed.list) || (m.plan.airdrop!=='0' && !j.recipients)))) throw Error('Finish the current wallet steps first.');
+          if(!finished(client)) throw Error('Finish the current wallet steps first.');
           localStorage.setItem(`${k}:archive:${crypto.randomUUID()}`,JSON.stringify(j));
         }
         localStorage.removeItem(k);
       });
       // Gifting is paused for new drafts; only already-saved series can finish reserved gifts.
-      s.client=null; s.pinCache=null; s.hasProof=false; s.d.drop='0'; return stage(s,'art');
+      s.client=null; s.pinCache=null; s.hasProof=false; s.arrive=false; s.d.drop='0'; return stage(s,'art');
     }
   }
   stage(s,'wallet');
-  if((key==='save'||key==='restore') && (s.hasProof || s.client.manifest.version!==4) && !s.client.session.pending && s.client.nextStep()==='mint') {
-    status.textContent='Checking the Base network fee…';
-    await s.client.quoteNext();
-    status.textContent=''; paint(s);
+  if((key==='send'||key==='reconcile') && s.client.session.completed.mint) {
+    publishEnsReviews();
+    s.arrive=finished(s.client);
   }
+  await estimate(s);
 }
 let previewTimer;
 function refreshProofs(s) {
@@ -342,9 +352,67 @@ at('[data-mint-close]').onclick=()=>{if(!state?.busy) dialog.close();};
 dialog.addEventListener('close',()=>{
   if(dialog.open) return;
   const s=state; state=null;
+  clearTimeout(s?.refresh);
   if(s?.w) s.w.provider.destroy();
   if(s?.trigger?.isConnected) s.trigger.focus({preventScroll:true});
   window.dispatchEvent(new CustomEvent('decentcanopy:series-closed',{detail:{minted:!!s?.client?.session.completed.mint}}));
+  if(s?.arrive && window.decentCanopyWallet?.address?.toLowerCase()===s.owner) enterCanopy(s);
+});
+function publishEnsReviews() {
+  const wallet=window.decentCanopyWallet?.address?.toLowerCase(), items=[];
+  const store=window.DecentForYouItems ||= new Map();
+  if(/^0x[0-9a-f]{40}$/.test(wallet)) {
+    const prefix=`decentmarket:creator-supporter:${wallet}:`;
+    try {
+      for(const storageKey of Object.keys(localStorage)) {
+        if(!storageKey.startsWith(prefix)) continue;
+        const match=/^([\w-]{1,50})(?::archive:([a-f0-9-]{36}))?$/i.exec(storageKey.slice(prefix.length));
+        if(!match) continue;
+        const [,key,archive='']=match;
+        let j;
+        try { j=JSON.parse(localStorage.getItem(storageKey)); }
+        catch(error) { console.warn('[Canopy] Unreadable series journal',error); continue; }
+        const hash=j?.completed?.mint?.hash;
+        if(j?.format!=='decentmarket-creator-supporter-journal' || !/^0x[a-f0-9]{64}$/i.test(hash) ||
+            String(j.manifest?.creator).toLowerCase()!==wallet || j.manifest.projectKey!==key ||
+            !/^\d+$/.test(j.tokenId) || localStorage.getItem(`canopy:ens-reviewed:${wallet}:${hash}`)) continue;
+        const project=window.GTPData?.getProjectById?.(`decent-project:${wallet}:${key}`);
+        const label=`${project?.name || 'Supporter'} #${j.tokenId}`;
+        items.push({wallet,key:`ens-review:${hash}`,ping:`${label} · ENS`,
+          html:`<article class="cc-card"><strong>🪪 ${esc(label)}</strong>
+            <button class="toolbar-btn" type="button" data-series-ens="${key}" data-archive="${archive}" data-hash="${hash}" data-owner="${esc(wallet)}">Review project ENS &amp; version children</button>
+            <small role="status"></small></article>`});
+      }
+    } catch(error) { console.warn('[Canopy] Saved ENS reviews unavailable',error); }
+  }
+  store.set('series-ens',items);
+  window.dispatchEvent(new CustomEvent('decentcanopy:for-you-items'));
+}
+for(const name of ['decentcanopy:wallet-change','decentcanopy:ready','decentcanopy:series-closed']) window.addEventListener(name,publishEnsReviews);
+window.addEventListener('storage',event=>{
+  if(!event.key || /^(decentmarket:creator-supporter:|canopy:ens-reviewed:)/.test(event.key)) publishEnsReviews();
+});
+publishEnsReviews();
+document.addEventListener('click',async event=>{
+  if(event.target.closest('[data-for-you-refresh]')) publishEnsReviews();
+  const button=event.target.closest('[data-series-ens]');
+  if(!button || button.disabled) return;
+  const {owner,seriesEns:key,hash,archive}=button.dataset, note=button.nextElementSibling;
+  let w;
+  button.disabled=true; note.textContent='Checking the mint receipt…';
+  try {
+    identity({owner}); w=mintWallet(owner);
+    const config=await mintConfig();
+    const client=await lockSeries(owner,key,()=>restoreSeries(owner,key,w,config,archive));
+    if(!client || client.session.completed.mint?.hash!==hash || !window.CanopyEnsHome?.tree) throw Error('Reopen the saved series to check this mint.');
+    const {manifest:m,session:j}=client;
+    await w.check();
+    const edition={collection:m.collection,tokenId:String(j.tokenId),mintHash:hash,metadataURI:m.metadataURI};
+    await window.CanopyEnsHome.tree({wallet:owner,focusKey:key,edition});
+    localStorage.setItem(`canopy:ens-reviewed:${owner}:${hash}`,'1');
+    publishEnsReviews();
+  } catch(error) { note.textContent=error.shortMessage || error.message; }
+  finally { w?.provider.destroy(); button.disabled=false; }
 });
 document.addEventListener('click',event=>{
   const b=event.target.closest('button[data-creator-studio]');

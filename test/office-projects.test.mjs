@@ -119,9 +119,12 @@ test('one inventory retains eight wallet-scoped projects, all exact emblem ident
   const base = publicGraph(), before = JSON.stringify(base), original = JSON.stringify(agency);
   const { projects, associations } = officeOverlay(base, agency, feed);
   const catalog = projects.filter(n => n.officeProject);
-  assert.equal(catalog.length,42);
+  assert.equal(catalog.length,43);
   const signed = catalog.filter(n => n.creatorRecord), planned = catalog.filter(n => !n.creatorRecord);
-  assert.equal(signed.length,8); assert.equal(planned.length,34);
+  assert.equal(signed.length,8); assert.equal(planned.length,35);
+  const basket = planned.find(n => n.name === 'DecentBaskets');
+  assert.equal(adoptionDraft(basket, JOLLY).key,'office-decent-baskets');
+  assert.equal(adoptionDraft(basket, '0x'+'a'.repeat(40)), null);
   for (const n of signed) {
     assert.equal(n.creatorRecord,base.projects.find(b => b.id === n.id).creatorRecord);
     assert.ok(n.creatorRecord.projects.some(p => p.key === n.creatorProjectKey));

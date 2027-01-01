@@ -98,7 +98,7 @@ try{
   const change=props=>page.evaluate(o=>Object.assign(window.fixture,o),props);
   const read=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),journal);
   const txs=()=>page.evaluate(()=>window.fixture.txs.map(t=>t.name));
-  const send=async()=>{if(await action('quote').count())await click('quote');await click('send');};
+  const send=async()=>{assert.equal(await action('quote').count(),0);await click('send');};
   let arrival;
   async function design(upload=false){
     await card.getByRole('heading',{name:'Design your edition'}).waitFor();
@@ -170,7 +170,16 @@ try{
   await change({approved:true,mismatch:true});await click('save');await status(/matching edition metadata/);assert.equal(await read(),null);
   await change({mismatch:false,noQuote:true});await click('save');await status(/fee estimate unavailable/);
   assert.ok(await read());assert.equal(await action('save').count(),0);
-  await change({noQuote:false});await click('quote');await action('send').waitFor();
+  await change({noQuote:false});await click('retry');await action('send').waitFor();
+  await page.evaluate(()=>{
+    const now=Date.now;
+    Date.now=()=>now()+61000;
+    window.fixture.noQuote=true;
+    document.dispatchEvent(new Event('visibilitychange'));
+    Date.now=now;
+  });
+  await status(/fee estimate unavailable/);assert.deepEqual(await txs(),[]);
+  await change({noQuote:false});await click('retry');await action('send').waitFor();
   assert.deepEqual(await page.evaluate(()=>[window.desktopAttempts,window.pins,window.communityPins||0]),[1,1,0]);
   await click('revise');await click('revise-confirm');
   assert.equal(await read(),null);assert.deepEqual(await txs(),[]);
@@ -202,25 +211,24 @@ try{
   assert.equal(metadata.properties.back_image,backUrl);assert.equal(metadata.properties.supply,'10');
   await visit();await change({approved:true,mismatch:true});
   await page.evaluate(({owner,key})=>window.CanopySupporterMint.open(owner,key,{resume:true}),{owner,key});
-  await action('quote').waitFor();assert.match(await card.innerText(),/Edition saved · not minted/);
+  await action('retry').waitFor();assert.match(await card.innerText(),/Edition saved · not minted/);
   assert.match(await card.locator('[data-mint-crumb]').innerText(), /Saved · not minted/i);
   assert.deepEqual(await txs(),[]);
   assert.equal(await card.locator('img[alt="Token front"]').count(),0);
-  await click('quote');await status(/saved progress was kept/);assert.equal(await action('send').count(),0);
-  await change({mismatch:false});await click('quote');await action('send').waitFor();
+  await status(/saved progress was kept/);assert.equal(await action('send').count(),0);
+  await change({mismatch:false});await click('retry');await action('send').waitFor();
   assert.equal(await card.locator('img[alt="Token front"]').getAttribute('src'),frontUrl);
   assert.equal(await card.locator('img[alt="Token back"]').getAttribute('src'),backUrl);
   assert.match(await card.innerText(),/3.27% creator royalty/);assert.deepEqual(await txs(),[]);
   assert.equal(await page.evaluate(()=>window.communityPins||0),0);
   await change({reject:true});await send();await status(/rejected/);assert.equal((await read()).pending,null);assert.deepEqual(await txs(),[]);
+  await click('retry');assert.deepEqual(await txs(),[]);
   await send();await action('reconcile').waitFor();assert.equal(await action('arrival').count(),0);assert.equal(await action('ens-tree').count(),0);
   await click('reconcile');assert.equal((await read()).completed.mint,undefined);
   assert.equal(await page.evaluate(()=>window.fixture.royalty),327);
-  await change({confirmations:2});await click('reconcile');await action('arrival').waitFor();assert.equal((await read()).tokenId,'17');
-  await click('arrival');arrival=page.locator('.creator-grove[open]');await arrival.getByRole('heading',{name:/branch of its own/}).waitFor();
-  assert.ok(await arrival.locator('.grove-tree[data-arriving]').isVisible());assert.ok(await arrival.getByRole('link',{name:'Review referral receipt'}).isVisible());
-  assert.equal(await arrival.getByRole('link',{name:'Review First Project receipt'}).count(),0);
-  await arrival.getByRole('button',{name:'Return to my series'}).click();await click('restore');
+  await change({confirmations:2});await click('reconcile');await action('set-list').waitFor();assert.equal((await read()).tokenId,'17');
+  assert.equal(await action('arrival').count()+await action('ens-tree').count(),0);
+  assert.equal(await page.evaluate(()=>window.DecentForYouItems.get('series-ens').length),1);
   await click('set-list');assert.match(await card.innerText(),/ALL your NFTs in this Supporter collection/);await send();
   await card.getByRole('heading',{name:'List your editions'}).waitFor();assert.match(await card.innerText(),/3 of #17.*1.234567 USDC/);await send();
   await card.getByRole('heading',{name:'Your series is ready'}).waitFor();assert.equal(await field('rows').count(),0);assert.equal((await read()).listingId,'0');
@@ -237,13 +245,27 @@ try{
   assert.deepEqual(await txs(),['registerAndMintProduct','setApprovalForAll','list','safeTransferFrom']);
   assert.equal(await page.evaluate(()=>fixture.stock),5);assert.equal((await read()).completed['drop:0'].hash,hash);
   assert.equal(await card.evaluate(d=>d.scrollWidth<=d.clientWidth+1),true);
-  await click('arrival');await arrival.getByRole('heading',{name:/branch of its own/}).waitFor();
+  await card.getByRole('button',{name:'Close Supporter mint'}).click();
+  arrival=page.locator('.creator-grove[open]');await arrival.getByRole('heading',{name:/branch of its own/}).waitFor();
+  assert.ok(await arrival.locator('.grove-tree[data-arriving]').isVisible());assert.ok(await arrival.getByRole('link',{name:'Review referral receipt'}).isVisible());
   const claim=new URL(await arrival.getByRole('link',{name:'Review First Project receipt'}).getAttribute('href'));
   assert.equal(claim.searchParams.get('canopyCampaign'),firstProject);assert.equal(claim.searchParams.get('listingId'),'0');
   assert.equal(claim.searchParams.get('mintTxHash'),(await read()).completed.mint.hash);assert.equal(claim.searchParams.get('projectKey'),key);
   await arrival.getByRole('button',{name:'Return to my series'}).click();await click('restore');
+  await card.getByRole('button',{name:'Close Supporter mint'}).click();
   const beforeEns = await txs();
-  await click('ens-tree');
+  assert.deepEqual(await page.evaluate(owner=>{
+    const lengths=[];
+    for(const address of ['0x'+'1'.repeat(40),owner]) {
+      window.decentCanopyWallet={address,chainId:8453};
+      window.dispatchEvent(new Event('decentcanopy:wallet-change'));
+      lengths.push(window.DecentForYouItems.get('series-ens').length);
+    }
+    return lengths;
+  },owner),[0,1]);
+  await page.evaluate(()=>document.body.insertAdjacentHTML('beforeend',window.DecentForYouItems.get('series-ens')[0].html));
+  await page.locator('[data-series-ens]').click();
+  await page.waitForFunction(()=>window.ensHandoff);
   const handoff = await page.evaluate(() => window.ensHandoff);
   assert.equal(handoff.wallet,owner);assert.equal(handoff.focusKey,key);assert.equal(handoff.edition.tokenId,'17');
   assert.equal(handoff.edition.mintHash,(await read()).completed.mint.hash);
@@ -251,5 +273,10 @@ try{
   await page.getByRole('button',{name:'Mint',exact:true}).click();await click('restore');
   await click('archive');await click('new');await card.getByRole('heading',{name:'Design your edition'}).waitFor();assert.equal(await read(),null);
   assert.equal(await page.evaluate(k=>Object.keys(localStorage).filter(n=>n.startsWith(k+':archive:')).length,journal),1);
+  await page.evaluate(()=>{
+    for(const k of Object.keys(localStorage)) if(k.startsWith('canopy:ens-reviewed:')) localStorage.removeItem(k);
+    window.dispatchEvent(new CustomEvent('decentcanopy:ready',{detail:{artizen:false,greenTea:false}}));
+  });
+  assert.match(await page.evaluate(()=>window.DecentForYouItems.get('series-ens')[0].html),/data-archive="[a-f0-9-]{36}"/);
   assert.deepEqual(errors,[]);console.log('PASS: artwork upload, keep/list split without new gifts, finishing previously reserved gifts, single review, Desktop and community saves, exact-byte verification, retry, separate mint consent, two-confirmation receipts and reload recovery. Offline fixtures only.');
 }finally{await browser.close();}

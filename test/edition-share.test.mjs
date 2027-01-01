@@ -1,10 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { editionNumber, editionURL, sharedOfferIndex } from '../scripts/edition-share.mjs';
+import { editionNumber, editionURL, issuedEditionURL, sharedOfferIndex } from '../scripts/edition-share.mjs';
 import { resolveSharedEdition } from '../scripts/creator-sale-inventory.mjs';
 import { ESCROW, NFT, SELLER } from '../scripts/supporter-connections.mjs';
 import view from '../scripts/share-view.js';
 
+test('an issued Supporter path keeps listing zero and rejects a mismatched parent, ID or collection', () => {
+  const wallet='0x'+'11'.repeat(20), parent=`decent-project:${wallet}:loom`;
+  const direct=editionURL('https://example.test/',{collection:NFT,tokenId:'90',market:SELLER,listingId:'0'});
+  const entry={parent,entity:`supporter-edition:8453:${NFT}:90`,slug:'ada/loom/supporter/90',asset:`eip155:8453/erc1155:${NFT}/90`};
+  const manifest={version:1,links:[{entity:`decent-creator:${wallet}`,kind:'creator',slug:'ada'},
+    {entity:parent,kind:'project',slug:'ada/loom'}],editions:[entry]};
+  assert.equal(issuedEditionURL(manifest,direct),`https://decentagency.space/go/ada/loom/supporter/90/?offerMarket=${SELLER}&holderOffer=0`);
+  for (const invalid of [{slug:'ada/loom/supporter/89'},{slug:'ada/%2e%2e/supporter/90'},{parent:'office-project:loom'},{asset:'wrong'}])
+    assert.equal(issuedEditionURL({...manifest,editions:[{...entry,...invalid}]},direct),direct);
+  assert.equal(issuedEditionURL(null,direct),direct);
+});
 test('an exact offer link opens the edition panel without carrying the sender’s filters, wallet or camera', () => {
   const url = new URL(editionURL('https://example.test/DecentCanopy/?mode=archive&x=3&wallet=private#old',
     {collection:NFT.toUpperCase(),tokenId:'85',market:SELLER,listingId:'0'}));

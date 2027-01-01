@@ -273,15 +273,37 @@ exists. From **For You**, **Resume saved series** checks the same browser's save
 progress against Base without sending anything. If a transaction is pending,
 check its receipt instead of submitting again.
 
+### Airdrops and baskets
+
+Open 🪂 in your creator toolbar. **Airdrop** embeds the existing Base distributor
+in place. **Baskets** reads your connected wallet, including Supporters issued by
+other creators. Select an edition or enter an ERC-20, ERC-721 or ERC-1155 contract
+and quantity. Add a front and optional back (GIFs supported) and an independent
+USDC price. Download the local draft before closing or switching wallets.
+The draft contains your wallet and artwork; it is not an upload, approval or mint.
+The [Market prototype](https://github.com/TheJollyLaMa/DecentMarket/pull/114)
+is not deployed. The [planning project](https://decentagency.space/go/decentcanopy/decentbaskets/)
+needs its steward's signed adoption, just like any other Office project.
+
+The tool reuses DecentAirdrop at `67d5737` for distribution and its exact decimal
+approach for draft quantities. It does not repurpose distribution as custody.
+Canopy's `prepareImage` handles local artwork. The [Agency tree](https://decentagency.space/go/)
+issues edition links separately from signed project links: the offer pin, including
+listing zero, survives sharing. A missing route falls back to the exact Canopy panel.
+
+### Confirming a series
+
 On the **same card**, read the Base fee and choose **Confirm mint in wallet**
 only when ready. If fee lookup fails, retry the estimate; don't start over.
 Listing remains separate: approving the Market covers the whole collection,
 and listing moves only the reviewed quantity into escrow.
 
-**See your project enter the canopy** unlocks on mint, before optional distribution.
+Close the finished series to see its arrival. **For You** holds the project ENS
+and version review for this wallet's saved mint, separately from checkout.
 Reopen the same project on this browser and origin to resume a series. A saved,
-unminted edition reopens even if the public gateway is slow; **Get gas estimate**
-checks the saved copy first, so an unreachable file is never minted. If that check
+unminted edition reopens even if the public gateway is slow. Network fees are
+estimated automatically before each wallet step, including approval and listing.
+The mint checks the saved copy first, so an unreachable file is never minted. If that check
 fails, retry later or choose **Change this unminted draft**. An unknown
 submission stays pending; reconcile its wallet hash instead of sending again.
 The entrance independently checks the canonical Base receipt (two confirmations),
