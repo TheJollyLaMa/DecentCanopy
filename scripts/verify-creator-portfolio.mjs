@@ -109,6 +109,36 @@ try {
   await page.locator('#creator-dialog[data-project-start="append"] #creator-form:visible').waitFor();
   assert.equal(await page.locator('#creator-projects fieldset:not([hidden]) [data-field=name]').inputValue(),'DMTv');
   await page.locator('#creator-close').click();
+  await search.fill('DecentBaskets');await cards.first().locator('summary').click();
+  await cards.getByRole('button',{name:'Edit project',exact:true}).click();
+  const editor=page.locator('#creator-dialog[open]'), row=editor.locator('#creator-projects fieldset:not([hidden])');
+  const steps=row.getByRole('navigation',{name:'Project pages'});
+  await steps.waitFor();
+  assert.equal(await row.locator('[data-field=name]').inputValue(),'DecentBaskets');
+  assert.equal(await row.getAttribute('data-key'),'office-decent-baskets');
+  assert.equal(await editor.locator('#creator-public-consent').isChecked(),false);
+  await row.locator('[data-field=description]').fill('Keep me while switching pages.');
+  await steps.getByLabel('Next page').click();
+  await row.locator('[data-field=website]').fill('invalid URL');
+  await page.setViewportSize({width:360,height:780});
+  for(const name of ['Artwork','Code','Ledgers','Links','Story']){
+    await steps.getByRole('button',{name:new RegExp(name)}).click();
+    assert.equal(await row.locator('[data-editor-page]:visible').count(),1);
+    assert.ok(await editor.evaluate(d=>[d,...d.querySelectorAll('[data-editor-page]:not([hidden]),.creator-roadmap')].every(el=>el.scrollWidth<=el.clientWidth+1)),name);
+  }
+  assert.equal(await row.locator('[data-field=description]').inputValue(),'Keep me while switching pages.');
+  await editor.locator('#creator-publish').click();
+  await row.locator('[data-field=website]:focus').waitFor();
+  await steps.getByLabel('Previous page').click();
+  assert.match(await steps.locator('output').innerText(),/1 \/ 6.*Story/);
+  await editor.locator('#creator-close').click();
+  await page.setViewportSize({width:1380,height:960});
+  await page.evaluate(key=>DecentCreators.openEditor(key),projectKeys[0]);
+  await steps.waitFor();
+  assert.equal(await row.getAttribute('data-key'),projectKeys[0]);
+  await steps.getByRole('button',{name:/Artwork/}).click();
+  assert.equal(await row.locator('[data-image-upload]:visible').count(),2);
+  await editor.locator('#creator-close').click();
   await search.fill('cadCAD'); await cards.first().locator('summary').click();
   assert.equal(await cards.locator('[data-office-adopt],[data-creator-studio]').count(),0);
   await search.fill('busking'); assert.equal(await cards.count(),1);

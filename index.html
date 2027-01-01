@@ -34,7 +34,7 @@
     <link rel="stylesheet" href="styles/participation.css?v=20261231-no-artizen" />
     <link rel="stylesheet" href="styles/onboarding.css?v=20270101-sprite" />
     <link rel="stylesheet" href="styles/creator-grove.css" />
-    <link rel="stylesheet" href="styles/creators.css?v=20270101-baskets" />
+    <link rel="stylesheet" href="styles/creators.css?v=20270101-roadmap" />
     <link rel="stylesheet" href="styles/project-panel.css?v=agency-passport-1" />
     <link rel="stylesheet" href="styles/first-project.css" />
   <link rel="stylesheet" href="styles/supporter-dnfts.css?v=20270101-sprite" />
@@ -42,7 +42,7 @@
     <link rel="stylesheet" href="styles/canopy-pinners.css?v=20270101-about" />
     <link rel="stylesheet" href="styles/canopy-campaigns.css?v=20270101-about" />
     <link rel="stylesheet" href="styles/canopy-inviter.css?v=20270101-one-person" />
-    <link rel="stylesheet" href="styles/creator-start.css?v=20261231-fill-tree" />
+    <link rel="stylesheet" href="styles/creator-start.css?v=20270101-roadmap" />
     <link rel="stylesheet" href="styles/radar.css?v=20261231-funding-drop" />
     <script type="importmap">
       {"imports":{
@@ -63,13 +63,14 @@
         "./scripts/creator-project-art.mjs":"./scripts/creator-project-art.mjs?v=20270101-frames",
         "./scripts/creator-image-upload.mjs":"./scripts/creator-image-upload.mjs?v=20270101-frames",
         "./scripts/project-panel-editions.mjs":"./scripts/project-panel-editions.mjs?v=20261212-holder-resale",
-        "./scripts/supporter-list-held.mjs":"./scripts/supporter-list-held.mjs?v=20261216-wallet-choice",
+        "./scripts/supporter-list-held.mjs":"./scripts/supporter-list-held.mjs?v=20270101-resume",
         "./scripts/edition-wallet.mjs":"./scripts/edition-wallet.mjs?v=20261216-wallet-choice",
         "./scripts/supporter-payouts.mjs":"./scripts/supporter-payouts.mjs?v=20270101-sources",
         "./scripts/for-you-signal.mjs":"./scripts/for-you-signal.mjs?v=20261229-proceeds-priority",
         "./scripts/calendar-worker-gas.mjs":"./scripts/calendar-worker-gas.mjs?v=20261216-wallet-choice",
         "./scripts/creator-mint-proof.mjs":"./scripts/creator-mint-proof.mjs?v=20261229-ambire",
-        "./scripts/supporter-mint-session.mjs":"./scripts/supporter-mint-session.mjs?v=20270101-reviews",
+        "./scripts/supporter-mint-session.mjs":"./scripts/supporter-mint-session.mjs?v=20270101-guided",
+        "./scripts/vendor/market/creator-supporter.mjs":"./scripts/vendor/market/creator-supporter.mjs?v=20270101-guided",
         "./scripts/canopy-referral-manager.mjs":"./scripts/canopy-referral-manager.mjs?v=20261229-lock-first",
         "./scripts/referral-ongoing.mjs":"./scripts/referral-ongoing.mjs?v=20270101-one-person",
         "./scripts/creator-qr.mjs":"./scripts/creator-qr.mjs?v=20270101-links",
@@ -438,6 +439,8 @@
       <a id="creator-existing-panel" class="toolbar-btn" hidden>Open my published creator panel →</a>
       <button id="creator-connect" class="toolbar-btn" type="button">Connect my wallet</button>
       <form id="creator-form" class="reward-form" hidden>
+        <nav class="creator-roadmap" aria-label="Creator pages" data-creator-profile-only></nav>
+        <section data-editor-page="🌱 Profile">
         <fieldset class="creator-profile-section" data-creator-profile-only>
         <legend>Creator profile</legend>
         <label>Creator ENS (optional)<input id="creator-ens-name" placeholder="yourname.eth" maxlength="255" autocomplete="off" /></label>
@@ -446,6 +449,11 @@
         <label>Display name <input id="creator-name" required maxlength="100" /></label>
         <label>About you <textarea id="creator-bio" rows="3" maxlength="1200"></textarea></label>
         <label>Website (HTTPS, optional) <input id="creator-website" type="url" /></label>
+        </fieldset>
+        </section>
+        <section data-editor-page="🎨 Artwork">
+        <fieldset class="creator-profile-section" data-creator-profile-only>
+        <legend>Creator artwork &amp; location</legend>
         <div class="creator-image-picker" data-image-picker data-shape="avatar"><span class="creator-image-thumb" aria-hidden="true"><img data-image-preview alt="" referrerpolicy="no-referrer" hidden /><span>👤</span></span>
           <div class="creator-image-controls"><strong>Creator portrait</strong><small>Appears on your creator profile, not your Supporter token.</small>
             <button type="button" class="creator-image-upload" data-image-upload>📷 Upload portrait</button>
@@ -462,13 +470,14 @@
         <label data-start-extra>Location precision <select id="creator-location-precision"><option value="city">City</option><option value="country">Country</option></select></label>
         <label data-start-extra class="reward-check"><input id="creator-location-consent" type="checkbox" /> Include this location publicly. Label-only locations appear in the globe list, not at guessed coordinates.</label>
         </fieldset>
-        <h3>Projects going forward</h3>
-        <p data-start-extra>Publish a project, connect its repositories, and share what you’re working on.</p>
+        </section>
+        <section data-editor-page="🪴 Projects" data-project-page>
         <div id="creator-projects"></div>
         <button class="toolbar-btn" type="button" data-add-entry="projects" data-creator-profile-only data-start-extra>Add project</button>
-        <button id="creator-show-full" type="button" class="toolbar-btn" hidden>Show full editor &amp; draft options</button>
+        </section>
+        <section data-editor-page="💸 Funding" data-start-extra>
         <fieldset class="creator-profile-section" data-creator-profile-only data-start-extra>
-        <legend>Funds, funding and journey</legend>
+        <legend>Funds &amp; funding</legend>
         <h3>Decent funds you steward</h3>
         <p>Run or organize a fund? Publish it as its own blip. Projects you support get a line; it turns solid when the project confirms it. If your treasury is this signing wallet, transfers you list can be checked on-chain.</p>
         <div id="creator-funds"></div>
@@ -477,7 +486,11 @@
         <p>Track exploration, applications, pledges and receipts. Choose a Decent fund on the canopy to draw a line to it, and add the payment transaction so anyone can check it on the public ledger. A source does not imply approved membership or endorsement.</p>
         <div id="creator-funding"></div>
         <button class="toolbar-btn" type="button" data-add-entry="funding">Add funding source</button>
-        <h3>Your journey</h3>
+        </fieldset>
+        </section>
+        <section data-editor-page="🧭 Journey" data-start-extra>
+        <fieldset class="creator-profile-section" data-creator-profile-only data-start-extra>
+        <legend>Your journey</legend>
         <p>Share a milestone, a progress update, or a link to what you’ve built.</p>
         <div id="creator-journey"></div>
         <button class="toolbar-btn" type="button" data-add-entry="journey">Add journey update</button>
@@ -485,6 +498,8 @@
         <p>Every wallet can open its own small, peer-to-peer video room from its creator panel and share an invite link. Video and chat go directly between browsers and are never recorded. You decide who to buzz in.</p>
         <label class="reward-check"><input id="creator-rabbit-hole" type="checkbox" /> Show a "Knock on my Rabbit Hole" button on my public blip. Visitors can only get in while your room is open and you let them in.</label>
         </fieldset>
+        </section>
+        <button id="creator-show-full" type="button" class="toolbar-btn" hidden>Show full editor &amp; draft options</button>
         <h3 id="creator-publish-heading">Save, sign, or publish</h3>
         <label id="creator-local-consent-label" class="reward-check" data-creator-profile-only><input id="creator-local-consent" type="checkbox" /> Save a draft in this browser. This is not a public or signed update.</label>
         <button id="creator-preview" class="toolbar-btn" type="button" data-creator-profile-only>Save draft &amp; preview my blip</button>
@@ -1374,12 +1389,12 @@
     <script src="scripts/connection-layout.js?v=agency-passport-1"></script>
     <script src="scripts/ledger-proof.js"></script>
     <script src="scripts/project-panel.js?v=20270101-links"></script>
-    <script type="module" src="scripts/supporter-mint-cards.mjs?v=20270101-fees"></script>
-    <script src="scripts/decent-creators.js?v=20270101-baskets"></script>
+    <script type="module" src="scripts/supporter-mint-cards.mjs?v=20270101-guided"></script>
+    <script src="scripts/decent-creators.js?v=20270101-roadmap"></script>
     <script type="module" src="scripts/creator-distribution.mjs?v=20270101-baskets"></script>
     <script type="module" src="scripts/radar-ui.mjs?v=20261231-funding-drop"></script>
     <script type="module" src="scripts/dreach-panel.mjs"></script>
-    <script type="module" src="scripts/creator-project-start.mjs?v=20270101-frames"></script>
+    <script type="module" src="scripts/creator-project-start.mjs?v=20270101-roadmap"></script>
     <script type="module" src="scripts/canopy-ens-home.mjs?v=20261231-no-artizen"></script>
     <script src="scripts/onboarding.js?v=radar-1"></script>
     <script src="scripts/share-view.js?v=20270101-layers"></script>

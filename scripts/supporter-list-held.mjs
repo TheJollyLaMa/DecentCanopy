@@ -1,5 +1,6 @@
 // 🏷 List Supporter editions already in the creator's wallet, e.g. a series minted with nothing set "For sale".
 import { SELLER_LISTINGS_ABI, CREATOR_USDC } from './vendor/market/supporter-listings.mjs';
+import { creatorJournalKey } from './vendor/market/creator-supporter.mjs';
 import { walletProvider } from './canopy-wallet.mjs';
 
 const MULTICALL3 = '0xcA11bde05977b3631167028862bE2a173976CA11';
@@ -60,7 +61,9 @@ export async function activeListings({ ethers, provider, config, wallet, tokenId
   const ids = await market.sellerListingIds(wallet), wanted = new Set(tokenIds.map(String));
   const rows = await aggregate(ethers, provider, ids.map(id =>
     ({ target: config.listingsAddress, allowFailure: true, callData: iface.encodeFunctionData('getListing', [id]) })));
-  return ids.map((id, i) => ({ id, l: decode(iface, 'getListing', rows[i]) }))
+  const offers = ids.map((id, i) => ({ id, l: decode(iface, 'getListing', rows[i]) }));
+  if (offers.some(row => !row.l)) throw Error('Base could not check all your offers. Refresh before listing.');
+  return offers
     .filter(({ l }) => l?.active && l.quantity > 0n && String(l.collection).toLowerCase() === config.collectionAddress.toLowerCase() &&
       String(l.seller).toLowerCase() === wallet.toLowerCase() && wanted.has(String(l.tokenId)))
     .map(({ id, l }) => ({ listingId: id.toString(), tokenId: Number(l.tokenId), quantity: l.quantity, unitPrice: l.unitPrice,
@@ -275,11 +278,20 @@ export async function mountListHeld(target, { wallet, projectKey, onListed = () 
 const dismissKey = me => `decentcanopy:list-nudge-dismissed:${me}`;
 const dismissedFor = me => { try { return new Set(JSON.parse(localStorage.getItem(dismissKey(me)) || '[]')); } catch { return new Set(); } };
 
-export function nudgeCard(t, projectName) {
+export function needsListingReview(storage, creator, token) {
+  const projectKey = token.projectKey;
+  const j = JSON.parse(storage.getItem(creatorJournalKey({creator, projectKey})));
+  return j?.manifest?.creator === creator && j.manifest.projectKey === projectKey &&
+    String(j.tokenId) === String(token.tokenId) && !!j.completed?.mint && !j.completed.list &&
+    !!(j.pending || j.listTerms || BigInt(j.manifest.plan?.list || 0));
+}
+
+export function nudgeCard(t, projectName, resume = false) {
   return `<article class="cc-card list-nudge" data-list-nudge="${t.tokenId}"><div class="cc-card-head"><span aria-hidden="true">🏷</span>
     <strong>Put ${esc(projectName)} Supporters on sale</strong></div>
-    <p>Your series #${t.tokenId} is minted, but none are for sale yet. Listing some funds your project.</p>
-    ${heldCard(t)}
+    ${resume ? `<p>Series #${t.tokenId} is minted. Check the saved listing and its receipts before sending anything else.</p>
+      <button type="button" class="toolbar-btn" data-resume-list="${esc(t.projectKey)}">Resume listing</button>` :
+      `<p>Series #${t.tokenId} has no active offer from you. Listing some funds your project.</p>${heldCard(t,true)}`}
     <p class="fp-muted">📍 Next time: your project panel → Supporters → 🏷 List for sale.</p>
     <button type="button" class="mint-quiet" data-list-nudge-dismiss="${t.tokenId}">Not now</button></article>`;
 }
@@ -300,8 +312,8 @@ export function mountListNudge({ win = window, doc = document } = {}) {
       const { tokens, listings } = await readCreator({ ethers: win.ethers, config, wallet: me, projectKeys: keys });
       if (run !== reading) return;
       publish(unlistedHeld(tokens, listings, dismissedFor(me)).map(t => ({ wallet: me, key: `list-nudge:${me}:${t.tokenId}`,
-        html: nudgeCard(t, projects.find(p => p.key === t.projectKey)?.name || 'your project'), ping: '🏷 Your Supporters are ready to list ✨' })));
-    } catch (error) { console.warn('[Canopy list nudge]', error); }
+        html: nudgeCard(t, projects.find(p => p.key === t.projectKey)?.name || 'your project', needsListingReview(win.localStorage,me,t)), ping: '🏷 Your Supporters are ready to list ✨' })));
+    } catch (error) { if (run === reading) publish([]); console.warn('[Canopy list nudge]', error); }
   }
   const forYou = doc.getElementById('canopy-for-you');
   if (forYou) {
@@ -309,12 +321,15 @@ export function mountListNudge({ win = window, doc = document } = {}) {
       after: () => win.setTimeout(refresh, 4000) });
     forYou.addEventListener('click', event => {
       const id = event.target.closest('[data-list-nudge-dismiss]')?.dataset.listNudgeDismiss, me = String(win.decentCanopyWallet?.address || '').toLowerCase();
+      const resume = event.target.closest('[data-resume-list]');
+      if (resume && me) return win.CanopySupporterMint.open(me,resume.dataset.resumeList,{resume:true},resume);
       if (!id || !me) return;
       try { localStorage.setItem(dismissKey(me), JSON.stringify([...dismissedFor(me), id].slice(-50))); } catch {}
       void refresh();
     });
   }
   win.addEventListener('decentcanopy:wallet-change', () => void refresh());
+  win.addEventListener('decentcanopy:series-closed', () => void refresh());
   win.addEventListener('decentcanopy:listings-changed', () => win.setTimeout(refresh, 4000));
   void refresh();
   return { refresh };

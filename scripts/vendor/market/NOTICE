@@ -27,5 +27,7 @@ engine and exact ERC-1155 allocator from the local DecentMarket
 feat/creator-mint-canopy-handoff worktree (base a617442380f7b8f19ac6f8b6ac8e0890c41c9935,
 including uncommitted distribution changes). Canopy adapts the ethers import
 and bounds the confirmation wait; timed-out broadcasts remain pending in the journal.
+Canopy's v4 journal also checks existing operator access and reconciles a
+separate listing against the original terms and exact transfer into custody.
 The allocator credits DecentAirdrop/scripts/airdrop-plan.mjs at 67d5737.
 The Jolly LaMa / A Decent Agency; Apache-2.0. See NOTICE.upstream and LICENSE.

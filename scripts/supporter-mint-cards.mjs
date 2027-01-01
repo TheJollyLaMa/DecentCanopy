@@ -95,7 +95,7 @@ function reviewProof(s) {
     <p>${d.list!=='0'?`${esc(d.price)} USDC each · 10% primary sale fee. `:''}${(royaltyBps(d.royalty)/100).toFixed(2)}% creator royalty.${d.give?` Agency gift: ${BigInt(d.amount)/10n} editions.`:''}</p>`;
 }
 function reviewCard(s) {
-  return reviewProof(s)+`<p class="mint-hint">First save the public edition. Then confirm the mint on Base. Only a mint receipt means it’s minted.</p>
+  return reviewProof(s)+`<p class="mint-hint">Save the public edition first. Then confirm ${s.d.list==='0'?'the mint':'minting and listing'} in your wallet.</p>
     <div class="mint-actions">${action('art','Edit edition',true)}${action('save','Save & continue')}</div>`;
 }
 const unsent = j => !j.pending && !j.lastRevertedHash && Object.keys(j.completed).length===0;
@@ -109,8 +109,17 @@ function transactionCard(s) {
     return result+`<p>A ${esc(j.pending.step.split(':')[0])} request is already in progress. Check it here; do not send it again.</p>`+
       (j.pending.hash?receipt(j.pending.hash,'Submitted transaction'):field('hash','Transaction hash from your wallet',s.d.hash,'maxlength="66"'))+action('reconcile','Check receipt');
   }
+  if(client.priorListing) {
+    const prior=client.priorListing;
+    title.textContent='Already listed separately';
+    return result+`<p>Offer #${esc(prior.id)} · ${prior.active?`${esc(prior.quantity)} available`:'no longer active'}. No new listing will be sent.</p>
+      <p>Use the listing transaction to verify it against this plan. Different terms cannot be counted as this receipt.</p>`+
+      field('hash','Listing transaction hash',s.d.hash,'maxlength="66"')+action('import-list','Verify listing receipt')+
+      (m.plan.airdrop==='0'?action('archive','Archive this plan…',true):'');
+  }
   if(!step && m.plan?.list!=='0' && m.version===4 && !j.completed.list && !j.listTerms) {
     title.textContent='List your editions';
+    if(m.proposedUnitPrice) return result+'<p>Minted · listing not yet confirmed</p>'+(s.retry?action('retry','Retry'):'');
     return result+`<p>${m.plan.list} edition(s) from this mint. The Market takes 10% on a creator sale. Nothing is for sale yet.</p>`+
       field('price','Price per edition · Base USDC',s.d.price,'inputmode="decimal"')+action('set-list','Review Market approval');
   }
@@ -130,10 +139,16 @@ function transactionCard(s) {
     step==='approve'?`Allow ${m.listings} to move ALL your NFTs in this Supporter collection. This approval does not list or sell them.`:
     step==='list'?`Move ${terms.listQuantity} of #${j.tokenId} into Market escrow for ${ethers.formatUnits(terms.unitPrice,6)} USDC each. Primary sale fee: 10%.`:
     `Send ${row.quantity} of #${j.tokenId} to ${row.address}. This gift cannot be undone.`;
-  const label=dropping?'Confirm gift':{mint:'Confirm mint',approve:'Confirm operator approval',list:'Confirm listing'}[step];
+  const guided=m.version===4 && m.plan.list!=='0' && (m.proposedUnitPrice || j.listTerms);
+  const label=dropping?'Confirm gift':{mint:guided?'Mint & list':'Confirm mint',approve:guided?'Approve & list':'Confirm operator approval',list:'Confirm listing'}[step];
   title.textContent=dropping?'Give a Supporter edition':{mint:'Review & mint',approve:'Approve the Market',list:'List your editions'}[step];
   if(step==='mint') result+=(s.hasProof?reviewProof(s):`<p>${esc(summary)}</p>`)+`<strong>Edition saved · not minted</strong><details><summary>Mint details</summary>${s.hasProof?`<p>${esc(summary)}</p>`:''}<p>${esc(m.projectId)}</p><p>${esc(m.metadataURI)}</p></details>`;
   else result+=`<p>${esc(summary)}</p>`;
+  if(guided && (step==='mint'||step==='approve')) {
+    result+=`<p class="mint-balance">🏷 List ${esc(m.plan.list)} at ${esc(ethers.formatUnits(terms?.unitPrice || m.proposedUnitPrice,6))} USDC each · 10% sale fee.</p>
+      <p>Separate wallet confirmations: ${step==='mint'?'mint → ':''}Market access if needed → list. Market access covers ALL your NFTs in this Supporter collection. Only the listing receipt confirms the offer.</p>`;
+  }
+  if(j.completed.mint && !j.completed.list && guided) result+='<strong>Minted · listing not yet confirmed</strong>';
   if(client.quote && client.quote.step===step && Date.now()<client.quote.expires) {
     const q=client.quote;
     result+=`<p class="mint-balance">Base · execution gas cap ${ethers.formatEther(q.gasLimit*q.maxFeePerGas)} ETH. Network data fees are additional.</p>`+
@@ -178,13 +193,22 @@ async function guarded(s,fn) {
     if(s.client?.progressVerified === false) { s.client=null; s.stage='restore'; }
     if(s.stage==='wallet' && s.client) {
       s.client.quote=null;
-      s.retry=!s.client.session.pending && !!s.client.nextStep();
+      s.retry=!s.client.session.pending && (!!s.client.nextStep() || !finished(s.client));
     }
     paint(s); status.textContent=error.shortMessage || error.message || 'Request failed. No completion verified.';
   } finally { if(s===state) { s.busy=false; buttonsDisabled(false); } }
 }
 async function estimate(s) {
-  const client=s.client, step=client.nextStep();
+  const client=s.client;
+  if(client.session.pending) return;
+  if(client.session.completed.mint && !client.session.completed.list) {
+    status.textContent='Checking existing offers and Market access…';
+    await client.checkListingPlan();
+    if(s!==state) return;
+    status.textContent=''; paint(s);
+    if(client.priorListing) return;
+  }
+  const step=client.nextStep();
   if(!step || client.session.pending) return;
   if(step==='mint' && !s.hasProof && client.manifest.version===4) {
     status.textContent='Checking your saved edition on public IPFS…';
@@ -199,7 +223,7 @@ async function estimate(s) {
 }
 function refreshEstimate(s) {
   if(!s || state!==s || s.stage!=='wallet' || document.hidden || !s.client?.quote || Date.now()<s.client.quote.expires) return;
-  void guarded(s,()=>estimate(s));
+  void guarded(s,()=>lockSeries(s.owner,s.key,()=>estimate(s)));
 }
 document.addEventListener('visibilitychange',()=>refreshEstimate(state));
 async function openMint(owner,key,campaign='',trigger=document.activeElement) {
@@ -217,7 +241,7 @@ async function openMint(owner,key,campaign='',trigger=document.activeElement) {
     const p=(node?.creatorCid && node.creatorRecord?.wallet===owner && node.creatorRecord.projects.find(p=>p.key===key)) || (await currentProject(owner,key)).p;
     s.project=p; s.campaign=campaignId(campaign?.firstProject);
     s.referral=campaignId((typeof campaign==='string' && campaign) || window.canopyReferralForStudio?.(owner));
-    s.d={name:`${p.name} Supporter`,description:p.description||'',image:p.image||'',back:'',amount:'10',list:'10',drop:'0',
+    s.d={name:`${p.name} Supporter`,description:p.description||'',image:p.image||'',back:'',amount:'2',list:'1',drop:'0',
       price:'10',royalty:'',give:false,rows:'',hash:''};
     if(localStorage.getItem(journalKey(owner,key))) {
       stage(s,'restore');
@@ -241,10 +265,43 @@ function finished(client) {
   return !!j.completed.mint && !j.pending && !client.nextStep() &&
     (m.version!==4 || ((m.plan.list==='0' || !!j.completed.list) && (m.plan.airdrop==='0' || !!j.recipients)));
 }
+async function sendPlan(s) {
+  const client=s.client, {manifest:m,session:j}=client;
+  const progress={mint:'Minting on Base…',approve:'Allowing Market access to the Supporter collection…',list:'Listing your editions on Base…'};
+  const sent=new Set();
+  while(client.quote) {
+    const step=client.quote.step;
+    if(sent.has(step)) throw Error('Base has not confirmed the expected Market access. Recheck before continuing.');
+    sent.add(step);
+    if(step==='approve'||step==='list') {
+      await client.checkListingPlan();
+      if(client.priorListing || j.completed.list) break;
+      if(client.nextStep()!==step) {
+        client.quote=null;
+        if(step==='list') throw Error('Market access changed. Review approval before continuing.');
+        await estimate(s);
+        continue;
+      }
+    }
+    status.textContent=progress[step] || 'Confirm the gift in your wallet…';
+    await currentProject(s.owner,s.key); await s.w.check();
+    if(s!==state || !dialog.open) throw Error('Reopen this series before continuing.');
+    const result=await client.execute();
+    if(result.completed==='mint') publishEnsReviews();
+    if(result.completed==='list') window.dispatchEvent(new CustomEvent('decentcanopy:listings-changed',
+      {detail:{wallet:s.owner,seller:s.owner,blockNumber:j.completed.list.blockNumber}}));
+    stage(s,'wallet');
+    if(!result.completed || m.version!==4 || !['mint','approve'].includes(step) || m.plan.list==='0') break;
+    await estimate(s);
+  }
+  stage(s,'wallet');
+  s.arrive=finished(client);
+  if(!s.arrive && !client.priorListing && !j.pending && client.nextStep()) await estimate(s);
+}
 async function act(s,key) {
   remember(s);
   if(key==='art') return stage(s,key);
-  if(key==='wallet'||key==='retry') { stage(s,'wallet'); return estimate(s); }
+  if(key==='wallet'||key==='retry') { stage(s,'wallet'); return lockSeries(s.owner,s.key,()=>estimate(s)); }
   if(key==='plan') { if(s.stage==='art') editionFields(s.d); return stage(s,'plan'); }
   if(key==='review'){ fitPlan(s); mintPlan(s.d);return stage(s,'review'); }
   await setup(s);
@@ -265,16 +322,16 @@ async function act(s,key) {
     s.hasProof=true;
   } else {
     const client=s.client,m=client.manifest,j=client.session;
-    if(key==='set-list') await locked(()=>client.prepareListing(m.plan.list,offerUnits(s.d.price.trim())));
+    if(key==='import-list') await locked(()=>client.importListing(s.d.hash.trim()));
+    else if(key==='set-list') await locked(()=>client.prepareListing(m.plan.list,offerUnits(s.d.price.trim())));
     else if(key==='edit-drop') { s.d.rows=j.recipients.map(r=>`${r.address} ${r.quantity}`).join('\n');return stage(s,'recipients'); }
     else if(key==='set-drop') await locked(()=>client.prepareRecipients(parseRecipients(s.d.rows)));
     else if(key==='reconcile') {
       await locked(async()=>{await client.verifyProgress(); await client.reconcile(j.pending.hash || s.d.hash.trim());});
     } else if(key==='send') {
       if(j.pending) throw Error('Check the existing receipt before continuing.');
-      if(!client.quote || Date.now()>=client.quote.expires) return estimate(s);
-      status.textContent='Waiting for your wallet and Base confirmations…';
-      await locked(async()=>{ await currentProject(s.owner,s.key); await s.w.check(); await client.execute(); });
+      if(!client.quote || Date.now()>=client.quote.expires) return locked(()=>estimate(s));
+      return locked(()=>sendPlan(s));
     } else if(key==='archive'||key==='revise') return stage(s,key);
     else if(key==='new'||key==='revise-confirm') {
       await locked(async()=>{
@@ -283,21 +340,22 @@ async function act(s,key) {
         if(key==='revise-confirm') {
           if(!unsent(j)) throw Error('This is no longer an unsent draft. Reopen the series to reconcile it.');
         } else {
-          if(!finished(client)) throw Error('Finish the current wallet steps first.');
+          if(!finished(client) && !(client.priorListing && !j.pending && m.plan.airdrop==='0')) throw Error('Finish the current wallet steps first.');
           localStorage.setItem(`${k}:archive:${crypto.randomUUID()}`,JSON.stringify(j));
         }
         localStorage.removeItem(k);
       });
       // Gifting is paused for new drafts; only already-saved series can finish reserved gifts.
+      if(key==='new') Object.assign(s.d,{amount:'2',list:'1',listTouched:false,give:false});
       s.client=null; s.pinCache=null; s.hasProof=false; s.arrive=false; s.d.drop='0'; return stage(s,'art');
     }
   }
   stage(s,'wallet');
-  if((key==='send'||key==='reconcile') && s.client.session.completed.mint) {
+  await locked(()=>estimate(s));
+  if((key==='import-list'||key==='reconcile') && s.client.session.completed.mint) {
     publishEnsReviews();
     s.arrive=finished(s.client);
   }
-  await estimate(s);
 }
 let previewTimer;
 function refreshProofs(s) {

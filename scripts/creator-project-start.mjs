@@ -12,7 +12,11 @@ export function open({ wallet = '', name = '', description = '', adding = false,
   active = dialog;
   dialog.className = 'inviter-prompt creator-start';
   dialog.setAttribute('aria-label', 'Start a Canopy project');
-  dialog.innerHTML = `<form data-step="name" class="inviter-card">
+  dialog.innerHTML = `<nav class="start-roadmap" aria-label="Create a project">
+      <button type="button" data-go="name">🌱 Name</button>
+      <button type="button" data-go="story">🎨 Story</button>
+      <button type="button" data-go="preview">✨ Preview</button>
+    </nav><form data-step="name" class="inviter-card">
       <span class="inviter-ufo" aria-hidden="true">🛸</span>
       <button type="button" class="start-close" data-dismiss aria-label="Close project draft">×</button>
       <h2>What are you working on?</h2>
@@ -22,7 +26,7 @@ export function open({ wallet = '', name = '', description = '', adding = false,
       <small data-identity-status role="status"></small>
       <small class="start-ens-hint">🪪 No project name yet? Leave it blank: after publishing, we’ll offer <strong>project.yourname.eth</strong>.</small>
       <label>Project name<input name="project" maxlength="100" autocomplete="off" placeholder="Name your project"></label>
-      <button class="inviter-confirm" type="submit">🌱 Start my project</button><small>Your project isn’t public yet.</small>
+      <button class="inviter-confirm" type="submit">🌱 Start my project →</button><small>Your project isn’t public yet.</small>
     </form>
     <form data-step="story" class="inviter-card start-story" hidden>
       <header class="start-canopy">
@@ -81,6 +85,11 @@ export function open({ wallet = '', name = '', description = '', adding = false,
   const show = next => {
     step = next;
     dialog.dataset.step = next;
+    for (const button of dialog.querySelectorAll('[data-go]')) {
+      if (button.dataset.go === next) button.setAttribute('aria-current','step');
+      else button.removeAttribute('aria-current');
+      button.disabled = next === 'name' && button.dataset.go === 'preview';
+    }
     dialog.querySelectorAll('[data-step]').forEach(s => { s.hidden = s.dataset.step !== next; });
     dialog.querySelectorAll('[data-title]').forEach(h => { h.textContent = nameInput.value.trim(); });
     dialog.scrollTop = 0;
@@ -125,6 +134,13 @@ export function open({ wallet = '', name = '', description = '', adding = false,
     show('story');
   };
   nameInput.oninput = () => nameInput.setCustomValidity('');
+  $('.start-roadmap').onclick = event => {
+    const target = event.target.closest('[data-go]')?.dataset.go;
+    if (!target || busy || step === target) return;
+    if (step === 'name') $('[data-step="name"]').requestSubmit();
+    else if (target === 'preview') story.requestSubmit();
+    else show(target);
+  };
   url.oninvalid = () => { host.open = true; };
   $('[data-name]').onclick = () => show('name');
   $('[data-edit-ens]').onclick = () => { show('name'); ensInput.focus(); };

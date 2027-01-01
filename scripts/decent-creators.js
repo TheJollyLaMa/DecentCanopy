@@ -331,6 +331,40 @@
       if (row.dataset.repositoryRequest === request) button.disabled = false;
     }
   }
+  function editorPages(root, compact = false) {
+    const nav = root.querySelector(':scope > .creator-roadmap');
+    if (!nav) return;
+    const pages = [...root.querySelectorAll(':scope > [data-editor-page]')].filter(page => !compact || !page.hasAttribute('data-start-extra'));
+    nav.innerHTML = `<div>${pages.map((page, i) => {
+      const [icon, label] = page.dataset.editorPage.split(' ');
+      return `<button type="button" data-page="${i}" aria-label="${i+1}. ${esc(page.dataset.editorPage)}">${esc(icon)}<span> ${esc(label)}</span></button>`;
+    }).join('')}</div><div><button type="button" data-shift="-1" aria-label="Previous page">←</button>
+      <output aria-live="polite"></output><button type="button" data-shift="1" aria-label="Next page">→</button></div>`;
+    const select = index => {
+      nav.dataset.current = index;
+      for (const [i, page] of pages.entries()) page.hidden = i !== index;
+      nav.querySelector('[aria-current]')?.removeAttribute('aria-current');
+      nav.querySelector(`[data-page="${index}"]`).setAttribute('aria-current','step');
+      nav.querySelector('output').value = `${index + 1} / ${pages.length} · ${pages[index].dataset.editorPage}`;
+      for (const arrow of nav.querySelectorAll('[data-shift]')) arrow.disabled = !pages[index + Number(arrow.dataset.shift)];
+    };
+    nav.onclick = event => {
+      const button = event.target.closest('button');
+      if (!button) return;
+      select(button.dataset.shift ? Number(nav.dataset.current) + Number(button.dataset.shift) : Number(button.dataset.page));
+      nav.scrollIntoView({block:'nearest'});
+    };
+    select(0);
+  }
+  function revealField(field) {
+    for (let page = field.closest('[data-editor-page]'); page; page = page.parentElement.closest('[data-editor-page]')) {
+      if (!page.hidden) continue;
+      const pages = [...page.parentElement.querySelectorAll(':scope > [data-editor-page]')];
+      page.parentElement.querySelector(':scope > .creator-roadmap').firstElementChild.children[pages.indexOf(page)]?.click();
+    }
+    const disclosure = field.closest('.creator-project-editor');
+    if (disclosure) disclosure.open = true;
+  }
   function addRow(kind, value = {}) {
     const row = document.createElement('fieldset');
     row.dataset.key = value.key || crypto.randomUUID();
@@ -342,31 +376,31 @@
         + `<span class="creator-editor-summary"><strong data-project-title>${esc(value.name || 'New project')}</strong>`
         + `<small data-project-meta>${esc([value.status || 'active', value.ens || '', `${value.repositories?.length || 0} repositories`].filter(Boolean).join(' · '))}</small></span>`
         + '<span class="creator-editor-chevron" aria-hidden="true">⌄</span></summary><div class="creator-project-editor-body">'
-        + '<section class="creator-editor-group" aria-label="Project identity"><h4>🌱 Project identity</h4>'
-        + '<p class="details-muted">Give this project a name and tell people what you are building.</p>'
-        + '<label>Giveth project link (optional)<input type="url" data-link-giveth placeholder="https://giveth.io/project/…"></label><small data-giveth-result role="status"></small>'
+        + '<nav class="creator-roadmap" aria-label="Project pages"></nav>'
+        + '<section class="creator-editor-group" data-editor-page="🌱 Story" aria-label="Project identity">'
         + field('name', 'Project name', value.name) + field('description', 'What you are building', value.description, 'textarea')
-        + '</section><section class="creator-editor-group" aria-label="Website and identity artwork"><h4>🌐 Website & identity</h4>'
+        + '<label>Giveth project link (optional)<input type="url" data-link-giveth placeholder="https://giveth.io/project/…"></label><small data-giveth-result role="status"></small>'
+        + '</section><section class="creator-editor-group" data-editor-page="🌐 Identity" aria-label="Website and identity artwork">'
         + field('ens', 'Project ENS (optional, e.g. yourproject.eth)', value.ens)
         + '<button type="button" class="toolbar-btn creator-ens-home" data-ens-editor>🪪 ENS home</button>'
         + '<small data-identity-status role="status"></small>'
         + field('website', 'Project website (HTTPS)', value.website, 'url')
         + '<small class="details-muted">📦 Site on IPFS? Use its gateway link (https://ipfs.io/ipfs/CID): 🪪 Save changes points your ENS name at it.</small>'
+        + '</section><section class="creator-editor-group creator-art-page" data-editor-page="🎨 Artwork" aria-label="Project artwork">'
         + imageField('image', '…or paste an image link (HTTPS)', value.image, 'Upload project cover')
         + imageField('banner', '…or paste a banner link (HTTPS)', value.banner, 'Upload project banner', 'banner')
         + '<p class="details-muted">ENS fills empty fields; no upload needed. Sign &amp; publish to save the cover, banner and website shown here.</p></section>'
-        + '<section class="creator-github-section" aria-label="GitHub repositories"><h4>Connect your code</h4>'
-        + '<p class="details-muted">Bring your public repositories into this project.</p>'
+        + '<div data-editor-page="🛠 Code"><section class="creator-github-section" aria-label="GitHub repositories"><h4>Connect your code</h4>'
         + '<div class="participation-actions"><button type="button" class="toolbar-btn creator-github-connect" data-github-connect><img src="https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png" width="24" height="24" alt="" aria-hidden="true" referrerpolicy="no-referrer" /><span>Sign in with GitHub / choose repositories</span></button><button type="button" class="toolbar-btn" data-github-disconnect>Disconnect GitHub</button></div>'
         + '<p data-github-status role="status" aria-live="polite">Optional GitHub sign-in lists accessible public repositories only, with no private-repo or write permissions requested. You can also paste public URLs below.</p>'
         + '<div data-github-picker hidden><label>Choose public repositories (select several)<select data-github-options multiple size="8"></select></label><p>Ctrl/⌘-click to select several. Loading more keeps your selection.</p><button type="button" class="toolbar-btn" data-github-more hidden>Load more repositories</button><button type="button" class="toolbar-btn" data-github-add>Add selected repository links</button></div>'
         + field('repositories', 'Public GitHub repositories (HTTPS URLs, one per line; no fixed count limit)', (value.repositories || []).join('\n'), 'textarea')
         + '<details class="creator-editor-help"><summary>Privacy & publication details</summary><p class="details-muted">Optional self-declared discovery links. Only the URLs are included in your public signed profile; do not enter private repository names, tokens, or private data. The whole profile has a 16 KB safety budget. Sign-in and metadata previews do not prove project ownership. GitHub credentials stay on the relay, expire from its memory after 10 minutes and are not saved in your profile or browser storage. Disconnect revokes the session token; GitHub Settings → Applications lets you revoke the app.</p></details>'
         + '<div class="participation-actions"><button type="button" class="toolbar-btn" data-preview-repositories>Preview public GitHub metadata</button><button type="button" class="toolbar-btn" data-clear-repositories>Unlink all repositories</button></div><p data-repository-preview role="status" aria-live="polite">Not checked. Edit or remove URLs before publishing.</p></section>'
-        + '<section class="creator-editor-group"><h4>Project ledgers · Base</h4>'
+        + '</div><section class="creator-editor-group" data-editor-page="🧾 Ledgers"><h4>Project ledgers · Base</h4>'
         + field('ledgers', 'Contract address | role (one per line)', (value.ledgers || []).map(l => `${l.address} | ${l.label}`).join('\n'), 'textarea')
         + '<p class="details-muted">Add or remove a public Base mainnet contract here, then sign and publish. This links your project; it does not prove ownership or give anyone wallet access. Only supported deployments have receipt readers.</p></section>'
-        + '<section class="creator-editor-group" aria-label="Progress and connections"><h4>🔗 Progress & connections</h4>'
+        + '<section class="creator-editor-group" data-editor-page="🔗 Links" aria-label="Progress and connections">'
         + field('status', 'Progress', value.status || 'active', 'text', [['planning', 'Planning'], ['active', 'Active'], ['paused', 'Paused'], ['completed', 'Completed']])
         + field('wallet', 'Receiving wallet for this project (optional; blank = your signing wallet)', value.wallet)
         + multi('related', 'Related Decent projects (theirs or yours)', value.related, 'project')
@@ -401,7 +435,10 @@
     byId(`creator-${kind}`).appendChild(row);
     row.querySelectorAll('[data-image-picker]').forEach(imagePreview);
     if (kind === 'projects') {
+      const body = row.querySelector('.creator-project-editor-body');
+      if (body) editorPages(body);
       const get = name => row.querySelector(`[data-field="${name}"]`);
+      get('name').required = true;
       const existing = editingRecord?.journey?.find(j=>j.projectKey===value.key && window.CanopyRadar?.linked(j));
       const link = row.querySelector('[data-link-giveth]'), result = row.querySelector('[data-giveth-result]');
       if (existing) {
@@ -545,6 +582,7 @@
   }
   function editorScope() {
     const focused = Boolean(editingProjectKey), dialog = byId('creator-dialog');
+    dialog.toggleAttribute('data-project-focus', focused);
     dialog.querySelectorAll('[data-creator-profile-only]').forEach(el => {
       el.hidden = focused;
       if ('disabled' in el) el.disabled = focused;
@@ -559,6 +597,9 @@
       const disclosure = row.querySelector('.creator-project-editor');
       if (focused && !row.hidden && disclosure) disclosure.open = true;
     });
+    const form = byId('creator-form');
+    if (focused) form.querySelectorAll(':scope > [data-editor-page]').forEach(page => { page.hidden = !page.hasAttribute('data-project-page'); });
+    else editorPages(form, !!dialog.dataset.startCompact);
     const project = editingRecord?.projects.find(p => p.key === editingProjectKey);
     byId('creator-title').textContent = focused ? `Edit project: ${project?.name || 'your project'}` : 'Your Decent Creator';
     byId('creator-editor-description').textContent = focused
@@ -635,9 +676,12 @@
           byId('creator-publish-heading').textContent = 'Publish your creator panel';
         }
         const row = [...byId('creator-projects').children].find(item => item.dataset.key === start.key);
-        if (row?.querySelector('.creator-project-editor')) row.querySelector('.creator-project-editor').open = false;
-        (published ? byId('creator-public-consent') : byId('creator-name')).focus();
+        const disclosure = row?.querySelector('.creator-project-editor');
+        if (disclosure) disclosure.open = true;
+        if (!published) editorPages(byId('creator-form'), !!dialog.dataset.startCompact);
+        (published ? row.querySelector('[data-field="name"]') : byId('creator-name')).focus({preventScroll:true});
       }
+      dialog.scrollTop = 0;
       status(start ? (saved && !published ? 'Includes your existing local draft. Review all fields before publishing this full profile.' :
         'Nothing is public yet for this project. Signing publishes your record, not a mint or steward approval.') : editingProjectKey
         ? ''
@@ -998,7 +1042,8 @@
             void openEditor(key).then(() => {
               if (byId('creator-dialog').open && editingProjectKey === key && wallet() === editingWallet) {
                 const row = [...byId('creator-projects').children].find(r => r.dataset.key === key);
-                row?.querySelector(editProject.hasAttribute('data-edit-project-ledgers') ? '[data-field="ledgers"]' : '[data-field="image"]')?.focus();
+                const field = row?.querySelector(editProject.hasAttribute('data-edit-project-ledgers') ? '[data-field="ledgers"]' : '[data-field="image"]');
+                if (field) { revealField(field); field.focus(); }
               }
             });
           } else openEditor(key);
@@ -1128,8 +1173,8 @@
       if (event.target.closest('#creator-projects')) updateProjectSummary(event.target.closest('fieldset'));
     });
     form.addEventListener('invalid', event => {
-      const disclosure = event.target.closest('.creator-project-editor');
-      if (disclosure) disclosure.open = true;
+      if (event.target === form.querySelector(':invalid:not(fieldset)')) revealField(event.target);
+      else event.preventDefault();
     }, true);
     // Closing a file picker fires a bubbling `cancel`; keep it away from the dialog's Esc handling.
     form.addEventListener('cancel', event => { if (event.target.matches?.('[data-image-file]')) event.stopPropagation(); });
