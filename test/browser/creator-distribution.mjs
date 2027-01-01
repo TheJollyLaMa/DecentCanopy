@@ -12,7 +12,7 @@ try {
     if(origin===home && pathname==='/') return route.fulfill({contentType:'text/html',body:`<!doctype html>
       <link rel="stylesheet" href="/styles/creators.css"><script src="/ethers.js"></script>
       <button data-distribute="${owner}">Distribute</button>`});
-    if(pathname==='/DecentAirdrop/') return route.fulfill({contentType:'text/html',body:'<form id="airdrop-form"></form>'});
+    if(pathname==='/DecentAirdrop/') return route.fulfill({contentType:'text/html',body:'<form id="airdrop-form"><button type="button" onclick="this.textContent=\'Ready\'">Add Token</button></form>'});
     if(origin==='https://decentagency.space') return route.fulfill({json:{version:1,links:[],editions:[]}});
     if(origin!==home) return route.abort();
     const file=pathname==='/ethers.js'?'relay/node_modules/ethers/dist/ethers.umd.min.js':pathname.slice(1);
@@ -39,7 +39,9 @@ try {
     await import('/scripts/creator-distribution.mjs');
   },owner);
   await page.locator('[data-distribute]').click();
-  await page.frameLocator('iframe').locator('#airdrop-form').waitFor({state:'attached'});
+  const frame=page.frameLocator('iframe');
+  await frame.getByRole('button',{name:'Add Token'}).click();
+  await frame.getByText('Ready').waitFor();
   await page.locator('[data-tab=basket]').click();
   await page.locator('.basket-choices button').click();
   const input=name=>page.locator(`form [name="${name}"]`), add=()=>page.locator('[data-add]').click();
