@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-31T18:28:33.150Z",
+  "updatedAt": "2027-01-01T18:33:57.544Z",
   "creators": [
     {
       "record": {
@@ -110,163 +110,6 @@
       "message": "DecentCanopy creator publication v1\n{\"format\":\"decentcanopy-creator\",\"version\":2,\"consent\":true,\"wallet\":\"0xe4fa0660aa101c000afd65fec97aa7ec7a544533\",\"revision\":1,\"previousCid\":null,\"updatedAt\":\"2026-12-16T19:33:53.145Z\",\"name\":\"Joseph Goats\",\"bio\":\"A=432hz\",\"website\":\"\",\"avatar\":\"https://gateway.pinata.cloud/ipfs/bafybeifwhl6fb7bjhktqeytsdshnltm4hlzv3z54vepmig5styw6vnlu2i\",\"location\":null,\"projects\":[{\"key\":\"2a3501b7-4f19-4b34-8442-73dfd1e952ee\",\"name\":\"Impact Concerts\",\"description\":\"Music x Coordination spaces for networking and education, faciliting leverage on QF initiatives and crowdfunding rounds for projects around the world\",\"website\":\"\",\"image\":\"https://gateway.pinata.cloud/ipfs/bafkreiaxa5gm2enlcs2tczxwid6onhbxdhx23ow27ldvd2oaap4374cunu\",\"status\":\"active\",\"archiveId\":\"\",\"wallet\":\"0xe4fa0660aa101c000afd65fec97aa7ec7a544533\",\"related\":[\"decent-project:0x807061df657a7697c04045da7d16d941861caabc:cd695985-650e-472e-8f3b-64cbb9a7f682\",\"decent-project:0x807061df657a7697c04045da7d16d941861caabc:0e78af11-6bb7-4907-aeb4-23f6ce3ed0e6\"]}],\"funds\":[],\"funding\":[],\"journey\":[{\"key\":\"banner-v1-0875abc5-4c3f-4aca-b755-9e435a26eaa0\",\"date\":\"2026-12-16\",\"projectKey\":\"\",\"type\":\"progress\",\"note\":\"Updated the creator banner.\",\"evidence\":\"https://gateway.pinata.cloud/ipfs/bafybeibo7y2sjouazc3a2if65ppngjurm4a2gl2dxmeclcq3v2n2azjale\",\"payout\":\"not-shared\"}],\"rabbitHole\":true}",
       "signature": "0xdfebc3bb45356d2423e4c005a5484df7d79d799bc2c4f233671e8b82037794327be10febfc6fe816ed723ae4c738f8f62d55f03f513c47b169009ed818fdeebd1c",
       "publishedAt": "2026-12-16T19:34:13.460Z"
-    },
-    {
-      "record": {
-        "format": "decentcanopy-creator",
-        "version": 2,
-        "consent": true,
-        "wallet": "0x807061df657a7697c04045da7d16d941861caabc",
-        "revision": 12,
-        "previousCid": "bafkreig3odfibgjwrkfhalidga7fcljxxm7n452dpqgtbd2y723lzqd2hi",
-        "updatedAt": "2026-12-17T18:00:16.250Z",
-        "name": "TheJollyLaMa",
-        "bio": "Lone wolf, unofficial and untrained web3 developer and artist, multi talented extraordinaire, resident genie in a bottle \n🧞‍♂️\n . 🪔 .",
-        "website": "https://thejollylama.github.io/DecentCanopy",
-        "avatar": "https://ipfs.io/ipfs/bafkreicdvtxkjiz36nfiulfs47shwx6fgp5i7n5l3dnyhv5pd7mbs3hmie",
-        "location": null,
-        "projects": [
-          {
-            "key": "0e78af11-6bb7-4907-aeb4-23f6ce3ed0e6",
-            "name": "DecentCanopy",
-            "description": "A living map of independent creators, projects and funds, drawn like branches on a tree. Zoom in, follow the lines, and see what connects and where help is needed. Creators sign their own profiles with their wallets, the Artizen graph is kept as a frozen archive, and the whole canopy is pinned to IPFS so it can be opened from anywhere. Every creator also gets a private Rabbit Hole video room to meet collaborators.",
-            "website": "https://thejollylama.github.io/DecentCanopy/",
-            "image": "https://thejollylama.github.io/DecentCanopy/assets/favicon.png",
-            "status": "active",
-            "archiveId": "artizen-project:1785636239994x352002710298689540",
-            "wallet": "",
-            "related": [],
-            "repositories": [
-              "https://github.com/thejollylama/decentcanopy"
-            ]
-          },
-          {
-            "key": "cd695985-650e-472e-8f3b-64cbb9a7f682",
-            "name": "DecentBusking",
-            "description": "Drop a track. Join the loop. Mint it when you are ready. DecentBusking is a Web3 digital town square for musicians: a community listening room, a 3D timeline of music NFTs on Base, and JukeLoop, a Discord radio that rotates community uploads. Listen, tip a performer, or bring a track and request an NFT minted straight to your artist wallet.",
-            "website": "https://thejollylama.github.io/DecentBusking/",
-            "image": "https://thejollylama.github.io/DecentBusking/img/DBusker_in_Town_Square.jpeg",
-            "status": "active",
-            "archiveId": "artizen-project:1781373834890x379230429827301400",
-            "wallet": "",
-            "related": [
-              "decent-project:0x807061df657a7697c04045da7d16d941861caabc:b5053fb2-dfa8-4716-a53f-d7c8376daf6b"
-            ],
-            "repositories": [
-              "https://github.com/thejollylama/decentbusking"
-            ]
-          },
-          {
-            "key": "bb15e18e-41de-4f79-9479-9ebcc3e5e467",
-            "name": "TheGreenTeaParty",
-            "description": "Ask not what your Earth can do for you, but what you can do for your Earth.\n\nThe Green Tea Party aims to bring artists, builders, and earth guardians together to reclaim and repurpose spaces into creative, locally rooted communities living in better accordance with the environment.\n\nIts growing project family includes DecentCanopy, Green Tea Hut #1, and Mama’s Green Tea Party Kiln—distinct projects connected by shared stewardship, collaboration, and decent(ral) thinking.\n\nExplore connected projects through a fractal map, discover the public ledger, and help turn conversations over tea and coffee into real-world action. Build agency, not attention. 🍵🌱",
-            "website": "https://thejollylama.github.io/TheGreenTeaParty/",
-            "image": "https://thejollylama.github.io/TheGreenTeaParty/assets/GreenTeaParty_underground.jpeg",
-            "status": "active",
-            "archiveId": "artizen-project:1783252323600x911635743144411100",
-            "wallet": "",
-            "related": []
-          },
-          {
-            "key": "b5053fb2-dfa8-4716-a53f-d7c8376daf6b",
-            "name": "BigNuten",
-            "description": "Wellness and wealth, open source. BigNuten is a privacy-first health and discipline app: log nutrition, workouts, supplements, mood, pain, breathwork and yoga, back your data up to IPFS, and earn $BNUT tokens on Base. Join StreakBet challenges with real stakes and help govern the platform as a DAO member. No backend, no build step, and open to every kind of contributor.",
-            "website": "https://bignuten.thejollylama.eth.limo/",
-            "image": "https://thejollylama.github.io/BigNuten_Vanilla/img/BigNuten.png",
-            "status": "active",
-            "archiveId": "",
-            "wallet": "",
-            "related": []
-          },
-          {
-            "key": "28377fac-88b3-46a0-8d04-5939caf3868e",
-            "name": "ArtFi",
-            "description": "A peer-to-peer advance registry and micro-liquidity protocol for Web3 creators. ArtFi lets creators request funding on clear repayment terms and lets other wallets review and fund those requests through on-chain escrow. Its wider network also supports contributor bounties and rewards for qualifying IPFS node operators. Built around transparent requests, offers, settlement records, and community participation.",
-            "website": "https://thejollylama.github.io/ArtFi/",
-            "image": "https://euc.li/artfi.thejollylama.eth",
-            "status": "active",
-            "archiveId": "curated-project:artfi",
-            "ens": "artfi.thejollylama.eth",
-            "wallet": "",
-            "related": []
-          },
-          {
-            "key": "606f2aed-eb5b-40bb-841f-1abadca8f811",
-            "name": "qArt-code",
-            "description": "Turn a project link into a distinctive, scannable piece of art. qArt-code is a browser-based QR design studio for creators, campaigns, installations, and decentralized applications. Customize patterns, corners, colors, and logos; check contrast and payload density; then export high-resolution PNG or SVG artwork for posters, stickers, websites, and everyday sharing.",
-            "website": "https://thejollylama.github.io/qArt-code/",
-            "image": "https://euc.li/qart-code.thejollylama.eth",
-            "status": "active",
-            "archiveId": "",
-            "ens": "qart-code.thejollylama.eth",
-            "wallet": "",
-            "related": []
-          },
-          {
-            "key": "d7b0625b-6c51-4e32-acfc-9fb8491e1b01",
-            "name": "Green Tea Hut #1",
-            "description": "The Green Tea Party’s first project: a budget-built superadobe greenhouse created by artists living by the river. Its public accountability ledger follows project funding, spending, milestones, and supporting proof links so donors, collaborators, and neighbors can see how the work develops. A practical experiment in earth building, creative stewardship, and transparent community projects.",
-            "website": "https://thejollylama.github.io/GreenTeaHut_01/web/",
-            "image": "https://euc.li/green-tea-hut-001.thegreenteaparty.thejollylama.eth",
-            "status": "active",
-            "archiveId": "artizen-project:1783613930394x225045021939466240",
-            "ens": "green-tea-hut-001.thegreenteaparty.thejollylama.eth",
-            "wallet": "",
-            "related": []
-          },
-          {
-            "key": "office-dlang",
-            "name": "DLang",
-            "description": "Independent visual language learning: notice, name, narrate across original scenes and several languages together.",
-            "website": "https://thejollylama.github.io/DLang/dlang.html",
-            "image": "https://ipfs.io/ipfs/bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentlanguage-avatar.png",
-            "status": "active",
-            "archiveId": "",
-            "ens": "decentlanguage.decentagency.eth",
-            "wallet": "",
-            "related": [],
-            "repositories": [
-              "https://github.com/thejollylama/dlang"
-            ]
-          }
-        ],
-        "funds": [],
-        "funding": [],
-        "journey": [
-          {
-            "key": "banner-v1-e6d5ddcb-905b-4968-9a07-e6130a27acb6",
-            "date": "2026-12-12",
-            "projectKey": "office-dlang",
-            "type": "progress",
-            "note": "Updated the project banner.",
-            "evidence": "https://ipfs.io/ipfs/bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentlanguage-header.png",
-            "payout": "not-shared"
-          },
-          {
-            "key": "radar-supported-giveth-2961-c9c9c3bf",
-            "date": "2026-12-17",
-            "projectKey": "",
-            "type": "progress",
-            "note": "Supported DIGITAL Street Musician Doing Free Live Concerts",
-            "evidence": "https://giveth.io/project/digital-street-musician-doing-free-live-concerts",
-            "payout": "not-shared"
-          },
-          {
-            "key": "radar-supported-giveth-3572-0605a16e",
-            "date": "2026-12-17",
-            "projectKey": "",
-            "type": "progress",
-            "note": "Supported Huottoja University Of Ancestral Knowledge",
-            "evidence": "https://giveth.io/project/huottoja-university-of-ancestral-knowledge",
-            "payout": "not-shared"
-          }
-        ],
-        "rabbitHole": true
-      },
-      "cid": "bafkreibzgx6w2h3h7zlguxew4phl5vyjnj35qzozkwiyk3njymrptahbyy",
-      "message": "DecentCanopy creator publication v1\n{\"format\":\"decentcanopy-creator\",\"version\":2,\"consent\":true,\"wallet\":\"0x807061df657a7697c04045da7d16d941861caabc\",\"revision\":12,\"previousCid\":\"bafkreig3odfibgjwrkfhalidga7fcljxxm7n452dpqgtbd2y723lzqd2hi\",\"updatedAt\":\"2026-12-17T18:00:16.250Z\",\"name\":\"TheJollyLaMa\",\"bio\":\"Lone wolf, unofficial and untrained web3 developer and artist, multi talented extraordinaire, resident genie in a bottle \\n🧞‍♂️\\n . 🪔 .\",\"website\":\"https://thejollylama.github.io/DecentCanopy\",\"avatar\":\"https://ipfs.io/ipfs/bafkreicdvtxkjiz36nfiulfs47shwx6fgp5i7n5l3dnyhv5pd7mbs3hmie\",\"location\":null,\"projects\":[{\"key\":\"0e78af11-6bb7-4907-aeb4-23f6ce3ed0e6\",\"name\":\"DecentCanopy\",\"description\":\"A living map of independent creators, projects and funds, drawn like branches on a tree. Zoom in, follow the lines, and see what connects and where help is needed. Creators sign their own profiles with their wallets, the Artizen graph is kept as a frozen archive, and the whole canopy is pinned to IPFS so it can be opened from anywhere. Every creator also gets a private Rabbit Hole video room to meet collaborators.\",\"website\":\"https://thejollylama.github.io/DecentCanopy/\",\"image\":\"https://thejollylama.github.io/DecentCanopy/assets/favicon.png\",\"status\":\"active\",\"archiveId\":\"artizen-project:1785636239994x352002710298689540\",\"wallet\":\"\",\"related\":[],\"repositories\":[\"https://github.com/thejollylama/decentcanopy\"]},{\"key\":\"cd695985-650e-472e-8f3b-64cbb9a7f682\",\"name\":\"DecentBusking\",\"description\":\"Drop a track. Join the loop. Mint it when you are ready. DecentBusking is a Web3 digital town square for musicians: a community listening room, a 3D timeline of music NFTs on Base, and JukeLoop, a Discord radio that rotates community uploads. Listen, tip a performer, or bring a track and request an NFT minted straight to your artist wallet.\",\"website\":\"https://thejollylama.github.io/DecentBusking/\",\"image\":\"https://thejollylama.github.io/DecentBusking/img/DBusker_in_Town_Square.jpeg\",\"status\":\"active\",\"archiveId\":\"artizen-project:1781373834890x379230429827301400\",\"wallet\":\"\",\"related\":[\"decent-project:0x807061df657a7697c04045da7d16d941861caabc:b5053fb2-dfa8-4716-a53f-d7c8376daf6b\"],\"repositories\":[\"https://github.com/thejollylama/decentbusking\"]},{\"key\":\"bb15e18e-41de-4f79-9479-9ebcc3e5e467\",\"name\":\"TheGreenTeaParty\",\"description\":\"Ask not what your Earth can do for you, but what you can do for your Earth.\\n\\nThe Green Tea Party aims to bring artists, builders, and earth guardians together to reclaim and repurpose spaces into creative, locally rooted communities living in better accordance with the environment.\\n\\nIts growing project family includes DecentCanopy, Green Tea Hut #1, and Mama’s Green Tea Party Kiln—distinct projects connected by shared stewardship, collaboration, and decent(ral) thinking.\\n\\nExplore connected projects through a fractal map, discover the public ledger, and help turn conversations over tea and coffee into real-world action. Build agency, not attention. 🍵🌱\",\"website\":\"https://thejollylama.github.io/TheGreenTeaParty/\",\"image\":\"https://thejollylama.github.io/TheGreenTeaParty/assets/GreenTeaParty_underground.jpeg\",\"status\":\"active\",\"archiveId\":\"artizen-project:1783252323600x911635743144411100\",\"wallet\":\"\",\"related\":[]},{\"key\":\"b5053fb2-dfa8-4716-a53f-d7c8376daf6b\",\"name\":\"BigNuten\",\"description\":\"Wellness and wealth, open source. BigNuten is a privacy-first health and discipline app: log nutrition, workouts, supplements, mood, pain, breathwork and yoga, back your data up to IPFS, and earn $BNUT tokens on Base. Join StreakBet challenges with real stakes and help govern the platform as a DAO member. No backend, no build step, and open to every kind of contributor.\",\"website\":\"https://bignuten.thejollylama.eth.limo/\",\"image\":\"https://thejollylama.github.io/BigNuten_Vanilla/img/BigNuten.png\",\"status\":\"active\",\"archiveId\":\"\",\"wallet\":\"\",\"related\":[]},{\"key\":\"28377fac-88b3-46a0-8d04-5939caf3868e\",\"name\":\"ArtFi\",\"description\":\"A peer-to-peer advance registry and micro-liquidity protocol for Web3 creators. ArtFi lets creators request funding on clear repayment terms and lets other wallets review and fund those requests through on-chain escrow. Its wider network also supports contributor bounties and rewards for qualifying IPFS node operators. Built around transparent requests, offers, settlement records, and community participation.\",\"website\":\"https://thejollylama.github.io/ArtFi/\",\"image\":\"https://euc.li/artfi.thejollylama.eth\",\"status\":\"active\",\"archiveId\":\"curated-project:artfi\",\"ens\":\"artfi.thejollylama.eth\",\"wallet\":\"\",\"related\":[]},{\"key\":\"606f2aed-eb5b-40bb-841f-1abadca8f811\",\"name\":\"qArt-code\",\"description\":\"Turn a project link into a distinctive, scannable piece of art. qArt-code is a browser-based QR design studio for creators, campaigns, installations, and decentralized applications. Customize patterns, corners, colors, and logos; check contrast and payload density; then export high-resolution PNG or SVG artwork for posters, stickers, websites, and everyday sharing.\",\"website\":\"https://thejollylama.github.io/qArt-code/\",\"image\":\"https://euc.li/qart-code.thejollylama.eth\",\"status\":\"active\",\"archiveId\":\"\",\"ens\":\"qart-code.thejollylama.eth\",\"wallet\":\"\",\"related\":[]},{\"key\":\"d7b0625b-6c51-4e32-acfc-9fb8491e1b01\",\"name\":\"Green Tea Hut #1\",\"description\":\"The Green Tea Party’s first project: a budget-built superadobe greenhouse created by artists living by the river. Its public accountability ledger follows project funding, spending, milestones, and supporting proof links so donors, collaborators, and neighbors can see how the work develops. A practical experiment in earth building, creative stewardship, and transparent community projects.\",\"website\":\"https://thejollylama.github.io/GreenTeaHut_01/web/\",\"image\":\"https://euc.li/green-tea-hut-001.thegreenteaparty.thejollylama.eth\",\"status\":\"active\",\"archiveId\":\"artizen-project:1783613930394x225045021939466240\",\"ens\":\"green-tea-hut-001.thegreenteaparty.thejollylama.eth\",\"wallet\":\"\",\"related\":[]},{\"key\":\"office-dlang\",\"name\":\"DLang\",\"description\":\"Independent visual language learning: notice, name, narrate across original scenes and several languages together.\",\"website\":\"https://thejollylama.github.io/DLang/dlang.html\",\"image\":\"https://ipfs.io/ipfs/bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentlanguage-avatar.png\",\"status\":\"active\",\"archiveId\":\"\",\"ens\":\"decentlanguage.decentagency.eth\",\"wallet\":\"\",\"related\":[],\"repositories\":[\"https://github.com/thejollylama/dlang\"]}],\"funds\":[],\"funding\":[],\"journey\":[{\"key\":\"banner-v1-e6d5ddcb-905b-4968-9a07-e6130a27acb6\",\"date\":\"2026-12-12\",\"projectKey\":\"office-dlang\",\"type\":\"progress\",\"note\":\"Updated the project banner.\",\"evidence\":\"https://ipfs.io/ipfs/bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentlanguage-header.png\",\"payout\":\"not-shared\"},{\"key\":\"radar-supported-giveth-2961-c9c9c3bf\",\"date\":\"2026-12-17\",\"projectKey\":\"\",\"type\":\"progress\",\"note\":\"Supported DIGITAL Street Musician Doing Free Live Concerts\",\"evidence\":\"https://giveth.io/project/digital-street-musician-doing-free-live-concerts\",\"payout\":\"not-shared\"},{\"key\":\"radar-supported-giveth-3572-0605a16e\",\"date\":\"2026-12-17\",\"projectKey\":\"\",\"type\":\"progress\",\"note\":\"Supported Huottoja University Of Ancestral Knowledge\",\"evidence\":\"https://giveth.io/project/huottoja-university-of-ancestral-knowledge\",\"payout\":\"not-shared\"}],\"rabbitHole\":true}",
-      "signature": "0x66c93ce6ae1decc32ae05bf4535a1b543992202efe960c8ae42954446eb611787fe3819c5a86862cef6f31a88d6e07cc40271e5d95077117406d589a2999841d1b",
-      "publishedAt": "2026-12-17T18:00:33.850Z"
     },
     {
       "record": {
@@ -604,9 +447,185 @@
       "message": "DecentCanopy creator publication v1\n{\"format\":\"decentcanopy-creator\",\"version\":2,\"consent\":true,\"wallet\":\"0xacd59e854adf632d2322404198624f757c868c97\",\"revision\":6,\"previousCid\":\"bafkreiagkuvmam46t5rtsbbznvuacifrckbhzllbawok3xmo6dg6y4a6rq\",\"updatedAt\":\"2026-12-31T18:30:46.945Z\",\"name\":\"Coi\",\"bio\":\"Brazilian agroecologist and founder of GrowEcosystems. My work connects agroforestry, open-source technology, and community-led finance.\\n\\nIn the last 4 years, through communities like GreenPill Network, AgroforestDAO, Regen Rio de Janeiro, Gardens and Regen Coordination, I’ve explored new ways to fund, coordinate, and sustain ecological regeneration.\\n\\nI’m particularly interested in what happens after the funding ends, and how coordination infrastructure can be seen as a commons.\",\"website\":\"https://growecosystems.com/\",\"avatar\":\"https://gateway.pinata.cloud/ipfs/bafybeiaycnbvwd2jzpgu53mxc7n2xrwt33uo7mxla7fdd27k76bzp35zdi\",\"location\":null,\"projects\":[{\"key\":\"56212490-7750-4e24-b4e2-183b2eff4541\",\"name\":\"growecosystems\",\"description\":\"we build the tools and economies that sustain the people doing the work in between\",\"website\":\"https://giveth.io/project/growecosystems-brasil\",\"image\":\"https://maroon-improved-elk-171.mypinata.cloud/ipfs/bafkreiashifhyzffdtyex3bbja5yelki5vnfvn2lznfrkris5k2aldm2tu\",\"status\":\"active\",\"archiveId\":\"\",\"ens\":\"groweco.eth\",\"wallet\":\"0xacd59e854adf632d2322404198624f757c868c97\",\"related\":[],\"repositories\":[\"https://github.com/cauetomaz/atlas-vivo\",\"https://github.com/cauetomaz/capsula\",\"https://github.com/cauetomaz/exergiasol\",\"https://github.com/cauetomaz/gpbr-observer\",\"https://github.com/cauetomaz/gpbr-toolkit-credit-coomitments-sarafu\",\"https://github.com/cauetomaz/green-goods\",\"https://github.com/cauetomaz/grow-observer\",\"https://github.com/cauetomaz/legal-templates\",\"https://github.com/cauetomaz/leis\",\"https://github.com/cauetomaz/observatory-unknown\",\"https://github.com/cauetomaz/onda-jukebox\",\"https://github.com/cauetomaz/praca-social\",\"https://github.com/cauetomaz/v0.1-uniquefy\",\"https://github.com/exergiasol/exergiasol\",\"https://github.com/sumitrabliss/paradise-n-genesis\"]},{\"key\":\"4e9fc44a-4d12-4149-ab78-9da01d8d7f63\",\"name\":\"GreenPill Brasil\",\"description\":\"Regenerative Coordination Infrastructure Who we are GreenPill Brasil is a Brazilian community connecting environmentalists, farmers, researchers, developers, cultural practitioners and community or...\",\"website\":\"https://giveth.io/project/greenpill-brasil-ecosystem\",\"image\":\"https://maroon-improved-elk-171.mypinata.cloud/ipfs/bafkreighix6roz6vfp3qiyrcyh6xevmhauqsqoatm7wqdhaihuag5dgxwa\",\"status\":\"active\",\"archiveId\":\"\",\"ens\":\"greenpillbr.eth\",\"wallet\":\"0x7d2d8890d598afcf3351781df844091a08715fc5\",\"related\":[],\"repositories\":[\"https://github.com/bertux/calangohackteam-eth-latam-hackathon-2025\",\"https://github.com/bertux/cookie-claim\",\"https://github.com/calangoflux/calangohackteam-eth-latam-hackathon-2025\",\"https://github.com/cauetomaz/capsula\",\"https://github.com/cauetomaz/exergiasol\",\"https://github.com/cauetomaz/gpbr-observer\",\"https://github.com/cauetomaz/gpbr-toolkit-credit-coomitments-sarafu\",\"https://github.com/cauetomaz/green-goods\",\"https://github.com/cauetomaz/legal-templates\",\"https://github.com/cauetomaz/leis\",\"https://github.com/cauetomaz/regen-toolkit-gpbr\",\"https://github.com/cauetomaz/v0.1-uniquefy\",\"https://github.com/exergiasol/exergiasol\"]}],\"funds\":[],\"funding\":[],\"journey\":[{\"key\":\"gv-18760-85aab01c0e1fdb34c21461e7b652c584\",\"date\":\"2026-12-31\",\"projectKey\":\"56212490-7750-4e24-b4e2-183b2eff4541\",\"type\":\"progress\",\"note\":\"Linked to Giveth for project updates.\",\"evidence\":\"https://giveth.io/project/growecosystems-brasil\",\"payout\":\"not-shared\"},{\"key\":\"identity-v1-fa372ae9-51eb-4cb7-b894-1fb9429a3b25\",\"date\":\"2026-12-31\",\"projectKey\":\"\",\"type\":\"progress\",\"note\":\"Creator ENS: groweco.eth\",\"evidence\":\"https://gateway.pinata.cloud/ipfs/bafkreihyjqptkijcgtovyugbjdnwejme6sr6dpiln3re2mphzyxlp63gsu\",\"payout\":\"not-shared\"},{\"key\":\"gv-3409-8a8cad369566c2de2b743c919ede0603\",\"date\":\"2026-12-31\",\"projectKey\":\"4e9fc44a-4d12-4149-ab78-9da01d8d7f63\",\"type\":\"progress\",\"note\":\"Linked to Giveth for project updates.\",\"evidence\":\"https://giveth.io/project/greenpill-brasil-ecosystem\",\"payout\":\"not-shared\"},{\"key\":\"banner-v1-d7905fda-6a77-494a-99d3-21d7e9705493\",\"date\":\"2026-12-31\",\"projectKey\":\"4e9fc44a-4d12-4149-ab78-9da01d8d7f63\",\"type\":\"progress\",\"note\":\"Updated the project banner.\",\"evidence\":\"https://giveth.mypinata.cloud/ipfs/QmS6bgBiwwvquHK1nwGxedh1pY7jpdZUnvChX3qseaEvGC\",\"payout\":\"not-shared\"},{\"key\":\"ledger-v1-d64555a8-537b-453d-af31-967290f5ed56\",\"date\":\"2026-12-31\",\"projectKey\":\"4e9fc44a-4d12-4149-ab78-9da01d8d7f63\",\"type\":\"progress\",\"note\":\"Linked Base contract: Project ledger\",\"evidence\":\"https://basescan.org/address/0x7d2d8890d598afcf3351781df844091a08715fc5\",\"payout\":\"not-shared\"},{\"key\":\"banner-v1-b9189933-ea7b-4e21-9099-445cd12d83ae\",\"date\":\"2026-12-31\",\"projectKey\":\"56212490-7750-4e24-b4e2-183b2eff4541\",\"type\":\"progress\",\"note\":\"Updated the project banner.\",\"evidence\":\"https://gateway.pinata.cloud/ipfs/bafkreiaicm5xgiohk7fxa7nxzo6qtlhzryjgl73oeta4xl6sdpfpbvyvsi\",\"payout\":\"not-shared\"},{\"key\":\"ledger-v1-af6e7b02-ebcd-4337-866f-fdc6ab1dc51c\",\"date\":\"2026-12-31\",\"projectKey\":\"56212490-7750-4e24-b4e2-183b2eff4541\",\"type\":\"progress\",\"note\":\"Linked Base contract: Project ledger\",\"evidence\":\"https://basescan.org/address/0xa5fcf326042362998096b8965d2fb849a07c713a\",\"payout\":\"not-shared\"},{\"key\":\"ledger-v1-d8914d26-ad42-4bba-ad92-9662711e3421\",\"date\":\"2026-12-31\",\"projectKey\":\"56212490-7750-4e24-b4e2-183b2eff4541\",\"type\":\"progress\",\"note\":\"Linked Base contract: Project ledger\",\"evidence\":\"https://basescan.org/address/0x66fd19ff700e4bf51e63633268544ea3ad109cd3\",\"payout\":\"not-shared\"},{\"key\":\"ledger-v1-2383c18a-c93a-46c8-bed9-6f4be2bc00e0\",\"date\":\"2026-12-31\",\"projectKey\":\"56212490-7750-4e24-b4e2-183b2eff4541\",\"type\":\"progress\",\"note\":\"Linked Base contract: Project ledger\",\"evidence\":\"https://basescan.org/address/0x6114ce7621893cd0de1e8118db5951ab7035dacc\",\"payout\":\"not-shared\"},{\"key\":\"ledger-v1-c729f9d2-1ede-4b66-abd4-6755f607c15d\",\"date\":\"2026-12-31\",\"projectKey\":\"56212490-7750-4e24-b4e2-183b2eff4541\",\"type\":\"progress\",\"note\":\"Linked Base contract: Project ledger\",\"evidence\":\"https://basescan.org/address/0xb8baa793ad82c7b6c9cbb662598392a8e11c9117\",\"payout\":\"not-shared\"},{\"key\":\"ledger-v1-7e68af3c-d335-4ed4-989e-7524df052f11\",\"date\":\"2026-12-31\",\"projectKey\":\"56212490-7750-4e24-b4e2-183b2eff4541\",\"type\":\"progress\",\"note\":\"Linked Base contract: Project ledger\",\"evidence\":\"https://basescan.org/address/0x367445cbae91cf402308c19f17991dc8772ecb29\",\"payout\":\"not-shared\"},{\"key\":\"ledger-v1-111cae65-c5e1-42a2-a19c-008213e0cbc7\",\"date\":\"2026-12-31\",\"projectKey\":\"56212490-7750-4e24-b4e2-183b2eff4541\",\"type\":\"progress\",\"note\":\"Linked Base contract: Project ledger\",\"evidence\":\"https://basescan.org/address/0x9c9df8150f9b014f287ac3263a6e650dba453c89\",\"payout\":\"not-shared\"},{\"key\":\"ledger-v1-3538b130-ad51-408e-aa95-aadd7f87e98f\",\"date\":\"2026-12-31\",\"projectKey\":\"56212490-7750-4e24-b4e2-183b2eff4541\",\"type\":\"progress\",\"note\":\"Linked Base contract: Project ledger\",\"evidence\":\"https://basescan.org/address/0x12bf6eb348566f2ae2c90dd919025520856236bc\",\"payout\":\"not-shared\"},{\"key\":\"ledger-v1-48d8d953-cf46-42e0-9e85-509c6fb9527e\",\"date\":\"2026-12-31\",\"projectKey\":\"56212490-7750-4e24-b4e2-183b2eff4541\",\"type\":\"progress\",\"note\":\"Linked Base contract: Project ledger\",\"evidence\":\"https://basescan.org/address/0xfe635634a0093bc6e0c8fc02424aba04e8cb9267\",\"payout\":\"not-shared\"},{\"key\":\"radar-participates-organization-629bd763\",\"date\":\"2026-12-31\",\"projectKey\":\"\",\"type\":\"progress\",\"note\":\"Participates in Gitcoin\",\"evidence\":\"https://gitcoin.co/\",\"payout\":\"not-shared\"},{\"key\":\"radar-participates-organization-c4a3c32e\",\"date\":\"2026-12-31\",\"projectKey\":\"\",\"type\":\"progress\",\"note\":\"Participates in Octant\",\"evidence\":\"https://octant.app/\",\"payout\":\"not-shared\"},{\"key\":\"radar-note-followup-e823b91968e44198\",\"date\":\"2026-12-31\",\"projectKey\":\"\",\"type\":\"progress\",\"note\":\"Follow-up · IPFS Grants\\nhttps://ipfsgrants.io/\\nThe grant was closed on march 2026. We should do a follow up on 2027 season.\",\"evidence\":\"https://ipfsgrants.io/utility-grants/\",\"payout\":\"not-shared\"}]}",
       "signature": "0x7657e8d8a4b2c786e22345c60e80a328924cda2ea641e08e1f29ce490eba06380a6cc83f5897a5f2d72a66ce7897579c40ad1e84b93800e0ab0028549988f7721b",
       "publishedAt": "2026-12-31T18:28:33.150Z"
+    },
+    {
+      "record": {
+        "format": "decentcanopy-creator",
+        "version": 2,
+        "consent": true,
+        "wallet": "0x807061df657a7697c04045da7d16d941861caabc",
+        "revision": 13,
+        "previousCid": "bafkreibzgx6w2h3h7zlguxew4phl5vyjnj35qzozkwiyk3njymrptahbyy",
+        "updatedAt": "2027-01-01T18:24:56.508Z",
+        "name": "TheJollyLaMa",
+        "bio": "Lone wolf, unofficial and untrained web3 developer and artist, multi talented extraordinaire, resident genie in a bottle \n🧞‍♂️\n . 🪔 .",
+        "website": "https://thejollylama.github.io/DecentCanopy",
+        "avatar": "https://ipfs.io/ipfs/bafkreicdvtxkjiz36nfiulfs47shwx6fgp5i7n5l3dnyhv5pd7mbs3hmie",
+        "location": null,
+        "projects": [
+          {
+            "key": "0e78af11-6bb7-4907-aeb4-23f6ce3ed0e6",
+            "name": "DecentCanopy",
+            "description": "A living map of independent creators, projects and funds, drawn like branches on a tree. Zoom in, follow the lines, and see what connects and where help is needed. Creators sign their own profiles with their wallets, the Artizen graph is kept as a frozen archive, and the whole canopy is pinned to IPFS so it can be opened from anywhere. Every creator also gets a private Rabbit Hole video room to meet collaborators.",
+            "website": "https://thejollylama.github.io/DecentCanopy/",
+            "image": "https://thejollylama.github.io/DecentCanopy/assets/favicon.png",
+            "status": "active",
+            "archiveId": "artizen-project:1785636239994x352002710298689540",
+            "wallet": "",
+            "related": [],
+            "repositories": [
+              "https://github.com/thejollylama/decentcanopy"
+            ]
+          },
+          {
+            "key": "cd695985-650e-472e-8f3b-64cbb9a7f682",
+            "name": "DecentBusking",
+            "description": "Drop a track. Join the loop. Mint it when you are ready. DecentBusking is a Web3 digital town square for musicians: a community listening room, a 3D timeline of music NFTs on Base, and JukeLoop, a Discord radio that rotates community uploads. Listen, tip a performer, or bring a track and request an NFT minted straight to your artist wallet.",
+            "website": "https://thejollylama.github.io/DecentBusking/",
+            "image": "https://thejollylama.github.io/DecentBusking/img/DBusker_in_Town_Square.jpeg",
+            "status": "active",
+            "archiveId": "artizen-project:1781373834890x379230429827301400",
+            "wallet": "",
+            "related": [
+              "decent-project:0x807061df657a7697c04045da7d16d941861caabc:b5053fb2-dfa8-4716-a53f-d7c8376daf6b"
+            ],
+            "repositories": [
+              "https://github.com/thejollylama/decentbusking"
+            ]
+          },
+          {
+            "key": "bb15e18e-41de-4f79-9479-9ebcc3e5e467",
+            "name": "TheGreenTeaParty",
+            "description": "Ask not what your Earth can do for you, but what you can do for your Earth.\n\nThe Green Tea Party aims to bring artists, builders, and earth guardians together to reclaim and repurpose spaces into creative, locally rooted communities living in better accordance with the environment.\n\nIts growing project family includes DecentCanopy, Green Tea Hut #1, and Mama’s Green Tea Party Kiln—distinct projects connected by shared stewardship, collaboration, and decent(ral) thinking.\n\nExplore connected projects through a fractal map, discover the public ledger, and help turn conversations over tea and coffee into real-world action. Build agency, not attention. 🍵🌱",
+            "website": "https://thejollylama.github.io/TheGreenTeaParty/",
+            "image": "https://thejollylama.github.io/TheGreenTeaParty/assets/GreenTeaParty_underground.jpeg",
+            "status": "active",
+            "archiveId": "artizen-project:1783252323600x911635743144411100",
+            "wallet": "",
+            "related": []
+          },
+          {
+            "key": "b5053fb2-dfa8-4716-a53f-d7c8376daf6b",
+            "name": "BigNuten",
+            "description": "Wellness and wealth, open source. BigNuten is a privacy-first health and discipline app: log nutrition, workouts, supplements, mood, pain, breathwork and yoga, back your data up to IPFS, and earn $BNUT tokens on Base. Join StreakBet challenges with real stakes and help govern the platform as a DAO member. No backend, no build step, and open to every kind of contributor.",
+            "website": "https://bignuten.thejollylama.eth.limo/",
+            "image": "https://thejollylama.github.io/BigNuten_Vanilla/img/BigNuten.png",
+            "status": "active",
+            "archiveId": "",
+            "wallet": "",
+            "related": []
+          },
+          {
+            "key": "28377fac-88b3-46a0-8d04-5939caf3868e",
+            "name": "ArtFi",
+            "description": "A peer-to-peer advance registry and micro-liquidity protocol for Web3 creators. ArtFi lets creators request funding on clear repayment terms and lets other wallets review and fund those requests through on-chain escrow. Its wider network also supports contributor bounties and rewards for qualifying IPFS node operators. Built around transparent requests, offers, settlement records, and community participation.",
+            "website": "https://thejollylama.github.io/ArtFi/",
+            "image": "https://euc.li/artfi.thejollylama.eth",
+            "status": "active",
+            "archiveId": "curated-project:artfi",
+            "ens": "artfi.thejollylama.eth",
+            "wallet": "",
+            "related": []
+          },
+          {
+            "key": "606f2aed-eb5b-40bb-841f-1abadca8f811",
+            "name": "qArt-code",
+            "description": "Turn a project link into a distinctive, scannable piece of art. qArt-code is a browser-based QR design studio for creators, campaigns, installations, and decentralized applications. Customize patterns, corners, colors, and logos; check contrast and payload density; then export high-resolution PNG or SVG artwork for posters, stickers, websites, and everyday sharing.",
+            "website": "https://thejollylama.github.io/qArt-code/",
+            "image": "https://euc.li/qart-code.thejollylama.eth",
+            "status": "active",
+            "archiveId": "",
+            "ens": "qart-code.thejollylama.eth",
+            "wallet": "",
+            "related": []
+          },
+          {
+            "key": "d7b0625b-6c51-4e32-acfc-9fb8491e1b01",
+            "name": "Green Tea Hut #1",
+            "description": "The Green Tea Party’s first project: a budget-built superadobe greenhouse created by artists living by the river. Its public accountability ledger follows project funding, spending, milestones, and supporting proof links so donors, collaborators, and neighbors can see how the work develops. A practical experiment in earth building, creative stewardship, and transparent community projects.",
+            "website": "https://thejollylama.github.io/GreenTeaHut_01/web/",
+            "image": "https://euc.li/green-tea-hut-001.thegreenteaparty.thejollylama.eth",
+            "status": "active",
+            "archiveId": "artizen-project:1783613930394x225045021939466240",
+            "ens": "green-tea-hut-001.thegreenteaparty.thejollylama.eth",
+            "wallet": "",
+            "related": []
+          },
+          {
+            "key": "office-dlang",
+            "name": "DLang",
+            "description": "Independent visual language learning: notice, name, narrate across original scenes and several languages together.",
+            "website": "https://thejollylama.github.io/DLang/dlang.html",
+            "image": "https://ipfs.io/ipfs/bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentlanguage-avatar.png",
+            "status": "active",
+            "archiveId": "",
+            "ens": "decentlanguage.decentagency.eth",
+            "wallet": "",
+            "related": [],
+            "repositories": [
+              "https://github.com/thejollylama/dlang"
+            ]
+          },
+          {
+            "key": "office-decent-baskets",
+            "name": "DecentBaskets",
+            "description": "Design a transferable basket of Base Supporter editions, ERC-20s and NFTs. Keep it packed, sell it at its own price or unpack the original assets.",
+            "website": "",
+            "image": "",
+            "status": "active",
+            "archiveId": "",
+            "wallet": "",
+            "related": []
+          }
+        ],
+        "funds": [],
+        "funding": [],
+        "journey": [
+          {
+            "key": "banner-v1-e6d5ddcb-905b-4968-9a07-e6130a27acb6",
+            "date": "2026-12-12",
+            "projectKey": "office-dlang",
+            "type": "progress",
+            "note": "Updated the project banner.",
+            "evidence": "https://ipfs.io/ipfs/bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentlanguage-header.png",
+            "payout": "not-shared"
+          },
+          {
+            "key": "radar-supported-giveth-2961-c9c9c3bf",
+            "date": "2026-12-17",
+            "projectKey": "",
+            "type": "progress",
+            "note": "Supported DIGITAL Street Musician Doing Free Live Concerts",
+            "evidence": "https://giveth.io/project/digital-street-musician-doing-free-live-concerts",
+            "payout": "not-shared"
+          },
+          {
+            "key": "radar-supported-giveth-3572-0605a16e",
+            "date": "2026-12-17",
+            "projectKey": "",
+            "type": "progress",
+            "note": "Supported Huottoja University Of Ancestral Knowledge",
+            "evidence": "https://giveth.io/project/huottoja-university-of-ancestral-knowledge",
+            "payout": "not-shared"
+          }
+        ],
+        "rabbitHole": true
+      },
+      "cid": "bafkreig36me2fbxn6horlxnt6h5urddtlc6qwl4yn23qunh7mvtsmw6sby",
+      "message": "DecentCanopy creator publication v1\n{\"format\":\"decentcanopy-creator\",\"version\":2,\"consent\":true,\"wallet\":\"0x807061df657a7697c04045da7d16d941861caabc\",\"revision\":13,\"previousCid\":\"bafkreibzgx6w2h3h7zlguxew4phl5vyjnj35qzozkwiyk3njymrptahbyy\",\"updatedAt\":\"2027-01-01T18:24:56.508Z\",\"name\":\"TheJollyLaMa\",\"bio\":\"Lone wolf, unofficial and untrained web3 developer and artist, multi talented extraordinaire, resident genie in a bottle \\n🧞‍♂️\\n . 🪔 .\",\"website\":\"https://thejollylama.github.io/DecentCanopy\",\"avatar\":\"https://ipfs.io/ipfs/bafkreicdvtxkjiz36nfiulfs47shwx6fgp5i7n5l3dnyhv5pd7mbs3hmie\",\"location\":null,\"projects\":[{\"key\":\"0e78af11-6bb7-4907-aeb4-23f6ce3ed0e6\",\"name\":\"DecentCanopy\",\"description\":\"A living map of independent creators, projects and funds, drawn like branches on a tree. Zoom in, follow the lines, and see what connects and where help is needed. Creators sign their own profiles with their wallets, the Artizen graph is kept as a frozen archive, and the whole canopy is pinned to IPFS so it can be opened from anywhere. Every creator also gets a private Rabbit Hole video room to meet collaborators.\",\"website\":\"https://thejollylama.github.io/DecentCanopy/\",\"image\":\"https://thejollylama.github.io/DecentCanopy/assets/favicon.png\",\"status\":\"active\",\"archiveId\":\"artizen-project:1785636239994x352002710298689540\",\"wallet\":\"\",\"related\":[],\"repositories\":[\"https://github.com/thejollylama/decentcanopy\"]},{\"key\":\"cd695985-650e-472e-8f3b-64cbb9a7f682\",\"name\":\"DecentBusking\",\"description\":\"Drop a track. Join the loop. Mint it when you are ready. DecentBusking is a Web3 digital town square for musicians: a community listening room, a 3D timeline of music NFTs on Base, and JukeLoop, a Discord radio that rotates community uploads. Listen, tip a performer, or bring a track and request an NFT minted straight to your artist wallet.\",\"website\":\"https://thejollylama.github.io/DecentBusking/\",\"image\":\"https://thejollylama.github.io/DecentBusking/img/DBusker_in_Town_Square.jpeg\",\"status\":\"active\",\"archiveId\":\"artizen-project:1781373834890x379230429827301400\",\"wallet\":\"\",\"related\":[\"decent-project:0x807061df657a7697c04045da7d16d941861caabc:b5053fb2-dfa8-4716-a53f-d7c8376daf6b\"],\"repositories\":[\"https://github.com/thejollylama/decentbusking\"]},{\"key\":\"bb15e18e-41de-4f79-9479-9ebcc3e5e467\",\"name\":\"TheGreenTeaParty\",\"description\":\"Ask not what your Earth can do for you, but what you can do for your Earth.\\n\\nThe Green Tea Party aims to bring artists, builders, and earth guardians together to reclaim and repurpose spaces into creative, locally rooted communities living in better accordance with the environment.\\n\\nIts growing project family includes DecentCanopy, Green Tea Hut #1, and Mama’s Green Tea Party Kiln—distinct projects connected by shared stewardship, collaboration, and decent(ral) thinking.\\n\\nExplore connected projects through a fractal map, discover the public ledger, and help turn conversations over tea and coffee into real-world action. Build agency, not attention. 🍵🌱\",\"website\":\"https://thejollylama.github.io/TheGreenTeaParty/\",\"image\":\"https://thejollylama.github.io/TheGreenTeaParty/assets/GreenTeaParty_underground.jpeg\",\"status\":\"active\",\"archiveId\":\"artizen-project:1783252323600x911635743144411100\",\"wallet\":\"\",\"related\":[]},{\"key\":\"b5053fb2-dfa8-4716-a53f-d7c8376daf6b\",\"name\":\"BigNuten\",\"description\":\"Wellness and wealth, open source. BigNuten is a privacy-first health and discipline app: log nutrition, workouts, supplements, mood, pain, breathwork and yoga, back your data up to IPFS, and earn $BNUT tokens on Base. Join StreakBet challenges with real stakes and help govern the platform as a DAO member. No backend, no build step, and open to every kind of contributor.\",\"website\":\"https://bignuten.thejollylama.eth.limo/\",\"image\":\"https://thejollylama.github.io/BigNuten_Vanilla/img/BigNuten.png\",\"status\":\"active\",\"archiveId\":\"\",\"wallet\":\"\",\"related\":[]},{\"key\":\"28377fac-88b3-46a0-8d04-5939caf3868e\",\"name\":\"ArtFi\",\"description\":\"A peer-to-peer advance registry and micro-liquidity protocol for Web3 creators. ArtFi lets creators request funding on clear repayment terms and lets other wallets review and fund those requests through on-chain escrow. Its wider network also supports contributor bounties and rewards for qualifying IPFS node operators. Built around transparent requests, offers, settlement records, and community participation.\",\"website\":\"https://thejollylama.github.io/ArtFi/\",\"image\":\"https://euc.li/artfi.thejollylama.eth\",\"status\":\"active\",\"archiveId\":\"curated-project:artfi\",\"ens\":\"artfi.thejollylama.eth\",\"wallet\":\"\",\"related\":[]},{\"key\":\"606f2aed-eb5b-40bb-841f-1abadca8f811\",\"name\":\"qArt-code\",\"description\":\"Turn a project link into a distinctive, scannable piece of art. qArt-code is a browser-based QR design studio for creators, campaigns, installations, and decentralized applications. Customize patterns, corners, colors, and logos; check contrast and payload density; then export high-resolution PNG or SVG artwork for posters, stickers, websites, and everyday sharing.\",\"website\":\"https://thejollylama.github.io/qArt-code/\",\"image\":\"https://euc.li/qart-code.thejollylama.eth\",\"status\":\"active\",\"archiveId\":\"\",\"ens\":\"qart-code.thejollylama.eth\",\"wallet\":\"\",\"related\":[]},{\"key\":\"d7b0625b-6c51-4e32-acfc-9fb8491e1b01\",\"name\":\"Green Tea Hut #1\",\"description\":\"The Green Tea Party’s first project: a budget-built superadobe greenhouse created by artists living by the river. Its public accountability ledger follows project funding, spending, milestones, and supporting proof links so donors, collaborators, and neighbors can see how the work develops. A practical experiment in earth building, creative stewardship, and transparent community projects.\",\"website\":\"https://thejollylama.github.io/GreenTeaHut_01/web/\",\"image\":\"https://euc.li/green-tea-hut-001.thegreenteaparty.thejollylama.eth\",\"status\":\"active\",\"archiveId\":\"artizen-project:1783613930394x225045021939466240\",\"ens\":\"green-tea-hut-001.thegreenteaparty.thejollylama.eth\",\"wallet\":\"\",\"related\":[]},{\"key\":\"office-dlang\",\"name\":\"DLang\",\"description\":\"Independent visual language learning: notice, name, narrate across original scenes and several languages together.\",\"website\":\"https://thejollylama.github.io/DLang/dlang.html\",\"image\":\"https://ipfs.io/ipfs/bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentlanguage-avatar.png\",\"status\":\"active\",\"archiveId\":\"\",\"ens\":\"decentlanguage.decentagency.eth\",\"wallet\":\"\",\"related\":[],\"repositories\":[\"https://github.com/thejollylama/dlang\"]},{\"key\":\"office-decent-baskets\",\"name\":\"DecentBaskets\",\"description\":\"Design a transferable basket of Base Supporter editions, ERC-20s and NFTs. Keep it packed, sell it at its own price or unpack the original assets.\",\"website\":\"\",\"image\":\"\",\"status\":\"active\",\"archiveId\":\"\",\"wallet\":\"\",\"related\":[]}],\"funds\":[],\"funding\":[],\"journey\":[{\"key\":\"banner-v1-e6d5ddcb-905b-4968-9a07-e6130a27acb6\",\"date\":\"2026-12-12\",\"projectKey\":\"office-dlang\",\"type\":\"progress\",\"note\":\"Updated the project banner.\",\"evidence\":\"https://ipfs.io/ipfs/bafybeicl2yyesg7fxgbnoks4mvs6yr6gbgqevp6z22qdvgodm4dwt7mr5i/decentlanguage-header.png\",\"payout\":\"not-shared\"},{\"key\":\"radar-supported-giveth-2961-c9c9c3bf\",\"date\":\"2026-12-17\",\"projectKey\":\"\",\"type\":\"progress\",\"note\":\"Supported DIGITAL Street Musician Doing Free Live Concerts\",\"evidence\":\"https://giveth.io/project/digital-street-musician-doing-free-live-concerts\",\"payout\":\"not-shared\"},{\"key\":\"radar-supported-giveth-3572-0605a16e\",\"date\":\"2026-12-17\",\"projectKey\":\"\",\"type\":\"progress\",\"note\":\"Supported Huottoja University Of Ancestral Knowledge\",\"evidence\":\"https://giveth.io/project/huottoja-university-of-ancestral-knowledge\",\"payout\":\"not-shared\"}],\"rabbitHole\":true}",
+      "signature": "0xd08cec6bb2d467bc47ec44eeaa1c50633022aec6a5f3cf494c12df87d81d575256713aed6dc3fe2233867c085166297ba72a200fbda544c6e48c9663a75be0021c",
+      "publishedAt": "2027-01-01T18:33:57.544Z"
     }
   ],
   "publications": [
+    {
+      "id": "4b19681fac7532647ad8",
+      "wallet": "0x807061df657a7697c04045da7d16d941861caabc",
+      "status": "published",
+      "cid": "bafkreig36me2fbxn6horlxnt6h5urddtlc6qwl4yn23qunh7mvtsmw6sby",
+      "revision": 13,
+      "updatedAt": "2027-01-01T18:33:58.003Z"
+    },
     {
       "id": "e76de9487fc70c0f997d",
       "wallet": "0xacd59e854adf632d2322404198624f757c868c97",
