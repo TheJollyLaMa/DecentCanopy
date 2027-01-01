@@ -69,11 +69,12 @@ function open(owner) {
   dialog.className = 'creator-distribution';
   dialog.setAttribute('aria-label','Creator distribution');
   dialog.innerHTML = `<nav>
-      <button data-tab="drop" aria-pressed="true">🪂 Airdrop</button>
+      <button data-tab="drop" aria-pressed="true"><img src="assets/creator-canopy/logos/airdrop-wheel.webp" alt="">Airdrop</button>
       <button data-tab="basket" aria-pressed="false">🧺 Baskets</button>
       <button data-close aria-label="Close distribution">✕</button></nav>
-    <section data-drop><iframe title="Decent Airdrop on Base" referrerpolicy="no-referrer"
-      sandbox="allow-scripts allow-forms allow-same-origin" src="https://thejollylama.github.io/DecentAirdrop/"></iframe></section>
+    <section data-drop><small data-loading aria-live="polite">Loading Decent Airdrop…</small>
+      <iframe inert title="Decent Airdrop on Base" referrerpolicy="no-referrer"
+        sandbox="allow-scripts allow-forms allow-same-origin" src="https://thejollylama.github.io/DecentAirdrop/"></iframe></section>
     <form hidden>
       <h2>DecentBaskets</h2>
       <p>Design a local draft. Packing and sales are not live. No approvals or uploads.</p>
@@ -101,8 +102,14 @@ function open(owner) {
       </fieldset>
       <button type="submit">↓ Download basket draft</button>
     </form><p role="status"></p>`;
-  document.body.append(dialog);
   const $ = sel => dialog.querySelector(sel), form = $('form'), fields = form.elements;
+  const frame = $('iframe');
+  // The form can paint before its wallet and row handlers have loaded.
+  frame.addEventListener('load', () => {
+    frame.inert = false;
+    $('[data-loading]').hidden = true;
+  }, { once:true });
+  document.body.append(dialog);
   const status = $('[role=status]'), assets = [], images = new Map();
   let wallet, loading = false;
   const current = window.decentCanopyWallet, provider = walletProvider();

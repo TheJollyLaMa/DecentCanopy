@@ -98,6 +98,8 @@ With the owning wallet connected, **Edit project** (or **Edit this project** on 
 
 Draft/preview and signed-download tools remain in **My creator**, not the focused project editor. The project keeps its key and creator connection; your signature still authorizes a complete updated creator record, not an independent unsigned project. Other published profile fields, projects, funds, funding sources and journey entries are preserved. A saved draft for the selected project is restored, but unrelated browser-local draft edits are not published by this action and remain saved. Use **My creator** for whole-profile edits, adding/removing projects, funds and journey updates.
 
+**Identity** suggests an ENS name without claiming it, registering it or adding it to the signed record. Only enter an ENS name you already use. The Agency link is issued for the exact wallet and project key. When available it fills an empty website draft unless you already edited it or use another identity source. Keep it, replace it or clear it. A new project's link waits for publication and the next directory refresh. An unavailable directory never generates a guessed URL.
+
 **My creator** has pages for Profile, Artwork, Projects, Funding and Journey. On Projects,
 each saved card shows the name, progress, ENS name and repository count. Expand a card and
 use the arrows or jump straight to Story, Identity, Artwork, Code, Ledgers or Links. Like
@@ -282,8 +284,10 @@ check its receipt instead of submitting again.
 
 ### Airdrops and baskets
 
-Open 🪂 in your creator toolbar. **Airdrop** embeds the existing Base distributor
-in place. **Baskets** reads your connected wallet, including Supporters issued by
+Open the neon umbrella wheel in your creator toolbar. **Airdrop** embeds the Base distributor
+in place. Add Ommm, USDC or both, enter amounts per wallet and add each recipient.
+The review stays inside the panel. Preparing or cancelling sends nothing; confirming
+may require separate token approvals before the batch. **Baskets** reads your connected wallet, including Supporters issued by
 other creators. Select an edition or enter an ERC-20, ERC-721 or ERC-1155 contract
 and quantity. Add a front and optional back (GIFs supported) and an independent
 USDC price. Download the local draft before closing or switching wallets.
@@ -292,7 +296,8 @@ The [Market prototype](https://github.com/TheJollyLaMa/DecentMarket/pull/114)
 is not deployed. [DecentBaskets](https://thejollylama.github.io/DecentCanopy/?canopy=creators&view=1&entity=decent-project:0x807061df657a7697c04045da7d16d941861caabc:office-decent-baskets&details=1&focus=1)
 has a signed project profile. Use **Edit project**, not a second adoption.
 
-The tool reuses DecentAirdrop at `67d5737` for distribution and its exact decimal
+The tool embeds [DecentAirdrop](https://github.com/TheJollyLaMa/DecentAirdrop/pull/8)
+and reuses its `67d5737` exact decimal
 approach for draft quantities. It does not repurpose distribution as custody.
 Canopy's `prepareImage` handles local artwork. The [Agency tree](https://decentagency.space/go/)
 issues edition links separately from signed project links: the offer pin, including

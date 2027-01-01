@@ -10,6 +10,8 @@
 .creator-dialog #creator-title { overflow-wrap:anywhere; color:#f6edcf; }
 .creator-dialog[data-project-focus] :is(#creator-editor-description, #creator-publish-heading, .creator-project-editor > summary) { display:none; }
 .creator-dialog [data-editor-page] { min-width:0; }
+.creator-dialog :is([data-agency-url],[data-ens-suggestion]) { overflow-wrap:anywhere; color:#ffe2a6; }
+.creator-dialog [data-agency-url] a { color:#aef5db; text-decoration:underline; text-underline-offset:.18em; }
 .creator-roadmap { display:grid; gap:6px; padding:8px; border-radius:20px; background:linear-gradient(120deg,#163c31,#16273b); border:1px solid #68907b; }
 .creator-roadmap > div { display:flex; align-items:center; gap:4px; justify-content:space-between; }
 .creator-roadmap button { cursor:pointer; min-width:0; min-height:40px; padding:5px; border:1px solid transparent; border-radius:16px; background:#0c201c; color:#e2f7e9; font:600 .86rem/1.25 system-ui; }
@@ -84,11 +86,14 @@
 .creator-distribution button:disabled { opacity:.65; cursor:wait; }
 .creator-distribution [data-close] { margin-left:auto; }
 .creator-distribution iframe { width:100%; height:70dvh; border:0; border-radius:1rem; background:#102620; }
+.creator-distribution iframe[inert] { opacity:.45; pointer-events:none; }
 .creator-distribution fieldset { border:1px solid #457c67; min-width:0; padding:.8rem; border-radius:1rem; margin:.9rem 0; }
 .creator-distribution legend { color:#ffdf9b; font-weight:700; }
 .creator-distribution label { display:block; min-width:0; flex:1 1 10rem; font-size:.95rem; }
 .creator-distribution :is(input,select) { display:block; box-sizing:border-box; width:100%; margin:.3rem 0 .65rem; padding:.55rem; color:#f2fff7; background:#061f1d; border:1px solid #75a894; border-radius:.5rem; font-size:1rem; }
 .creator-distribution img { width:3rem; height:3rem; border-radius:.7rem; object-fit:cover; vertical-align:middle; margin-right:.4rem; }
+.creator-distribution [data-tab] img { width:1.3rem; height:1.3rem; border-radius:50%; background:#081522; }
+.creator-tool[data-distribute] img { display:block; filter:drop-shadow(0 0 4px #40fff08c); }
 .creator-distribution .basket-choices img { border-radius:50%; width:2rem; height:2rem; }
 .creator-distribution :is(li,[role=status]) { overflow-wrap:anywhere; margin:.65rem 0; }
 .creator-distribution [role=status] { color:#ffdf9b; }

@@ -349,6 +349,46 @@
       byId('creator-next').onclick = () => { next.click(); next.focus({preventScroll:true}); };
     }
   }
+  async function suggestIdentity(page) {
+    const row = page.closest('fieldset'), owner = editingWallet, request = generation;
+    const key = row.dataset.key, entity = `decent-project:${owner}:${key}`;
+    const ens = page.querySelector('[data-field="ens"]'), site = page.querySelector('[data-field="website"]');
+    const hint = page.querySelector('[data-ens-suggestion]'), directory = page.querySelector('[data-agency-url]');
+    const current = () => request === generation && owner === wallet() && page.isConnected && !page.hidden &&
+      !row.disabled && byId('creator-dialog').open && !publishing;
+    directory.textContent = 'Checking the Agency directory…';
+    try {
+      const [{ goManifest, shortSlug, shortLink }, { subnameLabel }] = await Promise.all([
+        import('./creator-qr-rules.mjs'), import('./canopy-ens-home.mjs')
+      ]);
+      const manifest = await goManifest();
+      if (!current()) return;
+      const url = shortLink(manifest, entity);
+      const [parent, label] = shortSlug(manifest, entity).split('/');
+      const creator = parent || shortSlug(manifest, `decent-creator:${owner}`) || subnameLabel(byId('creator-name').value);
+      const project = label || subnameLabel(row.querySelector('[data-field="name"]').value);
+      const known = window.DecentENS?.nameFor(owner, { key, website:site.value });
+      // Office also lists this exact signed project under Canopy, independently of its creator URL.
+      const proposal = entity === 'decent-project:0x807061df657a7697c04045da7d16d941861caabc:office-decent-baskets'
+        ? 'decentbaskets.decentcanopy.decentagency.eth'
+        : creator && project ? `${project}.${creator}.decentagency.eth` : '';
+      ens.placeholder = known || proposal || 'yourproject.eth';
+      hint.textContent = known ? `Known project name: ${known}` : proposal ? `Suggested only · ${proposal} · not registered here` : '';
+      hint.hidden = !!ens.value;
+      if (!url) {
+        directory.textContent = manifest ? 'Agency link pending publication and directory refresh.' : 'Agency directory unavailable. Revisit Identity to retry.';
+        return;
+      }
+      directory.innerHTML = `Agency link · <a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(url)}</a>`;
+      if (!site.value && !site.dataset.edited && !ens.value && !known && !row.querySelector('[data-link-giveth]').value) {
+        site.value = url;
+        site.dataset.generated = url;
+        signed = null;
+      }
+    } catch (error) {
+      if (current()) directory.textContent = `Identity suggestions unavailable: ${error.message}`;
+    }
+  }
   function editorPages(root, compact = false) {
     const nav = root.querySelector(':scope > .creator-roadmap');
     if (!nav) return;
@@ -361,6 +401,7 @@
     const select = index => {
       nav.dataset.current = index;
       for (const [i, page] of pages.entries()) page.hidden = i !== index;
+      if (pages[index].hasAttribute('data-project-identity')) void suggestIdentity(pages[index]);
       nav.querySelector('[aria-current]')?.removeAttribute('aria-current');
       nav.querySelector(`[data-page="${index}"]`).setAttribute('aria-current','step');
       nav.querySelector('output').value = `${index + 1} / ${pages.length} · ${pages[index].dataset.editorPage}`;
@@ -400,11 +441,13 @@
         + '<section class="creator-editor-group" data-editor-page="🌱 Story" aria-label="Project identity">'
         + field('name', 'Project name', value.name) + field('description', 'What you are building', value.description, 'textarea')
         + '<label>Giveth project link (optional)<input type="url" data-link-giveth placeholder="https://giveth.io/project/…"></label><small data-giveth-result role="status"></small>'
-        + '</section><section class="creator-editor-group" data-editor-page="🌐 Identity" aria-label="Website and identity artwork">'
+        + '</section><section class="creator-editor-group" data-editor-page="🌐 Identity" data-project-identity aria-label="Website and identity artwork">'
         + field('ens', 'Project ENS (optional, e.g. yourproject.eth)', value.ens)
+        + '<small data-ens-suggestion></small>'
         + '<button type="button" class="toolbar-btn creator-ens-home" data-ens-editor>🪪 ENS home</button>'
         + '<small data-identity-status role="status"></small>'
         + field('website', 'Project website (HTTPS)', value.website, 'url')
+        + '<small data-agency-url role="status"></small>'
         + '<small class="details-muted">📦 Site on IPFS? Use its gateway link (https://ipfs.io/ipfs/CID): 🪪 Save changes points your ENS name at it.</small>'
         + '</section><section class="creator-editor-group creator-art-page" data-editor-page="🎨 Artwork" aria-label="Project artwork">'
         + imageField('image', '…or paste an image link (HTTPS)', value.image, 'Upload project cover')
@@ -885,7 +928,7 @@
         ${!node.creatorDraft ? `<button class="creator-tool" data-profile-share type="button" aria-label="Share creator panel and map location" title="Share panel and map location">${icon('share')}</button>` : ''}
         ${!node.creatorDraft ? qrButton(e, `decent-creator:${r.wallet}`, r.name, r.avatar, 'creator-tool', 'QR code for this creator') : ''}
         <button class="creator-tool" data-dreach disabled type="button" aria-haspopup="dialog" aria-controls="canopy-dreach" aria-label="Open Decent OutReach" title="Checking DReach access"><img class="creator-tool-icon" src="dreach/web/assets/dreach-ens-avatar.webp" alt="" width="26" height="26"></button>
-        ${own ? `<button class="creator-tool" type="button" data-distribute="${e(r.wallet)}" aria-haspopup="dialog" aria-label="Decent Airdrop and DecentBaskets" title="Decent Airdrop · DecentBaskets">🪂</button>` : ''}
+        ${own ? `<button class="creator-tool" type="button" data-distribute="${e(r.wallet)}" aria-haspopup="dialog" aria-label="Decent Airdrop and DecentBaskets" title="Decent Airdrop · DecentBaskets"><img src="assets/creator-canopy/logos/airdrop-wheel.webp" alt="" width="32" height="32"></button>` : ''}
       </div><span class="creator-copy-status" role="status"></span>
       <div class="creator-info" id="creator-info-wallet" hidden>
         <strong>Your connected wallet</strong><span>${e(wallet() || 'Not connected')}</span>
@@ -1002,6 +1045,7 @@
     if (!byId('creator-dialog').open || !row || editingWallet !== owner) return;
     const field = row.querySelector('[data-field="ens"]');
     field.value = name;
+    row.querySelector('[data-ens-suggestion]').hidden = true;
     signed = null;
     updateProjectSummary(row);
     revealField(field);
@@ -1030,6 +1074,7 @@
     window.CanopyEnsHome?.open({ wallet: owner, entries: [entry, ...others], focusKey: entry.key, onLinked: (_key, name) => {
       if (!row.isConnected) return;
       row.querySelector('[data-field="ens"]').value = name;
+      row.querySelector('[data-ens-suggestion]').hidden = true;
       signed = null;
       updateProjectSummary(row);
       status(`🪪 ${name} is yours. Publish it with your other edits at the end.`);
@@ -1186,6 +1231,21 @@
     }
     form.addEventListener('input', event => {
       signed = null;
+      const identity = event.target.closest('[data-project-identity]');
+      if (identity) {
+        const site = identity.querySelector('[data-field="website"]');
+        if (event.target === site) {
+          site.dataset.edited = 'true';
+          delete site.dataset.generated;
+        } else if (event.target.dataset.field === 'ens') {
+          identity.querySelector('[data-ens-suggestion]').hidden = !!event.target.value;
+          // Leave room for the incoming ENS website, but never clear a creator's own URL.
+          if (event.target.value && site.value === site.dataset.generated) {
+            site.value = '';
+            delete site.dataset.generated;
+          }
+        }
+      }
       const picker = event.target.closest('[data-image-picker]');
       if (picker && event.target.type === 'url') imagePreview(picker);
       if (event.target.closest('#creator-projects')) updateProjectSummary(event.target.closest('fieldset'));

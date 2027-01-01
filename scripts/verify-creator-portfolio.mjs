@@ -33,7 +33,8 @@ try {
   }, { signer, guest });
   const page = await context.newPage(), errors = [];
   await context.route('https://decentagency.space/go/index.json', route => route.fulfill({json:{version:1,links:[
-    {kind:'creator',slug:'thejollylama',entity:`decent-creator:${signer}`}
+    {kind:'creator',slug:'thejollylama',entity:`decent-creator:${signer}`},
+    {kind:'project',slug:'thejollylama/decentbaskets',entity:`decent-project:${signer}:office-decent-baskets`}
   ]}}));
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(url.href, { waitUntil:'domcontentloaded' });
@@ -82,6 +83,9 @@ try {
   await choose.click(); await panel.getByText('Wallet choice cancelled.').waitFor();
   assert.equal(await owner.count(),0);
   await choose.click(); await owner.waitFor();
+  const wheel = panel.getByRole('button',{name:'Decent Airdrop and DecentBaskets'}).locator('img');
+  await wheel.waitFor();
+  assert.ok(await wheel.evaluate(async img=>{await img.decode(); return img.naturalWidth>0;}));
   const tiles = panel.locator('.creator-tree-preview img');
   assert.equal(await tiles.count(),13);
   const gallery = panel.locator('.creator-portfolio');
@@ -126,6 +130,25 @@ try {
   assert.equal(await page.locator('#creator-publishing-dialog[open]').count(),0);
   assert.match(await next.innerText(),/Identity/);
   await next.click();
+  const agency = row.locator('[data-agency-url] a'), website = row.locator('[data-field=website]');
+  const issued = 'https://decentagency.space/go/thejollylama/decentbaskets/';
+  await agency.waitFor();
+  assert.equal(await agency.getAttribute('href'),issued);
+  assert.equal(await website.inputValue(),issued);
+  assert.equal(await row.locator('[data-field=ens]').inputValue(),'');
+  assert.match(await row.locator('[data-ens-suggestion]').innerText(),/Suggested only.*decentbaskets\.decentcanopy\.decentagency\.eth/);
+  await website.fill('');
+  await steps.getByRole('button',{name:/Story/}).click();
+  await row.locator('[data-field=name]').fill('New draft name');
+  await next.click();
+  await agency.waitFor();
+  assert.equal(await website.inputValue(),'','an intentional clear survives revisiting Identity');
+  assert.equal(await agency.getAttribute('href'),issued,'a draft rename keeps its issued route');
+  await website.fill('https://example.org/custom');
+  await steps.getByRole('button',{name:/Story/}).click();
+  await next.click();
+  await agency.waitFor();
+  assert.equal(await website.inputValue(),'https://example.org/custom');
   await row.locator('[data-field=website]').fill('invalid URL');
   await page.setViewportSize({width:360,height:780});
   for(const name of ['Artwork','Code','Ledgers','Links','Story']){
