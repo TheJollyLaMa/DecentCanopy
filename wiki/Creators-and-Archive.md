@@ -69,7 +69,11 @@ Below **Owned editions**, **Buys, sales & transfers** links each verified moveme
 
 **Trade copies.** Under the artwork in **Owned editions** or the edition panel, choose a quantity and **Buy**, or choose **List for sale** to set a quantity and a USDC price per copy. One buy takes the selected copies from one exact offer in one purchase (plus one exact token approval if needed). Listing puts that quantity into escrow, not the whole edition. The price need not match the purchase price. Fees round on the total sold in each purchase. Match the seller, offer number and price before buying a holder resale. **Delist** returns that seller's remaining inventory. The corner count measures copies in the connected wallet, excluding escrow, not lifetime purchases.
 
-**Where the money goes.** On the seller-scoped Market, sale receipts record credits, not transfers to the recipients' wallets. **For You** shows recent verified sales and still-withdrawable USDC or ETH. While money is waiting, the ✨ For You badge, right-ankh glow and 💰 ping stay lit even after you have looked, until you withdraw. Both apps check the same Base USDC balance when you connect, when you return and every minute while visible. Use **Withdraw** here or **💰 Collect** in A Decent Market: one withdrawal releases the wallet's whole outstanding balance in that asset. The seller, artist and Agency can be different recipients. Their actual credited split is in **Buys, sales & transfers**; a later `Withdrawn` receipt is proof of delivery.
+**Where the money goes.** On the seller-scoped Market, sale receipts record credits, not transfers to the recipients' wallets. **For You** shows still-withdrawable USDC or ETH. For each matched credit, it explains whether you sold your own edition, resold a copy, received a creator royalty or earned a Market fee. Look for the edition number, project and title when available, quantity sold, your share, the Base receipt and how to earn that way again.
+
+Canopy checks up to 12 recent sale receipts against credits since the last withdrawal in that currency. Older receipts and incomplete reads may leave part of the balance unidentified. **Sale history** is separate, not extra money to withdraw. Reopen **For You** to retry.
+
+While money is waiting, the ✨ For You badge, right-ankh glow and 💰 ping stay lit even after you have looked, until you withdraw. Both apps check the same Base USDC balance when you connect, when you return and every minute while visible. Use **Withdraw** here or **💰 Collect** in A Decent Market: one withdrawal releases the wallet's whole outstanding balance in that asset. The seller, artist and Agency can be different recipients. Their actual credited split is in **Buys, sales & transfers**; a later `Withdrawn` receipt is proof of delivery.
 
 **Agency-sponsored delivery (operations).** [The Canopy preview](../scripts/deliver-sale-proceeds.mjs) is read-only. Status: the shared worker pass described below is not merged or running yet, so sellers withdraw their own credit. There is no Canopy signer or payout Action. **Admin Community Calendar → Worker gas** reads the actual Base DJuke `gasWorker()` and lets the Canopy admin top up that wallet with ETH; it does not switch on automation. Deploy the shared Busking worker with `CANOPY_SALE_PAYOUTS_ENABLED` off first. Verify the worker identity and reserve, then explicitly enable that setting on the single Busking service. The worker releases only recorded Market credit in its original asset, targeting a 15-minute interval with a five-delivery limit. Credits below 0.01 USDC or 0.00001 ETH accumulate; low gas, chain errors or a recipient refusing payment delay delivery. Manual **Withdraw** remains available regardless of worker status.
 
@@ -227,6 +231,10 @@ wallet and project key; newcomers use the same cards. The creator portrait and
 project banner are not token art. The signed project cover prefills the front:
 keep it without uploading it twice, choose a different file with **Upload front
 artwork**, or paste a public link. An optional back uses the same controls.
+Both faces accept **animated GIFs**, PNG, JPEG or WebP up to 8 MB each. GIFs
+are published unchanged, including any embedded metadata. Canopy checks the
+public bytes against the original before selecting a GIF. Photos still use the
+static image preparation flow. This doesn't change art on an already minted token.
 A file upload puts art on public IPFS; in the editor, **Sign & publish** attaches
 it to the profile, while a mint-card upload changes only this edition draft.
 Giving copies away is paused: **Divide the editions** has only the total and

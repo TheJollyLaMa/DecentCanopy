@@ -1,5 +1,5 @@
 import { createBrowserIpfsUploader } from './vendor/busking/ipfs-upload.mjs';
-import { prepareImage } from './creator-project-art.mjs';
+import { prepareImage, verifyPublicPin } from './creator-project-art.mjs';
 
 // DecentBusking's worker issues one 15-minute Pinata upload URL per wallet signature (20 per wallet per hour).
 export const IMAGE_UPLOAD_SERVICE = 'https://decentbusking.onrender.com';
@@ -8,10 +8,11 @@ export const UPLOAD_STAGES = {
   prepare: '🪄 Preparing your image…',
   wallet: '✍️ Open your wallet and approve the free upload signature (no gas).',
   upload: '⬆️ Uploading to public IPFS…',
+  verify: 'Checking the public GIF against your original…',
   done: '✅ Uploaded to public IPFS. It’s included when you sign & publish.',
 };
 const CID = /^(?:b[a-z2-7]{50,}|Qm[1-9A-HJ-NP-Za-km-z]{44})$/;
-const EXTENSIONS = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
+const EXTENSIONS = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif' };
 
 export function walletSigner(ethereum, address) {
   return {
@@ -41,12 +42,16 @@ export async function uploadPublicImage(blob, {
   const uri = await createUploader({ provider: 'pinata', serviceUrl, signer: staged, address, origin, purpose: 'submission', fetchImpl })(file);
   const cid = String(uri || '').replace(/^ipfs:\/\//, '');
   if (!CID.test(cid)) throw new Error('The upload service did not return a valid IPFS CID.');
+  if (type === 'image/gif') {
+    onStage('verify');
+    await verifyPublicPin(blob, cid, 'artwork', fetchImpl);
+  }
   onStage('done');
   return IMAGE_GATEWAY + cid;
 }
 
 export async function prepareAndUpload(file, options = {}) {
   options.onStage?.('prepare');
-  const blob = await prepareImage(file);
+  const blob = await prepareImage(file, { allowGif: options.allowGif });
   return { blob, url: await uploadPublicImage(blob, options) };
 }

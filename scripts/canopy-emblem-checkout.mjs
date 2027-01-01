@@ -201,7 +201,7 @@ function makeCheckout(host) {
         s.record.purchase = hash; s.record.confirmed = true; terminal(s);
         if (!host) editionRain(dialog, s.item.icon);
         if (s.issuer) window.dispatchEvent(new CustomEvent('decentcanopy:listings-changed',{detail:{wallet:s.issuer,blockNumber:s.record.blockNumber}}));
-        window.dispatchEvent(new CustomEvent('decentcanopy:purchase-confirmed',{detail:{creator:s.issuer,buyer:s.account,tokenId:s.item.tokenId}}));
+        window.dispatchEvent(new CustomEvent('decentcanopy:purchase-confirmed',{detail:{creator:s.issuer,buyer:s.account,tokenId:s.item.tokenId,hash}}));
       }
     } catch (err) { retry(s, err); }
     finally {

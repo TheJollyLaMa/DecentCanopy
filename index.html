@@ -28,16 +28,16 @@
     <title>DecentCanopy | Fractal Project Constellation</title>
     <link rel="icon" href="assets/decentcanopy-ens-favicon.png" type="image/png" />
     <link rel="apple-touch-icon" href="assets/decentcanopy-ens-favicon.png" />
-    <link rel="stylesheet" href="styles/spiral.css?v=20270101-layers" />
-    <link rel="stylesheet" href="styles/decent-head.css?v=20270101-about" />
+    <link rel="stylesheet" href="styles/spiral.css?v=20270101-sprite" />
+    <link rel="stylesheet" href="styles/decent-head.css?v=20270101-sprite" />
     <link rel="stylesheet" href="styles/payroll.css?v=20270101-about" />
     <link rel="stylesheet" href="styles/participation.css?v=20261231-no-artizen" />
-    <link rel="stylesheet" href="styles/onboarding.css?v=20270101-about" />
+    <link rel="stylesheet" href="styles/onboarding.css?v=20270101-sprite" />
     <link rel="stylesheet" href="styles/creator-grove.css" />
     <link rel="stylesheet" href="styles/creators.css?v=20261231-qr" />
     <link rel="stylesheet" href="styles/project-panel.css?v=agency-passport-1" />
     <link rel="stylesheet" href="styles/first-project.css" />
-  <link rel="stylesheet" href="styles/supporter-dnfts.css?v=20270101-about" />
+  <link rel="stylesheet" href="styles/supporter-dnfts.css?v=20270101-sprite" />
     <link rel="stylesheet" href="styles/canopy-dcal.css?v=20261229-pinner-preset" />
     <link rel="stylesheet" href="styles/canopy-pinners.css?v=20270101-about" />
     <link rel="stylesheet" href="styles/canopy-campaigns.css?v=20270101-about" />
@@ -60,11 +60,12 @@
         "./scripts/vendor/busking/campaign-rules.mjs":"./scripts/vendor/busking/campaign-rules.mjs?v=20261229-lock-first",
         "./scripts/vendor/busking/nft-escrow.mjs":"./scripts/vendor/busking/nft-escrow.mjs?v=20261229-gift-escrow",
         "./scripts/wallet-app-links.mjs":"./scripts/wallet-app-links.mjs?v=20261228-onboarding-polish",
-        "./scripts/creator-project-art.mjs":"./scripts/creator-project-art.mjs?v=20261210-art-panels",
+        "./scripts/creator-project-art.mjs":"./scripts/creator-project-art.mjs?v=20270101-gif",
+        "./scripts/creator-image-upload.mjs":"./scripts/creator-image-upload.mjs?v=20270101-gif",
         "./scripts/project-panel-editions.mjs":"./scripts/project-panel-editions.mjs?v=20261212-holder-resale",
         "./scripts/supporter-list-held.mjs":"./scripts/supporter-list-held.mjs?v=20261216-wallet-choice",
         "./scripts/edition-wallet.mjs":"./scripts/edition-wallet.mjs?v=20261216-wallet-choice",
-        "./scripts/supporter-payouts.mjs":"./scripts/supporter-payouts.mjs?v=20261229-proceeds-refresh",
+        "./scripts/supporter-payouts.mjs":"./scripts/supporter-payouts.mjs?v=20270101-sources",
         "./scripts/for-you-signal.mjs":"./scripts/for-you-signal.mjs?v=20261229-proceeds-priority",
         "./scripts/calendar-worker-gas.mjs":"./scripts/calendar-worker-gas.mjs?v=20261216-wallet-choice",
         "./scripts/creator-mint-proof.mjs":"./scripts/creator-mint-proof.mjs?v=20261229-ambire",
@@ -76,7 +77,7 @@
         "./scripts/canopy-campaign-rules.mjs":"./scripts/canopy-campaign-rules.mjs?v=20270101-one-person",
         "./scripts/referral-release.mjs":"./scripts/referral-release.mjs?v=20270101-one-person",
         "./scripts/same-person.mjs":"./scripts/same-person.mjs?v=20270101-one-person",
-        "./scripts/creator-sale-checkout.mjs":"./scripts/creator-sale-checkout.mjs?v=20261229-ambire",
+        "./scripts/creator-sale-checkout.mjs":"./scripts/creator-sale-checkout.mjs?v=20270101-sprite",
         "./scripts/creator-edition-shelves.mjs":"./scripts/creator-edition-shelves.mjs?v=20261213-tokenomics",
         "./scripts/vendor/market/supporter-purchase.mjs":"./scripts/vendor/market/supporter-purchase.mjs?v=20261231-operation-receipts",
         "./scripts/vendor/market/supporter-listings.mjs":"./scripts/vendor/market/supporter-listings.mjs?v=20261212-trade-quantities",
@@ -86,9 +87,10 @@
         "./scripts/creator-sale-inventory.mjs":"./scripts/creator-sale-inventory.mjs?v=20261231-offer-clock",
         "./scripts/creator-sale-orbits.mjs":"./scripts/creator-sale-orbits.mjs?v=20270101-layers",
         "./scripts/creator-trade-history.mjs":"./scripts/creator-trade-history.mjs?v=20261212-holder-resale",
-        "./scripts/creator-history-proofs.mjs":"./scripts/creator-history-proofs.mjs?v=20261212-holder-resale",
+        "./scripts/creator-history-proofs.mjs":"./scripts/creator-history-proofs.mjs?v=20270101-sources",
+        "./scripts/creator-history-reader.mjs":"./scripts/creator-history-reader.mjs?v=20270101-sources",
         "./scripts/supporter-connections.mjs":"./scripts/supporter-connections.mjs?v=20261212-holder-resale",
-        "./scripts/canopy-emblem-checkout.mjs":"./scripts/canopy-emblem-checkout.mjs?v=20261229-ambire",
+        "./scripts/canopy-emblem-checkout.mjs":"./scripts/canopy-emblem-checkout.mjs?v=20270101-sprite",
         "./scripts/creator-tree.mjs":"./scripts/creator-tree.mjs?v=20261212-holder-resale",
         "./scripts/creator-tree-panel.mjs":"./scripts/creator-tree-panel.mjs?v=20261215-supporter-orbits",
         "./scripts/canopy-referral-plan.mjs":"./scripts/canopy-referral-plan.mjs?v=20261229-lock-first",
@@ -206,13 +208,6 @@
       </div>
       <p id="wallet-status-message" class="wallet-status-message" role="status" aria-live="polite"></p>
       <button type="button" class="for-you-ping" data-for-you-open data-for-you-ping hidden>🎁 A gift is waiting for you ✨</button>
-      <div class="canopy-tools" role="group" aria-label="Canopy shortcuts">
-        <button type="button" data-fund-us-open aria-label="Fund Us" aria-haspopup="dialog">⚸</button>
-        <button type="button" data-canopy-pinners-open aria-label="Pinner Canopy" aria-haspopup="dialog">📡</button>
-        <button type="button" data-canopy-supporter disabled aria-label="Connect a wallet to buy the Canopy Supporter token" aria-haspopup="dialog"><img src="assets/ens-projects/decentcanopy-avatar.webp" alt="" /></button>
-        <button type="button" data-creator-open aria-label="My creator · Create or edit my profile" aria-haspopup="dialog" aria-controls="creator-dialog">🌱</button>
-        <button type="button" data-first-project-open aria-label="First Project incentive" aria-haspopup="dialog" aria-controls="first-project-dialog">🎁</button>
-      </div>
     </header>
 
     <dialog id="canopy-wallet-picker" class="participation-dialog wallet-picker" aria-labelledby="canopy-wallet-title">
@@ -226,7 +221,10 @@
       <form method="dialog">
         <button class="canopy-about-close" type="submit" aria-label="Close about DecentCanopy">×</button>
       </form>
+      <div class="about-banner">
+      <button type="button" class="about-fund" data-fund-us-open aria-haspopup="dialog"><span aria-hidden="true">⚸ ✨</span> Fund Us <span aria-hidden="true">✨ ⚸</span></button>
       <div class="about-forest-scene" aria-hidden="true">
+        <video class="about-sprite" src="assets/blue-sprite.mp4" muted loop playsinline preload="none" disablepictureinpicture></video>
         <svg class="canopy-trails" viewBox="0 0 1200 68" preserveAspectRatio="none">
           <path d="M 0 53 C 190 53 180 16 355 24 S 490 57 605 39 S 830 11 930 31 S 1070 55 1200 28" />
           <path d="M 0 18 C 145 36 205 60 350 43 S 505 8 605 29 S 825 61 930 40 S 1090 12 1200 50" />
@@ -250,21 +248,26 @@
           <span class="canopy-critter critter-owl">🦉</span>
         </div>
       </div>
-      <p class="canopy-about-kicker">A living map of connected work</p>
-      <h1 id="canopy-about-title">About DecentCanopy</h1>
       <div class="canopy-tools" role="group" aria-label="Explore and support Canopy">
         <button id="map-key-open" type="button" aria-label="Map key and display settings" aria-haspopup="dialog" aria-controls="map-key-dialog">🗺️</button>
-        <button type="button" data-creator-open aria-label="Create or edit my Decent Creator" aria-haspopup="dialog" aria-controls="creator-dialog">🌱</button>
+        <button type="button" data-canopy-pinners-open aria-label="Pinner Canopy" aria-haspopup="dialog">📡</button>
         <button type="button" data-canopy-supporter disabled aria-label="Connect a wallet to buy the Canopy Supporter token" aria-haspopup="dialog" aria-describedby="about-supporter-note"><img src="assets/ens-projects/decentcanopy-avatar.webp" alt="" /></button>
+        <button type="button" data-creator-open aria-label="Create or edit my Decent Creator" aria-haspopup="dialog" aria-controls="creator-dialog">🌱</button>
         <button type="button" data-first-project-open aria-label="First Project incentive" aria-haspopup="dialog" aria-controls="first-project-dialog">🎁</button>
+        <a aria-label="View repository" href="https://github.com/TheJollyLaMa/DecentCanopy" target="_blank" rel="noopener noreferrer">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 16H6a3 3 0 0 0 0 6h14V2H6a3 3 0 0 0-3 3v14M7 2v14m4-9 2-2m-2 2 2 2m3-4 2 2-2 2"/></svg>
+        </a>
+        <a aria-label="Open issues" href="https://github.com/TheJollyLaMa/DecentCanopy/issues" target="_blank" rel="noopener noreferrer">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
+        </a>
+        <a id="about-issue-button" aria-label="File an Issue" href="https://github.com/TheJollyLaMa/DecentCanopy/issues/new?template=contributor-request.yml&amp;title=Contributor%20request%3A%20" target="_blank" rel="noopener noreferrer">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M13 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-8M8 16l1-4L19 2l3 3-10 10zM16 5l3 3"/></svg>
+        </a>
       </div>
+      </div>
+      <p class="canopy-about-kicker">A living map of connected work</p>
+      <h1 id="canopy-about-title">About Decent<wbr>Canopy</h1>
       <p id="about-supporter-note" role="status">Connect a wallet to buy Canopy Supporter #79. Participation is free.</p>
-      <div class="about-build-actions">
-        <button class="about-issue-button" type="button" data-fund-us-open>⚸ ✨ Fund Us ✨ ⚸</button>
-        <a class="about-repo-link" href="https://github.com/TheJollyLaMa/DecentCanopy" target="_blank" rel="noopener noreferrer">View repository ↗</a>
-        <a class="about-repo-link" href="https://github.com/TheJollyLaMa/DecentCanopy/issues" target="_blank" rel="noopener noreferrer">Open issues ↗</a>
-        <a id="about-issue-button" class="about-issue-button" href="https://github.com/TheJollyLaMa/DecentCanopy/issues/new?template=contributor-request.yml&amp;title=Contributor%20request%3A%20" target="_blank" rel="noopener noreferrer">File an Issue</a>
-      </div>
       <section class="about-build" aria-labelledby="about-build-title">
         <h2 id="about-build-title">🌱 Build the canopy with us</h2>
         <p>Open source and community-built. Ideas and fixes start as GitHub issues; contributors earn on the auto payroll.</p>
@@ -284,9 +287,6 @@
           <li><span aria-hidden="true">Ξ 💵 🕉 ✦</span><small>campaign rewards</small></li>
         </ol>
         <p class="about-rewards-note">Pin every Canopy project, creator and Supporter record. Free to join with a published creator; signing sends no transaction.</p>
-        <div class="about-build-actions">
-          <button class="about-repo-link" type="button" data-canopy-pinners-open>📡 Pinner Canopy</button>
-        </div>
       </section>
       <p>
         DecentCanopy helps communities see the projects, people, funds, and relationships that make a resilient
@@ -1321,7 +1321,7 @@
     </dialog>
 
     <script src="https://cdn.jsdelivr.net/npm/ethers@6.14.4/dist/ethers.umd.min.js"></script>
-    <script src="scripts/decent-head.js?v=20261229-ambire"></script>
+    <script src="scripts/decent-head.js?v=20270101-sprite"></script>
     <script src="scripts/canopy-radio.js?v=20261213-radio-broadcast"></script>
     <script src="scripts/payroll-admin.js?v=20270101-about"></script>
     <script src="scripts/router-admin.js?v=20261216-wallet-choice"></script>
@@ -1372,7 +1372,7 @@
     <script src="scripts/connection-layout.js?v=agency-passport-1"></script>
     <script src="scripts/ledger-proof.js"></script>
     <script src="scripts/project-panel.js?v=20261231-qr"></script>
-    <script type="module" src="scripts/supporter-mint-cards.mjs?v=20261216-wallet-choice"></script>
+    <script type="module" src="scripts/supporter-mint-cards.mjs?v=20270101-gif"></script>
     <script src="scripts/decent-creators.js?v=20261231-no-artizen"></script>
     <script type="module" src="scripts/radar-ui.mjs?v=20261231-funding-drop"></script>
     <script type="module" src="scripts/dreach-panel.mjs"></script>
@@ -1381,7 +1381,7 @@
     <script src="scripts/onboarding.js?v=radar-1"></script>
     <script src="scripts/share-view.js?v=20270101-layers"></script>
     <script src="scripts/whole-canopy.js?v=20270101-layers"></script>
-    <script src="scripts/spiral.js?v=20270101-layers"></script>
+    <script src="scripts/spiral.js?v=20270101-sprite"></script>
     <script src="scripts/community-rewards-ui.js"></script>
     <script type="module" src="scripts/canopy-ipfs-ui.mjs"></script>
     <script type="module" src="scripts/creator-grove.mjs?v=20261211-relayed-mint"></script>

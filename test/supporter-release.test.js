@@ -11,9 +11,12 @@ test('About leads with contribution and pinning actions, not a separate inventor
   const about = html.match(/<dialog id="canopy-about-dialog"[\s\S]*?<\/dialog>/)[0];
   const [actions, story] = about.split('DecentCanopy helps communities');
   assert.ok(story?.includes('DecentCanopy grew from'));
-  assert.match(actions, /data-fund-us-open[\s\S]*View repository[\s\S]*Open issues[\s\S]*File an Issue/);
-  assert.match(actions, /Build the canopy with us[\s\S]*Hold the canopy together[\s\S]*data-canopy-pinners-open/);
-  assert.match(actions, /data-canopy-supporter disabled/);
+  assert.doesNotMatch(html.match(/<header\b[\s\S]*?<\/header>/)[0], /canopy-tools|data-canopy-supporter/);
+  const banner = actions.split('class="canopy-about-kicker"')[0];
+  assert.match(banner, /about-banner[\s\S]*data-fund-us-open[\s\S]*about-forest-scene[\s\S]*canopy-tools/);
+  assert.match(banner, /data-canopy-pinners-open[\s\S]*data-canopy-supporter disabled[\s\S]*data-creator-open[\s\S]*data-first-project-open/);
+  for(const label of ['View repository','Open issues','File an Issue']) assert.ok(banner.includes(`aria-label="${label}"`));
+  assert.match(actions, /Build the canopy with us[\s\S]*Hold the canopy together/);
   assert.doesNotMatch(html, /id="canopy-supporter-series"|id="canopy-supporter-buy"|DecentCanopy editions/);
   assert.doesNotMatch(read('scripts/payroll-admin.js'), /fundDevAllocation|fundSiblingAllocation/);
   const inventory = JSON.parse(read('data/supporter-dnfts.json'));

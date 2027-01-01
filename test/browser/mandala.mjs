@@ -5,7 +5,7 @@ const {chromium} = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const root = new URL('../../', import.meta.url);
 const site = 'http://127.0.0.1:41771';
 const mime = {js:'text/javascript',mjs:'text/javascript',html:'text/html',css:'text/css',json:'application/json',
-  png:'image/png',svg:'image/svg+xml',webp:'image/webp',jpg:'image/jpeg'};
+  png:'image/png',svg:'image/svg+xml',webp:'image/webp',jpg:'image/jpeg',mp4:'video/mp4'};
 const browser = await chromium.launch();
 let desktopOverview;
 try {
@@ -132,6 +132,29 @@ try {
       if (process.env.MAP_SHOTS) await page.screenshot({path:`${process.env.MAP_SHOTS}${suffix}-${width}x${height}.png`});
     };
     await shot('');
+    await page.evaluate(()=>{
+      const proto=CanvasRenderingContext2D.prototype, draw=proto.drawImage;
+      window.wavePoints=new Set();
+      proto.drawImage=function(image,x,y,...args) {
+        if(this.canvas.id==='spiral-canvas' && image instanceof HTMLVideoElement && image.src.endsWith('blue-sprite.mp4'))
+          window.wavePoints.add(`${x},${y}`);
+        return draw.call(this,image,x,y,...args);
+      };
+      window.purchase=()=>dispatchEvent(new CustomEvent('decentcanopy:purchase-confirmed',
+        {detail:{tokenId:'79',hash:'0x'+'4'.repeat(64)}}));
+      window.purchase();
+    });
+    await frame();
+    assert.equal(await page.evaluate(()=>wavePoints.size),0);
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await page.evaluate(()=>window.purchase());
+    await page.waitForFunction(()=>wavePoints.size>=5);
+    await shot('-wave');
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await frame();
+    await page.evaluate(()=>wavePoints.clear());
+    await page.waitForTimeout(200);
+    assert.equal(await page.evaluate(()=>wavePoints.size),0);
     const target=await page.locator('[data-contract-mark]').first().boundingBox();
     await layer('repository').press('Space');
     assert.equal(await layer('repository').getAttribute('aria-pressed'),'false');

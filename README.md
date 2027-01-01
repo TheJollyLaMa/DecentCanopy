@@ -43,7 +43,7 @@ release labeled **beta / preview**; [release notes](wiki/Release-Notes-v0.1.0.md
 record the scope. Shared Head verification at Base block **53547424** checked
 the exact frozen metadata, 1,000 minted editions, at least 12 confirmations,
 active 10 USDC listing and escrow stock (1,000 then, not live availability).
-The header and About use the shared in-app checkout for the current Base listing
+The About banner uses the shared in-app checkout for the current Base listing
 (#25, not the original #9). It rechecks the metadata, price and stock.
 
 - [Support Canopy — 10 USDC](https://thejollylama.github.io/DecentCanopy/?supporters=1)
@@ -381,7 +381,11 @@ scripts/
 
 The header and About modal share tree-lined SVG pathways and species-specific canopy-to-canopy
 critter routes. Modal critters stop when it closes; reduced-motion preferences disable movement.
-The circular shortcuts below the header and in About have hover and keyboard descriptions.
+Open **About** from the Canopy title. **Fund Us** sits on the forest banner's top edge;
+its bottom toolbar has the map key, Pinner Canopy, Supporter #79, creator, First Project,
+repository, open issues and file-an-issue shortcuts. Hover or focus an icon for its name.
+After a confirmed Supporter purchase, a blue wave lights up the map. It celebrates the
+sale, not transfers to every blip. Reduced motion keeps the receipt without the animation.
 
 ### Flow
 
@@ -987,7 +991,7 @@ Independent community release integration is tracked in
 [Market #72](https://github.com/TheJollyLaMa/DecentMarket/issues/72), building on
 creator authorization #47 rather than duplicating the minter in Canopy.
 
-The **Canopy Supporter #79** icon in the header and About stays gray until you
+The **Canopy Supporter #79** icon on the About banner stays gray until you
 connect a wallet. Select it to buy one edition for 10 USDC on Base using the
 same in-place checkout as the project shelves. The wallet confirms any needed
 allowance and the purchase. Participation stays free.

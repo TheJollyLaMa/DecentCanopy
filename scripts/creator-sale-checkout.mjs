@@ -176,7 +176,7 @@ export function openProjectCheckout(creator, row, trigger, pending = null, quant
       'Stock and wallet balance could not be refreshed.';
     dialog.close();
     window.dispatchEvent(new CustomEvent('decentcanopy:listings-changed', { detail: { wallet: creator, seller:row?.seller || pending?.seller, blockNumber: r.blockNumber } }));
-    window.dispatchEvent(new CustomEvent('decentcanopy:purchase-confirmed', { detail: { creator, projectKey, buyer, seller:row?.seller || pending?.seller, tokenId:edition, listingId: id } }));
+    window.dispatchEvent(new CustomEvent('decentcanopy:purchase-confirmed', { detail: { creator, projectKey, buyer, seller:row?.seller || pending?.seller, tokenId:edition, listingId: id, hash:r.hash } }));
     const host = origin?.isConnected ? origin : panel?.querySelector('[data-project-editions]') || panel || document.body;
     const receipt = document.createElement('section');
     receipt.className = 'buy-receipt'; receipt.tabIndex = -1; receipt.setAttribute('role', 'status');

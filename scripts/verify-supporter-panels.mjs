@@ -30,7 +30,13 @@ try {
   assert.deepEqual(await colors(), rest);
   assert.notEqual(await issue.evaluate(e => getComputedStyle(e).outlineStyle), 'none');
   const tokens = page.locator('[data-canopy-supporter]');
-  assert.equal(await tokens.count(), 2);
+  assert.equal(await tokens.count(), 1);
+  const sprite = about.locator('.about-sprite');
+  await page.waitForFunction(() => document.querySelector('.about-sprite').currentTime > .1);
+  assert.equal(await page.locator('.decent-head .canopy-tools').count(), 0);
+  const repo = 'https://github.com/TheJollyLaMa/DecentCanopy';
+  assert.deepEqual(await about.locator('.canopy-tools a:has(svg)').evaluateAll(links => links.map(a => a.href)),
+    [repo,repo+'/issues',repo+'/issues/new?template=contributor-request.yml&title=Contributor%20request%3A%20']);
   const shortcut = about.locator('[data-canopy-supporter]');
   await shortcut.focus();
   await page.keyboard.press('Enter');
@@ -49,9 +55,23 @@ try {
     for (const element of [about, page.locator('.decent-head')]) {
       assert.ok(await element.evaluate(e => e.scrollWidth <= e.clientWidth + 1), `overflow at ${width}: ${element}`);
     }
+    const banner = await about.locator('.about-forest-scene').boundingBox();
+    const fund = await about.locator('[data-fund-us-open]').boundingBox();
+    const close = await about.locator('.canopy-about-close').boundingBox();
+    assert.ok(Math.abs(fund.y+fund.height/2-banner.y)<1 && fund.x+fund.width < close.x, `fund at ${width}/${scale}`);
+    const buttons = await about.locator('.canopy-tools > *').all();
+    assert.equal(buttons.length,8);
+    let right = 0;
+    for (const button of buttons) {
+      const b = await button.boundingBox();
+      assert.ok(Math.abs(b.y+b.height/2-banner.y-banner.height)<1, `half overhang at ${width}/${scale}`);
+      assert.ok(b.width>=30 && b.x>right && b.x+b.width<width, `toolbar targets at ${width}/${scale}`);
+      right = b.x+b.width;
+    }
     if (shots) await page.screenshot({ path: `${shots}/about-${width}-${scale}.png` });
   }
   await about.locator('[data-fund-us-open]').click();
+  await page.waitForFunction(()=>document.querySelector('.about-sprite').paused);
   const funds = page.locator('#canopy-fund-us-dialog');
   await page.evaluate(() => document.documentElement.style.fontSize = '150%');
   assert.ok(await funds.evaluate(e => e.scrollWidth <= e.clientWidth + 1));
@@ -123,6 +143,7 @@ try {
   });
   await page.goto(new URL('?supporters=1', base).href);
   await page.locator('#canopy-about-dialog').waitFor({ state: 'visible' });
+  assert.ok(await sprite.evaluate(v => v.paused && getComputedStyle(v).display==='none'));
   assert.ok(await about.locator('[data-canopy-supporter]').isDisabled());
   assert.equal(await page.locator('#canopy-tour-dialog').isVisible(), false);
   await page.goto(new URL('?tour=1', base).href);

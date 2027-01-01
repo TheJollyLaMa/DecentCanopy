@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ethers } from '../relay/node_modules/ethers/lib.esm/index.js';
 import { creditPairs } from '../scripts/deliver-sale-proceeds.mjs';
-import { PAYOUT_ABI } from '../scripts/supporter-payouts.mjs';
+import { mountSaleInbox, PAYOUT_ABI } from '../scripts/supporter-payouts.mjs';
 import { CREATOR_USDC } from '../scripts/vendor/market/supporter-listings.mjs';
-import { SELLER } from '../scripts/supporter-connections.mjs';
+import { NFT, SELLER, PURCHASE, TRANSFERS } from '../scripts/creator-history-index.mjs';
 
 test('a resale nominates only credited accounts and assets at the pinned Market, never a lookalike or withdrawal', () => {
   const iface = new ethers.Interface(PAYOUT_ABI), accounts = [1,2,3].map(n => ethers.getAddress(ethers.toBeHex(n,20)));
@@ -30,8 +30,72 @@ test('unwithdrawn sale money keeps For You lit after it is seen; ordinary seen c
   assert.equal(forYouSignal({ extras: [proceeds, { key: 'new', ping: 'New' }], seen, giftKey }).ping, 'New');
 });
 
+test('For You matches the exact wallet credit, not a similarly sized sale before withdrawal', async t => {
+  const [seller, buyer, creator] = [1,2,3].map(n => ethers.toBeHex(n,20));
+  const tx = ethers.id('two sales'), blockHash = ethers.id('block'), asset = CREATOR_USDC;
+  const iface = new ethers.Interface([...PAYOUT_ABI, PURCHASE, ...TRANSFERS,
+    'event SaleSettled(uint256 indexed listingId,uint256 sellerProceeds,address royaltyReceiver,uint256 royaltyAmount,address feeRecipient,uint256 platformFee)']);
+  const logs = [];
+  const emit = (name,args) => logs.push({ address: name === 'TransferSingle' ? NFT : SELLER, index:logs.length,
+    blockNumber:95, blockHash, transactionHash:tx, ...iface.encodeEventLog(name,args) });
+  emit('Credited',[creator,asset,1000000]);
+  emit('Purchased',[5,buyer,creator,1,asset,1000000]);
+  emit('SaleSettled',[5,1000000,ethers.ZeroAddress,0,creator,0]);
+  emit('TransferSingle',[SELLER,SELLER,buyer,86,1]);
+  emit('Withdrawn',[creator,asset,1000000]);
+  emit('Credited',[seller,asset,9000000]);
+  emit('Credited',[creator,asset,500000]);
+  emit('Credited',[creator,asset,500000]);
+  emit('Purchased',[6,buyer,seller,2,asset,10000000]);
+  emit('SaleSettled',[6,9000000,creator,500000,creator,500000]);
+  emit('TransferSingle',[SELLER,SELLER,buyer,87,2]);
+  let receiptLogs = logs;
+  const provider = { send:async ()=>'0x2105', getNetwork:async()=>({chainId:8453n}), getBlockNumber:async()=>100,
+    getLogs:async ({topics})=>logs.filter(l=>topics[0].includes(l.topics[0]) && l.topics[1]===topics[1]),
+    getBlock:async()=>({hash:blockHash,timestamp:1800000000}), destroy(){},
+    getTransactionReceipt:async()=>({status:1,hash:tx,blockHash,blockNumber:95,logs:receiptLogs}) };
+  const eth = {...ethers, FetchRequest:class {}, JsonRpcProvider: function(){return provider;}, Contract:class {
+    owed = async (me,token)=> token!==asset ? 0n : me===seller ? 9000000n : 1000000n;
+    productProject = async id=>ethers.id(`decent-project:${creator}:${id}`);
+    getListing = async id=>({collection:NFT, seller:id===5n?creator:seller, creator, tokenId:id===5n?86n:87n, payToken:asset});
+  }};
+  let now = Date.now();
+  t.mock.method(Date,'now',()=>now);
+  const titles = Promise.withResolvers();
+  const listeners = {}, win = { ethers:eth, setInterval(){}, dispatchEvent(){}, CustomEvent:class {},
+    decentCanopyWallet:{address:creator,chainId:8453}, addEventListener:(key,fn)=>{listeners[key]=fn;},
+    GTPData:{getProjects:()=>[{id:`decent-project:${creator}:87`,creatorProjectKey:'87',creatorCid:'public',
+      creatorRecord:{wallet:creator},name:'My project'}]},
+    CanopySupporterDNFTs:{load:()=>titles.promise} };
+  const cards = async () => { await new Promise(resolve=>setImmediate(resolve)); return win.DecentForYouItems.get('sale-proceeds'); };
+  mountSaleInbox({win, doc:{getElementById:()=>null,addEventListener(){}}});
+  assert.match((await cards())[0].html,/Checking sale receipts/);
+  now += 6000;
+  listeners.focus();
+  await cards();
+  titles.resolve({tokens:[{chainId:8453,contract:NFT,tokenId:'87',name:'Good Name <Service>'}]});
+  const [waiting,history] = await cards();
+  assert.match(waiting.html,/Creator royalty · 0.5 USDC/);
+  assert.match(waiting.html,/Market fee · 0.5 USDC/);
+  assert.match(waiting.html,/My project · 2 × Good Name &lt;Service&gt; #87/);
+  assert.match(waiting.html,/qualifying Market resale/);
+  assert.doesNotMatch(waiting.html,/#86|You sold|not yet verified/);
+  assert.match(history.html,/You sold your own edition.*#86/);
+  assert.doesNotMatch(history.html,/data-payout/);
+  win.decentCanopyWallet.address = seller;
+  listeners['decentcanopy:wallet-change']();
+  const [resale] = await cards();
+  assert.match(resale.html,/You resold a copy · 9 USDC.*List for sale/s);
+  assert.ok(resale.html.includes(`https://basescan.org/tx/${tx}#eventlog`));
+  receiptLogs = logs.filter(l=>l.index!==7);
+  listeners['decentcanopy:wallet-change']();
+  const [incomplete] = await cards();
+  assert.match(incomplete.html,/Source not yet verified for 9 USDC/);
+  assert.doesNotMatch(incomplete.html,/resold|#87/);
+  assert.match(incomplete.html,/Withdraw 9 USDC/);
+});
+
 test('an open inbox notices Market credits and withdrawals without a wallet change', async t => {
-  const { mountSaleInbox } = await import('../scripts/supporter-payouts.mjs');
   const me = ethers.getAddress(ethers.toBeHex(7, 20)).toLowerCase();
   let owed = 0n, offline = false, reads = 0, poll;
   const provider = { send: async () => '0x2105', getBlockNumber: async () => 100, getLogs: async () => [], destroy() {} };
