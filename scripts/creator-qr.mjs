@@ -1,13 +1,13 @@
 // 🔳 One-press QR for a creator or project (issue #243): styled from their art, encoding the Agency short link when
 // /go/index.json lists one and the Canopy panel link otherwise. qr-code-styling 1.5.0 (MIT) is vendored and loaded
 // only here; 🎨 Customize frames our own qArt-code studio (TheJollyLaMa/qArt-code) with the same link.
-import { fetchGoManifest, dominantColor, qrEntity, qrFileName, qrStyle, qrTarget, studioUrl, viewerReferral, withReferral }
+import { goManifest, dominantColor, qrEntity, qrFileName, qrStyle, qrTarget, studioUrl, viewerReferral, withReferral }
   from './creator-qr-rules.mjs';
 import { infoTip } from './vendor/busking/pinner-tip.mjs';
 
 const LIBRARY = new URL('./vendor/qr-code-styling/1.5.0/qr-code-styling.js', import.meta.url).href;
 const IMAGE_BYTES = 4 * 1024 * 1024;
-let library = null, manifest = null;
+let library = null;
 
 function loadLibrary(doc, win) {
   if (win.QRCodeStyling) return Promise.resolve(win.QRCodeStyling);
@@ -19,12 +19,6 @@ function loadLibrary(doc, win) {
     doc.head.append(script);
   }).catch(error => { library = null; throw error; });
   return library;
-}
-
-// A missing manifest is retried on the next open; a found one is kept for the session.
-async function goManifest(win) {
-  manifest ||= fetchGoManifest(win.fetch.bind(win)).then(found => { if (!found) manifest = null; return found; });
-  return manifest;
 }
 
 // Centre art as a same-origin PNG data URL (keeps PNG export untainted and SVG export self-contained) plus its accent.
@@ -63,7 +57,7 @@ function dialogMarkup(doc, name) {
   const dialog = doc.createElement('dialog');
   dialog.className = 'creator-qr-dialog';
   dialog.setAttribute('aria-labelledby', 'creator-qr-title');
-  dialog.innerHTML = `<header class="creator-qr-head"><h2 id="creator-qr-title"><span aria-hidden="true">🔳</span> <span data-qr-name></span></h2>
+  dialog.innerHTML = `<header class="creator-qr-head"><h2 id="creator-qr-title"><img class="qart-icon" src="assets/qart-icon.webp" alt=""> <span data-qr-name></span></h2>
       <span data-qr-tip></span><button type="button" class="creator-tool" data-qr-close aria-label="Close QR code" title="Close">✕</button></header>
     <div class="creator-qr-body" data-qr-body>
       <div class="creator-qr-stage" data-qr-stage role="img"><span class="creator-qr-wait" aria-hidden="true">⏳</span></div>

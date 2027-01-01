@@ -9,7 +9,7 @@ export const QART_STUDIO = 'https://thejollylama.github.io/qArt-code/';
 export const MIN_CONTRAST = 7;
 export const DEFAULT_ACCENT = '#19372f';
 const ENTITY = /^decent-(creator|project):(0x[0-9a-fA-F]{40})(?::([^\s:/?#]{1,128}))?$/;
-const SLUG = /^[a-z0-9](?:[a-z0-9-]{0,78}[a-z0-9])?$/;
+const SEGMENT = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 const HEX = /^#([0-9a-f]{6})$/i;
 
 /** `decent-creator:<wallet>` or `decent-project:<wallet>:<key>` with the wallet lowercased, otherwise ''. */
@@ -19,13 +19,25 @@ export function qrEntity(value) {
   return `decent-${m[1]}:${m[2].toLowerCase()}${m[3] ? `:${m[3]}` : ''}`;
 }
 
-/** The Agency short link for an entity from the `/go/index.json` manifest, or '' when it has none. */
-export function shortLink(manifest, entity) {
+/** Use the Office's issued path, never the display name or a supplied redirect URL. */
+export function shortSlug(manifest, entity) {
   const want = qrEntity(entity);
   if (!want || manifest?.version !== 1 || !Array.isArray(manifest.links)) return '';
   const kind = want.startsWith('decent-creator:') ? 'creator' : 'project';
-  const hit = manifest.links.find(l => l && qrEntity(l.entity) === want && SLUG.test(l.slug || '') && (!l.kind || l.kind === kind));
-  return hit ? `${GO_HOME}${hit.slug}/` : '';
+  const hit = manifest.links.find(l => l?.kind === kind && qrEntity(l.entity) === want);
+  if (typeof hit?.slug !== 'string') return '';
+  const parts = hit.slug.split('/');
+  if (parts.length !== (kind === 'creator' ? 1 : 2) || !parts.every(s => SEGMENT.test(s))) return '';
+  if (kind === 'project') {
+    const owner = `decent-creator:${want.split(':')[1]}`;
+    if (shortSlug(manifest, owner) !== parts[0]) return '';
+  }
+  return hit.slug;
+}
+
+export function shortLink(manifest, entity) {
+  const slug = shortSlug(manifest, entity);
+  return slug ? `${GO_HOME}${slug}/` : '';
 }
 
 /** The Canopy panel link the short link stands in for. */
@@ -55,6 +67,18 @@ export async function fetchGoManifest(fetchImpl = globalThis.fetch, { timeout = 
     return body?.version === 1 && Array.isArray(body.links) ? body : null;
   })().catch(() => null);
   try { return await Promise.race([read, late]); } finally { clearTimeout(timer); }
+}
+
+// Share one directory between the panel clipboard and QR studio; retry after an outage.
+let directory, loading;
+export const cachedShortLink = entity => shortLink(directory, entity);
+export function goManifest(win = window) {
+  loading ||= fetchGoManifest(win.fetch.bind(win)).then(found => {
+    directory = found;
+    if (!found) loading = null;
+    return found;
+  });
+  return loading;
 }
 
 /** The viewer's own Canopy referral from the link `referralLink()` built for them, or null. */

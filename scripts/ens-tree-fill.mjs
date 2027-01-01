@@ -3,7 +3,7 @@
 // The Agency creates and holds every name; a creator's addr records point to the creator's wallet.
 import { DIRECTORY_ROOT } from './agency-ens-directory.mjs';
 import { subnameLabel } from './canopy-ens-home.mjs';
-import { deepLink, GO_HOME, qrEntity } from './creator-qr-rules.mjs';
+import { deepLink, GO_HOME, qrEntity, shortSlug } from './creator-qr-rules.mjs';
 
 export const CITY_LABEL = 'decentcity', CITY_NAME = `${CITY_LABEL}.${DIRECTORY_ROOT}`, CITY_SITE = 'https://decentagency.space/';
 export const CITY_DESCRIPTION = "Decent City · the Agency's Planning Office and city map: an open construction site for a more decent internet.";
@@ -22,10 +22,6 @@ export function shortText(value, max = DESCRIPTION_LIMIT) {
 // Retired Artizen marks never go into ENS. Without the shared image guard (scripts/creator-images.js) no avatar is published.
 const media = value => typeof value === 'string' && MEDIA.test(value) &&
   globalThis.DecentCreatorImages?.isArtizenLogo?.(value) === false ? value : '';
-// A /go/ slug (`creator` or `creator/project`) ends in the ENS label, so each part must be a valid label.
-const shortSlug = (manifest, entity, kind) => (manifest?.version === 1 && Array.isArray(manifest.links) ? manifest.links : [])
-  .find(link => link?.kind === kind && qrEntity(link.entity) === entity && typeof link.slug === 'string' &&
-    link.slug.split('/').length <= 2 && link.slug.split('/').every(part => LABEL.test(part)))?.slug || '';
 const compact = records => Object.fromEntries(Object.entries(records).filter(([, value]) => value));
 
 /**
@@ -53,7 +49,7 @@ export function treeFillRequests({ publication, creators = [], manifest = null, 
   const later = [];
   for (const record of [...people].sort((a, b) => a.name.localeCompare(b.name))) {
     const wallet = record.wallet.toLowerCase(), entity = qrEntity(`decent-creator:${wallet}`);
-    const slug = shortSlug(manifest, entity, 'creator'), label = slug || subnameLabel(record.name);
+    const slug = shortSlug(manifest, entity), label = slug || subnameLabel(record.name);
     const projects = Array.isArray(record.projects) ? record.projects : [];
     const owners = new Set(projects.flatMap(p => (p.repositories || []).map(url => /^https:\/\/github\.com\/([\w.-]+)\//i.exec(url)?.[1] || '')));
     const github = [...owners].find(owner => owner.toLowerCase() === label) || '';
@@ -66,7 +62,7 @@ export function treeFillRequests({ publication, creators = [], manifest = null, 
     if (!entity || typeof project.name !== 'string') continue;
     const named = String(project.ens || '').endsWith(`.${DIRECTORY_ROOT}`) || published.has(catalogId(wallet, project.key));
     if (named) continue;
-    const slug = shortSlug(manifest, entity, 'project'), label = slug ? slug.split('/').at(-1) : subnameLabel(project.name);
+    const slug = shortSlug(manifest, entity), label = slug ? slug.split('/').at(-1) : subnameLabel(project.name);
     const name = `${label}.${DIRECTORY_ROOT}`, site = sitePin(name);
     add('project', label, project.name, { records: { description: shortText(project.description), avatar: media(project.image),
       url: /^https:\/\//.test(project.website || '') ? project.website : slug ? `${GO_HOME}${slug}/` : deepLink(entity),

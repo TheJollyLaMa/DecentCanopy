@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CANOPY_HOME, GO_HOME, MIN_CONTRAST, contrast, deepLink, dominantColor, fetchGoManifest, qrStyle, qrTarget, shortLink,
+import { CANOPY_HOME, GO_HOME, MIN_CONTRAST, cachedShortLink, contrast, deepLink, dominantColor, fetchGoManifest, goManifest, qrStyle, qrTarget, shortLink,
   studioUrl, viewerReferral, withReferral } from '../scripts/creator-qr-rules.mjs';
 import { parseReferralParams, referralLink } from '../scripts/canopy-campaign-rules.mjs';
 import view from '../scripts/share-view.js';
@@ -9,13 +9,13 @@ const wallet = `0x${'ab'.repeat(20)}`, other = `0x${'cd'.repeat(20)}`;
 const creator = `decent-creator:${wallet}`, project = `decent-project:${wallet}:field`;
 const manifest = { version: 1, links: [
   { slug: 'ab-creator', kind: 'creator', name: 'AB', entity: `decent-creator:0x${'AB'.repeat(20)}`, target: 'https://example.test/' },
-  { slug: 'field', kind: 'project', name: 'Field', entity: project, target: 'https://example.test/field' },
+  { slug: 'ab-creator/field', kind: 'project', name: 'Field', entity: project, target: 'https://example.test/field' },
   { slug: 'Bad Slug', kind: 'creator', entity: `decent-creator:${other}` },
 ] };
 
 test('🔳 encodes the Agency short link when /go/index.json lists the entity, otherwise the Canopy panel link', () => {
   assert.deepEqual(qrTarget(creator, manifest), { url: `${GO_HOME}ab-creator/`, short: true });
-  assert.equal(shortLink(manifest, project), `${GO_HOME}field/`);
+  assert.equal(shortLink(manifest, project), `${GO_HOME}ab-creator/field/`);
   assert.equal(shortLink({ ...manifest, links: [{ ...manifest.links[1], kind: 'creator' }] }, project), '', 'kind must match the entity');
   for (const missing of [null, { version: 2, links: manifest.links }, { version: 1 }, manifest]) {
     const id = missing === manifest ? `decent-creator:${other}` : creator;
@@ -27,6 +27,18 @@ test('🔳 encodes the Agency short link when /go/index.json lists the entity, o
   assert.throws(() => deepLink('decent-project:0x12'), /Not a Canopy/);
 });
 
+test('a project path stays under the issuing creator and contains exactly two safe segments', () => {
+  const [parent, child] = manifest.links;
+  for (const slug of ['field','other/field','ab-creator/../field','ab-creator/%2f','ab-creator/field?x',
+    'ab-creator//field','ab-creator/field#','ab-creator/field/more','ab-creator/\\field', ['ab-creator/field']]) {
+    assert.equal(shortLink({version:1,links:[parent,{...child,slug}]},project), '');
+  }
+  assert.equal(shortLink({version:1,links:[{...parent,slug:child.slug}]},creator), '');
+  const target = qrTarget(project, manifest);
+  assert.equal(new URL(studioUrl(withReferral(target.url,{campaignId:'ongoing',ref:'maker.eth'}))).searchParams.get('data'),
+    `${GO_HOME}ab-creator/field/?canopyReferral=ongoing&ref=maker.eth`);
+});
+
 test('the manifest read falls back on 404, bad JSON shapes and a slow or offline network', async () => {
   const reply = (status, body) => async () => ({ ok: status === 200, status, json: async () => body });
   assert.deepEqual(await fetchGoManifest(reply(200, manifest)), manifest);
@@ -36,6 +48,17 @@ test('the manifest read falls back on 404, bad JSON shapes and a slow or offline
   const started = Date.now();
   assert.equal(await fetchGoManifest(() => new Promise(() => {}), { timeout: 30 }), null, 'a hung request gives up');
   assert.ok(Date.now() - started < 1000);
+});
+
+test('panel links recover when Share retries an unavailable directory without a page reload', async () => {
+  let requests = 0;
+  const win = {fetch:async () => ({ok:++requests > 1, json:async () => manifest})};
+  assert.equal(await goManifest(win), null);
+  assert.equal(cachedShortLink(project), '');
+  const [share, qr] = await Promise.all([goManifest(win), goManifest(win)]);
+  assert.equal(requests, 2);
+  assert.equal(cachedShortLink(project), `${GO_HOME}ab-creator/field/`);
+  assert.equal(qrTarget(project, qr).url, shortLink(share, project));
 });
 
 test('"add my referral" carries the viewer’s existing canopyReferral + ref pair, which the campaign rules credit', () => {

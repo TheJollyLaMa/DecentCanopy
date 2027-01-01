@@ -158,6 +158,7 @@ async function main() {
     await card.locator('.start-emblems button').first().click(); await page.locator('.creator-start-offer[open] [data-offer=back]').click();
     await card.locator('textarea').fill('Neighborhood field recordings.');
     await card.locator('[data-file]').setInputFiles(join(root,'assets/creator-canopy/logos/rehearsal-mic.webp'));
+    await page.getByRole('button',{name:'Use crop'}).click();
     await card.locator('[data-thumb]:visible').waitFor();
     await card.getByRole('button',{name:'Preview my project'}).click();
     await card.locator('[data-continue]').click();

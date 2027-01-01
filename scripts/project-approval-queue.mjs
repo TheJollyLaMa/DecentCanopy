@@ -1,5 +1,7 @@
 // ⚸ Steward approval queue: published Canopy projects not yet approved on the creator minter.
 // The steward sees a badge on the admin trees and approves with one tap. The creator gets a ✨ For You card once approved.
+import { creatorJournalKey } from './vendor/market/creator-supporter.mjs';
+
 export const UNCAPPED_EDITIONS = (2n ** 64n - 1n).toString();
 const MULTICALL3 = '0xcA11bde05977b3631167028862bE2a173976CA11';
 const BASE_RPC = 'https://mainnet.base.org';
@@ -61,7 +63,8 @@ export async function mintedProjects({ ethers, provider, minter, collection }) {
     ['function aggregate3((address target,bool allowFailure,bytes callData)[]) view returns((bool success,bytes returnData)[])'], provider);
   const calls = Array.from({ length: next }, (_, i) => ({ target: minter, allowFailure: true, callData: minterIface.encodeFunctionData('productProject', [i]) }));
   const results = calls.length ? await multi.aggregate3(calls) : [];
-  return new Set(results.filter(r => r.success).map(r => minterIface.decodeFunctionResult('productProject', r.returnData)[0])
+  if (results.length !== next || results.some(r => !r.success)) throw Error('Base could not check all Supporter series.');
+  return new Set(results.map(r => minterIface.decodeFunctionResult('productProject', r.returnData)[0])
     .filter(hash => hash !== ethers.ZeroHash));
 }
 
@@ -70,12 +73,28 @@ export function mintNudges(mine, { minted = new Set(), hasOffice = () => false, 
   return mine.filter(p => !dismissed.has(p.key) && !hasOffice(p.wallet, p.key) && !minted.has(hash(p.wallet, p.key)));
 }
 
-export function forYouApprovalCard(p, limit) {
+// A journal is a reason to resume, never proof that a transaction succeeded.
+export function savedSeriesStatus(win, p) {
+  try {
+    const raw = win.localStorage.getItem(creatorJournalKey({ creator:p.wallet, projectKey:p.key }));
+    if (raw === null) return '';
+    const j = JSON.parse(raw);
+    if (j.format !== 'decentmarket-creator-supporter-journal' || j.manifest?.creator !== p.wallet ||
+        j.manifest.projectKey !== p.key || !j.completed) return 'Check saved progress before continuing.';
+    if (j.pending || j.completed.mint) return 'Check the Base receipt before continuing. Don’t send again.';
+    return j.lastRevertedHash ? 'The previous transaction reverted. Review the saved series.' : 'Edition saved · not minted';
+  } catch (error) {
+    console.warn('[Canopy approval queue] Cannot read saved progress', error);
+    return 'Saved progress unavailable. Check before continuing.';
+  }
+}
+
+export function forYouApprovalCard(p, limit, saved = '') {
   const capped = limit !== undefined && BigInt(limit) < BigInt(UNCAPPED_EDITIONS);
   return `<article class="cc-card approval-for-you"><div class="cc-card-head"><span aria-hidden="true">✦</span>
-    <strong>${esc(p.name)} is approved</strong></div>
-    <p>Your project can mint Supporters now · ${capped ? `up to ${esc(limit)} editions per series` : 'as many editions as you like'}.</p>
-    <button type="button" class="toolbar-btn" data-approval-mint="${esc(p.key)}">✦ Mint a Supporter series</button>
+    <strong>${esc(p.name)}${saved ? ' · Supporters' : ' is approved'}</strong></div>
+    <p>${saved ? esc(saved) : `Your project can mint Supporters now · ${capped ? `up to ${esc(limit)} editions per series` : 'as many editions as you like'}.`}</p>
+    <button type="button" class="toolbar-btn" data-approval-mint="${esc(p.key)}">${saved ? 'Resume saved series' : '✦ Mint a Supporter series'}</button>
     <button type="button" class="mint-quiet" data-approval-dismiss="${esc(p.key)}">Not now</button></article>`;
 }
 
@@ -123,8 +142,11 @@ export function mountApprovalQueue({ doc = document, win = window, root, minter,
     const mine = minted ? mintNudges(approvedFor(projects, approvals, me), { minted, dismissed: dismissed(me),
       hasOffice: (wallet, key) => !!win.CanopyOfficeProjects?.officeEdition?.(wallet, key),
       hash: (wallet, key) => win.ethers.id(`decent-project:${wallet}:${key}`) }) : [];
-    store.set('project-approval', mine.map(p => ({ wallet: p.wallet, key: `approved:${p.wallet}:${p.key}`,
-      html: forYouApprovalCard(p, limits.get(p.wallet)), ping: `✦ ${p.name} is approved · mint time ✨` })));
+    store.set('project-approval', mine.map(p => {
+      const saved = savedSeriesStatus(win, p);
+      return { wallet: p.wallet, key: `approved:${p.wallet}:${p.key}`,
+        html: forYouApprovalCard(p, limits.get(p.wallet), saved), ping: saved ? `${p.name} · ${saved}` : `✦ ${p.name} is approved · mint time ✨` };
+    }));
     win.dispatchEvent(new win.CustomEvent('decentcanopy:for-you-items'));
   }
   async function refresh() {
@@ -137,7 +159,7 @@ export function mountApprovalQueue({ doc = document, win = window, root, minter,
         const read = await readApprovals({ ethers, provider, minter, projects: next });
         const series = ethers.isAddress(collection || '') ? await mintedProjects({ ethers, provider, minter, collection }) : null;
         if (reading === run) { projects = next; ({ approvals, limits } = read); minted = series; }
-      } catch (error) { console.warn('[Canopy approval queue]', error); }
+      } catch (error) { if (reading === run) minted = null; console.warn('[Canopy approval queue]', error); }
       finally { provider.destroy(); if (reading === run) reading = null; render(); }
     })();
     render();
@@ -162,8 +184,14 @@ export function mountApprovalQueue({ doc = document, win = window, root, minter,
     const button = event.target.closest('[data-approval-mint]');
     if (!button) return;
     doc.getElementById('canopy-for-you')?.close();
-    void win.CanopySupporterMint?.open(viewer(), button.dataset.approvalMint);
+    void win.CanopySupporterMint?.open(viewer(), button.dataset.approvalMint, { resume:true });
   });
+  doc.addEventListener('click', event => { if (event.target.closest('[data-for-you-refresh]')) void refresh(); });
+  win.addEventListener('decentcanopy:series-closed', event => {
+    if (event.detail?.minted) { minted = null; void refresh(); }
+    else render();
+  });
+  win.addEventListener('storage', event => { if (event.key?.startsWith('decentmarket:creator-supporter:')) render(); });
   win.addEventListener('decentcanopy:wallet-change', () => { render(); void refresh(); });
   win.addEventListener('decentcanopy:admin-open', () => void refresh());
   void refresh();

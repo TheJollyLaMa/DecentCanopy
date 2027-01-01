@@ -217,3 +217,16 @@ test('the approved-project mint nudge skips projects that already have a series 
   assert.deepEqual(left.map(p => p.key), ['fresh']);
   assert.match(forYouApprovalCard(mine[3]), /data-approval-dismiss="fresh"[^>]*>Not now/);
 });
+
+test('For You distinguishes a saved edition from a pending receipt, scoped to creator and project', async () => {
+  const { savedSeriesStatus, forYouApprovalCard } = await import('../scripts/project-approval-queue.mjs');
+  const p = { wallet: '0x'+'2'.repeat(40), key: 'garden', name: 'Garden' };
+  const journal = { format:'decentmarket-creator-supporter-journal', manifest:{creator:p.wallet,projectKey:p.key}, completed:{} };
+  const win = { localStorage:{ getItem:key => key===`decentmarket:creator-supporter:${p.wallet}:${p.key}` ? JSON.stringify(journal) : null } };
+  const card = project => forYouApprovalCard(project, undefined, savedSeriesStatus(win,project));
+  assert.match(card(p), /saved · not minted[\s\S]*Resume saved series/);
+  assert.match(card({...p,key:'grove'}), /Mint a Supporter series/);
+  journal.pending = {step:'mint'};
+  assert.match(card(p), /Check the Base receipt/);
+  assert.doesNotMatch(card(p), /not minted|Mint a Supporter series/);
+});

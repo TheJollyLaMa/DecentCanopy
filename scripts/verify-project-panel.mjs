@@ -9,7 +9,8 @@ const url = new URL(home); url.search = new URLSearchParams({ canopy:'creators',
 const browser = await chromium.launch();
 try {
   const ctx = await browser.newContext({viewport:{width:1360,height:900},permissions:['clipboard-read','clipboard-write']});
-  await ctx.addInitScript(wallet => {
+  await ctx.addInitScript(({wallet,origin}) => {
+    if (location.origin !== origin) return;
     window.DREACH_STUDIO_ORIGIN = location.origin;
     localStorage.setItem('decentcanopy-tour-v1','done');
     let accounts = [];
@@ -24,8 +25,12 @@ try {
         if (method === 'eth_chainId') return '0x2105';
         throw Error(`Wallet request blocked by test: ${method}`);
       } };
-  },wallet);
+  },{wallet,origin:home.origin});
   const page = await ctx.newPage(), archive = [], errors = [];
+  const alias = 'thejollylama/decentcanopy';
+  await ctx.route('https://decentagency.space/go/index.json', route => route.fulfill({json:{version:1,links:[
+    {kind:'creator',slug:'thejollylama',entity:`decent-creator:${wallet}`}, {kind:'project',slug:alias,entity:node}
+  ]}}));
   await ctx.route('**/api/holder-status?*',route=>route.fulfill({json:{studio:true,campaigns:false,brainstorm:false,brainstormId:null}}));
   await ctx.route('**/api/session',route=>route.fulfill({body:'null',contentType:'application/json'}));
   page.on('request', req => { if (/\/data\/artizen-/.test(req.url())) archive.push(req.url()); });
@@ -46,7 +51,16 @@ try {
   assert.equal(await page.locator('#canopy-dreach-frame').getAttribute('src'),null);
   await panel.locator('[data-project-share]').click();
   await page.waitForFunction(() => document.getElementById('share-details-status').textContent.includes('copied'));
-  assert.equal(new URL(await page.evaluate(() => navigator.clipboard.readText())).searchParams.get('entity'),node);
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()),`https://decentagency.space/go/${alias}/`);
+  await panel.locator('[data-qr-entity]').click();
+  const qr = page.locator('dialog.creator-qr-dialog');
+  await qr.locator('[data-qr-stage] canvas').waitFor();
+  assert.equal(await qr.locator('[data-qr-link]').getAttribute('href'),`https://decentagency.space/go/${alias}/`);
+  await qr.locator('[data-qr-customize]').click();
+  const frame = qr.locator('iframe');
+  assert.equal(new URL(await frame.getAttribute('src')).searchParams.get('data'),`https://decentagency.space/go/${alias}/`);
+  assert.equal(await frame.evaluate(el=>el.clientWidth===el.closest('dialog').clientWidth),true);
+  await qr.locator('[data-qr-close]').click();
   await page.evaluate(() => window.changeTestWallet(true));
   await mint.waitFor();
   assert.equal(await mint.getAttribute('data-project-key'),key);

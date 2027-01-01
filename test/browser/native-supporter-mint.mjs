@@ -200,8 +200,11 @@ try{
   assert.equal(metadata.properties.royalty_bps,327);
   assert.equal(metadata.properties.decentProjectId,`decent-project:${owner}:${key}`);assert.equal(metadata.image,frontUrl);
   assert.equal(metadata.properties.back_image,backUrl);assert.equal(metadata.properties.supply,'10');
-  await visit();await change({approved:true,mismatch:true});await page.getByRole('button',{name:'Mint',exact:true}).click();
-  await click('restore');await action('quote').waitFor();assert.match(await card.innerText(),/Edition saved · not minted/);
+  await visit();await change({approved:true,mismatch:true});
+  await page.evaluate(({owner,key})=>window.CanopySupporterMint.open(owner,key,{resume:true}),{owner,key});
+  await action('quote').waitFor();assert.match(await card.innerText(),/Edition saved · not minted/);
+  assert.match(await card.locator('[data-mint-crumb]').innerText(), /Saved · not minted/i);
+  assert.deepEqual(await txs(),[]);
   assert.equal(await card.locator('img[alt="Token front"]').count(),0);
   await click('quote');await status(/saved progress was kept/);assert.equal(await action('send').count(),0);
   await change({mismatch:false});await click('quote');await action('send').waitFor();

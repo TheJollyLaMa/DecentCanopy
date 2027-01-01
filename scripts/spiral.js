@@ -693,6 +693,19 @@
       if (selectedNode?.creatorDraft || selectedNode?.id.startsWith('local-') || fundCanopyId?.startsWith('local-')) {
         throw new Error('Browser-local imported blips and private drafts cannot be shared as public data.');
       }
+      const entity = selectedNode?.id;
+      if (note.id === 'share-details-status' && /^decent-(creator|project):/.test(entity)) {
+        note.textContent = 'Getting panel link…';
+        const link = import('./creator-qr-rules.mjs').then(async ({ goManifest, qrTarget }) =>
+          qrTarget(entity, await goManifest()).url);
+        // WebKit requires the clipboard write itself to start during the click.
+        if (navigator.clipboard.write && window.ClipboardItem) {
+          const text = link.then(url => new Blob([url], { type: 'text/plain' }));
+          await navigator.clipboard.write([new ClipboardItem({ 'text/plain': text })]);
+        } else await navigator.clipboard.writeText(await link);
+        if (selectedNode?.id === entity) note.textContent = 'Panel link copied.';
+        return;
+      }
       const camera = cameraAnimation ? { pan: cameraAnimation.toPan, zoom: cameraAnimation.toZoom } : { pan, zoom };
       // Mandala fits its sectors to the screen. Refit automatic views on
       // the recipient's device; keep an intentional pan or zoom verbatim.

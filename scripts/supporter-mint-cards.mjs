@@ -95,7 +95,7 @@ function reviewProof(s) {
     <p>${d.list!=='0'?`${esc(d.price)} USDC each · 10% primary sale fee. `:''}${(royaltyBps(d.royalty)/100).toFixed(2)}% creator royalty.${d.give?` Agency gift: ${BigInt(d.amount)/10n} editions.`:''}</p>`;
 }
 function reviewCard(s) {
-  return reviewProof(s)+`<p class="mint-hint">Save this edition publicly. Later project edits won’t change it. Nothing mints until you confirm in your wallet.</p>
+  return reviewProof(s)+`<p class="mint-hint">First save the public edition. Then confirm the mint on Base. Only a mint receipt means it’s minted.</p>
     <div class="mint-actions">${action('art','Edit edition',true)}${action('save','Save & continue')}</div>`;
 }
 const unsent = j => !j.pending && !j.lastRevertedHash && Object.keys(j.completed).length===0;
@@ -148,6 +148,8 @@ function paint(s) {
   if(s!==state) return;
   const crumb=at('[data-mint-crumb]');
   crumb.textContent=`${s.project.name}  /  Supporter series`;
+  if (s.stage==='wallet' && s.client.session.pending?.step==='mint') crumb.textContent=`${s.project.name} · Check mint receipt`;
+  else if (s.stage==='wallet' && s.client.nextStep()==='mint') crumb.textContent=`${s.project.name} · Saved · not minted`;
   if(s.stage==='art') { title.textContent='Design your edition'; body.innerHTML=titleCard(s); }
   else if(s.stage==='plan') { title.textContent='Divide the editions'; body.innerHTML=planCard(s); updatePlan(s); }
   else if(s.stage==='review') { title.textContent='Review & mint'; body.innerHTML=reviewCard(s); }
@@ -194,7 +196,13 @@ async function openMint(owner,key,campaign='',trigger=document.activeElement) {
     s.referral=campaignId((typeof campaign==='string' && campaign) || window.canopyReferralForStudio?.(owner));
     s.d={name:`${p.name} Supporter`,description:p.description||'',image:p.image||'',back:'',amount:'10',list:'10',drop:'0',
       price:'10',royalty:'',give:false,rows:'',hash:''};
-    if(localStorage.getItem(journalKey(owner,key))) stage(s,'restore'); else stage(s,'art');
+    if(localStorage.getItem(journalKey(owner,key))) {
+      stage(s,'restore');
+      if(campaign?.resume) {
+        status.textContent='Checking saved series on Base…';
+        await act(s,'restore');
+      }
+    } else stage(s,'art');
   });
 }
 function enterCanopy(s) {
@@ -331,7 +339,13 @@ body.addEventListener('click',event=>{
 });
 dialog.addEventListener('cancel',event=>{ if(state?.busy) event.preventDefault(); });
 at('[data-mint-close]').onclick=()=>{if(!state?.busy) dialog.close();};
-dialog.addEventListener('close',()=>{if(dialog.open) return; const s=state; state=null; if(s?.w) s.w.provider.destroy(); if(s?.trigger?.isConnected) s.trigger.focus({preventScroll:true});});
+dialog.addEventListener('close',()=>{
+  if(dialog.open) return;
+  const s=state; state=null;
+  if(s?.w) s.w.provider.destroy();
+  if(s?.trigger?.isConnected) s.trigger.focus({preventScroll:true});
+  window.dispatchEvent(new CustomEvent('decentcanopy:series-closed',{detail:{minted:!!s?.client?.session.completed.mint}}));
+});
 document.addEventListener('click',event=>{
   const b=event.target.closest('button[data-creator-studio]');
   if(b) void openMint(b.dataset.creatorWallet,b.dataset.projectKey,b.dataset.campaign,b);

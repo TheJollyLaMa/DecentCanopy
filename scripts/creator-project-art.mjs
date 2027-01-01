@@ -10,7 +10,7 @@ export function publicImage(value) {
   return url.href;
 }
 
-export async function prepareImage(file, { allowGif = false } = {}) {
+export async function prepareImage(file, { allowGif = false, shape } = {}) {
   if (file.size > 8 * 1024 * 1024) throw new Error('Choose an image of 8 MB or less.');
   const header = new Uint8Array(await file.slice(0, 12).arrayBuffer());
   const match = (start, bytes) => bytes.every((n, i) => header[start + i] === n);
@@ -27,12 +27,18 @@ export async function prepareImage(file, { allowGif = false } = {}) {
     if (!w || !h || w * h > 120e6) throw new Error('Choose an image of 120 megapixels or less.');
     // Canvas exports only a single frame. Publish the decoded GIF's original bytes.
     if (gif) return file.slice(0, file.size, 'image/gif');
-    const scale = Math.min(1, 1200 / Math.max(w, h));
+    let crop = { x:0, y:0, width:w, height:h };
+    if (shape) {
+      const { frameImage } = await import('./creator-image-frame.mjs');
+      crop = await frameImage(img, shape);
+      if (!crop) return null;
+    }
+    const scale = Math.min(1, 1200 / Math.max(crop.width, crop.height));
     const canvas = document.createElement('canvas');
-    canvas.width = Math.max(1, Math.round(w * scale)); canvas.height = Math.max(1, Math.round(h * scale));
+    canvas.width = Math.max(1, Math.round(crop.width * scale)); canvas.height = Math.max(1, Math.round(crop.height * scale));
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('This browser cannot prepare your image.');
-    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, crop.x, crop.y, crop.width, crop.height, 0, 0, canvas.width, canvas.height);
     const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', .9));
     if (!blob) throw new Error('The image could not be prepared.');
     return blob;

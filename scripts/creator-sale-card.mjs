@@ -90,7 +90,7 @@ export function saleCard(wallet, row, fresh, refresh, { inProject = false } = {}
     if (entity) {
       const url = new URL(location.pathname,location.origin);
       url.search = new URLSearchParams({ canopy:'creators', view:'1', entity, focus:'1', details:'1' });
-      links.append(link('Canopy project ↗',url.href));
+      links.append(link('Canopy project ↗',window.DecentCreators?.issuedLink?.(entity) || url.href));
     }
     const destinations = inProject ? [] : [['Website ↗', story.site], ['Repository ↗', story.repoURL]];
     for (const [label, url] of [...destinations, ['Release notes ↗', story.releaseURL]]) {
@@ -101,7 +101,7 @@ export function saleCard(wallet, row, fresh, refresh, { inProject = false } = {}
     for (const p of inProject ? [] : story.people) {
       const url = new URL(location.pathname, location.origin);
       url.search = new URLSearchParams({ canopy: 'creators', view: '1', entity: `decent-creator:${p.wallet}`, focus: '1', details: '1' });
-      const a = link('', url.href), portrait = element('span', p.name.slice(0, 1));
+      const a = link('', window.DecentCreators?.issuedLink?.(`decent-creator:${p.wallet}`) || url.href), portrait = element('span', p.name.slice(0, 1));
       const src = window.DecentCreatorImages?.imageUrl(p.avatar);
       if (src) {
         const img = element('img'); img.alt = ''; img.referrerPolicy = 'no-referrer'; img.onerror = () => img.remove();
