@@ -17,8 +17,8 @@ const memory = () => {
 const fundedLog = (slug, asset, amount, funder = FUNDER) => ({ address: SETTLEMENT_ROUTER,
   ...routerIface.encodeEventLog('FundFunded', [ethers.id(slug), asset, funder, amount]) });
 
-test('Canopy funds cover pinners, referrals and promotionals with exact asset units', () => {
-  assert.deepEqual(CANOPY_FUNDS.map(fund => fund.slug), ['dcanopy-pinners', 'dcanopy-referral', 'decentcanopy-promotionals']);
+test('Canopy funds cover campaigns and development with exact asset units', () => {
+  assert.deepEqual(CANOPY_FUNDS.map(fund => fund.slug), ['dcanopy-pinners', 'dcanopy-referral', 'decentcanopy-promotionals', 'decentcanopy-repo-dev']);
   assert.equal(contributionUnits('0.00003', 'eth'), 30000000000000n);
   assert.equal(contributionUnits('1.5', 'usdc'), 1500000n);
   assert.equal(contributionUnits(PRESETS.ommm[0], 'ommm'), 108n * 10n ** 18n);
@@ -28,6 +28,30 @@ test('Canopy funds cover pinners, referrals and promotionals with exact asset un
   assert.equal(formatFundUnits('30000000000000', 'eth'), '0.00003 ETH');
   assert.equal(formatFundUnits('1', 'eth'), '0.000000000000000001 ETH');
   assert.equal(formatFundUnits('2500000', 'usdc'), '2.5 USDC');
+});
+
+test('the public development card funds the existing payroll allocation with an exact Base USDC approval', async () => {
+  const payroll = createRequire(import.meta.url)('../payroll-assets.json');
+  const { slug } = CANOPY_FUNDS.find(f => f.note.includes('canopyrepo-dev-fund'));
+  const amount = 10_000_000n, calls = [], fundId = ethers.id(payroll.fundSlug);
+  const token = new ethers.Interface(['event Transfer(address indexed from,address indexed to,uint256 value)']);
+  const receipt = { status: 1, logs: [fundedLog(payroll.fundSlug, USDC, amount), { address: USDC,
+    ...token.encodeEventLog('Transfer', [FUNDER, payroll.routerAddress, amount]) }] };
+  const chain = fakeChain({ receipt });
+  const router = new chain.ethers.Contract();
+  router.fundToken = Object.assign(async (...args) => {
+    calls.push(['deposit', ...args]);
+    return { hash: HASH, wait: async () => receipt };
+  }, { staticCall: async (...args) => calls.push(['simulate', ...args]) });
+  const usdc = { balanceOf: async () => amount, allowance: async () => 0n, approve: async (...args) => {
+    calls.push(['approve', ...args]);
+    return { wait: async () => ({ status: 1 }) };
+  } };
+  chain.ethers.Contract = function (address) { return address === USDC ? usdc : router; };
+  const options = { ethers: chain.ethers, signer: chain.signer, storage: memory(), slug, amountUnits: amount };
+  await assert.rejects(contributeToFund({ ...options, assetId: 'eth' }), /Base USDC/);
+  await contributeToFund({ ...options, assetId: 'usdc' });
+  assert.deepEqual(calls, [['approve', payroll.routerAddress, amount], ['simulate', fundId, USDC, amount], ['deposit', fundId, USDC, amount]]);
 });
 
 test('balance bars compare each asset only with itself', () => {

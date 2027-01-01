@@ -10,6 +10,7 @@ export const CANOPY_FUNDS = Object.freeze([
   Object.freeze({ slug: 'dcanopy-pinners', icon: '📌', label: 'Pinners', note: 'Pinner campaigns · nodes holding Canopy data' }),
   Object.freeze({ slug: 'dcanopy-referral', icon: '🤝', label: 'Referrals', note: 'Supporter referral campaigns' }),
   Object.freeze({ slug: 'decentcanopy-promotionals', icon: '🎉', label: 'Promotionals', note: 'First Project and community campaigns' }),
+  Object.freeze({ slug: 'decentcanopy-repo-dev', icon: '🛠️', label: 'Development', note: 'canopyrepo-dev-fund · Contributor payroll', asset: 'usdc' }),
 ]);
 export const ROUTER_FUND_ABI = Object.freeze([
   'function paused() view returns(bool)',
@@ -71,7 +72,7 @@ export async function readCanopyFunds({ ethers, router, provider, routerAddress 
     catch (error) { return { ...fund, exists: null, active: null, balances: {}, error: error.shortMessage || error.message }; }
     const balances = {};
     if (record.exists) {
-      await Promise.all(FUND_ASSET_ORDER.map(async asset => {
+      await Promise.all((fund.asset ? [fund.asset] : FUND_ASSET_ORDER).map(async asset => {
         try { balances[asset] = (await router.fundBalances(id, REWARD_ASSETS[asset].address)).toString(); }
         catch { balances[asset] = null; }
       }));
@@ -131,7 +132,8 @@ export async function resolvePendingContribution({ ethers, signer, storage, rout
 // One fund, one asset, exact approval only. Returns after the deposit receipt proves the contribution.
 export async function contributeToFund({ ethers, signer, slug, assetId, amountUnits, storage, routerAddress = SETTLEMENT_ROUTER,
   onStep = () => {}, onBroadcast = () => {} }) {
-  canopyFund(slug);
+  const fund = canopyFund(slug);
+  if (fund.asset && assetId !== fund.asset) throw new Error('Contribute Base USDC to the development fund');
   const asset = fundAsset(assetId), amount = BigInt(amountUnits), id = ethers.id(slug);
   if (amount <= 0n) throw new Error('Enter a positive amount');
   const funder = await signer.getAddress(), key = journalKey(funder, routerAddress);

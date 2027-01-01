@@ -152,7 +152,6 @@
   font-size: 0.9rem;
 }
 
-.payroll-fund-button,
 .sibling-payroll-btn {
   justify-self: start;
   padding: 0.45rem 0.95rem;
@@ -164,12 +163,8 @@
   cursor: pointer;
 }
 
-.payroll-fund-summary .payroll-fund-button { grid-column: 1 / -1; }
-
-.payroll-fund-button:disabled,
 .sibling-payroll-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-.payroll-fund-button:hover:not(:disabled),
 .sibling-payroll-btn:hover { filter: brightness(1.08); }
 
 /* DecentBusking's queue, rendered by scripts/vendor/busking/sibling-payroll.mjs */
