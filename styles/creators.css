@@ -19,6 +19,12 @@
 .creator-roadmap button:focus-visible, .creator-roadmap button:hover { outline:2px solid #95f9d2; }
 .creator-roadmap button:disabled { opacity:.45; cursor:default; }
 .creator-roadmap output { font:600 .91rem system-ui; color:#faf1d3; }
+#creator-continue { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+#creator-finish { display:grid; gap:12px; min-width:0; }
+.creator-dialog :is(#creator-next, #creator-publish) {
+  min-height:44px; padding:10px 20px; border-radius:18px; background:#d5edba; color:#112719; font-weight:700;
+}
+#creator-next { margin-left:auto; }
 @media (max-width:760px) {
   .creator-roadmap button span { display:none; }
   .creator-roadmap button { padding:2px; font-size:1rem; }

@@ -117,18 +117,31 @@ try {
   assert.equal(await row.locator('[data-field=name]').inputValue(),'DecentBaskets');
   assert.equal(await row.getAttribute('data-key'),'office-decent-baskets');
   assert.equal(await editor.locator('#creator-public-consent').isChecked(),false);
+  const next=editor.locator('#creator-next'), publish=editor.locator('#creator-publish');
+  assert.equal(await publish.isVisible(),false);
+  assert.equal(await publish.isDisabled(),true);
+  assert.equal(await editor.locator('#creator-public-consent').isVisible(),false);
   await row.locator('[data-field=description]').fill('Keep me while switching pages.');
-  await steps.getByLabel('Next page').click();
+  await row.locator('[data-field=name]').press('Enter');
+  assert.equal(await page.locator('#creator-publishing-dialog[open]').count(),0);
+  assert.match(await next.innerText(),/Identity/);
+  await next.click();
   await row.locator('[data-field=website]').fill('invalid URL');
   await page.setViewportSize({width:360,height:780});
   for(const name of ['Artwork','Code','Ledgers','Links','Story']){
     await steps.getByRole('button',{name:new RegExp(name)}).click();
     assert.equal(await row.locator('[data-editor-page]:visible').count(),1);
+    assert.equal(await publish.isVisible(),name==='Links');
+    assert.equal(await next.isVisible(),name!=='Links');
     assert.ok(await editor.evaluate(d=>[d,...d.querySelectorAll('[data-editor-page]:not([hidden]),.creator-roadmap')].every(el=>el.scrollWidth<=el.clientWidth+1)),name);
   }
   assert.equal(await row.locator('[data-field=description]').inputValue(),'Keep me while switching pages.');
-  await editor.locator('#creator-publish').click();
+  await steps.getByRole('button',{name:/Links/}).click();
+  await editor.locator('#creator-public-consent').check();
+  await publish.click();
   await row.locator('[data-field=website]:focus').waitFor();
+  assert.equal(await publish.isVisible(),false);
+  assert.equal(await editor.locator('#creator-public-consent').isChecked(),false);
   await steps.getByLabel('Previous page').click();
   assert.match(await steps.locator('output').innerText(),/1 \/ 6.*Story/);
   await editor.locator('#creator-close').click();

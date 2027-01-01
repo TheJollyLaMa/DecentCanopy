@@ -34,7 +34,7 @@
     <link rel="stylesheet" href="styles/participation.css?v=20261231-no-artizen" />
     <link rel="stylesheet" href="styles/onboarding.css?v=20270101-sprite" />
     <link rel="stylesheet" href="styles/creator-grove.css" />
-    <link rel="stylesheet" href="styles/creators.css?v=20270101-roadmap" />
+    <link rel="stylesheet" href="styles/creators.css?v=20270101-finish" />
     <link rel="stylesheet" href="styles/project-panel.css?v=agency-passport-1" />
     <link rel="stylesheet" href="styles/first-project.css" />
   <link rel="stylesheet" href="styles/supporter-dnfts.css?v=20270101-sprite" />
@@ -500,15 +500,21 @@
         </fieldset>
         </section>
         <button id="creator-show-full" type="button" class="toolbar-btn" hidden>Show full editor &amp; draft options</button>
-        <h3 id="creator-publish-heading">Save, sign, or publish</h3>
+        <div id="creator-continue" hidden>
+          <small class="details-muted" id="creator-draft-note"></small>
+          <button id="creator-next" type="button" class="toolbar-btn"></button>
+        </div>
+        <section id="creator-finish" hidden>
+          <h3 id="creator-publish-heading">Save, sign, or publish</h3>
+          <label class="reward-check"><input id="creator-public-consent" type="checkbox" /> I authorize publishing these records, links and my wallet address publicly. Canopy can connect this wallet to checked payments and permission changes on supported project contracts. IPFS copies and previous versions may persist permanently. I share only my own experience and information I have permission to publish.</label>
+          <div class="participation-actions">
+            <button id="creator-export" class="toolbar-btn" type="button" data-creator-profile-only>Sign &amp; download portable record</button>
+            <button id="creator-publish" class="toolbar-btn" type="submit" disabled>Sign &amp; publish to the canopy</button>
+          </div>
+        </section>
+        <p id="creator-publish-status" class="creator-publish-status" role="status" aria-live="polite" tabindex="-1"></p>
         <label id="creator-local-consent-label" class="reward-check" data-creator-profile-only><input id="creator-local-consent" type="checkbox" /> Save a draft in this browser. This is not a public or signed update.</label>
         <button id="creator-preview" class="toolbar-btn" type="button" data-creator-profile-only>Save draft &amp; preview my blip</button>
-        <label class="reward-check"><input id="creator-public-consent" type="checkbox" /> I authorize publishing these records, links and my wallet address publicly. Canopy can connect this wallet to checked payments and permission changes on supported project contracts. IPFS copies and previous versions may persist permanently. I share only my own experience and information I have permission to publish.</label>
-        <div class="participation-actions">
-          <button id="creator-export" class="toolbar-btn" type="button" data-creator-profile-only>Sign &amp; download portable record</button>
-          <button id="creator-publish" class="toolbar-btn" type="submit">Sign &amp; publish to the canopy</button>
-        </div>
-        <p id="creator-publish-status" class="creator-publish-status" role="status" aria-live="polite"></p>
         <label data-creator-profile-only>Restore a signed export <input id="creator-import" type="file" accept=".json,application/json" /></label>
       </form>
       <button id="creator-clear" class="toolbar-btn" type="button" data-creator-profile-only>Clear my local draft / preview</button>
@@ -1390,7 +1396,7 @@
     <script src="scripts/ledger-proof.js"></script>
     <script src="scripts/project-panel.js?v=20270101-links"></script>
     <script type="module" src="scripts/supporter-mint-cards.mjs?v=20270101-guided"></script>
-    <script src="scripts/decent-creators.js?v=20270101-roadmap"></script>
+    <script src="scripts/decent-creators.js?v=20270101-finish"></script>
     <script type="module" src="scripts/creator-distribution.mjs?v=20270101-baskets"></script>
     <script type="module" src="scripts/radar-ui.mjs?v=20261231-funding-drop"></script>
     <script type="module" src="scripts/dreach-panel.mjs"></script>

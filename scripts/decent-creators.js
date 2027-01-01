@@ -331,6 +331,24 @@
       if (row.dataset.repositoryRequest === request) button.disabled = false;
     }
   }
+  function editorFooter() {
+    const form = byId('creator-form');
+    // The compact first profile ends with its one nested project, not the Story field.
+    const compactProject = byId('creator-dialog').dataset.startCompact && !form.querySelector('[data-project-page]').hidden;
+    const key = editingProjectKey || (compactProject && startingProject.key);
+    const nav = key ? projectRow(key).querySelector('.creator-roadmap') : form.querySelector(':scope > .creator-roadmap');
+    const current = nav.querySelector('[aria-current="step"]'), next = current.nextElementSibling;
+    byId('creator-continue').hidden = !next;
+    byId('creator-finish').hidden = !!next;
+    byId('creator-publish').disabled = !!next;
+    if (next) {
+      byId('creator-public-consent').checked = false;
+      const finish = key || byId('creator-dialog').dataset.startCompact ? 'Links' : 'Journey';
+      byId('creator-draft-note').textContent = `Draft stays in this editor. Sign once on ${finish}.`;
+      byId('creator-next').textContent = `Next: ${next.textContent} →`;
+      byId('creator-next').onclick = () => { next.click(); next.focus({preventScroll:true}); };
+    }
+  }
   function editorPages(root, compact = false) {
     const nav = root.querySelector(':scope > .creator-roadmap');
     if (!nav) return;
@@ -347,6 +365,8 @@
       nav.querySelector(`[data-page="${index}"]`).setAttribute('aria-current','step');
       nav.querySelector('output').value = `${index + 1} / ${pages.length} · ${pages[index].dataset.editorPage}`;
       for (const arrow of nav.querySelectorAll('[data-shift]')) arrow.disabled = !pages[index + Number(arrow.dataset.shift)];
+      if (root === byId('creator-form') || root.closest('fieldset').dataset.key === editingProjectKey ||
+          byId('creator-dialog').dataset.startCompact) editorFooter();
     };
     nav.onclick = event => {
       const button = event.target.closest('button');
@@ -389,7 +409,7 @@
         + '</section><section class="creator-editor-group creator-art-page" data-editor-page="🎨 Artwork" aria-label="Project artwork">'
         + imageField('image', '…or paste an image link (HTTPS)', value.image, 'Upload project cover')
         + imageField('banner', '…or paste a banner link (HTTPS)', value.banner, 'Upload project banner', 'banner')
-        + '<p class="details-muted">ENS fills empty fields; no upload needed. Sign &amp; publish to save the cover, banner and website shown here.</p></section>'
+        + '<p class="details-muted">ENS fills empty fields. A new upload requires its own authorization. Publish your changes together at the end.</p></section>'
         + '<div data-editor-page="🛠 Code"><section class="creator-github-section" aria-label="GitHub repositories"><h4>Connect your code</h4>'
         + '<div class="participation-actions"><button type="button" class="toolbar-btn creator-github-connect" data-github-connect><img src="https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png" width="24" height="24" alt="" aria-hidden="true" referrerpolicy="no-referrer" /><span>Sign in with GitHub / choose repositories</span></button><button type="button" class="toolbar-btn" data-github-disconnect>Disconnect GitHub</button></div>'
         + '<p data-github-status role="status" aria-live="polite">Optional GitHub sign-in lists accessible public repositories only, with no private-repo or write permissions requested. You can also paste public URLs below.</p>'
@@ -399,7 +419,7 @@
         + '<div class="participation-actions"><button type="button" class="toolbar-btn" data-preview-repositories>Preview public GitHub metadata</button><button type="button" class="toolbar-btn" data-clear-repositories>Unlink all repositories</button></div><p data-repository-preview role="status" aria-live="polite">Not checked. Edit or remove URLs before publishing.</p></section>'
         + '</div><section class="creator-editor-group" data-editor-page="🧾 Ledgers"><h4>Project ledgers · Base</h4>'
         + field('ledgers', 'Contract address | role (one per line)', (value.ledgers || []).map(l => `${l.address} | ${l.label}`).join('\n'), 'textarea')
-        + '<p class="details-muted">Add or remove a public Base mainnet contract here, then sign and publish. This links your project; it does not prove ownership or give anyone wallet access. Only supported deployments have receipt readers.</p></section>'
+        + '<p class="details-muted">Add or remove a public Base mainnet contract here. This links your project; it does not prove ownership or give anyone wallet access. Only supported deployments have receipt readers.</p></section>'
         + '<section class="creator-editor-group" data-editor-page="🔗 Links" aria-label="Progress and connections">'
         + field('status', 'Progress', value.status || 'active', 'text', [['planning', 'Planning'], ['active', 'Active'], ['paused', 'Paused'], ['completed', 'Completed']])
         + field('wallet', 'Receiving wallet for this project (optional; blank = your signing wallet)', value.wallet)
@@ -795,6 +815,11 @@
       localStorage.setItem(KEY, JSON.stringify(saved));
     } catch { draftNotice = ' Your browser-local draft could not be reconciled. Check it before editing again.'; }
     editingRecord = record;
+    if (editingProjectKey && !startingProject) {
+      byId('creator-public-consent').checked = false;
+      status(`Project published at ipfs://${result.cid}.${draftNotice}`);
+      return;
+    }
     const panelLink = byId('creator-published-panel');
     panelLink.href = panelUrl(selected);
     panelLink.textContent = 'Open my creator panel →';
@@ -968,18 +993,19 @@
       supporters: { wallet: r.wallet, key: p.key, projectKeys } }))];
   }
   const projectRow = key => [...byId('creator-projects').children].find(row => row.dataset.key === key);
-  // Saves a newly created subname to the signed Canopy record (a free signature, reusing consent given in this session).
+  // Link the subname in the draft; only the final editor action can publish it.
   async function linkProjectEns(key, name) {
     const owner = wallet();
     if (!owner || publishing) return;
     if (!(byId('creator-dialog').open && projectRow(key) && editingWallet === owner)) await openEditor(key);
     const row = projectRow(key);
     if (!byId('creator-dialog').open || !row || editingWallet !== owner) return;
-    row.querySelector('[data-field="ens"]').value = name;
+    const field = row.querySelector('[data-field="ens"]');
+    field.value = name;
     signed = null;
     updateProjectSummary(row);
-    if (byId('creator-public-consent').checked) byId('creator-form').requestSubmit(byId('creator-publish'));
-    else { status(`🪪 ${name} added. Tick consent and sign to show it on your panel; signing is free.`); byId('creator-public-consent').focus(); }
+    revealField(field);
+    status(`🪪 ${name} added to your draft. Publish it with your other edits at the end.`);
   }
   let ensOffer = null;
   function offerProjectEns() {
@@ -1006,7 +1032,7 @@
       row.querySelector('[data-field="ens"]').value = name;
       signed = null;
       updateProjectSummary(row);
-      status(`🪪 ${name} is yours. Sign & publish to show it on your panel.`);
+      status(`🪪 ${name} is yours. Publish it with your other edits at the end.`);
     } });
   }
   window.DecentCreators = { overlay, openEditor, renderDetails, ensEntries, linkProjectEns, publishRadar, issuedLink: entity => issuedLink(entity),
@@ -1208,10 +1234,15 @@
           form.inert = false;
           form.removeAttribute('aria-busy');
           byId('creator-close').disabled = false;
-          byId('creator-publishing-title').textContent = dialog.dataset.state === 'success' ? 'Your creator record is published' : 'Publication was not confirmed';
-          byId('creator-publishing-help').hidden = true;
-          byId('creator-publishing-done').hidden = false;
-          byId('creator-publishing-done').focus();
+          if (dialog.dataset.state === 'success' && editingProjectKey && !startingProject) {
+            dialog.close();
+            byId('creator-publish-status').focus();
+          } else {
+            byId('creator-publishing-title').textContent = dialog.dataset.state === 'success' ? 'Your creator record is published' : 'Publication was not confirmed';
+            byId('creator-publishing-help').hidden = true;
+            byId('creator-publishing-done').hidden = false;
+            byId('creator-publishing-done').focus();
+          }
         }
       }
     }
@@ -1232,7 +1263,10 @@
       download({ format: 'decentcanopy-signed-creator', version: 1, ...signed });
       status('Downloaded your signed, portable record. It has not been published by this action.');
     }));
-    form.addEventListener('submit', event => { event.preventDefault(); action(byId('creator-publish'), publish, true); });
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      if (!byId('creator-finish').hidden) action(byId('creator-publish'), publish, true);
+    });
     byId('creator-clear').addEventListener('click', event => action(event.currentTarget, () => {
       const saved = drafts(); if (editingWallet) delete saved[editingWallet]; delete saved.previewWallet;
       localStorage.setItem(KEY, JSON.stringify(saved));
