@@ -179,8 +179,23 @@ async function main() {
     assert.equal(await page.locator('#creator-projects [data-field=name]').inputValue(),'Porch Radio');
     assert.equal(signed.length,0);
     async function publish() {
+      const editor=page.locator('#creator-dialog[open]'), next=editor.locator('#creator-next');
+      const before=await page.evaluate(()=>window.prompts.length);
+      if(await editor.locator('nav[aria-label="Creator pages"]').isVisible()) {
+        await next.click();
+        await next.click();
+      }
+      const steps=editor.getByRole('navigation',{name:'Project pages'});
+      for(const name of ['Story','Identity','Artwork','Code','Ledgers']) {
+        assert.match(await steps.locator('output').innerText(),new RegExp(name));
+        assert.equal(await editor.locator('#creator-public-consent').isVisible(),false);
+        await next.click();
+      }
+      assert.match(await steps.locator('output').innerText(),/Links/);
+      assert.equal(await page.evaluate(()=>window.prompts.length),before);
       await page.locator('#creator-public-consent').check(); await page.locator('#creator-publish').click();
       await page.locator('#creator-published-panel:visible').waitFor();
+      assert.deepEqual(await page.evaluate(i=>window.prompts.slice(i),before),['personal_sign']);
       await page.locator('#creator-published-panel').click();
       await page.locator('#details-panel.open .decent-project-panel [data-creator-studio]').waitFor();
       assert.equal(await page.evaluate(()=>window.selected()),true);
