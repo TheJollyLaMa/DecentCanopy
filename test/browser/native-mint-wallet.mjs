@@ -10,6 +10,7 @@ export async function installWallet({owner, key}) {
     'function hasRole(bytes32,address) view returns(bool)', 'function creatorOf(uint256) view returns(address)',
     'function maxSupply(uint256) view returns(uint256)', 'function uri(uint256) view returns(string)',
     'function royaltyInfo(uint256,uint256) view returns(address,uint256)', 'function setApprovalForAll(address,bool)',
+    'function isApprovedForAll(address,address) view returns(bool)',
     'function supportsInterface(bytes4) view returns(bool)', 'function balanceOf(address,uint256) view returns(uint256)',
     'function safeTransferFrom(address,address,uint256,uint256,bytes)',
     'event TokenRegistered(uint256 indexed tokenId,address indexed creator,uint256 maxSupply,uint8 kind,string uri)',
@@ -23,6 +24,7 @@ export async function installWallet({owner, key}) {
   const project = E.id(`decent-project:${owner}:${key}`), blockHash = E.id('offline block');
   const byHash = h => s.txs.find(r => r.tx.hash===h);
   const provider = {
+    get provider(){return this;},
     destroy() {}, async getNetwork() {return {chainId:BigInt(s.chain)};},
     async getCode() {return s.badCode?'0x00':'0x6000';},
     async getFeeData(){return {maxFeePerGas:20n,maxPriorityFeePerGas:1n};},async getBalance(){return 1000000n;},
@@ -31,9 +33,17 @@ export async function installWallet({owner, key}) {
     async getTransactionReceipt(h){const row=byHash(h);return row && {hash:h,from:owner,to:row.tx.to,blockNumber:100+row.tx.nonce,
       blockHash,status:1,logs:s.badReceipt===h ? [] : row.logs};},
     async getBlockNumber(){return 98+s.txs.length+s.confirmations;},async getBlock(){return {hash:blockHash};},
+    async getLogs(){return s.txs.filter(r=>r.name==='list').map(r=>({...r.logs[1],transactionHash:r.tx.hash,blockHash,
+      blockNumber:100+r.tx.nonce,index:1,transactionIndex:0,removed:false}));},
     async call({to,data}) {
       const a=at(to), {name}=a.parseTransaction({data});
+      const sale=s.txs.find(t=>t.name==='list');
+      if(name==='getListing' && sale) {
+        const {args}=a.parseTransaction(sale.tx);
+        return a.encodeFunctionResult(name,[[owner,owner,collection,args[1],args[3],args[4],args[2],1000,500,true]]);
+      }
       const values={collection:[collection],hasRole:[true],isCreatorProjectApproved:[s.approved],paused:[false],
+        isApprovedForAll:[s.operator || s.txs.some(t=>t.name==='setApprovalForAll')],sellerListingIds:[sale?[0]:[]],
         creatorEditionLimit:[100],creatorRoyaltyCapBps:[500],editionGiftRecipient:[listings],
         allowedCollection:[true],creatorSource:[minter],allowedPayToken:[true],feesConfigured:[true],
         creatorSaleFeeBps:[1000],resaleFeeBps:[500],feeRecipient:[listings],registerAndMintProduct:[17],registerAndMintProductWithGift:[17],
@@ -44,6 +54,7 @@ export async function installWallet({owner, key}) {
     async getSigner(){return {signMessage:message=>window.ethereum.request({method:'personal_sign',params:[E.hexlify(E.toUtf8Bytes(message)),owner]}),sendTransaction:async tx=>{
       if(s.reject){s.reject=false;throw Object.assign(Error('User rejected the confirmation'),{code:'ACTION_REJECTED',reason:'rejected'});}
       const {name,args}=at(tx.to).parseTransaction(tx), hash=E.id(`${name}:${tx.nonce}`), logs=[];
+      if(name===s.declineStep) throw Object.assign(Error('User rejected '+name),{code:4001});
       if(tx.nonce!==s.txs.length || tx.value!==0n || tx.chainId!==8453) throw Error('Wrong fixture transaction');
       if(name.startsWith('registerAndMintProduct')){
         if(args[5]!==project) throw Error('Wrong project');

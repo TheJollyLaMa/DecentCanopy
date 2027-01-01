@@ -96,9 +96,11 @@ While money is waiting, the ✨ For You badge, right-ankh glow and 💰 ping sta
 
 With the owning wallet connected, **Edit project** (or **Edit this project** on its blip) opens only that project's fields, publishing consent, and a single **Sign & publish** action. Draft/preview and signed-download tools remain in **My creator**, not the focused project editor. The project keeps its key and creator connection; your signature still authorizes a complete updated creator record, not an independent unsigned project. Other published profile fields, projects, funds, funding sources and journey entries are preserved. A saved draft for the selected project is restored, but unrelated browser-local draft edits are not published by this action and remain saved. Use **My creator** for whole-profile edits, adding/removing projects, funds and journey updates.
 
-In **My creator**, each saved project starts as a collapsed editor card showing its name,
-progress, declared ENS name and repository count. Expand a card to edit identity, website/artwork,
-GitHub repositories, or progress/connections in spaced groups. New projects and focused project
+**My creator** has pages for Profile, Artwork, Projects, Funding and Journey. On Projects,
+each saved card shows the name, progress, ENS name and repository count. Expand a card and
+use the arrows or jump straight to Story, Identity, Artwork, Code, Ledgers or Links. Like
+the qArt-code roadmap, switching pages keeps the existing fields, uploads and previews in
+the form. Moving between pages never signs or publishes. New projects and focused project
 edits start open. Collapsing a card does not remove its fields from drafts or publication.
 Names, progress and repository counts update as you edit. Browser-invalid fields reopen
 their project card so they can be corrected.
@@ -255,7 +257,10 @@ static image preparation flow. This doesn't change art on an already minted toke
 A file upload puts art on public IPFS; in the editor, **Sign & publish** attaches
 it to the profile, while a mint-card upload changes only this edition draft.
 Giving copies away is paused: **Divide the editions** has only the total and
-the number for sale; the rest stay in your wallet. A series saved earlier with
+the number for sale. Start with **2 minted, 1 kept, 1 listed**. Increasing the total
+keeps one in your wallet until you edit the sale quantity. Lower that quantity to
+keep more, set it to the available total to list all, or use zero to mint only.
+A series saved earlier with
 reserved gifts can still finish them after the mint and any listing: enter
 wallet addresses and quantities, then confirm each transfer in your wallet.
 The Agency gift is a separate optional checkbox.
@@ -282,8 +287,8 @@ and quantity. Add a front and optional back (GIFs supported) and an independent
 USDC price. Download the local draft before closing or switching wallets.
 The draft contains your wallet and artwork; it is not an upload, approval or mint.
 The [Market prototype](https://github.com/TheJollyLaMa/DecentMarket/pull/114)
-is not deployed. The [planning project](https://decentagency.space/go/decentcanopy/decentbaskets/)
-needs its steward's signed adoption, just like any other Office project.
+is not deployed. [DecentBaskets](https://thejollylama.github.io/DecentCanopy/?canopy=creators&view=1&entity=decent-project:0x807061df657a7697c04045da7d16d941861caabc:office-decent-baskets&details=1&focus=1)
+has a signed project profile. Use **Edit project**, not a second adoption.
 
 The tool reuses DecentAirdrop at `67d5737` for distribution and its exact decimal
 approach for draft quantities. It does not repurpose distribution as custody.
@@ -293,10 +298,16 @@ listing zero, survives sharing. A missing route falls back to the exact Canopy p
 
 ### Confirming a series
 
-On the **same card**, read the Base fee and choose **Confirm mint in wallet**
-only when ready. If fee lookup fails, retry the estimate; don't start over.
-Listing remains separate: approving the Market covers the whole collection,
-and listing moves only the reviewed quantity into escrow.
+On the **same card**, review the split, price and Base fee. **Mint & list in wallet**
+starts one guided flow, not one atomic transaction. Canopy waits for the actual
+token ID, requests Market access only if missing, then requests the exact listing.
+Each transaction needs a wallet confirmation. Market access covers the whole
+collection; only the listing moves the chosen copies into escrow. Declining a
+later step does not undo the mint. Only a verified listing receipt confirms a sale offer.
+If interrupted, use **Resume listing** in For You on this browser. A matching
+separate listing can be verified from its receipt; an offer with different terms
+is shown separately, not automatically repeated. Retry a failed estimate rather
+than starting over.
 
 Close the finished series to see its arrival. **For You** holds the project ENS
 and version review for this wallet's saved mint, separately from checkout.

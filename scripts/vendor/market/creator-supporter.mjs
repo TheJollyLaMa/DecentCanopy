@@ -59,6 +59,7 @@ export function validateCreatorManifest(m) {
   if (m.version === 4) {
     const plan = distribution(m.amount, m.give, m.plan?.list, m.plan?.airdrop);
     requireValue(plan.keep === m.plan.keep, 'Saved distribution does not match the mint and gift');
+    if (m.proposedUnitPrice !== undefined) listingTerms(m, { listQuantity: plan.list, unitPrice: m.proposedUnitPrice });
   }
   return m;
 }
@@ -130,7 +131,7 @@ export class CreatorSupporter {
       if (i && this.session.completed[key]) requireValue(this.session.completed[drops[i-1]], 'Missing earlier airdrop receipt');
     });
     if (this.session.completed.approve || this.session.completed.list) requireValue(this.session.completed.mint, 'Creator journal is missing the mint receipt');
-    if (this.session.completed.list) requireValue(this.session.completed.approve, 'Creator journal is missing the approval receipt');
+    if (this.session.completed.list && manifest.version !== 4) requireValue(this.session.completed.approve, 'Creator journal is missing the approval receipt');
     if (this.session.listTerms) {
       requireValue(manifest.version >= 3 && this.session.completed.mint, 'Unexpected listing terms before mint');
       listingTerms(manifest, this.session.listTerms);
@@ -147,7 +148,12 @@ export class CreatorSupporter {
   nextStep() {
     if (!this.session.completed.mint) return 'mint';
     if (this.manifest.version === 2 || this.session.listTerms) {
-      if (!this.session.completed.approve) return 'approve';
+      // An already-approved creator has no approval transaction in this series.
+      if (this.manifest.version === 4 && !this.session.completed.list) {
+        if (this.session.pending?.step === 'list' || this.session.pending?.step === 'approve') return this.session.pending.step;
+        return (this.marketApproved ?? !!this.session.completed.approve) ? 'list' : 'approve';
+      }
+      if (this.manifest.version !== 4 && !this.session.completed.approve) return 'approve';
       if (!this.session.completed.list) return 'list';
     }
     return this.session.recipients?.map((_, i) => `drop:${i}`).find(step => !this.session.completed[step]) || null;
@@ -163,6 +169,49 @@ export class CreatorSupporter {
     this.session.listTerms = terms;
     this.quote = null;
     this.save();
+  }
+  async checkListingPlan() {
+    const m = this.manifest, s = this.session;
+    if (m.version !== 4 || !s.completed.mint || s.pending || s.completed.list || m.plan.list === '0') return;
+    if (!s.listTerms && m.proposedUnitPrice) await this.prepareListing(m.plan.list, m.proposedUnitPrice);
+    if (!s.listTerms) return;
+    const market = new ethers.Contract(m.listings, SELLER_LISTINGS_ABI, this.provider);
+    const collection = new ethers.Contract(m.collection, V02_COLLECTION_ABI, this.provider);
+    const [approved, ids] = await Promise.all([collection.isApprovedForAll(m.creator, m.listings), market.sellerListingIds(m.creator)]);
+    this.marketApproved = approved;
+    // Never resume a second sale over one made from For You, even if it sold out.
+    for (let end = ids.length; end > 0; end -= 16) {
+      const batch = ids.slice(Math.max(0, end - 16), end);
+      const rows = await Promise.all(batch.map(id => market.getListing(id)));
+      const i = rows.findIndex(l => same(l.seller, m.creator) && same(l.collection, m.collection) && l.tokenId === BigInt(s.tokenId));
+      if (i < 0) continue;
+      const id = batch[i];
+      this.priorListing = { id: String(id), active: rows[i].active, quantity: String(rows[i].quantity) };
+      const filter = market.filters.ListingCreated(id, m.creator, m.collection);
+      const from = Math.max(s.completed.mint.blockNumber, await this.provider.getBlockNumber() - 9000);
+      const [event] = await market.queryFilter(filter, from);
+      if (event && event.args?.tokenId === BigInt(s.tokenId) && same(event.args.payToken, CREATOR_USDC) &&
+          event.args.quantity === BigInt(s.listTerms.listQuantity) && event.args.unitPrice === BigInt(s.listTerms.unitPrice)) {
+        await this.importListing(event.transactionHash);
+      }
+      return;
+    }
+    this.priorListing = null;
+  }
+  async importListing(hash) {
+    const s = this.session;
+    requireValue(this.priorListing && !s.pending && !s.completed.list && s.listTerms, 'Check the existing offer first.');
+    const w = await this.wallet();
+    await this.verifyProgress();
+    const tx = await this.provider.getTransaction(hash);
+    requireValue(tx, 'Listing transaction not found on Base.');
+    const receipt = await this.verifyTransaction(hash, creatorTransaction(this.manifest, s, 'list'), tx.nonce);
+    requireValue(receipt?.status === 1, 'Wait for two confirmations of this listing on Base.');
+    await w.check(); this.assertCurrent();
+    await this.verifyEvents('list', receipt);
+    s.completed.list = { hash, nonce: tx.nonce, blockHash: receipt.blockHash, blockNumber: receipt.blockNumber };
+    this.save();
+    this.priorListing = null;
   }
   async prepareRecipients(rows) {
     requireValue(this.manifest.version === 4 && this.session.completed.mint && !this.session.pending,
@@ -190,6 +239,7 @@ export class CreatorSupporter {
   }
   async preflight(step, w) {
     const m = this.manifest, s = this.session;
+    requireValue(!this.priorListing, 'An offer already exists for this series. Check its receipt instead of listing again.');
     if (step.startsWith('drop:')) await checkCreatorCode(m, this.provider, this.runtimeHashes);
     else await this.checkContracts();
     if (m.version === 4 && step !== 'mint') {
@@ -275,7 +325,7 @@ export class CreatorSupporter {
     else {
       const events = parse(m.listings, SELLER_LISTINGS_ABI);
       const terms = listingTerms(m, m.version === 2 ? m : this.session.listTerms);
-      const created = events.find(e => e.name === 'ListingCreated' && same(e.args.seller, m.creator) &&
+      const created = events.find(e => e.name === 'ListingCreated' && (!this.priorListing || String(e.args.listingId) === this.priorListing.id) && same(e.args.seller, m.creator) &&
         same(e.args.collection, m.collection) && e.args.tokenId === BigInt(this.session.tokenId) &&
         e.args.quantity === BigInt(terms.listQuantity) && same(e.args.payToken, CREATOR_USDC) &&
         e.args.unitPrice === BigInt(terms.unitPrice) && e.args.feeBps === 1000n);

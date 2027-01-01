@@ -130,7 +130,11 @@ try{
       }
       assert.deepEqual(await page.evaluate(()=>window.gifBytes),{'supporter-front.gif':[...gif],'supporter-back.gif':[...backGif]});
     }
-    await click('plan');await field('list').fill('3');await field('price').fill('1.234567');
+    await click('plan');
+    assert.equal(await field('amount').inputValue(),'2');assert.equal(await field('list').inputValue(),'1');
+    assert.match(await card.locator('[data-mint-balance]').innerText(),/1 for sale · 👛 1 stay/);
+    await field('amount').fill('10');assert.equal(await field('list').inputValue(),'9');
+    await field('list').fill('3');await field('price').fill('1.234567');
     assert.equal(await field('drop').count(),0);assert.equal(await card.getByText(/give away|airdrop/i).filter({visible:true}).count(),0);
     assert.match(await card.locator('[data-mint-balance]').innerText(),/7 stay in your wallet/);
     await card.getByText('Royalty & optional Agency gift',{exact:true}).click();
@@ -226,11 +230,13 @@ try{
   await send();await action('reconcile').waitFor();assert.equal(await action('arrival').count(),0);assert.equal(await action('ens-tree').count(),0);
   await click('reconcile');assert.equal((await read()).completed.mint,undefined);
   assert.equal(await page.evaluate(()=>window.fixture.royalty),327);
-  await change({confirmations:2});await click('reconcile');await action('set-list').waitFor();assert.equal((await read()).tokenId,'17');
+  await change({confirmations:2});await click('reconcile');await action('send').waitFor();assert.equal((await read()).tokenId,'17');
+  assert.deepEqual(await txs(),['registerAndMintProduct'],'reconciling never requests another signature');
   assert.equal(await action('arrival').count()+await action('ens-tree').count(),0);
   assert.equal(await page.evaluate(()=>window.DecentForYouItems.get('series-ens').length),1);
-  await click('set-list');assert.match(await card.innerText(),/ALL your NFTs in this Supporter collection/);await send();
-  await card.getByRole('heading',{name:'List your editions'}).waitFor();assert.match(await card.innerText(),/3 of #17.*1.234567 USDC/);await send();
+  assert.equal(await action('set-list').count(),0);assert.match(await card.innerText(),/ALL your NFTs in this Supporter collection/);
+  assert.match(await card.innerText(),/List 3 at 1.234567 USDC/);await send();
+  assert.deepEqual(await txs(),['registerAndMintProduct','setApprovalForAll','list']);
   await card.getByRole('heading',{name:'Your series is ready'}).waitFor();assert.equal(await field('rows').count(),0);assert.equal((await read()).listingId,'0');
   // Older live cards could reserve gifts; those saved series must still finish them.
   await page.evaluate(k=>{const j=JSON.parse(localStorage.getItem(k));j.manifest.plan={keep:'5',list:'3',airdrop:'2'};delete j.manifest.editionFile;localStorage.setItem(k,JSON.stringify(j));},journal);
@@ -278,5 +284,23 @@ try{
     window.dispatchEvent(new CustomEvent('decentcanopy:ready',{detail:{artizen:false,greenTea:false}}));
   });
   assert.match(await page.evaluate(()=>window.DecentForYouItems.get('series-ens')[0].html),/data-archive="[a-f0-9-]{36}"/);
+  const reset=async props=>{
+    await page.evaluate(k=>{localStorage.removeItem(k);sessionStorage.removeItem('mock-chain');},journal);
+    await visit();await change({approved:true,confirmations:2,...props});
+    await page.getByRole('button',{name:'Mint',exact:true}).click();await design();await click('save');
+    await action('send').waitFor();await send();
+  };
+  await reset({operator:true});
+  assert.deepEqual(await txs(),['registerAndMintProduct','list']);
+  assert.equal((await read()).listingId,'0');assert.equal((await read()).completed.approve,undefined);
+  await page.evaluate(k=>{const j=JSON.parse(localStorage.getItem(k));delete j.completed.list;delete j.listingId;localStorage.setItem(k,JSON.stringify(j));},journal);
+  await visit();await page.getByRole('button',{name:'Mint',exact:true}).click();await click('restore');
+  assert.equal((await read()).listingId,'0',`recover exact offer made outside the journal: ${await card.innerText()}`);
+  assert.deepEqual(await txs(),['registerAndMintProduct','list']);
+  await reset({declineStep:'list'});await status(/rejected list/);
+  assert.deepEqual(await txs(),['registerAndMintProduct','setApprovalForAll']);
+  assert.match(await card.innerText(),/Minted · listing not yet confirmed/);
+  await change({declineStep:null});await click('retry');await send();
+  assert.deepEqual(await txs(),['registerAndMintProduct','setApprovalForAll','list']);
   assert.deepEqual(errors,[]);console.log('PASS: artwork upload, keep/list split without new gifts, finishing previously reserved gifts, single review, Desktop and community saves, exact-byte verification, retry, separate mint consent, two-confirmation receipts and reload recovery. Offline fixtures only.');
 }finally{await browser.close();}

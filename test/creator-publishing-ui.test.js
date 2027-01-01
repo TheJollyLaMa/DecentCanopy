@@ -25,6 +25,8 @@ function harness({ signatureError, postError, receipt = { status: 'published', c
       addEventListener: (name, fn) => { listeners[name] = fn; },
       fire(name, target = this) { const event = { target, currentTarget: this, preventDefault() { this.prevented = true; } }; listeners[name]?.(event); return event; },
       showModal() { this.open = true; }, close() { this.open = false; }, focus() {},
+      querySelector: () => null,
+      toggleAttribute(name, on) { if (on) this.setAttribute(name, ''); else this.removeAttribute(name); },
       querySelectorAll: selector => {
         if (id === 'creator-dialog' && selector === '[data-creator-profile-only]') {
           return ['creator-local-consent-label', 'creator-preview', 'creator-export', 'creator-clear'].map(element);
@@ -51,6 +53,7 @@ function harness({ signatureError, postError, receipt = { status: 'published', c
         })) : [];
       const control = {
         dataset: { field: get('data-field'), ref: get('data-ref') },
+        focus() {},
         value: tag === 'textarea' ? content : get('value'),
         multiple: /\bmultiple\b/.test(attrs),
         options,
@@ -384,7 +387,7 @@ test('project editor disclosures preserve fieldsets and default saved projects t
   assert.match(source, /<strong data-project-title>/);
   assert.match(source, /<small data-project-meta>/);
   assert.match(source, /if \(focused && !row\.hidden && disclosure\) disclosure\.open = true/);
-  assert.match(source, /form\.addEventListener\('invalid',[\s\S]*?disclosure\.open = true/);
+  assert.match(source, /form\.addEventListener\('invalid',[\s\S]*?revealField\(event\.target\)/);
   assert.match(source, /aria-label="Project identity"/);
   assert.match(source, /aria-label="Website and identity artwork"/);
   assert.match(source, /aria-label="Progress and connections"/);

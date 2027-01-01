@@ -115,16 +115,23 @@ test('failure on first or subsequent load retains dated evidence, never a false 
   assert.deepEqual(await officeReader({ live:fail, bundled:fail })(),{ mode:'unavailable', snapshot:null });
 });
 
-test('one inventory retains eight wallet-scoped projects, all exact emblem identities, and planning-only projects without mint credentials', () => {
+test('one inventory retains every wallet-scoped project, exact emblem identities, and planning-only projects without mint credentials', () => {
   const base = publicGraph(), before = JSON.stringify(base), original = JSON.stringify(agency);
   const { projects, associations } = officeOverlay(base, agency, feed);
   const catalog = projects.filter(n => n.officeProject);
-  assert.equal(catalog.length,43);
+  const planning = officeOverlay({ projects: [], associations: [] }, agency, feed).projects;
+  assert.equal(planning.length,42);
+  const officeIds = nodes => nodes.map(n => n.officeProject.id).sort();
+  assert.deepEqual(officeIds(catalog.filter(n => n.officeProject.role !== 'profile')), officeIds(planning));
   const signed = catalog.filter(n => n.creatorRecord), planned = catalog.filter(n => !n.creatorRecord);
-  assert.equal(signed.length,8); assert.equal(planned.length,35);
-  const basket = planned.find(n => n.name === 'DecentBaskets');
-  assert.equal(adoptionDraft(basket, JOLLY).key,'office-decent-baskets');
-  assert.equal(adoptionDraft(basket, '0x'+'a'.repeat(40)), null);
+  const owned = base.projects.filter(n => n.kind === 'project' && n.creatorRecord?.wallet === JOLLY);
+  assert.deepEqual(signed.map(n => n.id).sort(), owned.map(n => n.id).sort());
+  const beforeSigning = planning.find(n => n.id === 'office-project:decent-baskets');
+  assert.equal(adoptionDraft(beforeSigning, JOLLY).key,'office-decent-baskets');
+  assert.equal(adoptionDraft(beforeSigning, '0x'+'a'.repeat(40)), null);
+  const baskets = catalog.filter(n => n.officeProject.id === 'decent-baskets');
+  assert.deepEqual(baskets.map(n => n.id), [`decent-project:${JOLLY}:office-decent-baskets`]);
+  assert.equal(adoptionDraft(baskets[0], JOLLY), null);
   for (const n of signed) {
     assert.equal(n.creatorRecord,base.projects.find(b => b.id === n.id).creatorRecord);
     assert.ok(n.creatorRecord.projects.some(p => p.key === n.creatorProjectKey));

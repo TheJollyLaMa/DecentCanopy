@@ -152,6 +152,7 @@ async function main() {
     assert.deepEqual(await page.evaluate(()=>window.prompts),['personal_sign']);
     await invite.getByRole('button',{name:'Start my project'}).click();
     const card = page.locator('.creator-start[open]');
+    await card.locator('[data-go=story][aria-current=step]').waitFor();
     assert.equal(await card.locator('.start-emblems button').count(), 13);
     assert.ok(await card.evaluate(e=>e.scrollWidth <= e.clientWidth+1));
     await card.locator('.start-pyramid').click(); await page.locator('.creator-start-film button').click();
@@ -160,6 +161,10 @@ async function main() {
     await card.locator('[data-file]').setInputFiles(join(root,'assets/creator-canopy/logos/rehearsal-mic.webp'));
     await page.getByRole('button',{name:'Use crop'}).click();
     await card.locator('[data-thumb]:visible').waitFor();
+    await card.locator('[data-go=name]').click();
+    await card.locator('[data-go=story]').click();
+    await card.locator('[data-thumb]:visible').waitFor();
+    assert.equal(await card.locator('textarea').inputValue(),'Neighborhood field recordings.');
     await card.getByRole('button',{name:'Preview my project'}).click();
     await card.locator('[data-continue]').click();
     await card.locator('[data-review-status]').filter({hasText:'Your draft is unchanged — press Create my panel to try again.'}).waitFor();
