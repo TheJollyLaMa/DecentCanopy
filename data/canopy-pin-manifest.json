@@ -2,23 +2,23 @@
   "schema": "decentcanopy/pin-manifest/v1",
   "schemaVersion": 1,
   "chainId": 8453,
-  "generatedAt": "2027-01-01T00:54:40.220Z",
+  "generatedAt": "2027-01-01T06:47:40.225Z",
   "entryCount": 259,
   "sources": {
     "decentbusking": {
       "status": "ok",
-      "attemptedAt": "2027-01-01T00:54:32.915Z",
+      "attemptedAt": "2027-01-01T06:47:32.112Z",
       "entries": 346
     },
     "dnft-registry": {
       "status": "ok",
-      "attemptedAt": "2027-01-01T00:54:32.915Z",
+      "attemptedAt": "2027-01-01T06:47:32.112Z",
       "tokens": 90,
       "unresolved": 0
     },
     "decentcanopy": {
       "status": "ok",
-      "attemptedAt": "2027-01-01T00:54:32.915Z"
+      "attemptedAt": "2027-01-01T06:47:32.112Z"
     }
   },
   "apps": {
@@ -4365,24 +4365,6 @@
       ]
     },
     {
-      "cid": "bafybeia7efdwmvclbewz5rrv2oi3zqbmnzsp2263vp5qfjqhrgso37quhe",
-      "kinds": [
-        "site"
-      ],
-      "titles": [
-        "DecentCanopy site"
-      ],
-      "apps": [
-        "decentcanopy"
-      ],
-      "projects": [
-        "thejollylama/decentcanopy"
-      ],
-      "sources": [
-        "decentcanopy"
-      ]
-    },
-    {
       "cid": "bafybeiaez6sxhn6ohu64rei4tc45ias6kqiohgiyqegtyd7uvbc3xrzrya",
       "kinds": [
         "agency-site"
@@ -5643,6 +5625,24 @@
       ],
       "titles": [
         "DecentCanopy broadcast continuity site for decentcanopy.eth and decentcanopy.decentagency.eth"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [
+        "thejollylama/decentcanopy"
+      ],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
+      "cid": "bafybeihja2vvd4z6dz2rrmdx4eqvkzv5k2vwowgtbmzhctyn2urs7svnja",
+      "kinds": [
+        "site"
+      ],
+      "titles": [
+        "DecentCanopy site"
       ],
       "apps": [
         "decentcanopy"
