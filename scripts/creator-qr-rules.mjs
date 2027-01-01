@@ -70,10 +70,15 @@ export async function fetchGoManifest(fetchImpl = globalThis.fetch, { timeout = 
 }
 
 // Share one directory between the panel clipboard and QR studio; retry after an outage.
-let manifest;
+let directory, loading;
+export const cachedShortLink = entity => shortLink(directory, entity);
 export function goManifest(win = window) {
-  manifest ||= fetchGoManifest(win.fetch.bind(win)).then(found => { if (!found) manifest = null; return found; });
-  return manifest;
+  loading ||= fetchGoManifest(win.fetch.bind(win)).then(found => {
+    directory = found;
+    if (!found) loading = null;
+    return found;
+  });
+  return loading;
 }
 
 /** The viewer's own Canopy referral from the link `referralLink()` built for them, or null. */

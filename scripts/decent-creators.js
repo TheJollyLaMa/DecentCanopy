@@ -967,9 +967,9 @@
   window.DecentCreators = { overlay, openEditor, renderDetails, ensEntries, linkProjectEns, publishRadar, issuedLink: entity => issuedLink(entity),
     publicRecords:() => index.creators.map(entry=>entry.record) };
   document.addEventListener('DOMContentLoaded', () => {
-    if (window.fetch) import('./creator-qr-rules.mjs').then(async ({ goManifest, shortLink }) => {
-      const directory = await goManifest();
-      issuedLink = entity => shortLink(directory, entity);
+    if (window.fetch) import('./creator-qr-rules.mjs').then(({ goManifest, cachedShortLink }) => {
+      issuedLink = cachedShortLink;
+      return goManifest();
     }).catch(error => console.warn('[Canopy] Using direct panel links', error));
     const form = byId('creator-form');
     document.addEventListener('click', event => {

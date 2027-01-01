@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CANOPY_HOME, GO_HOME, MIN_CONTRAST, contrast, deepLink, dominantColor, fetchGoManifest, qrStyle, qrTarget, shortLink,
+import { CANOPY_HOME, GO_HOME, MIN_CONTRAST, cachedShortLink, contrast, deepLink, dominantColor, fetchGoManifest, goManifest, qrStyle, qrTarget, shortLink,
   studioUrl, viewerReferral, withReferral } from '../scripts/creator-qr-rules.mjs';
 import { parseReferralParams, referralLink } from '../scripts/canopy-campaign-rules.mjs';
 import view from '../scripts/share-view.js';
@@ -48,6 +48,17 @@ test('the manifest read falls back on 404, bad JSON shapes and a slow or offline
   const started = Date.now();
   assert.equal(await fetchGoManifest(() => new Promise(() => {}), { timeout: 30 }), null, 'a hung request gives up');
   assert.ok(Date.now() - started < 1000);
+});
+
+test('panel links recover when Share retries an unavailable directory without a page reload', async () => {
+  let requests = 0;
+  const win = {fetch:async () => ({ok:++requests > 1, json:async () => manifest})};
+  assert.equal(await goManifest(win), null);
+  assert.equal(cachedShortLink(project), '');
+  const [share, qr] = await Promise.all([goManifest(win), goManifest(win)]);
+  assert.equal(requests, 2);
+  assert.equal(cachedShortLink(project), `${GO_HOME}ab-creator/field/`);
+  assert.equal(qrTarget(project, qr).url, shortLink(share, project));
 });
 
 test('"add my referral" carries the viewer’s existing canopyReferral + ref pair, which the campaign rules credit', () => {

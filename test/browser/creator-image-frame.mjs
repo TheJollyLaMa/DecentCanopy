@@ -43,6 +43,15 @@ try {
   await picker.setInputFiles(file);
   await dialog.getByRole('button',{name:'Cancel'}).tap();
   assert.equal(await avatar.inputValue(),prior);
+  const banner = page.locator('#creator-ens-banner');
+  await banner.fill(prior);
+  await page.locator('#creator-dialog [data-shape=banner] [data-image-file]').first().setInputFiles(file);
+  await dialog.waitFor();
+  assert.equal(await canvas.evaluate(c=>c.width/c.height),3);
+  await dialog.locator('input').fill('5');
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({state:'hidden'});
+  assert.equal(await banner.inputValue(),prior);
   assert.equal(await page.evaluate(()=>window.prompts),0);
   await picker.setInputFiles(file);
   await dialog.getByRole('button',{name:'Use crop'}).tap();
