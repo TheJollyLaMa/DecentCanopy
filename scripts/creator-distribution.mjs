@@ -64,13 +64,21 @@ async function imageData(file) {
   });
 }
 
+const basketArt = new URL('../assets/creator-canopy/logos/decent-baskets.webp', import.meta.url).href;
+
+async function defaultFront() {
+  const response = await fetch(basketArt);
+  if (!response.ok) throw Error('The basket artwork could not load. Choose your own front image.');
+  return imageData(new File([await response.arrayBuffer()],'decent-baskets.webp',{type:'image/webp'}));
+}
+
 function open(owner) {
   const dialog = document.createElement('dialog');
   dialog.className = 'creator-distribution';
   dialog.setAttribute('aria-label','Creator distribution');
   dialog.innerHTML = `<nav>
       <button data-tab="drop" aria-pressed="true"><img src="assets/creator-canopy/logos/airdrop-wheel.webp" alt="">Airdrop</button>
-      <button data-tab="basket" aria-pressed="false">🧺 Baskets</button>
+      <button data-tab="basket" aria-pressed="false"><img src="${basketArt}" alt="">Baskets</button>
       <button data-close aria-label="Close distribution">✕</button></nav>
     <section data-drop><small data-loading aria-live="polite">Loading Decent Airdrop…</small>
       <iframe inert title="Decent Airdrop on Base" referrerpolicy="no-referrer"
@@ -93,8 +101,8 @@ function open(owner) {
       </fieldset>
       <fieldset><legend>2 · Dress the basket</legend>
         <label>Name<input name="title" maxlength="120" required></label>
-        <div class="basket-line">${['Front','Back (optional)'].map((label,i)=>`<label>${label}
-          <input type="file" name="${i?'back':'front'}" accept="image/png,image/jpeg,image/webp,image/gif" ${i?'':'required'}><img hidden alt="${label} preview"></label>`).join('')}</div>
+        <div class="basket-line">${['Front · neon basket, or choose yours','Back (optional)'].map((label,i)=>`<label>${label}
+          <input type="file" name="${i?'back':'front'}" accept="image/png,image/jpeg,image/webp,image/gif"><img hidden alt="${i?'Back':'Front'} preview"></label>`).join('')}</div>
       </fieldset>
       <fieldset><legend>3 · Set your own price</legend>
         <label>Base USDC · leave blank to keep packed<input name="price" inputmode="decimal"></label>
@@ -166,7 +174,7 @@ function open(owner) {
     for (const b of dialog.querySelectorAll('[data-tab]')) b.setAttribute('aria-pressed',String(b===tab));
     form.hidden = tab.dataset.tab !== 'basket'; $('[data-drop]').hidden = !form.hidden;
     status.hidden = form.hidden;
-    if (!form.hidden) void inventory();
+    if (!form.hidden) { void inventory(); void showDefaultFront(); }
   };
   $('[data-add]').onclick = async event => {
     const button = event.currentTarget;
@@ -186,10 +194,18 @@ function open(owner) {
     } catch (error) { status.textContent=error.shortMessage || error.message; }
     finally { button.disabled=false; }
   };
+  async function showDefaultFront() {
+    if (images.has('front') || fields.front.files[0]) return;
+    try {
+      const data = await defaultFront(), preview = fields.front.nextElementSibling;
+      if (images.has('front') || fields.front.files[0] || !dialog.open) return;
+      images.set('front',data); preview.src=data; preview.hidden=false;
+    } catch (error) { status.textContent=error.message; }
+  }
   for (const input of [fields.front,fields.back]) input.onchange = async () => {
     const file=input.files[0], preview=input.nextElementSibling;
     images.delete(input.name); preview.hidden=true;
-    if (!file) return;
+    if (!file) { if (input===fields.front) void showDefaultFront(); return; }
     try {
       const data=await imageData(file);
       if (input.files[0]!==file) return;
