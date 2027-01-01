@@ -34,3 +34,16 @@ test('agency capability lenses roundtrip and reject invalid or non-agency use', 
   assert.throws(() => Share.create('https://example.org/?canopy=agency', { lens: 'invented' }));
   assert.throws(() => Share.create('https://example.org/?canopy=creators', { lens: 'needs' }));
 });
+test('Whole Canopy links preserve independent layers, empty views and the camera at phone overview zoom', () => {
+  for (const base of ['https://example.org/','https://example.org/?canopy=creators']) {
+    for (const layout of ['classic','mandala']) for (const layers of ['creator,project,edition','none','edition']) {
+      const state={layout,layers,lines:false,x:23,y:-110,z:.21,track:'creator'};
+      assert.deepEqual(Share.read(Share.create(base,state)),state);
+    }
+    assert.deepEqual(Share.read(Share.create(base,{entity:'legacy'})),{entity:'legacy'});
+    for (const layers of ['creator,creator','project,','invalid']) assert.throws(()=>Share.create(base,{layers}));
+    assert.throws(()=>Share.create(base,{layout:'random'}));
+  }
+  assert.throws(()=>Share.create('https://example.org/?canopy=radar',{layers:'project'}));
+  assert.throws(()=>Share.create('https://example.org/?canopy=agency',{layout:'mandala'}));
+});

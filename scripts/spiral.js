@@ -87,6 +87,11 @@
   let isArtizenMode = false;
   let isGreenTeaMode = false;
   let isCreatorMode = false;
+  let whole, layerBar, layoutButton, layerStatus;
+  let mapLayout = 'mandala';
+  const hiddenLayers = new Set();
+  const minZoom = () => whole ? .05 : MIN_ZOOM;
+  let screenMap;
   let isRadarMode = false;
   let isAgencyMode = false;
   let agencyLens = 'all';
@@ -193,6 +198,7 @@
     isRadarMode = canopy === 'radar';
     isCreatorMode = isRadarMode || canopy === 'creators' ||
       (!canopy && GTPModeRouter.getModeInfo(window.location).mode === 'prototype');
+    if (isCreatorMode && !isRadarMode) whole = window.CanopyWhole;
     archiveOnly = canopy === 'artizen';
     isArtizenMode = isAgencyMode || archiveOnly || isCreatorMode || isGreenTeaMode ||
       (!canopy && GTPModeRouter.getModeInfo(window.location).mode === 'prototype');
@@ -410,6 +416,7 @@
     if (isCreatorMode && !isRadarMode) syncContractMarks = window.CanopyLedgerThreads?.marks(canvas.parentElement);
     updateCanopyDescription();
     populateFilters();
+    if (whole) setupLayers();
     if (isAgencyMode) populateAgencyIndex();
     buildLayout();
     applyHomeCamera(false);
@@ -472,6 +479,115 @@
     window.dispatchEvent(new CustomEvent('decentcanopy:ready', { detail: { artizen: isArtizenMode && !isAgencyMode, greenTea: isGreenTeaMode, agency: isAgencyMode } }));
   }
 
+  function setupLayers() {
+    const shell = document.querySelector('.spiral-shell');
+    shell.classList.add('whole-mode');
+    const toolbar = shell.querySelector('.spiral-toolbar');
+    const tools = document.createElement('div');
+    tools.className = 'whole-tools';
+    // Keep every secondary action reachable without wrapping over the map.
+    const secondary = [...toolbar.children].slice([...toolbar.children].indexOf(document.getElementById('tour-open')));
+    tools.append(...secondary);
+    tools.prepend(zoomOutBtn,zoomInBtn,resetBtn,focusBtn,backBtn,tools.querySelector('#share-view'),tools.querySelector('#share-view-status'));
+    toolbar.append(tools);
+    canvas.tabIndex = 0;
+    canvas.parentElement.append(tooltipEl);
+    searchInput.placeholder='Find by name or tag';
+    trackSel.setAttribute('aria-label','View entities');
+    if (![...trackSel.options].some(o=>o.value==='edition')) trackSel.add(new Option('Supporter editions','edition'));
+    layerBar = shell.querySelector('.spiral-legend');
+    layerBar.setAttribute('aria-label','Whole Canopy layers');
+    layerBar.replaceChildren();
+    function button(html, action) {
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.innerHTML = html;
+      el.onclick = action;
+      layerBar.append(el);
+      return el;
+    }
+    for (const [kind,[symbol,name]] of Object.entries(whole.layers)) {
+      if (kind==='fund' && !allProjects.some(p=>p.kind==='fund')) continue;
+      const el = button(`<span aria-hidden="true">${symbol}</span> ${name} <b></b>`,()=>{
+        if (hiddenLayers.has(kind)) hiddenLayers.delete(kind);
+        else hiddenLayers.add(kind);
+        buildLayout(false);
+        scheduleRender();
+      });
+      el.dataset.layer=kind;
+      el.style.setProperty('--ink',TRACK_COLORS[`${capitalize(kind)}s`]);
+    }
+    assocBtn.append(' ',document.createElement('b'));
+    layerBar.append(assocBtn);
+    const restore = () => {
+      hiddenLayers.clear();
+      const empty = !nodes.length;
+      if (empty) {
+        if (fundCanopyId) {
+          fundCanopyId=null;
+          updateCanopyDescription();
+        }
+        clearTimeout(searchTimeout); searchTimeout = null;
+        filterStatus = statusSel.value = filterTrack = trackSel.value = 'all';
+        filterSearch = searchInput.value = '';
+      }
+      buildLayout(false);
+      if (empty) resetView(false);
+      scheduleRender();
+    };
+    button('Show all',restore);
+    layoutButton = button('Mandala',()=>{
+      mapLayout = mapLayout === 'mandala' ? 'classic' : 'mandala';
+      buildLayout(false);
+      applyHomeCamera(false);
+    });
+    const retry = document.createElement('button');
+    retry.type='button'; retry.className='toolbar-btn'; retry.textContent='Show all';
+    retry.onclick=()=>{ restore(); canvas.focus({preventScroll:true}); };
+    emptyEl.append(retry);
+    layerStatus=document.createElement('span');
+    layerStatus.setAttribute('role','status');
+    layerStatus.className='sr-only';
+    layerBar.append(layerStatus);
+    resizeCanvas();
+    // The radio header and toolbar can change size after the first paint.
+    new ResizeObserver(resizeWholeCanvas).observe(canvas.parentElement);
+  }
+
+  function resizeWholeCanvas() {
+    const wrap=canvas.parentElement;
+    if (wrap.clientWidth===cw() && wrap.clientHeight===ch() && dpr===(window.devicePixelRatio || 1)) return;
+    // A late header or legend measurement must not replace a shared or
+    // panned camera with the (possibly much smaller) filtered bounds.
+    const atHome=zoom===homeCamera.zoom && pan.x===homeCamera.pan.x && pan.y===homeCamera.pan.y;
+    resizeCanvas();
+    buildLayout(false);
+    if (atHome && !selectedNode) applyHomeCamera(false);
+    scheduleRender();
+  }
+
+  function updateLayers() {
+    if (!layerBar) return;
+    for (const button of layerBar.querySelectorAll('[data-layer]')) {
+      const kind=button.dataset.layer;
+      button.setAttribute('aria-pressed',String(!hiddenLayers.has(kind)));
+      button.querySelector('b').textContent=allProjects.filter(n=>n.kind===kind).length;
+    }
+    layoutButton.textContent = mapLayout === 'mandala' ? '✳ Mandala' : '✣ Classic';
+    layoutButton.title = mapLayout === 'mandala' ? 'Compare with the classic layout' : 'Switch to the mandala layout';
+    layoutButton.setAttribute('aria-label',`Layout: ${capitalize(mapLayout)}. ${layoutButton.title}`);
+    layerStatus.textContent=`${nodes.length} entities · ${relationEdges.length} relationships in view`;
+    assocBtn.querySelector('b').textContent=relationEdges.length;
+    assocBtn.title=`${layerStatus.textContent} before zoom-based pruning. Toggle connection lines.`;
+    canvas.setAttribute('aria-label',`Whole Canopy · ${layerStatus.textContent}. Search by name to open a card.`);
+    focusHistory = focusHistory.filter(id=>nodeMap[id]);
+    if (hoveredNode && !nodeMap[hoveredNode.id]) {
+      hoveredNode = null;
+      hideTooltip();
+      canvas.style.cursor = 'grab';
+    }
+  }
+
   async function refreshAgencyGraph() {
     if (document.hidden || refreshingGraph) return;
     refreshingGraph = true;
@@ -513,6 +629,13 @@
       filterTrack = state.track || 'all';
       filterStatus = state.status || 'all';
       filterSearch = state.q || '';
+      if (whole) {
+        mapLayout = state.layout || (state.z !== undefined ? 'classic' : 'mandala');
+        if (state.layers) {
+          const enabled = state.layers.split(',');
+          for (const kind of Object.keys(whole.layers)) if (!enabled.includes(kind)) hiddenLayers.add(kind);
+        }
+      }
       agencyLens = state.lens || 'all';
       if (isAgencyMode) document.getElementById('agency-lens').value = agencyLens;
       trackSel.value = filterTrack;
@@ -534,11 +657,12 @@
       if (selectedNode && state.details) showDetails(selectedNode);
       cameraAnimation = null;
       if (state.z !== undefined) {
-        zoom = clamp(state.z, MIN_ZOOM, MAX_ZOOM);
+        zoom = clamp(state.z, minZoom(), MAX_ZOOM);
         pan = { x: -state.x * zoom, y: -state.y * zoom };
       } else if (focusMode && selectedNode) {
         zoom = 1.2;
-        pan = { x: -selectedNode.x * zoom, y: -selectedNode.y * zoom };
+        const area=mapArea();
+        pan = { x: -selectedNode.x * zoom+(area.width-cw())/2, y: -selectedNode.y * zoom+(area.height-ch())/2 };
       } else applyHomeCamera(false);
       updateBreadcrumbs();
       updateBackButton();
@@ -564,6 +688,7 @@
         q: filterSearch, entity: selectedNode?.id, fund: fundCanopyId,
         track: filterTrack, status: filterStatus, focus: focusMode, lines: showAssoc,
         ...(isAgencyMode ? { lens: agencyLens } : {}),
+        ...(whole ? { layout: mapLayout, layers: [...layerBar.querySelectorAll('[data-layer][aria-pressed=true]')].map(el=>el.dataset.layer).join(',') || 'none' } : {}),
         details: detailsPanel.classList.contains('open'),
         x: -camera.pan.x / camera.zoom, y: -camera.pan.y / camera.zoom, z: camera.zoom
       });
@@ -642,6 +767,7 @@
   function setupCanvas() {
     resizeCanvas();
     window.addEventListener('resize', () => {
+      if (layerBar) return resizeWholeCanvas();
       resizeCanvas();
       if (isAgencyMode && allProjects.length) {
         buildLayout();
@@ -675,13 +801,11 @@
   // ---- Layout -------------------------------------------------------------------
 
   function buildLayout(refreshPanel = true) {
-    const filtered = filteredProjects();
-    // Keep an edition in its issuer's ring even in the editions-only filter.
-    const visible = new Set(filtered.map(n => n.id));
-    for (const n of filtered.slice()) {
-      const host = editionHosts.get(n.id);
-      if (host && !visible.has(host)) { filtered.push(allEntitiesById[host]); visible.add(host); }
-    }
+    // Apply the mask last, after search, payment and two-hop View expansion.
+    // A hidden issuer remains in connectionPositions, never in the hit graph.
+    const matches = filteredProjects();
+    const view = whole?.project(matches,allAssociations,hiddenLayers);
+    const filtered = view?.nodes || matches;
 
     if (filtered.length === 0) {
       nodes = [];
@@ -695,6 +819,8 @@
       subtreeSize = {};
       descendantCache = {};
       trackClusters = [];
+      orbitMembers.clear();
+      updateLayers();
       if (selectedNode) closeDetails({ clearSelection: true });
       if (emptyEl) {
         if (isArtizenMode) {
@@ -752,9 +878,8 @@
       childrenById[node.id] = [];
     });
 
-    const visibleIds = new Set(nodes.map((node) => node.id));
-    relationEdges = allAssociations
-      .filter((edge) => visibleIds.has(edge.source) && visibleIds.has(edge.target))
+    const edgesInView = view?.edges || allAssociations.filter(edge=>Object.hasOwn(nodeMap,edge.source) && Object.hasOwn(nodeMap,edge.target));
+    relationEdges = edgesInView
       .filter((edge) => !isAgencyMode || agencyLens !== 'crossovers' || edge.type === 'capability-match')
       .map((edge) => {
         adjacency[edge.source].add(edge.target);
@@ -796,14 +921,19 @@
       .map((track) => nodes.filter((node) => node.track === track))
       .filter((group) => group.length > 0);
 
-    if (isAgencyMode || isCreatorMode && !fundCanopyId) {
-      const signature = JSON.stringify([allProjects.map(n => [n.id, n.kind]), allAssociations.map(e => [e.source, e.target, e.type])]);
+    if (isAgencyMode || isCreatorMode && (!fundCanopyId || whole && !nodeMap[fundCanopyId])) {
+      const radial = whole && mapLayout==='mandala';
+      const aspect = radial ? clamp((cw()-36)/Math.max(1,ch()-36),.65,2.4) : 1;
+      const signature = JSON.stringify([radial,aspect,radial && ch(),allProjects.map(n => [n.id, n.kind, editionHosts.get(n.id)]), allAssociations.map(e => [e.source, e.target, e.type])]);
       const changed = signature !== connectionSignature;
       const old = new Map(nodes.map(n => [n.id, connectionPositions.get(n.id)]).filter(([, p]) => p));
       if (changed) {
         const previous = isRadarMode && !connectionPositions.size ? window.CanopyRadar.anchors(allProjects) : connectionPositions;
-        connectionPositions = window.CanopyConnectionLayout.solve(allProjects.filter(n => !editionHosts.has(n.id)),
-          allAssociations.filter(e => !editionHosts.has(e.source) && !editionHosts.has(e.target)), previous);
+        const entities = allProjects.filter(n => !editionHosts.has(n.id));
+        const edges = allAssociations.filter(e => !editionHosts.has(e.source) && !editionHosts.has(e.target));
+        const solve = window.CanopyConnectionLayout.solve;
+        connectionPositions = radial ? whole.mandala(entities,edges,aspect,solve,ch())
+          : solve(entities,edges,whole ? new Map() : previous);
         connectionSignature = signature;
       }
       nodes.forEach(node => {
@@ -811,7 +941,7 @@
         node.depth = 0;
         parentById[node.id] = null;
       });
-      layoutTransition = changed && old.size && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      layoutTransition = !whole && changed && old.size && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
         ? { from: old, startedAt: performance.now() } : null;
     } else if (fundCanopyId) {
       layoutFundCanopy();
@@ -858,6 +988,7 @@
       focusHistory = [];
     }
 
+    updateLayers();
     updateBreadcrumbs();
     updateBackButton();
     needRender = true;
@@ -1239,6 +1370,10 @@
     } else scheduleRender();
   });
 
+  function showRepositoryActivity() {
+    return !whole || !hiddenLayers.has('repository') && zoom>=FAR_LOD_ZOOM;
+  }
+
   function onAnimFrame(now) {
     rafId = null;
     if (document.hidden) return;
@@ -1246,9 +1381,9 @@
     const arranging = stepConnectionLayout(now);
     const replaying = activityReplay && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
       && now - activityReplay.startedAt < activityReplay.duration + 1800;
-    const heating = window.CanopyRepositoryActivityUI?.animate() &&
+    const heating = showRepositoryActivity() && window.CanopyRepositoryActivityUI?.animate() &&
       nodes.some(node => !['unknown', 'quiet'].includes(window.CanopyRepositoryActivityUI.nodeHeat(node)));
-    const communityPulsing = window.CanopyRepositoryActivityUI?.pulses().length > 0 ||
+    const communityPulsing = showRepositoryActivity() && window.CanopyRepositoryActivityUI?.pulses().length > 0 ||
       window.CanopyLedgerThreads?.pulses(now).length > 0 && isCreatorMode && showAssoc && zoom >= NEAR_LOD_ZOOM;
     if (activityReplay && !replaying) activityReplay = null;
     if (needRender || animating || arranging || replaying || heating || communityPulsing) {
@@ -1291,9 +1426,11 @@
     ctx.fillRect(0, 0, W, H);
     drawStarField(W, H);
 
+    screenMap = null;
     if (!nodes.length) { syncSaleOrbits?.([]); syncContractMarks?.([]); return; }
 
-    positionSaleOrbits(lod, focusContext);
+    if (whole) screenMap = planWholeScreen(lod,focusContext);
+    else positionSaleOrbits(lod, focusContext);
     ctx.save();
     ctx.translate(W / 2 + pan.x, H / 2 + pan.y);
     ctx.scale(zoom, zoom);
@@ -1301,8 +1438,10 @@
     drawTrackHubs(lod, focusContext, world);
     drawBranchEdges(lod, focusContext, world);
     if (showAssoc && (isAgencyMode || isCreatorMode || lod !== 'far')) drawAssociationEdges(focusContext, world);
-    drawRepositoryHeat(focusContext, world);
-    drawCommunityPulses(focusContext, world);
+    if (showRepositoryActivity()) {
+      drawRepositoryHeat(focusContext, world);
+      drawCommunityPulses(focusContext, world);
+    }
     if (isCreatorMode && showAssoc && lod === 'near') drawLedgerPulses(focusContext, world);
     drawNodes(lod, focusContext, world);
     drawActivityReplay();
@@ -1325,7 +1464,7 @@
     ctx.save();
     ctx.setLineDash([]);
     nodes.forEach(node => {
-      if (!model.repositoriesForNode(node).length || !pointInBounds(node.x, node.y, world, 30 / zoom)) return;
+      if (screenMap?.blocked.has(node.id) || !model.repositoriesForNode(node).length || !pointInBounds(node.x, node.y, world, 30 / zoom)) return;
       if (focusMode && focusContext && !focusContext.has(node.id)) return;
       const state = ui.nodeHeat(node);
       ctx.beginPath();
@@ -1389,7 +1528,7 @@
       const progress = (elapsed - index * activityReplay.interval) / 1800;
       if (progress < 0 || progress > 1) return;
       const target = nodeMap[event.target];
-      if (!target) return;
+      if (!target || screenMap?.blocked.has(target.id)) return;
       const color = event.type === 'purchase' ? '#fbbf24' : '#6ee7b7';
       const strength = event.type === 'purchase'
         ? 1.5 + Math.min(3, Math.log10(1 + event.amount)) : 0.8;
@@ -1399,7 +1538,7 @@
       ctx.lineWidth = strength * 2 / zoom;
       ctx.stroke();
       const source = event.actor && nodeMap[event.actor];
-      if (source) {
+      if (source && (!whole || showAssoc && !screenMap.blocked.has(source.id))) {
         ctx.setLineDash([4 / zoom, 4 / zoom]);
         ctx.beginPath();
         ctx.moveTo(source.x, source.y);
@@ -1422,6 +1561,7 @@
     ctx.save();
     for (const {ev,t,replay} of window.CanopyLedgerThreads?.pulses() || []) {
       const contract = window.CanopyWeave.cid(ev.address), recipient = `decent-creator:${ev.wallet}`;
+      if (whole && (!nodeMap[recipient] || !nodeMap[contract] || ev.projectId && !nodeMap[ev.projectId])) continue;
       if (focusContext && ![ev.projectId,contract,recipient].some(id=>focusContext.has(id))) continue;
       const routed = ev.projectId && nodeMap[ev.projectId], first = routed && t < .5;
       const a = nodeMap[first ? ev.projectId : contract], b = nodeMap[first ? contract : recipient];
@@ -1544,10 +1684,12 @@
     if (isArtizenMode && !isAgencyMode && !isCreatorMode && !selectedNode && zoom < 0.55) return;
     ctx.save();
     relationEdges.forEach(({ source, target, type, priority, sourceLabel, decentClaim, relationshipState, tokenShortcut }) => {
-      if (tokenShortcut || type === 'edition-of' && editionHosts.has(source.id)) return;
+      if (tokenShortcut || type === 'edition-of' && editionHosts.has(source.id) && nodeMap[editionHosts.get(source.id)]) return;
       if (!edgeVisible(source, target, world)) return;
       const touchesSelection = selectedNode && (source.id === selectedNode.id || target.id === selectedNode.id);
       const overview = isCreatorMode && zoom < FAR_LOD_ZOOM;
+      if (whole && overview && !touchesSelection && !['creator-associated','fund-steward','issued-by'].includes(type)) return;
+      if (whole && hiddenLayers.has('edition') && type==='supports-project') return;
       if (overview && !touchesSelection && type !== 'radar' &&
           !['repository-link','repository-reference','contract-link','repo-contract','creator-associated','purchased-edition','held-edition','received-edition','agency-mint-share','supports-project','edition-of','issued-by','creator-path','agency-path','office-context','office-project'].includes(type) && !type.startsWith('ledger-')) return;
       const inFocusContext = !focusContext || focusContext.has(source.id) || focusContext.has(target.id);
@@ -1556,7 +1698,7 @@
       const sameTrack = source.track === target.track;
       const isCurated = Boolean(sourceLabel && /curated|participant-reported|participant-declared|self-declared/i.test(sourceLabel));
       const color = isCurated ? '#fbbf24' : sameTrack ? (TRACK_COLORS[source.track] || '#94a3b8') : '#94a3b8';
-      const alpha = touchesSelection ? 0.5 : focusMode ? 0.07 : 0.13;
+      const alpha = touchesSelection ? (whole ? .68 : .5) : focusMode ? 0.07 : whole && overview ? .48 : 0.13;
       const control = window.CanopyRepositoryActivity.curve(source, target, priority);
 
       ctx.beginPath();
@@ -1606,7 +1748,7 @@
         return;
       }
       ctx.strokeStyle = hexAlpha(color, alpha);
-      ctx.lineWidth = (touchesSelection ? 1.2 : 0.75) / zoom;
+      ctx.lineWidth = (touchesSelection ? 1.2 : whole && overview ? 1.1 : 0.75) / zoom;
       ctx.setLineDash(type === 'research-link' || isCurated ? [4 / zoom, 5 / zoom] : []);
       ctx.stroke();
     });
@@ -1615,6 +1757,81 @@
   }
 
   // ---- Nodes --------------------------------------------------------------------
+
+  function nodeRadius(node,lod,emphasis=false) {
+    const r = node.size * (lod==='far' ? .9 : 1);
+    if (!whole) return emphasis ? r*1.28 : r;
+    const floor = node.kind==='creator' ? 11 : node.kind==='repository' ? 2.7 : node.kind==='edition' ? 3.5 : 4.8;
+    return Math.max(r, floor/zoom)*(emphasis ? 1.18 : 1);
+  }
+
+  function mapArea() {
+    const area = {width:cw(),height:ch()};
+    if (whole && detailsPanel.classList.contains('open')) {
+      if (detailsPanel.offsetWidth>=cw()) area.height-=detailsPanel.offsetHeight;
+      else area.width-=detailsPanel.offsetWidth;
+    }
+    return area;
+  }
+
+  function planWholeScreen(lod,focusContext) {
+    const {width,height}=mapArea(), occupied=[], names=new Map(), blocked=new Set(), places=[];
+    const coarse=matchMedia('(pointer: coarse)').matches;
+    // Screen-space artwork is independent of zoom. Reserve avatars first,
+    // then names and buttons, before deciding which small blips will fit.
+    const creators=[];
+    for (const node of nodes) {
+      if (node.kind!=='creator') continue;
+      const {x,y}=worldToScreen(node.x,node.y);
+      if (x<0 || y<0 || x>width || y>height) continue;
+      const radius=Math.ceil(nodeRadius(node,lod,true)*zoom);
+      occupied.push(whole.box(x,y,2*radius,2*radius));
+      if (!focusContext || focusContext.has(node.id)) creators.push({node,x,y,radius});
+    }
+    ctx.font='600 12px system-ui';
+    for (const c of creators) {
+      const w=Math.min(width-12,Math.max(84,width*.21),ctx.measureText(c.node.name).width+10);
+      const point=whole.place(c,w,17,width,height,occupied,true);
+      if (point) names.set(c.node.id,{...point,w});
+    }
+    if (!hiddenLayers.has('edition') && (filterStatus==='all' || filterStatus==='active')) {
+      for (const c of creators) {
+        const node=c.node;
+        if (!node.creatorCid || node.creatorDraft || !node.creatorRecord) continue;
+        const badge=whole.place(c,60,coarse ? 32 : 27,width,height,occupied,false);
+        if (badge) places.push({...c,badge,width,height,editions:orbitMembers.get(node.id),hovered:node.id===hoveredNode?.id});
+      }
+    }
+    const saleCoins = syncSaleOrbits?.(places) || new Map();
+    for (const [host,editions] of orbitMembers) {
+      const anchor=nodeMap[host] || connectionPositions.get(host);
+      if (!anchor) continue;
+      const origin=worldToScreen(anchor.x,anchor.y);
+      const r=Math.max(21,editions.length*2.6,zoom*16+10);
+      editions.forEach((coin,i)=>{
+        // A historical observation need not have a live offer. Give it
+        // a selectable point, never an invented sale or a hidden issuer.
+        const side=i%2 ? -1 : 1;
+        const angle=((Math.floor(i/2)+.5)/Math.ceil(editions.length/2)-.5)*1.65;
+        const point=saleCoins.get(coin.id) || {x:origin.x+side*Math.cos(angle)*r,y:origin.y+Math.sin(angle)*r};
+        Object.assign(coin,screenToWorld(point.x,point.y));
+      });
+    }
+    const reserved=occupied.slice();
+    for (const node of nodes) {
+      if (node.kind==='creator') continue;
+      const {x,y}=worldToScreen(node.x,node.y);
+      const d=nodeRadius(node,lod)*zoom*2+2;
+      const b=whole.box(x,y,d,d);
+      if (node.kind!=='edition' && node.id!==selectedNode?.id && reserved.some(o=>whole.intersects(b,o))) blocked.add(node.id);
+      else occupied.push(b);
+    }
+    const associated = new Set();
+    if (selectedNode?.kind==='creator') {
+      for (const edge of relationEdges) if (edge.type==='creator-associated' && edge.source===selectedNode) associated.add(edge.target.id);
+    }
+    return {occupied,names,blocked,saleCoins,width,height,associated};
+  }
 
   function positionSaleOrbits(lod, focusContext) {
     if (!syncSaleOrbits) return;
@@ -1638,7 +1855,7 @@
     const labels = [], captions = [];
     const contractPlaces = [];
     const visibleNodes = nodes
-      .filter(node => !editionHosts.has(node.id))
+      .filter(node => screenMap ? !screenMap.saleCoins.has(node.id) && !screenMap.blocked.has(node.id) : !editionHosts.has(node.id))
       .filter((node) => pointInBounds(node.x, node.y, world, node.size + 18 / zoom))
       .filter((node) => isArtizenMode || lod !== 'far' || node.depth <= 1 || hoveredNode?.id === node.id || selectedNode?.id === node.id)
       .sort((a, b) => isAgencyMode ? compareNodePriority(a, b) : a.depth - b.depth || a.size - b.size);
@@ -1650,8 +1867,7 @@
       const isDimmed = focusMode && !isContext && !isSelected;
       const color = TRACK_COLORS[node.track] || '#94a3b8';
       const alpha = isDimmed ? 0.16 : 1;
-      const lodScale = lod === 'far' ? 0.9 : 1;
-      const visSize = (isHovered || isSelected ? node.size * 1.28 : node.size) * lodScale;
+      const visSize = nodeRadius(node,lod,isHovered || isSelected);
 
       if ((isHovered || isSelected) && !isDimmed) {
         ctx.beginPath();
@@ -1674,7 +1890,7 @@
       const avatar = identity?.image, mark = !avatar && projectMark && identity?.badge;
       if (syncContractMarks && node.kind === 'contract' && !avatar) contractPlaces.push({id:node.id,...worldToScreen(node.x,node.y),size:visSize*zoom*1.95,alpha});
       ctx.beginPath();
-      if (avatar || mark || node.radar) ctx.arc(node.x, node.y, visSize, 0, Math.PI * 2);
+      if (avatar || mark || node.radar || whole && node.kind==='edition') ctx.arc(node.x, node.y, visSize, 0, Math.PI * 2);
       else traceNodeShape(node, visSize);
       ctx.fillStyle = node.kind === 'mystery' ? '#0a1122' : mark ? mark.color : hexAlpha(color, alpha * (lod === 'far' ? 0.55 : 0.74));
       ctx.save();
@@ -1724,7 +1940,7 @@
         ctx.fill();
       }
 
-      if (shouldDrawLabel(node, lod, isHovered, isSelected, isDimmed)) {
+      if (!(whole && node.kind==='creator') && shouldDrawLabel(node, lod, isHovered, isSelected, isDimmed)) {
         const priority = isHovered ? 4 : isSelected ? 3 : node.radarLabel ? 2
           : node.officeProject?.role === 'umbrella' || node.kind === 'creator' ? 1 : 0;
         captions.push({node, visSize, alpha, priority});
@@ -1733,6 +1949,19 @@
     // Paint labels last, so a later blip cannot cover the selected name.
     const budget = Math.max(isRadarMode ? 4 : 3, Math.floor(cw() * ch() / (zoom < NEAR_LOD_ZOOM ? 60000 : 19000)));
     captions.sort((a,b) => b.priority-a.priority || b.node.degree-a.node.degree);
+    if (screenMap) {
+      ctx.save();
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.font='600 12px system-ui';
+      for (const [id,{x,y,w}] of screenMap.names) {
+        ctx.fillStyle='#10192ef2';
+        ctx.fillRect(x-w/2,y-8.5,w,17);
+        ctx.fillStyle='#ffdf92';
+        ctx.fillText(nodeMap[id].name,x,y,w-8);
+      }
+      ctx.restore();
+    }
     for (const c of captions) {
       if (labels.length >= budget) break;
       drawNodeLabel(c.node,c.visSize,lod,c.alpha,labels);
@@ -1780,7 +2009,7 @@
   function shouldDrawLabel(node, lod, isHovered, isSelected, isDimmed) {
     if (isHovered || isSelected) return true;
     if (isDimmed) return false;
-    if (node.radar) return true;
+    if (node.radar || screenMap?.associated.has(node.id)) return true;
     if (filterSearch && nodes.length <= 6) return true;
     if (isCreatorMode || isAgencyMode || isGreenTeaMode) {
       if (zoom < 1.45) return node.kind === 'creator' || node.officeProject?.role === 'umbrella' || node.kind === 'initiative';
@@ -1817,6 +2046,21 @@
     });
 
     const width = Math.max(...widths) * zoom + 12;
+    if (screenMap) {
+      const w=Math.min(width,screenMap.width-10);
+      const p=whole.place({...screen,radius:visSize*zoom},w,17,screenMap.width,screenMap.height,screenMap.occupied,false);
+      if (!p) return;
+      labels.push(p);
+      ctx.save();
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      ctx.fillStyle='#10192ef2';
+      ctx.fillRect(p.x-w/2,p.y-8.5,w,17);
+      ctx.fillStyle='#f8fafc'; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.font='600 11px system-ui';
+      ctx.fillText(node.name,p.x,p.y,w-8);
+      ctx.restore();
+      return;
+    }
     const lineHeight = zoom >= META_LOD_ZOOM && lod === 'near' ? 12 : 11;
     const height = lines.length * lineHeight + 2;
     const bounds = {
@@ -1849,16 +2093,19 @@
   // ---- Hit testing --------------------------------------------------------------
 
   function hitTest(mx, my) {
+    if (screenMap) for (const [id,{x,y,w}] of screenMap.names) {
+      if (Math.abs(mx-x)<=w/2 && Math.abs(my-y)<=8.5) return nodeMap[id] || null;
+    }
     const world = screenToWorld(mx, my);
     let best = null;
     let bestDist = Infinity;
 
     nodes.forEach((node) => {
-      if (editionHosts.has(node.id)) return; // The orbit button owns hit testing and keyboard focus.
+      if (screenMap ? screenMap.saleCoins.has(node.id) || screenMap.blocked.has(node.id) : editionHosts.has(node.id)) return;
       const dx = node.x - world.x;
       const dy = node.y - world.y;
       const dist = Math.sqrt(dx * dx + dy * dy);
-      const hitR = node.size * 1.45 + 6 / zoom;
+      const hitR = whole ? nodeRadius(node,currentLod())+5/zoom : node.size * 1.45 + 6 / zoom;
       if (dist < hitR && dist < bestDist) {
         best = node;
         bestDist = dist;
@@ -1970,6 +2217,10 @@
       }
       const related = event.target.closest('[data-related-node]');
       if (!related) return;
+      if (hiddenLayers.has(allEntitiesById[related.dataset.relatedNode]?.kind)) {
+        document.getElementById('share-details-status').textContent='This map layer is off. Turn it on to follow the link.';
+        return;
+      }
       const fromTree = related.closest('[data-creator-paths]');
       if (fromTree && fundCanopyId && !nodeMap[related.dataset.relatedNode]) returnToArtizenCanopy();
       let node = nodeMap[related.dataset.relatedNode];
@@ -2020,7 +2271,7 @@
 
     window.addEventListener('decentcanopy:select-entity', event => {
       const entity = allEntitiesById[event.detail];
-      if (!entity) return;
+      if (!entity || hiddenLayers.has(entity.kind)) return;
       if (isAgencyMode) {
         agencyLens = 'all';
         document.getElementById('agency-lens').value = 'all';
@@ -2163,6 +2414,7 @@
       touchPrev = touch1(event);
       panLast = touchPrev;
     } else if (event.touches.length === 2) {
+      touchPrev = null;
       pointerDown = false;
       isPanning = false;
       touchPinchDist = pinchDist(event);
@@ -2173,6 +2425,7 @@
     event.preventDefault();
     if (event.touches.length === 1 && isPanning) {
       const cur = touch1(event);
+      if (touchPrev && Math.hypot(cur.x-touchPrev.x,cur.y-touchPrev.y)>DRAG_THRESHOLD) touchPrev=null;
       pan.x += cur.x - panLast.x;
       pan.y += cur.y - panLast.y;
       panLast = cur;
@@ -2190,6 +2443,12 @@
   }
 
   function onTouchEnd() {
+    // touchstart prevents the synthetic click so a tap needs its own hit test.
+    if (whole && touchPrev) {
+      const hit = hitTest(touchPrev.x,touchPrev.y);
+      if (hit) focusNode(hit);
+      else if (focusMode) exitFocus();
+    }
     pointerDown = false;
     isPanning = false;
     touchPrev = null;
@@ -2295,13 +2554,21 @@
 
     const centerX = weight ? sx / weight : node.x;
     const centerY = weight ? sy / weight : node.y;
-    const targetZoom = clamp(1.45 + Math.max(0, 3 - Math.min(node.depth, 3)) * 0.38, 1.45, 3.3);
+    const area=mapArea();
+    const targetZoom = area.height<ch() ? 1.65 : clamp(1.45 + Math.max(0, 3 - Math.min(node.depth, 3)) * 0.38, 1.45, 3.3);
+    if (whole && node.kind==='creator' && area.height>200) {
+      const group=[node,...relationEdges.filter(e=>e.source===node && e.type==='creator-associated').map(e=>e.target)];
+      const xs=group.map(n=>n.x), ys=group.map(n=>n.y);
+      const left=Math.min(...xs), right=Math.max(...xs), top=Math.min(...ys), bottom=Math.max(...ys);
+      const z=clamp(Math.min((area.width-170)/Math.max(1,right-left),(area.height-136)/Math.max(1,bottom-top)),minZoom(),targetZoom);
+      return {zoom:z,pan:{x:-(left+right)*z/2+(area.width-cw())/2,y:-(top+bottom)*z/2+(area.height-ch())/2}};
+    }
 
     return {
       zoom: targetZoom,
       pan: {
-        x: -centerX * targetZoom,
-        y: -centerY * targetZoom
+        x: -centerX * targetZoom+(area.width-cw())/2,
+        y: -centerY * targetZoom+(area.height-ch())/2
       }
     };
   }
@@ -2348,6 +2615,7 @@
     if (animate) {
       animateCameraTo(homeCamera.pan, homeCamera.zoom, 520);
     } else {
+      cameraAnimation = null;
       pan = { ...homeCamera.pan };
       zoom = homeCamera.zoom;
       scheduleRender();
@@ -2364,6 +2632,15 @@
     let maxX = -Infinity;
     let maxY = -Infinity;
 
+    if (whole && (!fundCanopyId || !nodeMap[fundCanopyId])) {
+      const points = nodes.map(n=>connectionPositions.get(editionHosts.get(n.id) || n.id));
+      const sx=points.map(p=>p.x), sy=points.map(p=>p.y);
+      minX=Math.min(...sx); maxX=Math.max(...sx);
+      minY=Math.min(...sy); maxY=Math.max(...sy);
+      const pad=nodes.length<15 ? 68 : 18;
+      const z=clamp(Math.min((cw()-2*pad)/Math.max(1,maxX-minX),(ch()-2*pad)/Math.max(1,maxY-minY)),minZoom(),1.05);
+      return {zoom:z,pan:{x:-(maxX+minX)*z/2,y:-(maxY+minY)*z/2}};
+    }
     nodes.forEach((node) => {
       minX = Math.min(minX, node.x - node.size - 40);
       minY = Math.min(minY, node.y - node.size - 40);
@@ -2396,7 +2673,7 @@
 
   function zoomAtScreenPoint(mx, my, factor, options = {}) {
     const { animate = false, duration = 240 } = options;
-    const targetZoom = clamp(zoom * factor, MIN_ZOOM, MAX_ZOOM);
+    const targetZoom = clamp(zoom * factor, minZoom(), MAX_ZOOM);
     const world = screenToWorld(mx, my);
     const targetPan = {
       x: mx - cw() / 2 - world.x * targetZoom,
@@ -2416,9 +2693,9 @@
       fromPan: { ...pan },
       toPan: { ...targetPan },
       fromZoom: zoom,
-      toZoom: clamp(targetZoom, MIN_ZOOM, MAX_ZOOM),
+      toZoom: clamp(targetZoom, minZoom(), MAX_ZOOM),
       start: performance.now(),
-      duration
+      duration: whole && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : duration
     };
     scheduleRender();
   }
@@ -2969,7 +3246,7 @@
       option.value = track;
       option.textContent = track === 'project' ? 'Projects' : track === 'fund' ? 'Funds' : track === 'creator' ? 'Creators'
         : track === 'organization' ? 'Organizations' : track === 'mystery' ? 'Unidentified recipients'
-        : track === 'repository' ? 'Repositories' : track === 'contract' ? 'Base contracts' : track;
+        : track === 'repository' ? 'Repositories' : track === 'contract' ? 'Base contracts' : whole && track==='edition' ? 'Supporter editions' : track;
       trackSel.appendChild(option);
     });
 
@@ -3058,13 +3335,13 @@
       `${counts.relationships || 0} project–fund records. Lines reflect submitted, curated, or funded relationships. ` +
       'No further Artizen updates. None of these records establishes whether payouts were or were not made. ' +
       'New Decent Creator profiles, projects, funding sources and journeys are separate wallet-signed self-reports; signatures prove wallet control, not the truth of claims. Browser-local previews are labeled as drafts. Node size reflects connections, not money.';
-    if (isCreatorMode) summary.textContent = 'Follow a project to its code, its contracts, or the creators those contracts paid. Open a line’s endpoints for the source. A project declaration, a GitHub reference, a router permission and a payment mean different things. Local drafts are not public.';
+    if (isCreatorMode) summary.textContent = 'In Mandala, gold creators sit near their associated projects. The center holds work without a direct creator association; repositories and contracts form the outer rings. Proximity is not ownership. Gold dotted lines show Agency connections, teal lines purchases, sand dots other creator or edition paths. Zoom in or select a blip for more links. Open endpoints for evidence. Local drafts are not public.';
     visionNoteEl.replaceChildren(summary);
     visionNoteEl.setAttribute('aria-label', isCreatorMode ? 'Decent Creators scope and limitations' : 'Artizen data source and limitations');
     const hint = document.querySelector('.spiral-hint');
     if (hint) hint.textContent = 'Zoom to reveal connections · Click a node for source details · Search a project, fund, creator, or tag';
     const legend = document.querySelector('.spiral-legend');
-    if (legend) {
+    if (legend && !layerBar) {
       legend.innerHTML =
         '<div class="legend-item"><span class="legend-dot" style="background:#34d399"></span> Projects</div>' +
         '<div class="legend-item"><span class="legend-dot" style="background:#a78bfa"></span> Funds</div>' +
@@ -3201,6 +3478,7 @@
   }
 
   function edgeVisible(source, target, bounds) {
+    if (screenMap && (screenMap.blocked.has(source.id) || screenMap.blocked.has(target.id))) return false;
     const minX = Math.min(source.x, target.x) - 80 / zoom;
     const maxX = Math.max(source.x, target.x) + 80 / zoom;
     const minY = Math.min(source.y, target.y) - 80 / zoom;
