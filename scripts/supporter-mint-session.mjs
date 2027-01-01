@@ -76,13 +76,16 @@ export function lockSeries(owner,key,work) {
   });
 }
 export const journalKey = (owner,key) => creatorJournalKey({creator:owner,projectKey:key});
-export async function restoreSeries(owner,key,w,c) {
-  const raw = localStorage.getItem(journalKey(owner,key));
+export async function restoreSeries(owner,key,w,c,archive='') {
+  const journal = journalKey(owner,key);
+  if (archive && !/^[0-9a-f-]{36}$/i.test(archive)) throw Error('Invalid series archive.');
+  const raw = localStorage.getItem(archive ? `${journal}:archive:${archive}` : journal);
   if (!raw) return null;
   const m = JSON.parse(raw).manifest;
   if (m?.projectId !== creatorProjectId(owner,key) || !['collection','minter','listings'].every(k=>m[k]?.toLowerCase() === c[k].toLowerCase())) throw Error('Saved series does not match this project and its configured contracts. Its journal was retained.');
   await w.check();
-  const client = new CreatorSupporter(m,{...w,storage:localStorage,runtimeHashes:c.runtimeHashes});
+  const storage = archive ? {getItem:k=>k===journal ? raw : null, setItem:()=>{throw Error('Archived receipts are read-only.');}} : localStorage;
+  const client = new CreatorSupporter(m,{...w,storage,runtimeHashes:c.runtimeHashes});
   await checkCreatorCode(m,w.provider,c.runtimeHashes); await client.verifyProgress(); await w.check();
   return client;
 }

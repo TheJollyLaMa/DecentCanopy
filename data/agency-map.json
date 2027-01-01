@@ -1787,6 +1787,17 @@
       "needs": []
     },
     {
+      "id": "decent-baskets",
+      "name": "DecentBaskets",
+      "focus": "inventory",
+      "purpose": "Design a transferable basket of Base Supporter editions, ERC-20s and NFTs. Keep it packed, sell it at its own price or unpack the original assets.",
+      "currentState": "Design and local prototype only. No live basket contract, custody or sales. Packed resales are designed to pay 10% to the Agency.",
+      "nextAction": "Review custody, resale, recovery and redemption before any Base deployment.",
+      "repositoryNote": "Market prototype under review; separate from multi-item checkout and DecentAirdrop distribution.",
+      "tags": ["Supporter", "basket", "ERC-20", "ERC-721", "ERC-1155"],
+      "evidence": [{"label":"Market prototype review", "url":"https://github.com/TheJollyLaMa/DecentMarket/pull/114"}]
+    },
+    {
       "id": "airdrop",
       "reviewedAt": "2026-11-08",
       "name": "DecentAirdrop",

@@ -816,6 +816,7 @@
         ${!node.creatorDraft ? `<button class="creator-tool" data-profile-share type="button" aria-label="Share creator panel and map location" title="Share panel and map location">${icon('share')}</button>` : ''}
         ${!node.creatorDraft ? qrButton(e, `decent-creator:${r.wallet}`, r.name, r.avatar, 'creator-tool', 'QR code for this creator') : ''}
         <button class="creator-tool" data-dreach disabled type="button" aria-haspopup="dialog" aria-controls="canopy-dreach" aria-label="Open Decent OutReach" title="Checking DReach access"><img class="creator-tool-icon" src="dreach/web/assets/dreach-ens-avatar.webp" alt="" width="26" height="26"></button>
+        ${own ? `<button class="creator-tool" type="button" data-distribute="${e(r.wallet)}" aria-haspopup="dialog" aria-label="Decent Airdrop and DecentBaskets" title="Decent Airdrop · DecentBaskets">🪂</button>` : ''}
       </div><span class="creator-copy-status" role="status"></span>
       <div class="creator-info" id="creator-info-wallet" hidden>
         <strong>Your connected wallet</strong><span>${e(wallet() || 'Not connected')}</span>
