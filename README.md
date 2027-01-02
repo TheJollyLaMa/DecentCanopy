@@ -1042,6 +1042,15 @@ substitutes the project's portrait for token artwork. Gateway/metadata failures
 leave artwork explicitly unavailable and do not manufacture a successful image
 or extend the offer's chain-verification lifetime.
 
+All Supporter token art (coins, sale cards, shelves, map orbits, the Baskets
+tray and campaign gift picker) goes through one resolver,
+[`scripts/supporter-art.mjs`](scripts/supporter-art.mjs). It tries the visitor's
+IPFS Desktop gateway (`127.0.0.1:8080`, only when Canopy pinning is on), then
+Filebase, Pinata, dweb.link and ipfs.io, then the metadata's own URL (e.g. a
+creator's dedicated Pinata gateway). If every source fails it shows a neutral
+token mark and retries later; it never shows another project's logo. The Baskets
+tray reads `uri(id)` on Base for a token the snapshot does not have yet.
+
 ### Owned editions and Jolly's Planning Office
 
 **Why are these trees connected?** In Whole Canopy, open either published creator's **Connections to other creators**. Each path names its evidence and opens the intermediate blips. Shared links, checked purchases, observed holdings and project-attributed payouts are separate reasons. The [map guide](wiki/Creators-and-Archive.md#why-two-creator-trees-connect) explains the scope, freshness and unknown states.
@@ -1105,10 +1114,13 @@ hours. Its successful completion lets the existing Pages workflow publish the
 committed snapshot; IPFS site packaging includes it, and the daily data backup
 pins it too. Optional `SUPPORTER_RPC_10` / `SUPPORTER_RPC_8453` environment variables
 accept comma-separated RPC endpoints. Public RPCs/gateways can throttle or fail;
-chain errors retain prior observations, token errors retain prior matching tokens,
+metadata uses the same gateway order as the site resolver, in two passes.
+Chain errors retain prior observations, token errors retain prior matching tokens,
 and unavailable metadata can fall back to an explicitly labeled on-chain Supporter
-listing note (with real counters/stock and an initials coin),
-and the UI explicitly labels incomplete/stale snapshots. An empty unavailable
+listing note (with real counters/stock and an initials coin). A token minted by
+the CreatorSupporterMinter sidecar stays listed as `unavailable` with no image
+until its metadata is readable; meanwhile the Baskets tray and listing art read
+it live from the token URI. The UI explicitly labels incomplete/stale snapshots. An empty unavailable
 snapshot is not evidence that no Supporter DNFTs exist. Registries/listings are
 bounded at 10,000 entries to avoid unbounded scheduled jobs.
 

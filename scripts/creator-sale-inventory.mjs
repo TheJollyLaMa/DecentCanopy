@@ -4,6 +4,7 @@ import { editionStory } from './edition-story.mjs';
 import { readCreatorListings } from './vendor/market/supporter-listings.mjs';
 import { editionNumber } from './edition-share.mjs';
 import { NFT, SELLER } from './supporter-connections.mjs';
+import { IPFS_GATEWAYS } from './supporter-art.mjs';
 
 const same = (a, b) => typeof a === 'string' && typeof b === 'string' && a.toLowerCase() === b.toLowerCase();
 const lifetime = 90_000;
@@ -241,7 +242,7 @@ export async function listingArtwork(row, token, model, mirrorFor,
   const path = row.metadataURI.slice(7).replace(/^ipfs\//, '')
     .replace(/\{id\}/g, BigInt(row.tokenId).toString(16).padStart(64, '0'));
   let error;
-  for (const gateway of ['https://gateway.pinata.cloud/ipfs/', 'https://ipfs.io/ipfs/']) {
+  for (const gateway of IPFS_GATEWAYS) {
     try {
       const metadata = await fetchJSON(gateway + path, { timeoutMs: 12000, maxBytes: 2_000_000 });
       if (!metadata || Array.isArray(metadata) || !model.mediaUrl(metadata.image)) {

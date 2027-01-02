@@ -4,6 +4,7 @@ import { MULTICALL3, USDC, readBaskets, basketValue, costBasis, regularValue } f
 import { NFT } from './supporter-connections.mjs';
 import { canopySupporters } from './canopy-emblems.mjs';
 import { element, flipArt } from './creator-sale-card.mjs';
+import { showArt } from './supporter-art.mjs';
 import { onBase, readOrbit } from './creator-sale-inventory.mjs';
 import { walletHtml } from './wallet-display.mjs';
 
@@ -99,11 +100,9 @@ export function mapBaskets(read = liveBaskets) {
 }
 
 function thumb(urls) {
-  const img = element('img'), list = [...urls];
+  const img = element('img');
   img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; img.referrerPolicy = 'no-referrer'; img.draggable = false;
-  img.onerror = () => { if (list.length) img.src = list.shift(); else img.remove(); };
-  img.src = list.shift();
-  return img;
+  return showArt(img, urls);
 }
 export function basketCoin(basket) {
   const coin = element('button', '', 'creator-sale-coin basket-coin');

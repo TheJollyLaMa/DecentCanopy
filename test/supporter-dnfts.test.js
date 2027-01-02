@@ -115,7 +115,7 @@ test('coin details use text nodes for apostrophes/HTML and show stock, prices an
   assert.ok(nodes.some(n => n.tagName === 'details'));
   const image = nodes.find(n => n.tagName === 'img');
   assert.equal(image.src, 'https://ipfs.io/ipfs/bafyexample/art.png');
-  image.listeners.error(); assert.equal(image.removed, true);
+  image.listeners.error(); await new Promise(resolve => setImmediate(resolve)); assert.equal(image.removed, true);
   const support = nodes.find(n => n.tagName === 'a' && n.textContent.startsWith('Support'));
   assert.equal(new URL(support.href).pathname, '/DecentMarket/supporter/buy.html');
   assert.equal(new URL(support.href).searchParams.get('escrow'), M.CHAINS[8453].escrow);
@@ -249,4 +249,26 @@ test('scanner enumerates unlisted registry tokens and real escrow stock, skips a
   const again = await scan('8453', config, catalog, [old], deps);
   assert.equal(again.tokens.find(t => t.tokenId === '2').metadataStatus, 'stale');
   assert.equal(again.tokens.find(t => t.tokenId === '2').name, old.name);
+});
+
+test('scanner keeps Supporter sidecar mints whose metadata is unreachable and drops unknown tokens', async () => {
+  const { scan } = await import('../scripts/build-supporter-dnfts.mjs');
+  const config = M.CHAINS[8453], sidecar = '0x3E62Ef3E204799fFD658B37b32Ff8A359c0AF4aD';
+  const deps = {
+    ethers: { formatUnits: String },
+    call: async (contract, abi, method, id) => ({ nextTokenId: 92n, nextListingId: 0n, kindOf: 0n, uri: `ipfs://metadata${id}`,
+      creatorOf: ['88', '91'].includes(id) ? sidecar : wallet, totalMinted: 1000n, maxSupply: 1000n })[method],
+    metadata: async (uri, id) => {
+      if (id === '91') return { name: 'DecentBaskets Supporter', image: 'https://thejollylama.github.io/DecentCanopy/assets/creator-canopy/logos/decent-baskets.webp' };
+      throw new Error('HTTP 429');
+    }
+  };
+  const result = await scan('8453', config, catalog, [], deps);
+  assert.deepEqual(result.tokens.map(t => t.tokenId).sort(), ['88', '91'], 'only sidecar mints survive unreachable metadata');
+  const coi = result.tokens.find(t => t.tokenId === '88'), baskets = result.tokens.find(t => t.tokenId === '91');
+  assert.equal(coi.metadataStatus, 'unavailable');
+  assert.equal(coi.image, '', 'no borrowed artwork; the site reads uri(88) live');
+  assert.equal(coi.metadataUri, 'https://ipfs.io/ipfs/metadata88');
+  assert.equal(baskets.metadataStatus, 'ok');
+  assert.match(result.issues.join(' '), /:88: metadata unavailable \(HTTP 429\); Supporter sidecar placeholder used/);
 });

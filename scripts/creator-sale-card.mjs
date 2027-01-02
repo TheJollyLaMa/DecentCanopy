@@ -4,6 +4,7 @@ import { ownedBadge } from './edition-wallet.mjs';
 import { holderControls } from './supporter-list-held.mjs';
 import { shareEdition } from './edition-share.mjs';
 import { economicsButton } from './supporter-economics.mjs';
+import { showArt } from './supporter-art.mjs';
 
 export function element(tag, text, className) {
   const el = document.createElement(tag);
@@ -15,16 +16,11 @@ export function element(tag, text, className) {
 export const listingKey = row => `${row.market.toLowerCase()}:${row.listingId}:${row.tokenId}`;
 
 export function appendEditionImage(parent, urls, label, fallback, lazy = false) {
-  const sources = [...new Set(urls.filter(Boolean).flatMap(url => url.startsWith('https://ipfs.io/ipfs/')
-    ? [url.replace('https://ipfs.io/', 'https://gateway.pinata.cloud/'), url, url.replace('https://ipfs.io/', 'https://dweb.link/')] : [url]))];
   const img = element('img');
   img.alt = label; img.referrerPolicy = 'no-referrer';
   if (lazy) img.loading = 'lazy';
-  function next() {
-    if (sources.length) img.src = sources.shift();
-    else img.replaceWith(element('span',fallback));
-  }
-  img.onerror = next; parent.append(img); next();
+  parent.append(img);
+  showArt(img, urls, { pendingAlt: fallback });
 }
 
 function artFace(label, urls, lazy) {
