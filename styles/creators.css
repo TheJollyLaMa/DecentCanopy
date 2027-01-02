@@ -179,6 +179,8 @@
 .basket-draft-row [data-autosave] { margin-right:auto; }
 .creator-distribution .basket-open { position:relative; flex:none; cursor:pointer; color:#ffe9b0; font-weight:700; font-size:.88rem; border-bottom:2px solid #ffdf9b88; }
 .creator-distribution .basket-open:focus-within { outline:2px solid #ffdf9b; }
+.creator-distribution .basket-connect { margin:.35rem 0 0; padding:.55rem 1rem; border:2px solid #ffdf9b; border-radius:999px; font-weight:800; color:#082c25; background:#ffdf9b; text-decoration:none; cursor:pointer; }
+.creator-distribution .basket-connect:is(:hover,:focus-visible) { color:#ffe9b0; background:#082c25; outline:2px solid #ffdf9b; outline-offset:2px; }
 @media (max-width:44rem) {
   .basket-pick,.basket-dress { grid-template-columns:minmax(0,1fr); }
   .basket-roadmap { grid-template-columns:repeat(4,minmax(0,1fr)); position:static; }

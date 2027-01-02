@@ -50,9 +50,9 @@ async function build(reviewedAt) {
   const cards=graph.projects.map(n=>n.officeProject).filter(Boolean).sort((a,b)=>compare(a.id,b.id));
   const projects=cards.map(p=>({id:p.id,repo:p.repoURL?new URL(p.repoURL).pathname.slice(1).toLowerCase():null}));
   const byId=new Map(projects.map(p=>[p.id,p])), sources=[], links=[];
-  async function source(id,path,release) {
+  async function source(id,path,release,pin=pins[id]) {
     const repo=byId.get(id).repo;
-    const [rev,asOf]=release||pins[id];
+    const [rev,asOf]=release||pin;
     const where=release?`releases/download/${rev}/${path}`:`blob/${rev}/${path}`;
     const url=`https://github.com/${repo}/${where}`;
     const r=await fetch(release?url:`https://raw.githubusercontent.com/${repo}/${rev}/${path}`,{credentials:'omit',signal:AbortSignal.timeout(25000)});
@@ -222,6 +222,11 @@ async function build(reviewedAt) {
     assert.ok(/^0x[\da-f]{64}$/.test(m.mintTxHash));
     add(p.id,m.nftContract,collection,'edition',`Supporter #${ed.tokenId} · ${ed.version}`,timing('Mint',{tx:m.mintTxHash}));
     if(m.escrow) add(p.id,m.escrow,sale,'edition',`Release lists Supporter #${ed.tokenId} at listing ${m.listingId}; not live stock`);
+  }
+  {
+    // DecentBaskets has its own site repository; its deployment record lives with the contract source in DecentMarket.
+    const [d,add]=await source('market','deployments/decent-baskets-base.json',null,['acc39fb1114cba9fe1714984ac54fbdb46be5a52','2027-01-01T23:14:33Z']); base(d);
+    add('decent-baskets',d.address,'DecentBaskets v0.1','deployment','Market deployment record for DecentBaskets',deployed(d));
   }
   for(const p of projects) {
     const note=notes[p.id] || (!links.some(l=>l.project===p.id) && (p.repo?
