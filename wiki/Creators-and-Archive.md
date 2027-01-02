@@ -317,7 +317,8 @@ tiny token faces peeking over the rim (the **Editions** gallery lists them too).
 - 🔄 the basket token's front and back (tap to flip), who made and holds it, and BaseScan;
 - 🧺 what is inside, as artwork squares with amounts and current regular prices;
 - 💰 a value table: 💳 cost, 🏷️ list price, 🧺 sell packed and 📦 unpack and sell pieces (price, fees, what you
-  get) and ⚖️ the break-even price, with a 🟢 sell / ⏳ hold / 📦 unpack hint.
+  get) and ⚖️ the break-even price, with a 🟢 sell / ⏳ hold / 📦 unpack hint. Amounts show whole cents, rounded the
+  seller-safe way (nets and prices down; costs, fees and break-even up); the math underneath stays exact to 6 decimals.
 
 The math follows the contracts. A packed sale pays DecentBaskets' 10% royalty, except the maker's first sale. A piece
 sold alone through DecentSupporterListings pays a 10% fee when its creator sells it, otherwise a 5% fee plus the

@@ -109,7 +109,7 @@ try {
   assert.match(await row('list').textContent(), /108 USDC/);
   assert.match(await row('packed').textContent(), /108 USDC\s*−10\.8\s*97\.2 USDC/);
   assert.match(await row('unpacked').textContent(), /121 USDC\s*−12\.08\s*108\.92 USDC/);
-  assert.match(await row('break-even').textContent(), /119\.999999 USDC/);
+  assert.match(await row('break-even').textContent(), /price\s*120 USDC$/);
   assert.deepEqual(await page.locator('.basket-detail tr.is-profit').evaluateAll(r => r.map(x => x.dataset.row)), ['unpacked']);
   assert.match(await dialog.locator('.basket-advice').textContent(), /📦\s*Buy and unpack/);
   assert.deepEqual(await dialog.locator('.basket-icons li').evaluateAll(l => l.map(li => [li.querySelector('b').textContent, li.querySelector('.basket-icon-price').textContent.trim()])),
