@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 3,
   "week": "2026-W01",
   "generatedAt": "2027-01-02T12:00:00.000Z",
   "published": false,
@@ -17,7 +17,12 @@
       "count": 2,
       "fresh": 1,
       "detail": "data/introductions/2026-W01/thejollylama.json",
-      "report": null
+      "report": null,
+      "github": [
+        "TheJollyLaMa",
+        "A-Decent-Agency"
+      ],
+      "offMap": 12
     },
     {
       "slug": "bertux",
@@ -26,7 +31,11 @@
       "count": 1,
       "fresh": 0,
       "detail": "data/introductions/2026-W01/bertux.json",
-      "report": null
+      "report": null,
+      "github": [
+        "bertux"
+      ],
+      "offMap": 3
     },
     {
       "slug": "coi",
@@ -35,7 +44,11 @@
       "count": 1,
       "fresh": 1,
       "detail": "data/introductions/2026-W01/coi.json",
-      "report": null
+      "report": null,
+      "github": [
+        "cauetomaz"
+      ],
+      "offMap": 5
     },
     {
       "slug": "gustavito",
@@ -44,7 +57,9 @@
       "count": 0,
       "fresh": 0,
       "detail": "data/introductions/2026-W01/gustavito.json",
-      "report": null
+      "report": null,
+      "github": [],
+      "offMap": 0
     },
     {
       "slug": "joseph-goats",
@@ -52,7 +67,11 @@
       "name": "Joseph Goats",
       "count": 0,
       "fresh": 0,
-      "report": null
+      "report": null,
+      "github": [
+        "joseph-goats"
+      ],
+      "offMap": 1
     },
     {
       "slug": "withinthevacuum",
@@ -61,7 +80,12 @@
       "count": 0,
       "fresh": 0,
       "detail": "data/introductions/2026-W01/withinthevacuum.json",
-      "report": null
+      "report": null,
+      "github": [
+        "withinthevacuum"
+      ],
+      "offMap": 0
     }
-  ]
+  ],
+  "connections": "data/introductions/2026-W01/connections.json"
 }

@@ -2,16 +2,18 @@
 // Headline chips → introduction cards (who ↔ you, evidence, coverage, savings, license, one-press actions)
 // → 🔔 fresh code → 🪞 the member's repos as the reader saw them. No accordions: everything is on the page.
 // Data: data/introductions.json (week index) and its per-member detail JSON (tools/introductions).
+// Reader v3 adds connections.json: the panel then pages through scripts/introductions-roadmap.mjs instead.
 import { infoTip } from './vendor/busking/pinner-tip.mjs';
+import { emptyFilter, filterActive, mapFilter, pageFor, roadmapHtml } from './introductions-roadmap.mjs';
 
-const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const lower = value => String(value || '').toLowerCase();
-const count = value => Math.max(0, Math.floor(Number(value) || 0));
-const list = value => Array.isArray(value) ? value : [];
-const tip = (lines, label) => `<span data-cc-tip="${esc(JSON.stringify([].concat(lines)))}" data-cc-tip-label="${esc(label)}"></span>`;
-const safeUrl = url => { try { const u = new URL(String(url || '')); return /^https?:$/.test(u.protocol) ? u.href : ''; } catch { return ''; } };
-const shortRepo = repo => String(repo || '').split('/').pop();
-const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+export const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+export const lower = value => String(value || '').toLowerCase();
+export const count = value => Math.max(0, Math.floor(Number(value) || 0));
+export const list = value => Array.isArray(value) ? value : [];
+export const tip = (lines, label) => `<span data-cc-tip="${esc(JSON.stringify([].concat(lines)))}" data-cc-tip-label="${esc(label)}"></span>`;
+export const safeUrl = url => { try { const u = new URL(String(url || '')); return /^https?:$/.test(u.protocol) ? u.href : ''; } catch { return ''; } };
+export const shortRepo = repo => String(repo || '').split('/').pop();
+export const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 /** An outward link (code, issue, PR on GitHub): high contrast, marked ↗, opens beside the Canopy. */
 export const outLink = (url, text, title = '') => {
@@ -46,7 +48,7 @@ export function licenseInfo(value) {
   if (COPYLEFT.test(id)) return { kind: 'copyleft', text: `${id} · share alike`, tip: ['⚖️ Copyleft: reuse is welcome', '🔁 Code built on it shares under the same license'] };
   return { kind: 'other', text: id, tip: ['⚖️ Read this license before reusing code', '💬 When unsure, ask the creator'] };
 }
-const licenseChip = (value, flag = '') => {
+export const licenseChip = (value, flag = '') => {
   const info = licenseInfo(value);
   const lines = info.kind === 'none' && flag ? [String(flag), ...info.tip.slice(1)] : info.tip;
   return `<span class="intro-chip" data-license="${info.kind}">⚖️ ${esc(info.text)}</span>${tip(lines, 'What this license allows')}`;
@@ -91,7 +93,7 @@ export function face(person, people) {
   return { name, html: art ? `<img src="${esc(art)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<span aria-hidden="true">🌱</span>' };
 }
 
-function issueLinks(issues) {
+export function issueLinks(issues) {
   return list(issues).map(issue => {
     const repo = String(issue?.repo || '');
     const url = safeUrl(issue?.newIssueUrl) || (repo && /^[\w.-]+\/[\w.-]+$/.test(repo)
@@ -275,7 +277,7 @@ export function introductionsBodyHtml({ index, member, detail, people, hidden = 
 export function viewAsHtml(index, slug, people) {
   const members = list(index?.members);
   if (!members.length) return '';
-  return `<div class="intro-view-as" role="group" aria-label="View as member"><span class="intro-view-label">👀 View as</span>
+  return `<div class="intro-view-as" role="group" aria-label="View as member"><span class="intro-view-label">👀 <span class="intro-view-word">View as</span></span>
     ${members.map(m => {
       const who = face(m, people), s = memberSlug(m);
       return `<button type="button" class="intro-person" data-intro-view="${esc(s)}" aria-pressed="${s === slug}"><span class="intro-face">${who.html}</span><span>${esc(m.name || who.name)}</span><small>🤝 ${count(m.count)}</small></button>`;
@@ -305,20 +307,34 @@ async function copyText(win, text) {
   return done;
 }
 
+/** Keep the pressed chip in its sideways strip on narrow screens, without jumping the dialog up or down. */
+function keepInStrip(strip, item, win = globalThis) {
+  if (!strip || !item || strip.scrollWidth <= strip.clientWidth + 1) return;
+  const box = strip.getBoundingClientRect(), rect = item.getBoundingClientRect();
+  const left = rect.left - box.left + strip.scrollLeft, right = left + rect.width;
+  const lead = strip.firstElementChild && win.getComputedStyle?.(strip.firstElementChild).position === 'sticky' ? strip.firstElementChild.offsetWidth : 0;
+  if (left < strip.scrollLeft + lead + 8) strip.scrollLeft = Math.max(0, left - lead - 8);
+  else if (right > strip.scrollLeft + strip.clientWidth - 8) strip.scrollLeft = right - strip.clientWidth + 8;
+}
+
 /**
  * The panel itself: a Canopy dialog styled like ✨ For You.
- * source(): { index, beta, viewer } · details(member) → Promise<detail|null> · people(wallet) → {name, avatar}
+ * source(): { index, beta, viewer, connections } · details(member) → Promise<detail|null> · people(wallet) → {name, avatar}
+ * With reader v3 connections it is a paged 🧭 roadmap; without them, the one-page report above.
  */
 export function mountIntroductionsPanel({ win = window, doc = win.document, source, details, people = () => ({}), connect }) {
   let dialog = null, slug = '', focus = '', detail = null, detailFor = '', loadError = '', loading = false;
+  let page = '', pair = '', filter = emptyFilter(), shown = { pages: [], at: 0, briefs: new Map() }, swipe = null;
   const storage = () => { try { return win.localStorage; } catch { return null; } };
+  const reduced = () => !!win.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const current = () => {
-    const { index, beta, viewer } = source();
+    const { index, beta, viewer, connections } = source();
     const mine = viewer ? findMember(index, { wallet: viewer }) : null;
     let member = null;
     if (beta) member = findMember(index, { slug }) || mine || list(index?.members).find(m => count(m.count) > 0) || list(index?.members)[0] || null;
     else member = mine;
-    return { index, beta, viewer, member };
+    const data = connections && Array.isArray(connections.connections) && (!index?.week || !connections.week || connections.week === index.week) ? connections : null;
+    return { index, beta, viewer, member, data };
   };
   function build() {
     dialog = doc.createElement('dialog');
@@ -328,6 +344,16 @@ export function mountIntroductionsPanel({ win = window, doc = win.document, sour
     dialog.innerHTML = DIALOG_HTML;
     doc.body.append(dialog);
     dialog.addEventListener('click', onClick);
+    dialog.addEventListener('keydown', onKey);
+    const body = dialog.querySelector('[data-intro-body]');
+    body.addEventListener('pointerdown', event => { swipe = event.isPrimary ? { x: event.clientX, y: event.clientY, t: Date.now() } : null; }, { passive: true });
+    body.addEventListener('pointerup', event => {
+      const start = swipe; swipe = null;
+      if (!start || !shown.pages.length) return;
+      const dx = event.clientX - start.x, dy = event.clientY - start.y;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > 1.5 * Math.abs(dy) && Date.now() - start.t < 900) shift(dx < 0 ? 1 : -1);
+    }, { passive: true });
+    body.addEventListener('pointercancel', () => { swipe = null; }, { passive: true });
     return dialog;
   }
   function banner(member, beta) {
@@ -350,21 +376,35 @@ export function mountIntroductionsPanel({ win = window, doc = win.document, sour
     dialog.querySelectorAll('[data-cc-tip]').forEach(slot => {
       try { slot.replaceWith(infoTip(doc, JSON.parse(slot.dataset.ccTip), slot.dataset.ccTipLabel)); } catch { slot.remove(); }
     });
+    keepStrips();
+    win.requestAnimationFrame?.(keepStrips);
+    dialog.querySelectorAll('.intro-view-as img').forEach(img => {
+      if (!img.complete) { img.addEventListener('load', keepStrips, { once: true }); img.addEventListener('error', keepStrips, { once: true }); }
+    });
   }
+  // Keep the pressed 👀 chip and the current roadmap step in view (re-run once avatars change widths).
+  function keepStrips() {
+    if (!dialog?.open) return;
+    keepInStrip(dialog.querySelector('.intro-view-as'), dialog.querySelector('.intro-view-as [aria-pressed="true"]'), win);
+    keepInStrip(dialog.querySelector('.intro-steps'), dialog.querySelector('.intro-steps [aria-current="step"]'), win);
+  }
+  const hiddenFor = (index, member) => readHidden(storage(), index?.week, memberSlug(member) || '_');
   function render() {
     if (!dialog) return;
-    const { index, beta, viewer, member } = current();
+    const { index, beta, viewer, member, data } = current();
     banner(member, beta);
     const status = dialog.querySelector('[data-intro-status]'), body = dialog.querySelector('[data-intro-body]');
     const betaBox = dialog.querySelector('[data-intro-beta]');
     const note = index?.published === true ? '' : '🧪 Not published yet: live visitors do not see this week.';
-    betaBox.innerHTML = beta ? `${note ? `<p class="intro-note">${note}</p>` : ''}${viewAsHtml(index, memberSlug(member), people)}` : '';
+    betaBox.innerHTML = beta ? `${note ? `<p class="intro-note">${note}</p>` : ''}${pair ? '' : viewAsHtml(index, memberSlug(member), people)}` : '';
     status.textContent = '';
+    shown = { pages: [], at: 0, briefs: new Map() };
     if (!index) { body.innerHTML = `<p class="intro-muted">${loadError ? `⚠️ ${esc(loadError)}` : '⏳ Reading this week\'s introductions…'}</p>`; hydrate(); return; }
     if (!index.week || (!beta && index.published !== true)) {
       body.innerHTML = '<div class="intro-empty"><p><strong>🌙 This week\'s introductions are with the steward</strong></p><p class="intro-muted">They appear here once the week is published.</p></div>';
       hydrate(); return;
     }
+    if (data && pair) { roadmap(body, { index, beta, viewer, member, data }); return; }
     if (!member) {
       body.innerHTML = !viewer
         ? '<div class="intro-empty"><p><strong>👛 Connect a Base wallet to see your introductions</strong></p><button type="button" class="intro-btn" data-intro-connect>🔗 Connect wallet</button></div>'
@@ -373,18 +413,62 @@ export function mountIntroductionsPanel({ win = window, doc = win.document, sour
     }
     const s = memberSlug(member);
     if (detailFor !== `${index.week}:${s}`) void load(index, member);
+    if (data) { roadmap(body, { index, beta, viewer, member, data }); return; }
     body.innerHTML = introductionsBodyHtml({ index, member, detail: detailFor === `${index.week}:${s}` ? detail : null, people,
-      hidden: readHidden(storage(), index.week, s), loading, error: loadError });
+      hidden: hiddenFor(index, member), loading, error: loadError });
     hydrate();
     if (focus && !loading) {
       const card = [...body.querySelectorAll('[data-intro-id]')].find(el => el.dataset.introId === focus);
       if (card) {
         focus = '';
         card.classList.add('is-focus');
-        card.scrollIntoView({ block: 'center', behavior: win.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        card.scrollIntoView({ block: 'center', behavior: reduced() ? 'auto' : 'smooth' });
       }
     }
   }
+  function roadmap(body, { index, viewer, member, data }) {
+    const s = memberSlug(member), own = member && detailFor === `${index.week}:${s}` ? detail : null;
+    if (focus && !pair) { page = pageFor(data, s, focus) || page; focus = ''; }
+    const mapped = list(own?.introductions).concat(list(own?.maybe));
+    const canEdit = !!viewer && lower(viewer) === lower(member?.wallet) && typeof win.DecentCreators?.linkProjectRepository === 'function';
+    shown = roadmapHtml({ index, data, member, detail: own, people, hidden: hiddenFor(index, member), filter, pair, page, loading: loading && !own,
+      introById: id => mapped.find(item => introId(item) === id) || null, canEdit, viewerSlug: memberSlug(findMember(index, { wallet: viewer })) });
+    const back = pair ? `<p class="intro-pair-bar"><span>⇄ Pair view</span><button type="button" class="intro-btn is-quiet" data-intro-unpair>✕ ${member ? `Back to ${esc(face(member, people).name)}` : 'Close pair view'}</button></p>` : '';
+    body.innerHTML = `${back}${shown.nav}<div class="intro-page" data-intro-page-key="${esc(shown.pages[shown.at]?.key || '')}">${shown.body}</div>
+      <p class="intro-muted intro-foot">🌿 Suggestions only: nothing happens unless you act.</p>`;
+    page = shown.pages[shown.at]?.key || '';
+    hydrate();
+  }
+  function go(key) {
+    page = key;
+    render();
+    const nav = dialog.querySelector('.intro-roadmap');
+    if (nav) {
+      const top = nav.getBoundingClientRect().top, box = dialog.getBoundingClientRect().top;
+      if (top < box) dialog.scrollTop += top - box - 8;
+      dialog.querySelector('.intro-steps [aria-current="step"]')?.focus({ preventScroll: true });
+    }
+  }
+  function shift(delta) {
+    const next = shown.at + delta;
+    if (next < 0 || next >= shown.pages.length) return;
+    go(shown.pages[next].key);
+  }
+  function onKey(event) {
+    if (!shown.pages.length || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.target.closest?.('input, textarea, select, [contenteditable="true"], [role="tooltip"]')) return;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') { event.preventDefault(); shift(event.key === 'ArrowRight' ? 1 : -1); }
+  }
+  function mapFilterEvent() {
+    const { data } = current();
+    win.dispatchEvent(new win.CustomEvent('decentcanopy:introduction-filter', { detail: data ? mapFilter(data, filter) : null }));
+  }
+  function clearFilter(notify = true) {
+    if (!filterActive(filter)) return;
+    filter = emptyFilter();
+    if (notify) mapFilterEvent();
+  }
+  win.addEventListener('decentcanopy:introduction-filter-clear', () => { if (filterActive(filter)) { filter = emptyFilter(); mapFilterEvent(); render(); } });
   async function load(index, member) {
     const key = `${index.week}:${memberSlug(member)}`;
     detailFor = key; detail = null; loadError = ''; loading = true;
@@ -406,25 +490,55 @@ export function mountIntroductionsPanel({ win = window, doc = win.document, sour
     if (event.target === dialog || event.target.closest('[data-intro-close]')) { dialog.close(); return; }
     const button = event.target.closest('button');
     if (!button || button.disabled) return;
-    const { index, member } = current();
+    const { index, member, data } = current();
+    const status = dialog.querySelector('[data-intro-status]');
     if (button.matches('[data-intro-about]')) {
       const about = dialog.querySelector('#intro-about');
       about.hidden = !about.hidden;
       button.setAttribute('aria-expanded', String(!about.hidden));
     } else if (button.dataset.introView) {
-      slug = button.dataset.introView; focus = '';
+      if (button.dataset.introView !== memberSlug(member)) { clearFilter(); page = ''; }
+      slug = button.dataset.introView; focus = ''; pair = '';
       render();
-    } else if (button.dataset.introHide && member && index?.week) {
-      const s = memberSlug(member), ids = readHidden(storage(), index.week, s);
+    } else if (button.dataset.introPage) {
+      go(shown.pages[Number(button.dataset.introPage)]?.key || '');
+    } else if (button.dataset.introShift) {
+      shift(Number(button.dataset.introShift));
+    } else if (button.dataset.introGo) {
+      if (button.dataset.introPair) pair = button.dataset.introPair;
+      go(button.dataset.introGo);
+    } else if (button.dataset.introFilter) {
+      const [key, ...rest] = button.dataset.introFilter.split(':'), value = rest.join(':');
+      if (!filter[key]) return;
+      filter[key].has(value) ? filter[key].delete(value) : filter[key].add(value);
+      page = 'summary';
+      render();
+      mapFilterEvent();
+      dialog.querySelector(`[data-intro-filter="${CSS.escape(button.dataset.introFilter)}"]`)?.focus({ preventScroll: true });
+    } else if (button.matches('[data-intro-filter-clear]')) {
+      clearFilter();
+      render();
+    } else if (button.matches('[data-intro-unpair]')) {
+      const from = pair;
+      pair = '';
+      page = from ? `conn:${from}` : '';
+      if (!member) { dialog.close(); return; }
+      render();
+    } else if (button.dataset.introHide && index?.week) {
+      const ids = hiddenFor(index, member);
       ids.add(button.dataset.introHide);
-      writeHidden(storage(), index.week, s, ids);
+      writeHidden(storage(), index.week, memberSlug(member) || '_', ids);
+      if (data && shown.pages.length) {
+        const next = shown.pages[shown.at + 1] || shown.pages[shown.at - 1];
+        page = next?.key || '';
+      }
       render();
-      dialog.querySelector('[data-intro-status]').textContent = '🙅 Hidden for this week · ↺ Show again at the bottom';
-    } else if (button.matches('[data-intro-unhide]') && member && index?.week) {
-      writeHidden(storage(), index.week, memberSlug(member), new Set());
+      status.textContent = data ? '🙅 Hidden for this week · ↺ Show again on 🧭 Summary' : '🙅 Hidden for this week · ↺ Show again at the bottom';
+    } else if (button.matches('[data-intro-unhide]') && index?.week) {
+      writeHidden(storage(), index.week, memberSlug(member) || '_', new Set());
       render();
     } else if (button.dataset.introCopy) {
-      const brief = itemById(button.dataset.introCopy)?.agentBrief;
+      const brief = shown.briefs.get(button.dataset.introCopy) || itemById(button.dataset.introCopy)?.agentBrief;
       if (!brief) return;
       button.disabled = true;
       button.textContent = '⏳ Copying…';
@@ -432,6 +546,12 @@ export function mountIntroductionsPanel({ win = window, doc = win.document, sour
       button.textContent = ok ? 'Copied ✓' : '⚠️ Copy blocked';
       button.classList.toggle('is-done', ok);
       win.setTimeout(() => { button.disabled = false; button.textContent = '📋 Copy agent brief'; button.classList.remove('is-done'); }, 2200);
+    } else if (button.dataset.introBring) {
+      button.disabled = true;
+      button.textContent = '⏳ Opening your profile…';
+      dialog.close();
+      const ok = await Promise.resolve(win.DecentCreators?.linkProjectRepository?.(button.dataset.introProject || '', button.dataset.introBring)).catch(() => false);
+      if (!ok) { button.disabled = false; button.textContent = '🗺️ Add to my Canopy project'; }
     } else if (button.dataset.introMap) {
       dialog.close();
       win.dispatchEvent(new win.CustomEvent('decentcanopy:focus-entity', { detail: button.dataset.introMap }));
@@ -439,10 +559,13 @@ export function mountIntroductionsPanel({ win = window, doc = win.document, sour
       connect?.();
     }
   }
-  function open({ member = '', focus: target = '' } = {}) {
+  /** member: beta view-as slug · focus: an introduction/strand/pair id · pair: open pair mode · strand: a strand page in pair mode */
+  function open({ member = '', focus: target = '', pair: pairId = '', strand = '' } = {}) {
     if (!dialog) build();
-    if (member) slug = String(member);
+    if (member && member !== slug) { slug = String(member); page = ''; clearFilter(); }
     focus = String(target || '');
+    pair = String(pairId || '');
+    if (pair) page = strand ? `strand:${strand}` : 'pair';
     doc.dispatchEvent(new win.CustomEvent('decentcanopy:close-ankh-menus'));
     if (!dialog.open) dialog.showModal();
     render();
