@@ -25,12 +25,12 @@ const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const arg = (name, fallback) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : fallback; };
 const flag = name => process.argv.includes(name);
 const MAX_REPO_KB = 500 * 1024;
-const SEARCH_BUDGET = 60, COLLABORATOR_BUDGET = 40;
+const SEARCH_BUDGET = 60, COLLABORATOR_BUDGET = 40, DETAIL_BUDGET = 120;
 
 /** Reads the map: public repos, their capabilities and everyone's needs, then members' public repos not on the map yet. */
 export async function collectAll({ workdir, data, log = console.log, now = new Date(), discover = true }) {
   const catalog = mapCatalog(data), ppl = people(data, catalog), since = freshSince(now);
-  const calls = { core: 0, search: 0, collaborators: 0 };
+  const calls = { core: 0, search: 0, collaborators: 0, details: 0 };
   const get = route => { calls.core++; return githubGet(route); };
   // Merged PRs of the last 7 days (fresh code); a failed read only loses that repo's fresh code.
   const merged = async fullName => mergedPulls(fullName, { since, get }).catch(error => {
@@ -126,12 +126,33 @@ async function readTraffic(snapshot, { log }) {
     if (response.status === 403 || response.status === 429) stopped = `HTTP ${response.status}: search limit reached, later searches skipped`;
     if (!response.ok) return (gh.search[q] = { error: stopped || `HTTP ${response.status}` });
     const body = await response.json();
-    return (gh.search[q] = (body.items || []).map(i => ({ type: i.pull_request ? 'pr' : 'issue', by: i.user?.login || '', url: i.html_url, title: i.title,
+    return (gh.search[q] = (body.items || []).map(i => ({ type: i.pull_request ? 'pr' : 'issue', by: i.user?.login || '', byType: i.user?.type || '',
+      labels: (i.labels || []).map(l => l.name).filter(Boolean), url: i.html_url, title: i.title,
       body: String(i.body || '').slice(0, 3000), repo: String(i.repository_url || '').split('/repos/')[1] || '', createdAt: i.created_at, updatedAt: i.updated_at,
       mergedAt: i.pull_request?.merged_at || null })));
   };
   const result = await searchEvidence({ people: githubPeople(snapshot), search, budget: SEARCH_BUDGET });
   gh.notes.push(...result.notes);
+  // PR head branches (the pipeline's own report branches never count) and who commented, for items that could promote a pair.
+  gh.details ||= {}; gh.calls.details ||= 0;
+  const pending = result.pending.sort((x, y) => (x.need === 'head' ? 0 : 1) - (y.need === 'head' ? 0 : 1));
+  for (const item of pending) {
+    const row = gh.details[item.url] ||= {};
+    if (row[item.need] !== undefined) continue;
+    if (gh.calls.details >= DETAIL_BUDGET) { gh.notes.push(`detail budget spent: ${pending.length} reads wanted`); break; }
+    try {
+      if (item.need === 'head') {
+        gh.calls.details++;
+        row.head = (await githubGet(`/repos/${item.repo}/pulls/${item.number}`))?.head?.ref || '';
+      } else {
+        gh.calls.details++;
+        const comments = await githubGet(`/repos/${item.repo}/issues/${item.number}/comments?per_page=100`) || [];
+        const reviews = item.type === 'pr' ? (gh.calls.details++, await githubGet(`/repos/${item.repo}/pulls/${item.number}/reviews?per_page=100`) || []) : [];
+        row.commenters = [...comments.map(c => ({ by: c.user?.login || '', at: c.created_at })), ...reviews.map(r => ({ by: r.user?.login || '', at: r.submitted_at }))]
+          .filter(c => c.by);
+      }
+    } catch (error) { gh.notes.push(`${item.url} ${item.need}: ${error.message.slice(-12)}`); }
+  }
   // Collaborators need push access to read; an owner that answers 403 once is skipped after that.
   const denied = new Set();
   const mine = snapshot.repos.filter(r => r.onMap !== false && r.person.member).sort((a, b) => a.fullName.localeCompare(b.fullName));
@@ -146,13 +167,15 @@ async function readTraffic(snapshot, { log }) {
       if (/HTTP 403/.test(error.message)) { denied.add(owner); gh.notes.push(`collaborators of ${owner}/* not readable (403)`); } else gh.notes.push(`${repo.fullName} collaborators: ${error.message.slice(0, 60)}`);
     }
   }
-  log(`🤝 ${gh.calls.search} searches · ${gh.calls.collaborators} collaborator reads${gh.notes.length ? ` · ${gh.notes.length} notes` : ''}`);
+  log(`🤝 ${gh.calls.search} searches · ${gh.calls.details} PR/comment reads · ${gh.calls.collaborators} collaborator reads${gh.notes.length ? ` · ${gh.notes.length} notes` : ''}`);
 }
 
 /** Map('a~b' → stateEvidence) from the cached searches and collaborator lists. */
 export async function trafficEvidence(snapshot) {
   const gh = snapshot.github || {};
-  const { evidence, notes } = await searchEvidence({ people: githubPeople(snapshot), search: async q => gh.search?.[q] || { error: 'not read' }, budget: SEARCH_BUDGET });
+  const withDetails = items => items.map(item => ({ ...item, ...(gh.details?.[item.url] || {}) }));
+  const cached = async q => Array.isArray(gh.search?.[q]) ? withDetails(gh.search[q]) : gh.search?.[q] || { error: 'not read' };
+  const { evidence, notes } = await searchEvidence({ people: githubPeople(snapshot), search: cached, budget: SEARCH_BUDGET });
   const memberOfLogin = login => { const a = gh.accounts?.[String(login).toLowerCase()]; return a ? personInfo(a.member, snapshot) : null; };
   const seen = new Set();
   for (const [fullName, logins] of Object.entries(gh.collaborators || {})) {
@@ -164,7 +187,7 @@ export async function trafficEvidence(snapshot) {
       if (!other?.member || other.id === side.id || seen.has(`${login}|${side.id}`)) continue;
       seen.add(`${login}|${side.id}`);
       const key = [side.id, other.id].sort().join('~');
-      evidence.set(key, [...(evidence.get(key) || []), { kind: 'collaborator', url: repo.url, title: `${login} is a collaborator on ${fullName}`, repo: fullName, by: login, at: null, side: side.id }]);
+      evidence.set(key, [...(evidence.get(key) || []), { kind: 'collaborator', url: repo.url, title: `${login} is a collaborator on ${fullName}`, repo: fullName, by: login, at: null, side: side.id, cross: true, via: 'collaborator' }]);
     }
   }
   return { evidence, notes: [...new Set([...(gh.notes || []), ...notes.filter(n => !/not read$/.test(n))])] };

@@ -362,7 +362,7 @@ export function connectionLines(slug, { connections = [], self = [], bringToMap 
   const link = step => step.url ? `[${md(step.title)}](${step.url})` : md(step.title);
   const thread = s => `  - ${STRENGTH[s.strength] || '·'} ${s.kind} · ${md(s.brief)} → ${link(s.nextStep)}`;
   for (const c of mine) {
-    const other = c.a.slug === slug ? c.b : c.a, evidence = c.stateEvidence[0];
+    const other = c.a.slug === slug ? c.b : c.a, evidence = c.state !== 'suggested' && c.stateEvidence[0];
     out.push(`- ${STATE[c.state]} **${md(other.name)}** · ${plural(c.count, 'thread')}${evidence ? ` · e.g. [${md(evidence.title)}](${evidence.url})` : ''}`, `  ${md(c.summary)}`);
     out.push(...c.strands.slice(0, 3).map(thread));
     if (c.strands.length > 3) out.push(`  - …and ${c.strands.length - 3} more on the map`);

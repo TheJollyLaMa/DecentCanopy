@@ -1,6 +1,6 @@
 {
   "week": "2026-W53",
-  "generatedAt": "2027-01-02T18:40:08.234Z",
+  "generatedAt": "2027-01-02T18:58:58.592Z",
   "connections": [
     {
       "id": "2026-W53:bertux~thejollylama",
@@ -18,12 +18,47 @@
       "stateEvidence": [
         {
           "kind": "issue",
+          "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/254",
+          "title": "One person, one referral: explore proof-of-personhood for Canopy onboarding",
+          "repo": "TheJollyLaMa/DecentCanopy",
+          "by": "bertux",
+          "at": "2027-01-01T19:40:06Z",
+          "side": "thejollylama",
+          "cross": true,
+          "via": "comment"
+        },
+        {
+          "kind": "issue",
+          "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/222",
+          "title": "Let creators route Supporter token purchases to their Giveth project during QF rounds",
+          "repo": "TheJollyLaMa/DecentCanopy",
+          "by": "bertux",
+          "at": "2027-01-01T19:36:58Z",
+          "side": "thejollylama",
+          "cross": true,
+          "via": "comment"
+        },
+        {
+          "kind": "issue",
+          "url": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/58",
+          "title": "Bring decentagency.space back as the Agency home + findyour.* forwards",
+          "repo": "A-Decent-Agency/a-decent-agency.github.io",
+          "by": "bertux",
+          "at": "2027-01-01T19:35:47Z",
+          "side": "thejollylama",
+          "cross": true,
+          "via": "comment"
+        },
+        {
+          "kind": "issue",
           "url": "https://github.com/TheJollyLaMa/DecentBusking/issues/703",
           "title": "Add support for GoodDollar token G$ on Celo",
           "repo": "TheJollyLaMa/DecentBusking",
           "by": "bertux",
           "at": "2026-12-16T18:52:29Z",
-          "side": "thejollylama"
+          "side": "thejollylama",
+          "cross": true,
+          "via": "author"
         },
         {
           "kind": "issue",
@@ -32,7 +67,9 @@
           "repo": "TheJollyLaMa/DecentBusking",
           "by": "bertux",
           "at": "2026-12-16T18:41:55Z",
-          "side": "thejollylama"
+          "side": "thejollylama",
+          "cross": true,
+          "via": "author"
         },
         {
           "kind": "collaborator",
@@ -41,52 +78,31 @@
           "repo": "TheJollyLaMa/DecentCanopy",
           "by": "bertux",
           "at": null,
-          "side": "thejollylama"
+          "side": "thejollylama",
+          "cross": true,
+          "via": "collaborator"
         },
         {
           "kind": "mention",
-          "url": "https://github.com/TheJollyLaMa/DecentCanopy/pull/293",
-          "title": "🧪 Beta: Canopy introductions journey",
+          "url": "https://github.com/TheJollyLaMa/DecentCanopy/pull/255",
+          "title": "One person, one referral: named invites, browser alert and steward same-person hints",
           "repo": "TheJollyLaMa/DecentCanopy",
           "by": "TheJollyLaMa",
-          "at": "2027-01-02T17:17:25Z",
-          "side": "thejollylama"
+          "at": "2026-12-31T15:00:37Z",
+          "side": "thejollylama",
+          "cross": false,
+          "via": "mention"
         },
         {
           "kind": "mention",
-          "url": "https://github.com/TheJollyLaMa/DecentCanopy/pull/289",
-          "title": "Canopy introductions step 0: own repo reader, evidence tiers, weekly reports, For You card (#223)",
+          "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/256",
+          "title": "Joint projects: let several creators or a Safe multisig share one Canopy project",
           "repo": "TheJollyLaMa/DecentCanopy",
           "by": "TheJollyLaMa",
-          "at": "2027-01-02T15:45:14Z",
-          "side": "thejollylama"
-        },
-        {
-          "kind": "mention",
-          "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/223",
-          "title": "Canopy introductions: connect creators whose code and plans fit together (GitNexus)",
-          "repo": "TheJollyLaMa/DecentCanopy",
-          "by": "TheJollyLaMa",
-          "at": "2027-01-02T15:38:03Z",
-          "side": "thejollylama"
-        },
-        {
-          "kind": "mention",
-          "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/254",
-          "title": "One person, one referral: explore proof-of-personhood for Canopy onboarding",
-          "repo": "TheJollyLaMa/DecentCanopy",
-          "by": "TheJollyLaMa",
-          "at": "2027-01-01T19:40:06Z",
-          "side": "thejollylama"
-        },
-        {
-          "kind": "mention",
-          "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/222",
-          "title": "Let creators route Supporter token purchases to their Giveth project during QF rounds",
-          "repo": "TheJollyLaMa/DecentCanopy",
-          "by": "TheJollyLaMa",
-          "at": "2027-01-01T19:36:58Z",
-          "side": "thejollylama"
+          "at": "2026-12-31T14:34:06Z",
+          "side": "thejollylama",
+          "cross": false,
+          "via": "mention"
         }
       ],
       "count": 12,
@@ -337,9 +353,9 @@
               "score": 0.7035
             },
             {
-              "label": "rpc",
-              "url": "https://github.com/bertux/decent-names/blob/c0f4bd377f8253a8f9eb53ada55fb88b0fcbae20/sdk/src/rpc.ts",
-              "score": 0.6917
+              "label": "HumanRegistrar contract",
+              "url": "https://github.com/bertux/decent-names/blob/c0f4bd377f8253a8f9eb53ada55fb88b0fcbae20/src/HumanRegistrar.sol",
+              "score": 0.6882
             }
           ]
         },
@@ -398,149 +414,6 @@
           ]
         },
         {
-          "id": "thejollylama/decenthead#40~bertux/good-names:sdk/src/rpc.ts",
-          "kind": "maybe",
-          "strength": "faint",
-          "score": 0.7456,
-          "from": {
-            "slug": "bertux",
-            "repo": "bertux/decent-names",
-            "url": "https://github.com/bertux/decent-names/blob/c0f4bd377f8253a8f9eb53ada55fb88b0fcbae20/sdk/src/rpc.ts",
-            "label": "rpc",
-            "onMap": true,
-            "tier": "tested",
-            "license": "MIT"
-          },
-          "to": {
-            "slug": "thejollylama",
-            "repo": "TheJollyLaMa/DecentHead",
-            "issue": {
-              "number": 40,
-              "url": "https://github.com/TheJollyLaMa/DecentHead/issues/40",
-              "title": "Wallet picker for Rainbow, Ambire, Ledger and others, rolled out to all Decent dapps"
-            },
-            "label": "Wallet picker for Rainbow, Ambire, Ledger and others, rolled out to all Decent dapps",
-            "url": "https://github.com/TheJollyLaMa/DecentHead/issues/40"
-          },
-          "purpose": [
-            "identity",
-            "data"
-          ],
-          "project": {
-            "from": null,
-            "to": "DecentHead"
-          },
-          "brief": "rpc (tested code in decent-names) may help “Wallet picker for Rainbow, Ambire, Ledger and others, rolled out to…”.",
-          "coverage": {
-            "covered": 1,
-            "total": 11
-          },
-          "nextStep": {
-            "who": "thejollylama",
-            "action": "comment",
-            "title": "Explore bertux's rpc",
-            "url": "https://github.com/TheJollyLaMa/DecentHead/issues/40#new_comment_field"
-          },
-          "introId": null,
-          "part": "All networks stay Base, except the existing Ethereum steps for .eth names."
-        },
-        {
-          "id": "thejollylama/artfi#61~bertux/good-names:gateway/ens-normalize.js",
-          "kind": "maybe",
-          "strength": "faint",
-          "score": 0.7138,
-          "from": {
-            "slug": "bertux",
-            "repo": "bertux/decent-names",
-            "url": "https://github.com/bertux/decent-names/blob/c0f4bd377f8253a8f9eb53ada55fb88b0fcbae20/gateway/ens-normalize.js",
-            "label": "ens normalize (gateway)",
-            "onMap": true,
-            "tier": "tested",
-            "license": "MIT"
-          },
-          "to": {
-            "slug": "thejollylama",
-            "repo": "TheJollyLaMa/ArtFi",
-            "issue": {
-              "number": 61,
-              "url": "https://github.com/TheJollyLaMa/ArtFi/issues/61",
-              "title": "Adopt standard Supporter DNFT release workflows"
-            },
-            "label": "Adopt standard Supporter DNFT release workflows",
-            "url": "https://github.com/TheJollyLaMa/ArtFi/issues/61"
-          },
-          "purpose": [
-            "tokens",
-            "names",
-            "storage"
-          ],
-          "project": {
-            "from": null,
-            "to": "DecentSettlementsRouter"
-          },
-          "brief": "ens normalize (gateway) (tested code in decent-names) may help “Adopt standard Supporter DNFT release workflows”.",
-          "coverage": {
-            "covered": 2,
-            "total": 7
-          },
-          "nextStep": {
-            "who": "thejollylama",
-            "action": "comment",
-            "title": "Explore bertux's ens normalize (gateway)",
-            "url": "https://github.com/TheJollyLaMa/ArtFi/issues/61#new_comment_field"
-          },
-          "introId": null,
-          "part": "Add the ENS name to DecentCanopy data/agency-map.json ."
-        },
-        {
-          "id": "thejollylama/decentcalendar#21~bertux/good-names:gateway/ens-normalize.js",
-          "kind": "maybe",
-          "strength": "faint",
-          "score": 0.7138,
-          "from": {
-            "slug": "bertux",
-            "repo": "bertux/decent-names",
-            "url": "https://github.com/bertux/decent-names/blob/c0f4bd377f8253a8f9eb53ada55fb88b0fcbae20/gateway/ens-normalize.js",
-            "label": "ens normalize (gateway)",
-            "onMap": true,
-            "tier": "tested",
-            "license": "MIT"
-          },
-          "to": {
-            "slug": "thejollylama",
-            "repo": "TheJollyLaMa/DecentCalendar",
-            "issue": {
-              "number": 21,
-              "url": "https://github.com/TheJollyLaMa/DecentCalendar/issues/21",
-              "title": "v1 Supporter DNFT release workflow after Calendar is supportable"
-            },
-            "label": "v1 Supporter DNFT release workflow after Calendar is supportable",
-            "url": "https://github.com/TheJollyLaMa/DecentCalendar/issues/21"
-          },
-          "purpose": [
-            "names",
-            "tokens",
-            "storage"
-          ],
-          "project": {
-            "from": null,
-            "to": "DecentCalendar"
-          },
-          "brief": "ens normalize (gateway) (tested code in decent-names) may help “v1 Supporter DNFT release workflow after Calendar is supportable”.",
-          "coverage": {
-            "covered": 3,
-            "total": 11
-          },
-          "nextStep": {
-            "who": "thejollylama",
-            "action": "comment",
-            "title": "Explore bertux's ens normalize (gateway)",
-            "url": "https://github.com/TheJollyLaMa/DecentCalendar/issues/21#new_comment_field"
-          },
-          "introId": null,
-          "part": "Add the ENS name to DecentCanopy data/agency-map.json ."
-        },
-        {
           "id": "a-decent-agency/a-decent-agency.github.io#50~bertux/good-names:repo",
           "kind": "maybe",
           "strength": "faint",
@@ -588,51 +461,52 @@
           "introId": "2026-W53:thejollylama:a-decent-agency/a-decent-agency.github.io#50~bertux/good-names:repo"
         },
         {
-          "id": "thejollylama/decentcanopy#297~bertux/good-names:scripts/verify-deploy.mjs",
+          "id": "a-decent-agency/a-decent-agency.github.io#59~bertux/good-names:gateway/profile-page.js",
           "kind": "maybe",
           "strength": "faint",
-          "score": 0.7046,
+          "score": 0.7041,
           "from": {
             "slug": "bertux",
             "repo": "bertux/decent-names",
-            "url": "https://github.com/bertux/decent-names/blob/c0f4bd377f8253a8f9eb53ada55fb88b0fcbae20/scripts/verify-deploy.mjs",
-            "label": "verify deploy",
+            "url": "https://github.com/bertux/decent-names/blob/c0f4bd377f8253a8f9eb53ada55fb88b0fcbae20/gateway/profile-page.js",
+            "label": "profile page (gateway)",
             "onMap": true,
-            "tier": "used",
+            "tier": "tested",
             "license": "MIT"
           },
           "to": {
             "slug": "thejollylama",
-            "repo": "TheJollyLaMa/DecentCanopy",
+            "repo": "A-Decent-Agency/a-decent-agency.github.io",
             "issue": {
-              "number": 297,
-              "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/297",
-              "title": "Roll out /beta/ publishing to other Decent sites"
+              "number": 59,
+              "url": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/59",
+              "title": "Domain-first architecture: make decentagency.space home for the whole ecosystem"
             },
-            "label": "Roll out /beta/ publishing to other Decent sites",
-            "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/297"
+            "label": "Domain-first architecture: make decentagency.space home for the whole ecosystem",
+            "url": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/59"
           },
           "purpose": [
-            "data",
-            "contracts"
+            "names",
+            "identity",
+            "storage"
           ],
           "project": {
             "from": null,
-            "to": "DecentCanopy"
+            "to": "Agency Planning Office"
           },
-          "brief": "verify deploy (used code in decent-names) may help “Roll out /beta/ publishing to other Decent sites”.",
+          "brief": "profile page (gateway) (tested code in decent-names) may help “Domain-first architecture: make decentagency.space home for the…”.",
           "coverage": {
-            "covered": 3,
-            "total": 13
+            "covered": 5,
+            "total": 11
           },
           "nextStep": {
             "who": "thejollylama",
             "action": "comment",
-            "title": "Explore bertux's verify deploy",
-            "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/297#new_comment_field"
+            "title": "Explore bertux's profile page (gateway)",
+            "url": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/59#new_comment_field"
           },
           "introId": null,
-          "part": "Deploy with a fresh build version. Use tools/deploy-pages.mjs , not actions/deploy-pages . Pages silently keeps the old files when pages build version repeats…"
+          "part": "👤 Owner creates the account (in their own browser) and adds decentagency.space ."
         },
         {
           "id": "thejollylama/decentmarket#71~bertux/good-names:gateway/index.js",
@@ -727,6 +601,147 @@
             "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/165#new_comment_field"
           },
           "introId": null
+        },
+        {
+          "id": "a-decent-agency/a-decent-agency.github.io#48~bertux/good-names:gateway/share-card.js",
+          "kind": "maybe",
+          "strength": "faint",
+          "score": 0.6966,
+          "from": {
+            "slug": "bertux",
+            "repo": "bertux/decent-names",
+            "url": "https://github.com/bertux/decent-names/blob/c0f4bd377f8253a8f9eb53ada55fb88b0fcbae20/gateway/share-card.js",
+            "label": "share card (gateway)",
+            "onMap": true,
+            "tier": "tested",
+            "license": "MIT"
+          },
+          "to": {
+            "slug": "thejollylama",
+            "repo": "A-Decent-Agency/a-decent-agency.github.io",
+            "issue": {
+              "number": 48,
+              "url": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/48",
+              "title": "DecentCity / Voyager: ENS names as addresses in the shared city"
+            },
+            "label": "DecentCity / Voyager: ENS names as addresses in the shared city",
+            "url": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/48"
+          },
+          "purpose": [
+            "names",
+            "storage",
+            "social"
+          ],
+          "project": {
+            "from": null,
+            "to": "Agency Planning Office"
+          },
+          "brief": "share card (gateway) (tested code in decent-names) may help “DecentCity / Voyager: ENS names as addresses in the shared city”.",
+          "coverage": {
+            "covered": 0,
+            "total": 3
+          },
+          "nextStep": {
+            "who": "thejollylama",
+            "action": "comment",
+            "title": "Explore bertux's share card (gateway)",
+            "url": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/48#new_comment_field"
+          },
+          "introId": null
+        },
+        {
+          "id": "thejollylama/decenthead#39~bertux/good-names:gateway/content-gateways.js",
+          "kind": "maybe",
+          "strength": "faint",
+          "score": 0.6925,
+          "from": {
+            "slug": "bertux",
+            "repo": "bertux/decent-names",
+            "url": "https://github.com/bertux/decent-names/blob/c0f4bd377f8253a8f9eb53ada55fb88b0fcbae20/gateway/content-gateways.js",
+            "label": "content gateways (gateway)",
+            "onMap": true,
+            "tier": "tested",
+            "license": "MIT"
+          },
+          "to": {
+            "slug": "thejollylama",
+            "repo": "TheJollyLaMa/DecentHead",
+            "issue": {
+              "number": 39,
+              "url": "https://github.com/TheJollyLaMa/DecentHead/issues/39",
+              "title": "IPFS orb: explain IPFS + link the Decent pinning branches (latest architecture)"
+            },
+            "label": "IPFS orb: explain IPFS + link the Decent pinning branches (latest architecture)",
+            "url": "https://github.com/TheJollyLaMa/DecentHead/issues/39"
+          },
+          "purpose": [
+            "storage",
+            "names",
+            "learning"
+          ],
+          "project": {
+            "from": null,
+            "to": "DecentHead"
+          },
+          "brief": "content gateways (gateway) (tested code in decent-names) may help “IPFS orb: explain IPFS + link the Decent pinning branches (latest…”.",
+          "coverage": {
+            "covered": 2,
+            "total": 12
+          },
+          "nextStep": {
+            "who": "thejollylama",
+            "action": "comment",
+            "title": "Explore bertux's content gateways (gateway)",
+            "url": "https://github.com/TheJollyLaMa/DecentHead/issues/39#new_comment_field"
+          },
+          "introId": null
+        },
+        {
+          "id": "a-decent-agency/a-decent-agency.github.io#45~bertux/good-names:gateway/profile-page.js",
+          "kind": "maybe",
+          "strength": "faint",
+          "score": 0.689,
+          "from": {
+            "slug": "bertux",
+            "repo": "bertux/decent-names",
+            "url": "https://github.com/bertux/decent-names/blob/c0f4bd377f8253a8f9eb53ada55fb88b0fcbae20/gateway/profile-page.js",
+            "label": "profile page (gateway)",
+            "onMap": true,
+            "tier": "tested",
+            "license": "MIT"
+          },
+          "to": {
+            "slug": "thejollylama",
+            "repo": "A-Decent-Agency/a-decent-agency.github.io",
+            "issue": {
+              "number": 45,
+              "url": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/45",
+              "title": "Calendar: book-by-name and knowledge profiles from ENS"
+            },
+            "label": "Calendar: book-by-name and knowledge profiles from ENS",
+            "url": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/45"
+          },
+          "purpose": [
+            "names",
+            "identity",
+            "events"
+          ],
+          "project": {
+            "from": null,
+            "to": "Agency Planning Office"
+          },
+          "brief": "profile page (gateway) (tested code in decent-names) may help “Calendar: book-by-name and knowledge profiles from ENS”.",
+          "coverage": {
+            "covered": 0,
+            "total": 3
+          },
+          "nextStep": {
+            "who": "thejollylama",
+            "action": "comment",
+            "title": "Explore bertux's profile page (gateway)",
+            "url": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/45#new_comment_field"
+          },
+          "introId": null
         }
       ]
     },
@@ -742,17 +757,8 @@
         "wallet": "0x807061df657a7697c04045da7d16d941861caabc",
         "name": "TheJollyLaMa"
       },
-      "state": "connected",
+      "state": "suggested",
       "stateEvidence": [
-        {
-          "kind": "mention",
-          "url": "https://github.com/TheJollyLaMa/DecentCanopy/pull/289",
-          "title": "Canopy introductions step 0: own repo reader, evidence tiers, weekly reports, For You card (#223)",
-          "repo": "TheJollyLaMa/DecentCanopy",
-          "by": "TheJollyLaMa",
-          "at": "2027-01-02T15:45:14Z",
-          "side": "thejollylama"
-        },
         {
           "kind": "mention",
           "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/254",
@@ -760,7 +766,9 @@
           "repo": "TheJollyLaMa/DecentCanopy",
           "by": "TheJollyLaMa",
           "at": "2027-01-01T19:40:06Z",
-          "side": "thejollylama"
+          "side": "thejollylama",
+          "cross": false,
+          "via": "mention"
         },
         {
           "kind": "mention",
@@ -769,7 +777,9 @@
           "repo": "TheJollyLaMa/DecentCanopy",
           "by": "TheJollyLaMa",
           "at": "2026-12-31T19:42:12Z",
-          "side": "thejollylama"
+          "side": "thejollylama",
+          "cross": false,
+          "via": "mention"
         },
         {
           "kind": "mention",
@@ -778,12 +788,14 @@
           "repo": "A-Decent-Agency/DVert",
           "by": "TheJollyLaMa",
           "at": "2026-12-31T19:27:54Z",
-          "side": "thejollylama"
+          "side": "thejollylama",
+          "cross": false,
+          "via": "mention"
         }
       ],
       "count": 12,
-      "score": 0.7276,
-      "summary": "Coi's TokenDistributor contract may help TheJollyLaMa with “v0.2: share basket resale royalties with the creators whose tokens…” (12 threads), and they already talk on GitHub.",
+      "score": 0.7197,
+      "summary": "Coi's TokenDistributor contract may help TheJollyLaMa with “v0.2: share basket resale royalties with the creators whose tokens…” (12 threads).",
       "strands": [
         {
           "id": "thejollylama/decentbaskets#1~cauetomaz/capsula:smart-contracts/contracts/TokenDistributor.sol",
@@ -873,52 +885,6 @@
           "introId": "2026-W53:thejollylama:thejollylama/decentbaskets#1~cauetomaz/capsula:smart-contracts/contracts/TokenDistributor.sol"
         },
         {
-          "id": "a-decent-agency/dvert#11~cauetomaz/praca-social:app/layout.tsx",
-          "kind": "maybe",
-          "strength": "faint",
-          "score": 0.7276,
-          "from": {
-            "slug": "coi",
-            "repo": "cauetomaz/praca-social",
-            "url": "https://github.com/cauetomaz/praca-social/blob/19c27f38ae105f3a16391652542a91a7e564cdb3/app/layout.tsx",
-            "label": "layout",
-            "onMap": true,
-            "tier": "tested",
-            "license": null
-          },
-          "to": {
-            "slug": "thejollylama",
-            "repo": "A-Decent-Agency/DVert",
-            "issue": {
-              "number": 11,
-              "url": "https://github.com/A-Decent-Agency/DVert/issues/11",
-              "title": "Offer Praça an optional project spotlight, with Ad Studio as a later step"
-            },
-            "label": "Offer Praça an optional project spotlight, with Ad Studio as a later step",
-            "url": "https://github.com/A-Decent-Agency/DVert/issues/11"
-          },
-          "purpose": [
-            "maps"
-          ],
-          "project": {
-            "from": "growecosystems",
-            "to": "DVert widget"
-          },
-          "brief": "layout (tested code in praca-social) may help “Offer Praça an optional project spotlight, with Ad Studio as a later…”.",
-          "coverage": {
-            "covered": 1,
-            "total": 3
-          },
-          "nextStep": {
-            "who": "thejollylama",
-            "action": "comment",
-            "title": "Explore Coi's layout",
-            "url": "https://github.com/A-Decent-Agency/DVert/issues/11#new_comment_field"
-          },
-          "introId": null,
-          "part": "Start on our side with one authorized sample: public post/project link, permitted creative, language, visible authorship and a clear promotion label. Test a…"
-        },
-        {
           "id": "thejollylama/decentcanopy#74~cauetomaz/capsula:mobile-app/lib/blockchain/ethersService.ts",
           "kind": "maybe",
           "strength": "faint",
@@ -964,96 +930,6 @@
           },
           "introId": null,
           "part": "Rejected uploads, unavailable gateways/RPCs, wrong network, account switch/disconnect, rejected/reverted transactions, interrupted refresh and retry are…"
-        },
-        {
-          "id": "thejollylama/decentbusking#700~cauetomaz/praca-social:components/language-toggle.tsx",
-          "kind": "maybe",
-          "strength": "faint",
-          "score": 0.7162,
-          "from": {
-            "slug": "coi",
-            "repo": "cauetomaz/praca-social",
-            "url": "https://github.com/cauetomaz/praca-social/blob/19c27f38ae105f3a16391652542a91a7e564cdb3/components/language-toggle.tsx",
-            "label": "language toggle (components)",
-            "onMap": true,
-            "tier": "used",
-            "license": null
-          },
-          "to": {
-            "slug": "thejollylama",
-            "repo": "TheJollyLaMa/DecentBusking",
-            "issue": {
-              "number": 700,
-              "url": "https://github.com/TheJollyLaMa/DecentBusking/issues/700",
-              "title": "Implementation: Modularity for the UI"
-            },
-            "label": "Implementation: Modularity for the UI",
-            "url": "https://github.com/TheJollyLaMa/DecentBusking/issues/700"
-          },
-          "purpose": [],
-          "project": {
-            "from": "growecosystems",
-            "to": "DecentBusking"
-          },
-          "brief": "language toggle (components) (used code in praca-social) may help “Implementation: Modularity for the UI”.",
-          "coverage": {
-            "covered": 1,
-            "total": 8
-          },
-          "nextStep": {
-            "who": "thejollylama",
-            "action": "comment",
-            "title": "Explore Coi's language toggle (components)",
-            "url": "https://github.com/TheJollyLaMa/DecentBusking/issues/700#new_comment_field"
-          },
-          "introId": null,
-          "part": "Possible implementation paths: Theme system: CSS variable-driven themes that users can pick or remix (colors, fonts, spacing) Widget library: Modular…"
-        },
-        {
-          "id": "thejollylama/decentcanopy#261~cauetomaz/praca-social:app/layout.tsx",
-          "kind": "maybe",
-          "strength": "faint",
-          "score": 0.7074,
-          "from": {
-            "slug": "coi",
-            "repo": "cauetomaz/praca-social",
-            "url": "https://github.com/cauetomaz/praca-social/blob/19c27f38ae105f3a16391652542a91a7e564cdb3/app/layout.tsx",
-            "label": "layout",
-            "onMap": true,
-            "tier": "tested",
-            "license": null
-          },
-          "to": {
-            "slug": "thejollylama",
-            "repo": "TheJollyLaMa/DecentCanopy",
-            "issue": {
-              "number": 261,
-              "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/261",
-              "title": "Praça ↔ Canopy: connect grant leads beside Outreach and offer a map of the Mural"
-            },
-            "label": "Praça ↔ Canopy: connect grant leads beside Outreach and offer a map of the Mural",
-            "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/261"
-          },
-          "purpose": [
-            "maps"
-          ],
-          "project": {
-            "from": "growecosystems",
-            "to": "DecentCanopy"
-          },
-          "brief": "layout (tested code in praca-social) may help “Praça ↔ Canopy: connect grant leads beside Outreach and offer a map…”.",
-          "coverage": {
-            "covered": 3,
-            "total": 4
-          },
-          "nextStep": {
-            "who": "thejollylama",
-            "action": "comment",
-            "title": "Explore Coi's layout",
-            "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/261#new_comment_field"
-          },
-          "introId": null,
-          "part": "In return: offer a standalone, optional map on Praça’s landing page alongside its existing Mural list, with links between public posts, topics and explicitly…"
         },
         {
           "id": "thejollylama/decentcanopy#166~cauetomaz/capsula:smart-contracts/contracts/TokenDistributor.sol",
@@ -1102,54 +978,6 @@
           },
           "introId": null,
           "part": "If it works, then after a naming batch confirms, offer one Base press that sets primary names for every selected contract the connected Agency wallet owns. To…"
-        },
-        {
-          "id": "thejollylama/decentmarket#47~cauetomaz/capsula:web-app/app/[community]/distributor-admin/ConfigurePanels.tsx",
-          "kind": "maybe",
-          "strength": "faint",
-          "score": 0.7023,
-          "from": {
-            "slug": "coi",
-            "repo": "cauetomaz/capsula",
-            "url": "https://github.com/cauetomaz/capsula/blob/6f031677de08ea02b968a934fd6a3dbb126b1a1f/web-app/app/%5Bcommunity%5D/distributor-admin/ConfigurePanels.tsx",
-            "label": "configure panels (distributor admin)",
-            "onMap": true,
-            "tier": "used",
-            "license": null
-          },
-          "to": {
-            "slug": "thejollylama",
-            "repo": "TheJollyLaMa/DecentMarket",
-            "issue": {
-              "number": 47,
-              "url": "https://github.com/TheJollyLaMa/DecentMarket/issues/47",
-              "title": "DecentNFT v0.3: creator permissions, atomic batch minting, and batch payouts"
-            },
-            "label": "DecentNFT v0.3: creator permissions, atomic batch minting, and batch payouts",
-            "url": "https://github.com/TheJollyLaMa/DecentMarket/issues/47"
-          },
-          "purpose": [
-            "payments",
-            "tokens",
-            "contracts"
-          ],
-          "project": {
-            "from": "growecosystems",
-            "to": "DecentMarket"
-          },
-          "brief": "configure panels (distributor admin) (used code in capsula) may help “DecentNFT v0.3: creator permissions, atomic batch minting, and batch…”.",
-          "coverage": {
-            "covered": 2,
-            "total": 10
-          },
-          "nextStep": {
-            "who": "thejollylama",
-            "action": "comment",
-            "title": "Explore Coi's configure panels (distributor admin)",
-            "url": "https://github.com/TheJollyLaMa/DecentMarket/issues/47#new_comment_field"
-          },
-          "introId": null,
-          "part": "Add a restricted CREATOR ROLE or equivalent creator authorization."
         },
         {
           "id": "thejollylama/decentairdrop#11~cauetomaz/capsula:web-app/app/[community]/gpbrv-swap/TokenSelector.tsx",
@@ -1247,52 +1075,6 @@
           "part": "Inventory every currently used deployment: chain ID, address, verified bytecode/source/version, ABI, deployment transaction, ownership/roles, pause/recovery…"
         },
         {
-          "id": "thejollylama/decentbusking#537~cauetomaz/capsula:web-app/app/[community]/distributor-admin/ConfigurePanels.tsx",
-          "kind": "maybe",
-          "strength": "faint",
-          "score": 0.6985,
-          "from": {
-            "slug": "coi",
-            "repo": "cauetomaz/capsula",
-            "url": "https://github.com/cauetomaz/capsula/blob/6f031677de08ea02b968a934fd6a3dbb126b1a1f/web-app/app/%5Bcommunity%5D/distributor-admin/ConfigurePanels.tsx",
-            "label": "configure panels (distributor admin)",
-            "onMap": true,
-            "tier": "used",
-            "license": null
-          },
-          "to": {
-            "slug": "thejollylama",
-            "repo": "TheJollyLaMa/DecentBusking",
-            "issue": {
-              "number": 537,
-              "url": "https://github.com/TheJollyLaMa/DecentBusking/issues/537",
-              "title": "Pinner stewards: time-earned authority to approve new nodes"
-            },
-            "label": "Pinner stewards: time-earned authority to approve new nodes",
-            "url": "https://github.com/TheJollyLaMa/DecentBusking/issues/537"
-          },
-          "purpose": [
-            "identity",
-            "social"
-          ],
-          "project": {
-            "from": "growecosystems",
-            "to": "DecentBusking"
-          },
-          "brief": "configure panels (distributor admin) (used code in capsula) may help “Pinner stewards: time-earned authority to approve new nodes”.",
-          "coverage": {
-            "covered": 1,
-            "total": 7
-          },
-          "nextStep": {
-            "who": "thejollylama",
-            "action": "comment",
-            "title": "Explore Coi's configure panels (distributor admin)",
-            "url": "https://github.com/TheJollyLaMa/DecentBusking/issues/537#new_comment_field"
-          },
-          "introId": null
-        },
-        {
           "id": "a-decent-agency/a-decent-agency.github.io#41~cauetomaz/capsula:smart-contracts/contracts/TokenDistributor.sol",
           "kind": "maybe",
           "strength": "faint",
@@ -1338,6 +1120,228 @@
             "url": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/41#new_comment_field"
           },
           "introId": null
+        },
+        {
+          "id": "thejollylama/decentbaskets:readme:29~cauetomaz/capsula:web-app/app/[community]/gpbrv-swap/TokenSelector.tsx",
+          "kind": "maybe",
+          "strength": "faint",
+          "score": 0.6922,
+          "from": {
+            "slug": "coi",
+            "repo": "cauetomaz/capsula",
+            "url": "https://github.com/cauetomaz/capsula/blob/6f031677de08ea02b968a934fd6a3dbb126b1a1f/web-app/app/%5Bcommunity%5D/gpbrv-swap/TokenSelector.tsx",
+            "label": "token selector (gpbrv swap)",
+            "onMap": true,
+            "tier": "used",
+            "license": null
+          },
+          "to": {
+            "slug": "thejollylama",
+            "repo": "TheJollyLaMa/DecentBaskets",
+            "issue": null,
+            "label": "🧺 Choose tokens. Your Supporter tokens appear as small squares showing their front art. Drag one into the basket, tap it or press Enter.…",
+            "url": "https://github.com/TheJollyLaMa/DecentBaskets/blob/6e7863c26adea4d800d3dbfa4511cbe1b2813986/README.md#L29"
+          },
+          "purpose": [
+            "tokens",
+            "market",
+            "media"
+          ],
+          "project": {
+            "from": "growecosystems",
+            "to": "DecentBaskets"
+          },
+          "brief": "token selector (gpbrv swap) (used code in capsula) may help “🧺 Choose tokens. Your Supporter tokens appear as small squares…”.",
+          "coverage": null,
+          "nextStep": {
+            "who": "thejollylama",
+            "action": "file-issue",
+            "title": "Explore Coi's token selector (gpbrv swap)",
+            "url": "https://github.com/TheJollyLaMa/DecentBaskets/issues/new?title=Explore%20Coi's%20token%20selector%20(gpbrv%20swap)&body=Canopy%20connection%3A%20Coi's%20token%20selector%20(gpbrv%20swap)%20(https%3A%2F%2Fgithub.com%2Fcauetomaz%2Fcapsula%2Fblob%2F6f031677de08ea02b968a934fd6a3dbb126b1a1f%2Fweb-app%2Fapp%2F%255Bcommunity%255D%2Fgpbrv-swap%2FTokenSelector.tsx)%20may%20help%20with%20%E2%80%9C%F0%9F%A7%BA%20Choose%20tokens.%20Your%20Supporter%20tokens%20appear%20as%20small%20squares%20showing%20their%20front%20art.%20Drag%20one%20into%20the%20basket%2C%20tap%20it%20or%20press%20Enter.%E2%80%A6%E2%80%9D%20(https%3A%2F%2Fgithub.com%2FTheJollyLaMa%2FDecentBaskets%2Fblob%2F6e7863c26adea4d800d3dbfa4511cbe1b2813986%2FREADME.md%23L29).%20Suggestion%20only%3B%20license%3A%20none%20yet%2C%20so%20ask%20first."
+          },
+          "introId": null
+        },
+        {
+          "id": "map:green-tea-hut:green-tea-hut-payouts-mvp~cauetomaz/green-goods:packages/contracts/src/resolvers/Contribution.sol",
+          "kind": "maybe",
+          "strength": "faint",
+          "score": 0.6878,
+          "from": {
+            "slug": "coi",
+            "repo": "cauetomaz/green-goods",
+            "url": "https://github.com/cauetomaz/green-goods/blob/e37147177131f1ad79a146eec0e82b09f0da48c4/packages/contracts/src/resolvers/Contribution.sol",
+            "label": "ContributionResolver contract",
+            "onMap": true,
+            "tier": "tested",
+            "license": null
+          },
+          "to": {
+            "slug": "thejollylama",
+            "repo": "TheJollyLaMa/GreenTeaHut_01",
+            "issue": null,
+            "label": "Resolve payout MVP scope/status",
+            "url": "https://github.com/TheJollyLaMa/GreenTeaHut_01/issues/36"
+          },
+          "purpose": [
+            "payments",
+            "names",
+            "events"
+          ],
+          "project": {
+            "from": "growecosystems",
+            "to": "GreenTeaHut_01"
+          },
+          "brief": "ContributionResolver contract (tested code in green-goods) may help “Resolve payout MVP scope/status”.",
+          "coverage": {
+            "covered": 0,
+            "total": 2
+          },
+          "nextStep": {
+            "who": "thejollylama",
+            "action": "file-issue",
+            "title": "Explore Coi's ContributionResolver contract",
+            "url": "https://github.com/TheJollyLaMa/GreenTeaHut_01/issues/new?title=Explore%20Coi's%20ContributionResolver%20contract&body=Canopy%20connection%3A%20Coi's%20ContributionResolver%20contract%20(https%3A%2F%2Fgithub.com%2Fcauetomaz%2Fgreen-goods%2Fblob%2Fe37147177131f1ad79a146eec0e82b09f0da48c4%2Fpackages%2Fcontracts%2Fsrc%2Fresolvers%2FContribution.sol)%20may%20help%20with%20%E2%80%9CResolve%20payout%20MVP%20scope%2Fstatus%E2%80%9D%20(https%3A%2F%2Fgithub.com%2FTheJollyLaMa%2FGreenTeaHut_01%2Fissues%2F36).%20Suggestion%20only%3B%20license%3A%20none%20yet%2C%20so%20ask%20first."
+          },
+          "introId": null
+        },
+        {
+          "id": "a-decent-agency/a-decent-agency.github.io#58~cauetomaz/observatory-unknown:src/domain.js",
+          "kind": "maybe",
+          "strength": "faint",
+          "score": 0.6855,
+          "from": {
+            "slug": "coi",
+            "repo": "cauetomaz/observatory-unknown",
+            "url": "https://github.com/cauetomaz/observatory-unknown/blob/e056658472711c8e3a9d930bb71a90c95c450975/src/domain.js",
+            "label": "domain",
+            "onMap": true,
+            "tier": "used",
+            "license": null
+          },
+          "to": {
+            "slug": "thejollylama",
+            "repo": "A-Decent-Agency/a-decent-agency.github.io",
+            "issue": {
+              "number": 58,
+              "url": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/58",
+              "title": "Bring decentagency.space back as the Agency home + findyour.* forwards"
+            },
+            "label": "Bring decentagency.space back as the Agency home + findyour.* forwards",
+            "url": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/58"
+          },
+          "purpose": [
+            "names"
+          ],
+          "project": {
+            "from": "growecosystems",
+            "to": "Agency Planning Office"
+          },
+          "brief": "domain (used code in observatory-unknown) may help “Bring decentagency.space back as the Agency home + findyour.* forwards”.",
+          "coverage": {
+            "covered": 2,
+            "total": 9
+          },
+          "nextStep": {
+            "who": "thejollylama",
+            "action": "comment",
+            "title": "Explore Coi's domain",
+            "url": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/58#new_comment_field"
+          },
+          "introId": null
+        },
+        {
+          "id": "thejollylama/decentmarket#47~cauetomaz/capsula:web-app/app/[community]/distributor-admin/CreateDistributionPanels.tsx",
+          "kind": "maybe",
+          "strength": "faint",
+          "score": 0.6839,
+          "from": {
+            "slug": "coi",
+            "repo": "cauetomaz/capsula",
+            "url": "https://github.com/cauetomaz/capsula/blob/6f031677de08ea02b968a934fd6a3dbb126b1a1f/web-app/app/%5Bcommunity%5D/distributor-admin/CreateDistributionPanels.tsx",
+            "label": "create distribution panels (distributor admin)",
+            "onMap": true,
+            "tier": "used",
+            "license": null
+          },
+          "to": {
+            "slug": "thejollylama",
+            "repo": "TheJollyLaMa/DecentMarket",
+            "issue": {
+              "number": 47,
+              "url": "https://github.com/TheJollyLaMa/DecentMarket/issues/47",
+              "title": "DecentNFT v0.3: creator permissions, atomic batch minting, and batch payouts"
+            },
+            "label": "DecentNFT v0.3: creator permissions, atomic batch minting, and batch payouts",
+            "url": "https://github.com/TheJollyLaMa/DecentMarket/issues/47"
+          },
+          "purpose": [
+            "payments",
+            "tokens",
+            "contracts"
+          ],
+          "project": {
+            "from": "growecosystems",
+            "to": "DecentMarket"
+          },
+          "brief": "create distribution panels (distributor admin) (used code in capsula) may help “DecentNFT v0.3: creator permissions, atomic batch minting, and batch…”.",
+          "coverage": {
+            "covered": 2,
+            "total": 10
+          },
+          "nextStep": {
+            "who": "thejollylama",
+            "action": "comment",
+            "title": "Explore Coi's create distribution panels (distributor admin)",
+            "url": "https://github.com/TheJollyLaMa/DecentMarket/issues/47#new_comment_field"
+          },
+          "introId": null
+        },
+        {
+          "id": "thejollylama/decentcanopy#275~calangoflux/agrofamiliapp:components/ui/sidebar.tsx",
+          "kind": "bring-to-map",
+          "strength": "faint",
+          "score": 0.6809,
+          "from": {
+            "slug": "coi",
+            "repo": "CalangoFlux/agrofamiliapp",
+            "url": "https://github.com/CalangoFlux/agrofamiliapp/blob/c78714492290710273364c84afb7886e0162f077/components/ui/sidebar.tsx",
+            "label": "sidebar (ui)",
+            "onMap": false,
+            "tier": "used",
+            "license": null
+          },
+          "to": {
+            "slug": "thejollylama",
+            "repo": "TheJollyLaMa/DecentCanopy",
+            "issue": {
+              "number": 275,
+              "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/275",
+              "title": "BigNuten widget: Supporter-gated move & water break buddy in a left side tab"
+            },
+            "label": "BigNuten widget: Supporter-gated move & water break buddy in a left side tab",
+            "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/275"
+          },
+          "purpose": [
+            "maps",
+            "tokens"
+          ],
+          "project": {
+            "from": null,
+            "to": "DecentCanopy"
+          },
+          "brief": "sidebar (ui) (used code in agrofamiliapp, not on the map yet) may help “BigNuten widget: Supporter-gated move & water break buddy in a left…”.",
+          "coverage": {
+            "covered": 0,
+            "total": 9
+          },
+          "nextStep": {
+            "who": "coi",
+            "action": "bring-to-map",
+            "title": "Add agrofamiliapp to the Canopy map",
+            "url": "https://thejollylama.github.io/DecentCanopy/?canopy=creators"
+          },
+          "introId": null,
+          "via": "maybe"
         }
       ]
     },
@@ -1362,7 +1366,9 @@
           "repo": "TheJollyLaMa/DecentCanopy",
           "by": "TheJollyLaMa",
           "at": "2027-01-01T00:21:13Z",
-          "side": "thejollylama"
+          "side": "thejollylama",
+          "cross": false,
+          "via": "cites"
         },
         {
           "kind": "issue",
@@ -1371,7 +1377,9 @@
           "repo": "TheJollyLaMa/DecentBusking",
           "by": "withinthevacuum",
           "at": "2026-12-12T18:42:20Z",
-          "side": "thejollylama"
+          "side": "thejollylama",
+          "cross": true,
+          "via": "author"
         },
         {
           "kind": "issue",
@@ -1380,7 +1388,9 @@
           "repo": "TheJollyLaMa/DecentBusking",
           "by": "withinthevacuum",
           "at": "2026-12-07T23:33:03Z",
-          "side": "thejollylama"
+          "side": "thejollylama",
+          "cross": true,
+          "via": "author"
         },
         {
           "kind": "issue",
@@ -1389,7 +1399,9 @@
           "repo": "TheJollyLaMa/DecentBusking",
           "by": "withinthevacuum",
           "at": "2026-12-03T13:57:07Z",
-          "side": "thejollylama"
+          "side": "thejollylama",
+          "cross": true,
+          "via": "author"
         },
         {
           "kind": "issue",
@@ -1398,7 +1410,9 @@
           "repo": "TheJollyLaMa/DecentBusking",
           "by": "withinthevacuum",
           "at": "2026-12-03T13:54:17Z",
-          "side": "thejollylama"
+          "side": "thejollylama",
+          "cross": true,
+          "via": "author"
         },
         {
           "kind": "issue",
@@ -1407,7 +1421,9 @@
           "repo": "TheJollyLaMa/DecentBusking",
           "by": "withinthevacuum",
           "at": "2026-11-19T21:30:46Z",
-          "side": "thejollylama"
+          "side": "thejollylama",
+          "cross": true,
+          "via": "author"
         },
         {
           "kind": "issue",
@@ -1416,7 +1432,9 @@
           "repo": "TheJollyLaMa/DecentBusking",
           "by": "withinthevacuum",
           "at": "2026-11-19T02:14:08Z",
-          "side": "thejollylama"
+          "side": "thejollylama",
+          "cross": true,
+          "via": "author"
         },
         {
           "kind": "issue",
@@ -1425,23 +1443,25 @@
           "repo": "TheJollyLaMa/DecentBusking",
           "by": "withinthevacuum",
           "at": "2026-11-18T22:59:04Z",
-          "side": "thejollylama"
+          "side": "thejollylama",
+          "cross": true,
+          "via": "author"
         }
       ],
       "count": 2,
-      "score": 0.6841,
-      "summary": "TheJollyLaMa's whole canopy may help Withinthevacuum with “W8W Mandala Algorithm: The W8W Mandala Algorithm explores the idea…” (2 threads, both ways), and they already ship code together.",
+      "score": 0.6701,
+      "summary": "TheJollyLaMa's city art may help Withinthevacuum with “W8W Mandala Algorithm: The W8W Mandala Algorithm explores the idea…” (2 threads, both ways), and they already ship code together.",
       "strands": [
         {
-          "id": "record:0x405bb3cdf23833bb27bad6629b7cd4f01688235f:c3ca1e7b-28e0-4a72-be70-10e04a5354ec~thejollylama/decentcanopy:scripts/whole-canopy.js",
+          "id": "record:0x405bb3cdf23833bb27bad6629b7cd4f01688235f:c3ca1e7b-28e0-4a72-be70-10e04a5354ec~a-decent-agency/a-decent-agency.github.io:js/city-art.js",
           "kind": "maybe",
           "strength": "faint",
-          "score": 0.6841,
+          "score": 0.6701,
           "from": {
             "slug": "thejollylama",
-            "repo": "TheJollyLaMa/DecentCanopy",
-            "url": "https://github.com/TheJollyLaMa/DecentCanopy/blob/9b713ca3e552e173c101eda45e8d853ede362549/scripts/whole-canopy.js",
-            "label": "whole canopy",
+            "repo": "A-Decent-Agency/a-decent-agency.github.io",
+            "url": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/blob/59fc399679d1cb07c77d4df5e883834ce000d00e/js/city-art.js",
+            "label": "city art",
             "onMap": true,
             "tier": "used",
             "license": "Apache-2.0"
@@ -1454,13 +1474,14 @@
             "url": "https://thejollylama.github.io/DecentCanopy/?view=1&entity=decent-creator:0x405bb3cdf23833bb27bad6629b7cd4f01688235f&details=1"
           },
           "purpose": [
-            "maps"
+            "tokens",
+            "media"
           ],
           "project": {
-            "from": "DecentCanopy",
+            "from": "Agency Planning Office",
             "to": null
           },
-          "brief": "whole canopy (used code in DecentCanopy) may help “W8W Mandala Algorithm: The W8W Mandala Algorithm explores the idea…”.",
+          "brief": "city art (used code in a-decent-agency.github.io) may help “W8W Mandala Algorithm: The W8W Mandala Algorithm explores the idea…”.",
           "coverage": {
             "covered": 0,
             "total": 2
@@ -1468,8 +1489,8 @@
           "nextStep": {
             "who": "withinthevacuum",
             "action": "file-issue",
-            "title": "Explore TheJollyLaMa's whole canopy",
-            "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/new?title=Explore%20TheJollyLaMa's%20whole%20canopy&body=Canopy%20connection%3A%20TheJollyLaMa's%20whole%20canopy%20(https%3A%2F%2Fgithub.com%2FTheJollyLaMa%2FDecentCanopy%2Fblob%2F9b713ca3e552e173c101eda45e8d853ede362549%2Fscripts%2Fwhole-canopy.js)%20may%20help%20with%20%E2%80%9CW8W%20Mandala%20Algorithm%3A%20The%20W8W%20Mandala%20Algorithm%20explores%20the%20idea%20that%20nature%20uses%20the%20same%20fundamental%20principles%20to%20generate%20an%E2%80%A6%E2%80%9D%20(https%3A%2F%2Fthejollylama.github.io%2FDecentCanopy%2F%3Fview%3D1%26entity%3Ddecent-creator%3A0x405bb3cdf23833bb27bad6629b7cd4f01688235f%26details%3D1).%20Suggestion%20only%3B%20license%3A%20Apache-2.0."
+            "title": "Explore TheJollyLaMa's city art",
+            "url": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/new?title=Explore%20TheJollyLaMa's%20city%20art&body=Canopy%20connection%3A%20TheJollyLaMa's%20city%20art%20(https%3A%2F%2Fgithub.com%2FA-Decent-Agency%2Fa-decent-agency.github.io%2Fblob%2F59fc399679d1cb07c77d4df5e883834ce000d00e%2Fjs%2Fcity-art.js)%20may%20help%20with%20%E2%80%9CW8W%20Mandala%20Algorithm%3A%20The%20W8W%20Mandala%20Algorithm%20explores%20the%20idea%20that%20nature%20uses%20the%20same%20fundamental%20principles%20to%20generate%20an%E2%80%A6%E2%80%9D%20(https%3A%2F%2Fthejollylama.github.io%2FDecentCanopy%2F%3Fview%3D1%26entity%3Ddecent-creator%3A0x405bb3cdf23833bb27bad6629b7cd4f01688235f%26details%3D1).%20Suggestion%20only%3B%20license%3A%20Apache-2.0."
           },
           "introId": null
         },
@@ -1541,7 +1562,9 @@
           "repo": "bertux/bertux",
           "by": "cauetomaz",
           "at": "2025-08-01T00:33:11Z",
-          "side": "bertux"
+          "side": "bertux",
+          "cross": true,
+          "via": "author"
         },
         {
           "kind": "pr-merged",
@@ -1550,16 +1573,20 @@
           "repo": "bertux/cookie-claim",
           "by": "cauetomaz",
           "at": "2025-05-16T18:31:15Z",
-          "side": "bertux"
+          "side": "bertux",
+          "cross": true,
+          "via": "author"
         },
         {
-          "kind": "mention",
+          "kind": "issue",
           "url": "https://github.com/bertux/bertux/pull/2",
           "title": "Update personal info and project details in coi.md",
           "repo": "bertux/bertux",
-          "by": "bertux",
-          "at": "2026-12-27T15:33:19Z",
-          "side": "bertux"
+          "by": "cauetomaz",
+          "at": "2026-12-27T15:32:47Z",
+          "side": "bertux",
+          "cross": true,
+          "via": "comment"
         }
       ],
       "count": 0,
@@ -2303,22 +2330,6 @@
     },
     {
       "slug": "thejollylama",
-      "repo": "A-Decent-Agency/a-decent-agency.github.io",
-      "issue": {
-        "number": 59,
-        "url": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/59",
-        "title": "Domain-first architecture: make decentagency.space home for the whole ecosystem"
-      },
-      "purpose": [
-        "names",
-        "governance",
-        "market"
-      ],
-      "ask": "Have code for this, even private? Comment on the issue.",
-      "commentUrl": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/59#new_comment_field"
-    },
-    {
-      "slug": "thejollylama",
       "repo": "TheJollyLaMa/DecentBusking",
       "issue": {
         "number": 736,
@@ -2387,6 +2398,21 @@
       ],
       "ask": "Have code for this, even private? Comment on the issue.",
       "commentUrl": "https://github.com/TheJollyLaMa/DecentBusking/issues/675#new_comment_field"
+    },
+    {
+      "slug": "thejollylama",
+      "repo": "TheJollyLaMa/DecentCanopy",
+      "issue": {
+        "number": 186,
+        "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/186",
+        "title": "Project folders: Branding Guides (art library + style guide, first: Decent Agency)"
+      },
+      "purpose": [
+        "media",
+        "maps"
+      ],
+      "ask": "Have code for this, even private? Comment on the issue.",
+      "commentUrl": "https://github.com/TheJollyLaMa/DecentCanopy/issues/186#new_comment_field"
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "week": "2026-W53",
-  "generatedAt": "2027-01-02T18:40:08.234Z",
+  "generatedAt": "2027-01-02T18:58:58.592Z",
   "member": {
     "slug": "thejollylama",
     "name": "TheJollyLaMa",
@@ -1243,32 +1243,32 @@
       "changed": [
         {
           "label": "DecentCanopy | Fractal Project Constellation",
-          "url": "https://github.com/TheJollyLaMa/DecentCanopy/blob/9b713ca3e552e173c101eda45e8d853ede362549/index.html",
+          "url": "https://github.com/TheJollyLaMa/DecentCanopy/blob/ac02c2b88271c5a8ad0def8cdb5287f99d93a47b/index.html",
           "tier": "used"
         },
         {
           "label": "creator distribution",
-          "url": "https://github.com/TheJollyLaMa/DecentCanopy/blob/9b713ca3e552e173c101eda45e8d853ede362549/scripts/creator-distribution.mjs",
+          "url": "https://github.com/TheJollyLaMa/DecentCanopy/blob/ac02c2b88271c5a8ad0def8cdb5287f99d93a47b/scripts/creator-distribution.mjs",
           "tier": "tested"
         },
         {
           "label": "decent creators",
-          "url": "https://github.com/TheJollyLaMa/DecentCanopy/blob/9b713ca3e552e173c101eda45e8d853ede362549/scripts/decent-creators.js",
+          "url": "https://github.com/TheJollyLaMa/DecentCanopy/blob/ac02c2b88271c5a8ad0def8cdb5287f99d93a47b/scripts/decent-creators.js",
           "tier": "tested"
         },
         {
           "label": "edition share",
-          "url": "https://github.com/TheJollyLaMa/DecentCanopy/blob/9b713ca3e552e173c101eda45e8d853ede362549/scripts/edition-share.mjs",
+          "url": "https://github.com/TheJollyLaMa/DecentCanopy/blob/ac02c2b88271c5a8ad0def8cdb5287f99d93a47b/scripts/edition-share.mjs",
           "tier": "tested"
         },
         {
           "label": "supporter mint cards",
-          "url": "https://github.com/TheJollyLaMa/DecentCanopy/blob/9b713ca3e552e173c101eda45e8d853ede362549/scripts/supporter-mint-cards.mjs",
+          "url": "https://github.com/TheJollyLaMa/DecentCanopy/blob/ac02c2b88271c5a8ad0def8cdb5287f99d93a47b/scripts/supporter-mint-cards.mjs",
           "tier": "tested"
         },
         {
           "label": "supporter mint session",
-          "url": "https://github.com/TheJollyLaMa/DecentCanopy/blob/9b713ca3e552e173c101eda45e8d853ede362549/scripts/supporter-mint-session.mjs",
+          "url": "https://github.com/TheJollyLaMa/DecentCanopy/blob/ac02c2b88271c5a8ad0def8cdb5287f99d93a47b/scripts/supporter-mint-session.mjs",
           "tier": "tested"
         }
       ],
@@ -1278,11 +1278,11 @@
         {
           "repo": "TheJollyLaMa/DecentMarket",
           "title": "Reuse TheJollyLaMa/DecentCanopy#268 for: Epic: Community Supporter tokens — mint, Canopy, Lobby, Market and resale",
-          "body": "Canopy fresh-code suggestion. Your own TheJollyLaMa/DecentCanopy just merged #268 \"Automate Supporter fees and add creator basket drafts\" (https://github.com/TheJollyLaMa/DecentCanopy/pull/268) on 2027-01-01, which may help with: Epic: Community Supporter tokens — mint, Canopy, Lobby, Market and resale (https://github.com/TheJollyLaMa/DecentMarket/issues/85).\n\nChanged code: DecentCanopy | Fractal Project Constellation (https://github.com/TheJollyLaMa/DecentCanopy/blob/9b713ca3e552e173c101eda45e8d853ede362549/index.html), creator distribution (https://github.com/TheJollyLaMa/DecentCanopy/blob/9b713ca3e552e173c101eda45e8d853ede362549/scripts/creator-distribution.mjs), decent creators (https://github.com/TheJollyLaMa/DecentCanopy/blob/9b713ca3e552e173c101eda45e8d853ede362549/scripts/decent-creators.js), edition share (https://github.com/TheJollyLaMa/DecentCanopy/blob/9b713ca3e552e173c101eda45e8d853ede362549/scripts/edition-share.mjs), supporter mint cards (https://github.com/TheJollyLaMa/DecentCanopy/blob/9b713ca3e552e173c101eda45e8d853ede362549/scripts/supporter-mint-cards.mjs), supporter mint session (https://github.com/TheJollyLaMa/DecentCanopy/blob/9b713ca3e552e173c101eda45e8d853ede362549/scripts/supporter-mint-session.mjs).\n\nSame owner, so reuse is yours to decide; a shared module may beat a copy.\n\nReuse decision (fill in): donor file/symbol/commit · reuse / adapt / extract / build new · incompatibilities (runtime, auth, storage, chain, license).\n\n- [ ] Acceptance test: Epic: Community Supporter tokens — mint, Canopy, Lobby, Market and resale, working in TheJollyLaMa/DecentMarket.",
-          "newIssueUrl": "https://github.com/TheJollyLaMa/DecentMarket/issues/new?title=Reuse%20TheJollyLaMa%2FDecentCanopy%23268%20for%3A%20Epic%3A%20Community%20Supporter%20tokens%20%E2%80%94%20mint%2C%20Canopy%2C%20Lobby%2C%20Market%20and%20resale&body=Canopy%20fresh-code%20suggestion.%20Your%20own%20TheJollyLaMa%2FDecentCanopy%20just%20merged%20%23268%20%22Automate%20Supporter%20fees%20and%20add%20creator%20basket%20drafts%22%20(https%3A%2F%2Fgithub.com%2FTheJollyLaMa%2FDecentCanopy%2Fpull%2F268)%20on%202027-01-01%2C%20which%20may%20help%20with%3A%20Epic%3A%20Community%20Supporter%20tokens%20%E2%80%94%20mint%2C%20Canopy%2C%20Lobby%2C%20Market%20and%20resale%20(https%3A%2F%2Fgithub.com%2FTheJollyLaMa%2FDecentMarket%2Fissues%2F85).%0A%0AChanged%20code%3A%20DecentCanopy%20%7C%20Fractal%20Project%20Constellation%20(https%3A%2F%2Fgithub.com%2FTheJollyLaMa%2FDecentCanopy%2Fblob%2F9b713ca3e552e173c101eda45e8d853ede362549%2Findex.html)%2C%20creator%20distribution%20(https%3A%2F%2Fgithub.com%2FTheJollyLaMa%2FDecentCanopy%2Fblob%2F9b713ca3e552e173c101eda45e8d853ede362549%2Fscripts%2Fcreator-distribution.mjs)%2C%20decent%20creators%20(https%3A%2F%2Fgithub.com%2FTheJollyLaMa%2FDecentCanopy%2Fblob%2F9b713ca3e552e173c101eda45e8d853ede362549%2Fscripts%2Fdecent-creators.js)%2C%20edition%20share%20(https%3A%2F%2Fgithub.com%2FTheJollyLaMa%2FDecentCanopy%2Fblob%2F9b713ca3e552e173c101eda45e8d853ede362549%2Fscripts%2Fedition-share.mjs)%2C%20supporter%20mint%20cards%20(https%3A%2F%2Fgithub.com%2FTheJollyLaMa%2FDecentCanopy%2Fblob%2F9b713ca3e552e173c101eda45e8d853ede362549%2Fscripts%2Fsupporter-mint-cards.mjs)%2C%20supporter%20mint%20session%20(https%3A%2F%2Fgithub.com%2FTheJollyLaMa%2FDecentCanopy%2Fblob%2F9b713ca3e552e173c101eda45e8d853ede362549%2Fscripts%2Fsupporter-mint-session.mjs).%0A%0ASame%20owner%2C%20so%20reuse%20is%20yours%20to%20decide%3B%20a%20shared%20module%20may%20beat%20a%20copy.%0A%0AReuse%20decision%20(fill%20in)%3A%20donor%20file%2Fsymbol%2Fcommit%20%C2%B7%20reuse%20%2F%20adapt%20%2F%20extract%20%2F%20build%20new%20%C2%B7%20incompatibilities%20(runtime%2C%20auth%2C%20storage%2C%20chain%2C%20license).%0A%0A-%20%5B%20%5D%20Acceptance%20test%3A%20Epic%3A%20Community%20Supporter%20tokens%20%E2%80%94%20mint%2C%20Canopy%2C%20Lobby%2C%20Market%20and%20resale%2C%20working%20in%20TheJollyLaMa%2FDecentMarket."
+          "body": "Canopy fresh-code suggestion. Your own TheJollyLaMa/DecentCanopy just merged #268 \"Automate Supporter fees and add creator basket drafts\" (https://github.com/TheJollyLaMa/DecentCanopy/pull/268) on 2027-01-01, which may help with: Epic: Community Supporter tokens — mint, Canopy, Lobby, Market and resale (https://github.com/TheJollyLaMa/DecentMarket/issues/85).\n\nChanged code: DecentCanopy | Fractal Project Constellation (https://github.com/TheJollyLaMa/DecentCanopy/blob/ac02c2b88271c5a8ad0def8cdb5287f99d93a47b/index.html), creator distribution (https://github.com/TheJollyLaMa/DecentCanopy/blob/ac02c2b88271c5a8ad0def8cdb5287f99d93a47b/scripts/creator-distribution.mjs), decent creators (https://github.com/TheJollyLaMa/DecentCanopy/blob/ac02c2b88271c5a8ad0def8cdb5287f99d93a47b/scripts/decent-creators.js), edition share (https://github.com/TheJollyLaMa/DecentCanopy/blob/ac02c2b88271c5a8ad0def8cdb5287f99d93a47b/scripts/edition-share.mjs), supporter mint cards (https://github.com/TheJollyLaMa/DecentCanopy/blob/ac02c2b88271c5a8ad0def8cdb5287f99d93a47b/scripts/supporter-mint-cards.mjs), supporter mint session (https://github.com/TheJollyLaMa/DecentCanopy/blob/ac02c2b88271c5a8ad0def8cdb5287f99d93a47b/scripts/supporter-mint-session.mjs).\n\nSame owner, so reuse is yours to decide; a shared module may beat a copy.\n\nReuse decision (fill in): donor file/symbol/commit · reuse / adapt / extract / build new · incompatibilities (runtime, auth, storage, chain, license).\n\n- [ ] Acceptance test: Epic: Community Supporter tokens — mint, Canopy, Lobby, Market and resale, working in TheJollyLaMa/DecentMarket.",
+          "newIssueUrl": "https://github.com/TheJollyLaMa/DecentMarket/issues/new?title=Reuse%20TheJollyLaMa%2FDecentCanopy%23268%20for%3A%20Epic%3A%20Community%20Supporter%20tokens%20%E2%80%94%20mint%2C%20Canopy%2C%20Lobby%2C%20Market%20and%20resale&body=Canopy%20fresh-code%20suggestion.%20Your%20own%20TheJollyLaMa%2FDecentCanopy%20just%20merged%20%23268%20%22Automate%20Supporter%20fees%20and%20add%20creator%20basket%20drafts%22%20(https%3A%2F%2Fgithub.com%2FTheJollyLaMa%2FDecentCanopy%2Fpull%2F268)%20on%202027-01-01%2C%20which%20may%20help%20with%3A%20Epic%3A%20Community%20Supporter%20tokens%20%E2%80%94%20mint%2C%20Canopy%2C%20Lobby%2C%20Market%20and%20resale%20(https%3A%2F%2Fgithub.com%2FTheJollyLaMa%2FDecentMarket%2Fissues%2F85).%0A%0AChanged%20code%3A%20DecentCanopy%20%7C%20Fractal%20Project%20Constellation%20(https%3A%2F%2Fgithub.com%2FTheJollyLaMa%2FDecentCanopy%2Fblob%2Fac02c2b88271c5a8ad0def8cdb5287f99d93a47b%2Findex.html)%2C%20creator%20distribution%20(https%3A%2F%2Fgithub.com%2FTheJollyLaMa%2FDecentCanopy%2Fblob%2Fac02c2b88271c5a8ad0def8cdb5287f99d93a47b%2Fscripts%2Fcreator-distribution.mjs)%2C%20decent%20creators%20(https%3A%2F%2Fgithub.com%2FTheJollyLaMa%2FDecentCanopy%2Fblob%2Fac02c2b88271c5a8ad0def8cdb5287f99d93a47b%2Fscripts%2Fdecent-creators.js)%2C%20edition%20share%20(https%3A%2F%2Fgithub.com%2FTheJollyLaMa%2FDecentCanopy%2Fblob%2Fac02c2b88271c5a8ad0def8cdb5287f99d93a47b%2Fscripts%2Fedition-share.mjs)%2C%20supporter%20mint%20cards%20(https%3A%2F%2Fgithub.com%2FTheJollyLaMa%2FDecentCanopy%2Fblob%2Fac02c2b88271c5a8ad0def8cdb5287f99d93a47b%2Fscripts%2Fsupporter-mint-cards.mjs)%2C%20supporter%20mint%20session%20(https%3A%2F%2Fgithub.com%2FTheJollyLaMa%2FDecentCanopy%2Fblob%2Fac02c2b88271c5a8ad0def8cdb5287f99d93a47b%2Fscripts%2Fsupporter-mint-session.mjs).%0A%0ASame%20owner%2C%20so%20reuse%20is%20yours%20to%20decide%3B%20a%20shared%20module%20may%20beat%20a%20copy.%0A%0AReuse%20decision%20(fill%20in)%3A%20donor%20file%2Fsymbol%2Fcommit%20%C2%B7%20reuse%20%2F%20adapt%20%2F%20extract%20%2F%20build%20new%20%C2%B7%20incompatibilities%20(runtime%2C%20auth%2C%20storage%2C%20chain%2C%20license).%0A%0A-%20%5B%20%5D%20Acceptance%20test%3A%20Epic%3A%20Community%20Supporter%20tokens%20%E2%80%94%20mint%2C%20Canopy%2C%20Lobby%2C%20Market%20and%20resale%2C%20working%20in%20TheJollyLaMa%2FDecentMarket."
         }
       ],
-      "agentBrief": "You are helping TheJollyLaMa check whether freshly merged code helps an open need. It is a suggestion: check the fit honestly and ask before changing anything.\n\nGoal: Epic: Community Supporter tokens — mint, Canopy, Lobby, Market and resale in TheJollyLaMa/DecentMarket (https://github.com/TheJollyLaMa/DecentMarket/issues/85).\nFresh code: TheJollyLaMa/DecentCanopy PR #268 \"Automate Supporter fees and add creator basket drafts\" by TheJollyLaMa, merged 2027-01-01: https://github.com/TheJollyLaMa/DecentCanopy/pull/268 (see its Files tab). Same owner.\nChanged capabilities:\n  - DecentCanopy | Fractal Project Constellation: https://github.com/TheJollyLaMa/DecentCanopy/blob/9b713ca3e552e173c101eda45e8d853ede362549/index.html\n  - creator distribution: https://github.com/TheJollyLaMa/DecentCanopy/blob/9b713ca3e552e173c101eda45e8d853ede362549/scripts/creator-distribution.mjs\n  - decent creators: https://github.com/TheJollyLaMa/DecentCanopy/blob/9b713ca3e552e173c101eda45e8d853ede362549/scripts/decent-creators.js\n  - edition share: https://github.com/TheJollyLaMa/DecentCanopy/blob/9b713ca3e552e173c101eda45e8d853ede362549/scripts/edition-share.mjs\n  - supporter mint cards: https://github.com/TheJollyLaMa/DecentCanopy/blob/9b713ca3e552e173c101eda45e8d853ede362549/scripts/supporter-mint-cards.mjs\n  - supporter mint session: https://github.com/TheJollyLaMa/DecentCanopy/blob/9b713ca3e552e173c101eda45e8d853ede362549/scripts/supporter-mint-session.mjs\n\nSteps:\n1. Read the PR diff and the receiving repo. Say plainly if it does not fit.\n2. Decide: reuse as-is, adapt, extract into a shared module, or build new. Note runtime, auth, storage, chain (Base only) and license differences.\n3. If it fits, draft a small change in TheJollyLaMa/DecentMarket only.\n4. Prove it with one acceptance test: Epic: Community Supporter tokens — mint, Canopy, Lobby, Market and resale.\n\nReport back: the reuse decision (donor file/symbol/commit, choice, incompatibilities, test result)."
+      "agentBrief": "You are helping TheJollyLaMa check whether freshly merged code helps an open need. It is a suggestion: check the fit honestly and ask before changing anything.\n\nGoal: Epic: Community Supporter tokens — mint, Canopy, Lobby, Market and resale in TheJollyLaMa/DecentMarket (https://github.com/TheJollyLaMa/DecentMarket/issues/85).\nFresh code: TheJollyLaMa/DecentCanopy PR #268 \"Automate Supporter fees and add creator basket drafts\" by TheJollyLaMa, merged 2027-01-01: https://github.com/TheJollyLaMa/DecentCanopy/pull/268 (see its Files tab). Same owner.\nChanged capabilities:\n  - DecentCanopy | Fractal Project Constellation: https://github.com/TheJollyLaMa/DecentCanopy/blob/ac02c2b88271c5a8ad0def8cdb5287f99d93a47b/index.html\n  - creator distribution: https://github.com/TheJollyLaMa/DecentCanopy/blob/ac02c2b88271c5a8ad0def8cdb5287f99d93a47b/scripts/creator-distribution.mjs\n  - decent creators: https://github.com/TheJollyLaMa/DecentCanopy/blob/ac02c2b88271c5a8ad0def8cdb5287f99d93a47b/scripts/decent-creators.js\n  - edition share: https://github.com/TheJollyLaMa/DecentCanopy/blob/ac02c2b88271c5a8ad0def8cdb5287f99d93a47b/scripts/edition-share.mjs\n  - supporter mint cards: https://github.com/TheJollyLaMa/DecentCanopy/blob/ac02c2b88271c5a8ad0def8cdb5287f99d93a47b/scripts/supporter-mint-cards.mjs\n  - supporter mint session: https://github.com/TheJollyLaMa/DecentCanopy/blob/ac02c2b88271c5a8ad0def8cdb5287f99d93a47b/scripts/supporter-mint-session.mjs\n\nSteps:\n1. Read the PR diff and the receiving repo. Say plainly if it does not fit.\n2. Decide: reuse as-is, adapt, extract into a shared module, or build new. Note runtime, auth, storage, chain (Base only) and license differences.\n3. If it fits, draft a small change in TheJollyLaMa/DecentMarket only.\n4. Prove it with one acceptance test: Epic: Community Supporter tokens — mint, Canopy, Lobby, Market and resale.\n\nReport back: the reuse decision (donor file/symbol/commit, choice, incompatibilities, test result)."
     }
   ],
   "connections": [
@@ -1305,10 +1305,10 @@
         "wallet": "0xacd59e854adf632d2322404198624f757c868c97",
         "name": "Coi"
       },
-      "state": "connected",
+      "state": "suggested",
       "count": 12,
-      "score": 0.7276,
-      "summary": "Coi's TokenDistributor contract may help TheJollyLaMa with “v0.2: share basket resale royalties with the creators whose tokens…” (12 threads), and they already talk on GitHub."
+      "score": 0.7197,
+      "summary": "Coi's TokenDistributor contract may help TheJollyLaMa with “v0.2: share basket resale royalties with the creators whose tokens…” (12 threads)."
     },
     {
       "id": "2026-W53:thejollylama~withinthevacuum",
@@ -1319,8 +1319,8 @@
       },
       "state": "bonded",
       "count": 2,
-      "score": 0.6841,
-      "summary": "TheJollyLaMa's whole canopy may help Withinthevacuum with “W8W Mandala Algorithm: The W8W Mandala Algorithm explores the idea…” (2 threads, both ways), and they already ship code together."
+      "score": 0.6701,
+      "summary": "TheJollyLaMa's city art may help Withinthevacuum with “W8W Mandala Algorithm: The W8W Mandala Algorithm explores the idea…” (2 threads, both ways), and they already ship code together."
     }
   ],
   "offMap": [
@@ -1475,19 +1475,15 @@
     },
     {
       "slug": "thejollylama",
-      "repo": "A-Decent-Agency/a-decent-agency.github.io",
+      "repo": "TheJollyLaMa/DecentBusking",
       "issue": {
-        "number": 59,
-        "url": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/59",
-        "title": "Domain-first architecture: make decentagency.space home for the whole ecosystem"
+        "number": 736,
+        "url": "https://github.com/TheJollyLaMa/DecentBusking/issues/736",
+        "title": "Contributor request: reconcile pending USDC rows against Base batch receipts"
       },
-      "purpose": [
-        "names",
-        "governance",
-        "market"
-      ],
+      "purpose": [],
       "ask": "Have code for this, even private? Comment on the issue.",
-      "commentUrl": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/59#new_comment_field"
+      "commentUrl": "https://github.com/TheJollyLaMa/DecentBusking/issues/736#new_comment_field"
     }
   ]
 }

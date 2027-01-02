@@ -44,7 +44,7 @@
 
 Threads between you and other members this week: 💪 introduction · 🧩 partial or fresh code · 🌫️ maybe. State comes from public GitHub traffic between you: 💡 suggested · 🤝 connected · 🔗 bonded.
 
-- 🤝 connected **TheJollyLaMa** · 12 threads · e.g. [Add support for GoodDollar token G$ on Celo](https://github.com/TheJollyLaMa/DecentBusking/issues/703)
+- 🤝 connected **TheJollyLaMa** · 12 threads · e.g. [One person, one referral: explore proof-of-personhood for Canopy onboarding](https://github.com/TheJollyLaMa/DecentCanopy/issues/254)
   bertux's NameNFT contract may help TheJollyLaMa with “ENS directory: resolve Agency contracts and sites by name instead of…” (12 threads), and they already talk on GitHub.
   - 💪 introduction · NameNFT contract (tested code in decent-names) may help “ENS directory: resolve Agency contracts and sites by name instead of…”. → [Explore bertux's NameNFT contract](https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/39#new_comment_field)
   - 💪 introduction · SubdomainRegistrar contract (tested code in decent-names) may help “Gift newcomers a free decentagency.eth subname, not only a paid .eth”. → [Explore bertux's SubdomainRegistrar contract](https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/42#new_comment_field)

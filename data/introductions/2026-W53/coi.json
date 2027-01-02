@@ -1,6 +1,6 @@
 {
   "week": "2026-W53",
-  "generatedAt": "2027-01-02T18:40:08.234Z",
+  "generatedAt": "2027-01-02T18:58:58.592Z",
   "member": {
     "slug": "coi",
     "name": "Coi",
@@ -530,10 +530,10 @@
         "wallet": "0x807061df657a7697c04045da7d16d941861caabc",
         "name": "TheJollyLaMa"
       },
-      "state": "connected",
+      "state": "suggested",
       "count": 12,
-      "score": 0.7276,
-      "summary": "Coi's TokenDistributor contract may help TheJollyLaMa with “v0.2: share basket resale royalties with the creators whose tokens…” (12 threads), and they already talk on GitHub."
+      "score": 0.7197,
+      "summary": "Coi's TokenDistributor contract may help TheJollyLaMa with “v0.2: share basket resale royalties with the creators whose tokens…” (12 threads)."
     },
     {
       "id": "2026-W53:bertux~coi",
@@ -658,6 +658,38 @@
       "needs": 0
     }
   ],
-  "bringToMap": [],
+  "bringToMap": [
+    {
+      "repo": "CalangoFlux/agrofamiliapp",
+      "url": "https://github.com/CalangoFlux/agrofamiliapp",
+      "license": null,
+      "strands": 1,
+      "helps": [
+        "thejollylama"
+      ],
+      "best": {
+        "label": "sidebar (ui)",
+        "url": "https://github.com/CalangoFlux/agrofamiliapp/blob/c78714492290710273364c84afb7886e0162f077/components/ui/sidebar.tsx",
+        "score": 0.6809,
+        "to": {
+          "slug": "thejollylama",
+          "repo": "TheJollyLaMa/DecentCanopy",
+          "issue": {
+            "number": 275,
+            "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/275",
+            "title": "BigNuten widget: Supporter-gated move & water break buddy in a left side tab"
+          },
+          "label": "BigNuten widget: Supporter-gated move & water break buddy in a left side tab",
+          "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/275"
+        }
+      },
+      "nextStep": {
+        "who": "coi",
+        "action": "bring-to-map",
+        "title": "Add agrofamiliapp to the Canopy map",
+        "url": "https://thejollylama.github.io/DecentCanopy/?canopy=creators"
+      }
+    }
+  ],
   "wanted": []
 }

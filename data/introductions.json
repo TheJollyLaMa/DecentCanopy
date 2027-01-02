@@ -1,7 +1,7 @@
 {
   "version": 3,
   "week": "2026-W53",
-  "generatedAt": "2027-01-02T18:40:08.234Z",
+  "generatedAt": "2027-01-02T18:58:58.592Z",
   "published": false,
   "reader": {
     "repos": 55,
@@ -42,7 +42,8 @@
       "calls": {
         "core": 359,
         "search": 42,
-        "collaborators": 39
+        "collaborators": 39,
+        "details": 20
       },
       "notes": [
         "collaborators of bertux/* not readable (403)",
@@ -60,12 +61,13 @@
       "wanted": 10,
       "kinds": {
         "introduction": 7,
-        "maybe": 19,
-        "bring-to-map": 2,
+        "maybe": 18,
+        "bring-to-map": 3,
         "fresh": 11
       },
       "states": {
-        "connected": 2,
+        "connected": 1,
+        "suggested": 1,
         "bonded": 2
       }
     }

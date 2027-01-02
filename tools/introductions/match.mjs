@@ -1,7 +1,7 @@
 // 🤝 Matcher: needs (where someone is heading) ↔ "Has" (what someone else already built), by meaning.
 // Pure and deterministic: the embedder is injected, scores are rounded, and ties break on ids.
 // strength = similarity × the weaker side's evidence; only used/tested code reaches introductions, the rest is "maybe".
-import { headline, strength } from './evidence.mjs';
+import { genericHelper, headline, strength } from './evidence.mjs';
 
 export const QUERY_PREFIX = 'Represent this sentence for searching relevant passages: ';
 // Parts (see intent.mjs needParts) are short, so their similarities run lower and noisier than whole needs (2026-W53: map-wide best
@@ -12,7 +12,7 @@ export const QUERY_PREFIX = 'Represent this sentence for searching relevant pass
 // Such a match counts at partDiscount of its part similarity.
 // Faint threads, drawn on the map but never called introductions: used/tested code whose whole match reaches faintFloor (and the
 // offer ranks the need among its mutualK closest), or that is the closest used/tested code on the map to one part at faintPart.
-// One per need, the best one.
+// One per need, the best one; generic helpers (genericHelper: layout, styles, format, config, utils…, or under 15 lines) are skipped.
 export const DEFAULTS = { minScore: 0.7, mutualK: 5, perNeed: 3, perDirection: 3, perMember: 3, maybePerMember: 3, promiseScore: 0.6,
   partMin: 0.66, partQualify: 0.75, partFloor: 0.62, partMutualK: 3, partDiscount: 0.9, freshPerMember: 3, faintFloor: 0.62, faintPart: 0.7, faintPerOffer: 2 };
 
@@ -137,12 +137,12 @@ export async function findIntroductions({ needs, has, embed, options = {}, sameP
     let best = null;
     for (const j of lead) {
       const score = scores[i][j];
-      if (score === null || score >= minScore || score < opts.faintFloor || !picked[j].has(i)) continue;
+      if (score === null || score >= minScore || score < opts.faintFloor || !picked[j].has(i) || genericHelper(has[j])) continue;
       if (!best || score > best.score) best = { j, score };
     }
     for (const n of partsOf[i]) {
       const top = onMap(n);
-      if (!top || top.score < opts.faintPart || scores[i][top.k] === null) continue;
+      if (!top || top.score < opts.faintPart || scores[i][top.k] === null || genericHelper(has[top.k])) continue;
       if (!best || top.score > (best.partScore ?? best.score)) best = { j: top.k, score: scores[i][top.k], partScore: round(top.score), part: partList[n].text };
     }
     if (!best || taken.has(`${need.id}~${has[best.j].id}`)) return;

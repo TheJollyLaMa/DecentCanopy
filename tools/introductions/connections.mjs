@@ -2,7 +2,7 @@
 // A strand is one need ↔ one piece of code (or one merged PR): strong = an introduction (v2 thresholds), medium = a partial
 // solve or fresh code from someone else, faint = a maybe above the faint floor (match.mjs DEFAULTS). Code from a repo that is
 // not on the Canopy map yet becomes "bring-to-map". The pair's state comes from public GitHub traffic between the two.
-import { headline } from './evidence.mjs';
+import { genericHelper, headline } from './evidence.mjs';
 import { SITE } from './intent.mjs';
 
 const DAY = 86400000;
@@ -76,7 +76,7 @@ export function strandCandidates({ found, fresh = [], slugOf }) {
   };
   for (const p of found.pairs || []) if (headline(p.has)) add({ kind: p.qualifiedBy === 'part' ? 'partial' : 'introduction', strength: p.qualifiedBy === 'part' ? 'medium' : 'strong', ...pick(p) }, `${p.need.id}~${p.has.id}`);
   for (const f of fresh) add({ kind: 'fresh', strength: 'medium', score: f.score, need: f.need, item: f.item, coverage: null }, `${f.item.id}~${f.need.id}`);
-  for (const p of [...(found.maybe || []), ...(found.faint || [])]) add({ kind: 'maybe', strength: 'faint', ...pick(p) }, `${p.need.id}~${p.has.id}`);
+  for (const p of [...(found.maybe || []), ...(found.faint || [])]) if (!genericHelper(p.has)) add({ kind: 'maybe', strength: 'faint', ...pick(p) }, `${p.need.id}~${p.has.id}`);
   for (const p of found.self || []) add({ kind: 'bring-to-map', strength: 'strong', ...pick(p) }, `${p.need.id}~${p.has.id}`);
   return { pairs: out, self };
 }
@@ -116,37 +116,63 @@ export function toStrand(c, { names = s => s, projectOf = () => null, introIds =
   };
 }
 
-/** Evidence items one search returned, as stateEvidence. `actors` = the logins of the side whose traffic we look for. */
-export function classifyItems(items, { actors, side }) {
-  const mine = new Set(actors.map(lower));
-  const cites = new RegExp(`(^|[^\\w-])(${actors.map(a => a.replace(/[.*+?^${}()|[\]\\-]/g, '\\$&')).join('|')})/[\\w.-]+`, 'i');
+// The introductions pipeline's own threads (report branches, its label, bots, its DecentCanopy issues/PRs) are never evidence:
+// once a weekly report merges, every pair would otherwise look connected.
+const PIPELINE_HEAD = /^(introductions\/|beta\/introductions$|feat\/introductions-)/i;
+export function pipelineItem(item) {
+  return /\[bot\]$/i.test(item.by || '') || item.byType === 'Bot' || PIPELINE_HEAD.test(item.head || '')
+    || (item.labels || []).some(label => lower(label) === 'introductions')
+    || (lower(item.repo) === 'thejollylama/decentcanopy' && /introductions/i.test(item.title || ''));
+}
+const esc = text => text.replace(/[.*+?^${}()|[\]\\-]/g, '\\$&');
+
+/**
+ * Evidence items one search returned (all sit in `side`'s repos), as stateEvidence. `actors` = personal logins of the other member,
+ * `owners` = all their accounts, `sideUsers` = personal logins of `side`. Only cross-side authorship counts (`cross: true`): an
+ * issue/PR the actor authored (`via: 'author'`) or commented on (`via: 'comment'`, from item.commenters = [{ by, at }]). A PR that
+ * `side` merged in its own repo citing the actor's repo is `via: 'cites'`; anything else is a one-sided `mention`. Items whose
+ * PR head branch or commenters are not read yet are pushed to `pending` ({ url, repo, number, type, need: 'head' | 'commenters' }).
+ */
+export function classifyItems(items, { actors, owners = actors, side, sideUsers = [], involves = false }, pending = null) {
+  const mine = new Set(actors.map(lower)), theirs = new Set(sideUsers.map(lower));
+  const cites = new RegExp(`(^|[^\\w-])(${owners.map(esc).join('|')})/[\\w.-]+`, 'i');
   const out = [];
   for (const item of items) {
     const by = item.by || '', pr = item.type === 'pr';
-    if (!by || /\[bot\]$/i.test(by)) continue;
-    const authored = mine.has(lower(by));
-    const kind = authored ? (pr ? (item.mergedAt ? 'pr-merged' : 'pr-open') : 'issue')
-      : pr && item.mergedAt && cites.test(`${item.title}\n${item.body || ''}`) ? 'pr-merged' : 'mention';
-    out.push({ kind, url: item.url, title: item.title, repo: item.repo, by, at: (kind === 'pr-merged' ? item.mergedAt : kind === 'mention' ? item.updatedAt : item.createdAt) || null, side });
+    if (!by || pipelineItem(item)) continue;
+    const ask = need => pending?.push({ url: item.url, repo: item.repo, number: Number(String(item.url).split('/').pop()), type: item.type, need });
+    const comment = [...(item.commenters || [])].filter(c => mine.has(lower(c.by))).sort((x, y) => String(y.at || '').localeCompare(String(x.at || '')))[0];
+    const citing = pr && item.mergedAt && theirs.has(lower(by)) && cites.test(`${item.title}\n${item.body || ''}`);
+    let row;
+    if (mine.has(lower(by))) row = { kind: pr ? (item.mergedAt ? 'pr-merged' : 'pr-open') : 'issue', via: 'author', by, at: (item.mergedAt || item.createdAt) || null, cross: true };
+    // A citing PR the actor also commented on is cross traffic too, and keeps its "integrated" meaning for bonded.
+    else if (citing) row = { kind: 'pr-merged', via: 'cites', by, at: item.mergedAt, cross: !!comment };
+    else if (comment) row = { kind: 'issue', via: 'comment', by: comment.by, at: comment.at || item.updatedAt || null, cross: true };
+    else row = { kind: 'mention', via: 'mention', by, at: item.updatedAt || null, cross: false };
+    if (pr && item.head === undefined && row.via !== 'mention') ask('head');
+    if (involves && item.commenters === undefined && row.via !== 'author') ask('commenters');
+    out.push({ kind: row.kind, url: item.url, title: item.title, repo: item.repo, by: row.by, at: row.at, side, cross: row.cross, via: row.via });
   }
   return out;
 }
 
 /**
- * suggested · connected (any issue/PR/comment/mention across the two in the last `days`, or a collaborator) ·
- * bonded (a merged PR across the two, or at least 3 recent items each way). `a`/`b` are the pair's slugs; an item's `side` is the
- * member whose repo it sits in, so side b means traffic from a toward b.
+ * Only cross-side traffic promotes. bonded: a merged PR one side authored in the other's repos, or already connected and one side
+ * merged a PR in its own repo citing the other's repo. connected: an issue/PR/comment one side authored in the other's repos in
+ * the last `days`, or a listed collaborator. Otherwise suggested: one-sided mentions never promote.
  */
-export function pairState(evidence, { a, b, now = new Date(), days = 365 } = {}) {
+export function pairState(evidence, { now = new Date(), days = 365 } = {}) {
   const since = now.getTime() - days * DAY;
-  const recent = evidence.filter(e => e.kind === 'collaborator' || (e.at && Date.parse(e.at) >= since));
-  if (evidence.some(e => e.kind === 'pr-merged')) return 'bonded';
-  const way = side => recent.filter(e => e.side === side && e.kind !== 'collaborator').length;
-  if (way(a) >= 3 && way(b) >= 3) return 'bonded';
-  return recent.length ? 'connected' : 'suggested';
+  const cross = evidence.filter(e => e.cross === true || e.kind === 'collaborator');
+  if (cross.some(e => e.kind === 'pr-merged' && e.via === 'author')) return 'bonded';
+  if (!cross.some(e => e.kind === 'collaborator' || (e.at && Date.parse(e.at) >= since))) return 'suggested';
+  return evidence.some(e => e.via === 'cites') ? 'bonded' : 'connected';
 }
 
 const EVIDENCE_ORDER = { 'pr-merged': 0, 'pr-open': 1, issue: 2, collaborator: 3, mention: 4 };
+// What promoted the pair comes first: a merged PR into the other's repos, then a citing merge, then other cross traffic, mentions last.
+const evidenceRank = e => e.kind === 'pr-merged' && e.via === 'author' ? 0 : e.via === 'cites' ? 1
+  : (e.cross === true || e.kind === 'collaborator' ? 2 : 20) + EVIDENCE_ORDER[e.kind];
 function summaryOf({ a, b, strands, state, names }) {
   const tail = state === 'bonded' ? ', and they already ship code together.' : state === 'connected' ? ', and they already talk on GitHub.' : '.';
   if (!strands.length) return `${names(a)} and ${names(b)} already ${state === 'bonded' ? 'ship code together' : 'cross paths'} on GitHub, with no code match this week.`;
@@ -178,9 +204,9 @@ export function aggregatePairs({ strands, evidence = new Map(), people, week, no
     if (!who.has(a) || !who.has(b)) continue;
     const list = (groups.get(key) || []).filter(s => kept.has(s));
     const items = evidence.get(key) || [];
-    if (!list.length && !items.length) continue;
-    const state = pairState(items, { a, b, now });
-    const stateEvidence = [...items].sort((x, y) => EVIDENCE_ORDER[x.kind] - EVIDENCE_ORDER[y.kind] || String(y.at || '').localeCompare(String(x.at || '')) || x.url.localeCompare(y.url))
+    const state = pairState(items, { now });
+    if (!list.length && state === 'suggested') continue;
+    const stateEvidence = [...items].sort((x, y) => evidenceRank(x) - evidenceRank(y) || String(y.at || '').localeCompare(String(x.at || '')) || x.url.localeCompare(y.url))
       .slice(0, CAPS.evidencePerPair);
     const person = slug => ({ slug, wallet: who.get(slug).wallet, name: who.get(slug).name });
     out.push({ id: `${week}:${key}`, a: person(a), b: person(b), state, stateEvidence, count: list.length,
@@ -212,25 +238,30 @@ export function wantedNeeds({ needs, touched, slugOf, max = CAPS.wanted }) {
 /**
  * GitHub traffic between members, with few search calls: per direction and per personal login of the actor, one
  * `involves:<login> user:<owners of the other>` and one `<login> in:title,body user:<owners>` search. `search(q)` resolves to
- * raw items or { error }. Returns Map('a~b' → stateEvidence items) plus notes.
+ * raw items or { error }. Returns Map('a~b' → stateEvidence items), notes, and the PR heads/commenters still to read (`pending`).
  */
 export async function searchEvidence({ people, search, budget = 60 }) {
-  const evidence = new Map(), notes = [], queries = [];
+  const evidence = new Map(), notes = [], queries = [], pending = [];
   for (const A of people) for (const B of people) {
     if (A.slug === B.slug || !A.users.length || !B.owners.length) continue;
     const users = B.owners.map(o => `user:${o}`).join(' '), key = [A.slug, B.slug].sort().join('~');
     for (const login of A.users) {
-      queries.push({ key, q: `involves:${login} ${users}`, actors: A.users, side: B.slug, order: 0 });
-      queries.push({ key, q: `${login} in:title,body ${users}`, actors: A.users, side: B.slug, order: 1 });
+      const who = { key, actors: A.users, owners: A.owners, side: B.slug, sideUsers: B.users };
+      queries.push({ ...who, q: `involves:${login} ${users}`, involves: true, order: 0 });
+      queries.push({ ...who, q: `${login} in:title,body ${users}`, order: 1 });
     }
   }
   queries.sort((x, y) => x.order - y.order);
   for (const query of queries.slice(0, budget)) {
     const result = await search(query.q);
     if (result?.error) { notes.push(`${query.q}: ${result.error}`); continue; }
-    const items = classifyItems(result || [], query), list = evidence.get(query.key) || [];
-    for (const item of items) if (!list.some(e => e.url === item.url)) list.push(item);
+    const items = classifyItems(result || [], query, pending), list = evidence.get(query.key) || [];
+    for (const item of items) {
+      const at = list.findIndex(e => e.url === item.url);
+      if (at < 0) list.push(item); else if (evidenceRank(item) < evidenceRank(list[at])) list[at] = item;
+    }
     evidence.set(query.key, list);
   }
-  return { evidence, notes, queries: queries.length };
+  const asked = new Set();
+  return { evidence, notes, queries: queries.length, pending: pending.filter(p => !asked.has(`${p.url}|${p.need}`) && asked.add(`${p.url}|${p.need}`)) };
 }
