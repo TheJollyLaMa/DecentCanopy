@@ -10,8 +10,11 @@ export const QUERY_PREFIX = 'Represent this sentence for searching relevant pass
 // A need whose whole text stays below minScore is introduced through a part only when that part reaches partQualify, the offer is
 // the part's closest on the map and ranks it among its own partMutualK closest parts, and the whole need still reaches partFloor.
 // Such a match counts at partDiscount of its part similarity.
+// Faint threads, drawn on the map but never called introductions: used/tested code whose whole match reaches faintFloor (and the
+// offer ranks the need among its mutualK closest), or that is the closest used/tested code on the map to one part at faintPart.
+// One per need, the best one.
 export const DEFAULTS = { minScore: 0.7, mutualK: 5, perNeed: 3, perDirection: 3, perMember: 3, maybePerMember: 3, promiseScore: 0.6,
-  partMin: 0.66, partQualify: 0.75, partFloor: 0.62, partMutualK: 3, partDiscount: 0.9, freshPerMember: 3 };
+  partMin: 0.66, partQualify: 0.75, partFloor: 0.62, partMutualK: 3, partDiscount: 0.9, freshPerMember: 3, faintFloor: 0.62, faintPart: 0.7, faintPerOffer: 2 };
 
 const dot = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; };
 const round = x => Math.round(x * 1e4) / 1e4;
@@ -58,7 +61,7 @@ function group(pairs, perDirection) {
  * - maybe: weaker documented / map-listed matches (name-only ones are dropped and counted per person in `dropped`);
  * - promises: README/map claims of a person checked against their own code (best same-repo code similarity).
  */
-export async function findIntroductions({ needs, has, embed, options = {}, samePerson = (a, b) => a === b, isAbout = () => false }) {
+export async function findIntroductions({ needs, has, embed, options = {}, samePerson = (a, b) => a === b, isAbout = () => false, offMap = () => false }) {
   const opts = { ...DEFAULTS, ...options };
   const { minScore, perNeed, perDirection, promiseScore, mutualK } = opts;
   const needVecs = await embedTexts(embed, needs.map(n => n.text), { query: true });
@@ -129,6 +132,30 @@ export async function findIntroductions({ needs, has, embed, options = {}, sameP
   strongBy.forEach(list => strong.push(...list.sort(byStrength).slice(0, perNeed)));
   const index = new Map(has.map((h, j) => [h, j]));
   for (const pair of [...strong, ...weak]) pair.coverage = coverage(needs.indexOf(pair.need), index.get(pair.has));
+  const faint = [], taken = new Set([...strong, ...weak].map(p => `${p.need.id}~${p.has.id}`));
+  needs.forEach((need, i) => {
+    let best = null;
+    for (const j of lead) {
+      const score = scores[i][j];
+      if (score === null || score >= minScore || score < opts.faintFloor || !picked[j].has(i)) continue;
+      if (!best || score > best.score) best = { j, score };
+    }
+    for (const n of partsOf[i]) {
+      const top = onMap(n);
+      if (!top || top.score < opts.faintPart || scores[i][top.k] === null) continue;
+      if (!best || top.score > (best.partScore ?? best.score)) best = { j: top.k, score: scores[i][top.k], partScore: round(top.score), part: partList[n].text };
+    }
+    if (!best || taken.has(`${need.id}~${has[best.j].id}`)) return;
+    faint.push({ need, has: has[best.j], score: best.score, ...(best.part ? { partScore: best.partScore, part: best.part, qualifiedBy: 'part' } : {}),
+      strength: strength(best.partScore ?? best.score, has[best.j], need), coverage: coverage(i, best.j) });
+  });
+  // Your own code that is not on the map yet may already solve a need in another of your repos (same threshold, mutual top few).
+  const self = [];
+  for (const j of lead.filter(j => offMap(has[j]))) {
+    const mine = needs.map((need, i) => [i, need]).filter(([, need]) => samePerson(need.person, has[j].person) && need.repo && need.repo !== has[j].repo)
+      .map(([i]) => [i, round(dot(needVecs[i], hasVecs[j]))]).sort((a, b) => b[1] - a[1] || needs[a[0]].id.localeCompare(needs[b[0]].id)).slice(0, mutualK);
+    for (const [i, score] of mine) if (score >= minScore) self.push({ need: needs[i], has: has[j], score, strength: strength(score, has[j], needs[i]), coverage: coverage(i, j) });
+  }
   const code = has.map((h, j) => [h, j]).filter(([h]) => h.kind === 'code');
   const promises = has.map((h, j) => [h, j]).filter(([h]) => h.kind === 'feature' || h.kind === 'offer').map(([h, j]) => {
     let best = null;
@@ -140,7 +167,8 @@ export async function findIntroductions({ needs, has, embed, options = {}, sameP
     return { has: h, best, missing: !best || best.score < promiseScore };
   });
   return { pairs: [...strong, ...weak].sort(byStrength), introductions: group(strong, perDirection), maybe: weak.sort(byStrength), dropped, promises,
-    parts: partList.length, vectors: { needs: needVecs } };
+    // A broad "hub" offer can be the closest code to many parts; it keeps only its faintPerOffer strongest faint threads.
+    faint: faint.sort(byStrength).filter((p, n, list) => list.slice(0, n).filter(q => q.has === p.has).length < opts.faintPerOffer), self: self.sort(byStrength), parts: partList.length, vectors: { needs: needVecs } };
 }
 
 /** The top introductions for one person key (never with themselves). */

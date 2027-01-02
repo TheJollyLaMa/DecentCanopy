@@ -60,6 +60,7 @@ jobs:
             const rows = i.members.map(m => `| ${m.name} | ${m.count} | ${m.fresh ?? 0} | ${m.maybe} | [report](${process.env.BLOB}/${m.report}) |`);
             console.log([`🤝 Weekly Canopy introductions for **${i.week}**: suggestions only, for steward review.`, "",
               `📚 Read ${r.repos} public map repos · ${r.symbols} functions/classes · ${r.capabilities} capabilities · ${r.needs} needs (${r.parts ?? 0} parts) · ${r.mergedPulls ?? 0} merged PRs · model ${r.model} · min match ${r.minScore}`, "",
+              ...(r.connections ? [`🔭 ${r.offMap ?? 0} members' repos read off the map · ✨ ${r.connections.pairs} member pairs · ${r.connections.strands} strands · ${r.connections.wanted} wanted · ${(r.github?.calls?.search) ?? 0} searches`, ""] : []),
               ...(r.issuesUnread ? [`⚠️ Open issues could not be read for ${r.issuesUnread} repos, so their needs are missing this week.`, ""] : []),
               "| Member | Introductions | 🔔 Fresh | Maybe | |", "| --- | --- | --- | --- | --- |", ...rows, "",
               "✅ **Merge to publish**: `published` flips to true on main and members with at least one introduction see a 🤝 card in For You.",

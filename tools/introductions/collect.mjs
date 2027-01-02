@@ -88,10 +88,10 @@ export async function repoInfo(repo, { fetchImpl = fetch, token = process.env.GI
   return {
     repo, fullName: info.full_name, url: info.html_url, defaultBranch: info.default_branch, description: info.description || '',
     topics: info.topics || [], archived: !!info.archived, fork: !!info.fork, upstream: info.source?.full_name || info.parent?.full_name || null,
-    sizeKb: info.size || 0, issuesUnread: !list, homepage: info.homepage || '', hasPages: !!info.has_pages, openIssues: info.open_issues_count ?? null,
+    sizeKb: info.size || 0, pushedAt: info.pushed_at || null, issuesUnread: !list, homepage: info.homepage || '', hasPages: !!info.has_pages, openIssues: info.open_issues_count ?? null,
     license: info.license?.spdx_id && info.license.spdx_id !== 'NOASSERTION' ? info.license.spdx_id : info.license ? 'Other' : null,
     issues: issues.filter(i => !i.pull_request).map(i => ({ number: i.number, title: i.title, body: String(i.body || '').slice(0, 12000),
-      url: i.html_url, labels: (i.labels || []).map(l => l.name || l).filter(Boolean) })),
+      url: i.html_url, labels: (i.labels || []).map(l => l.name || l).filter(Boolean), createdAt: i.created_at || null, updatedAt: i.updated_at || null })),
   };
 }
 

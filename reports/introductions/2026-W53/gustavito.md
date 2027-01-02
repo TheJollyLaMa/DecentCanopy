@@ -12,7 +12,7 @@ No public code of yours is on the Canopy map yet, so this reading starts from wh
 
 ---
 
-🌿 **No introductions for Gustavito this week**. The reader looked through 55 public repos on the Canopy map and found no close match backed by used or tested code.
+🌿 **No introductions for Gustavito this week**. The reader looked through 55 public repos on the Canopy map and 23 members' repos not on it yet and found no close match backed by used or tested code.
 
 Introductions start from where you are heading: open issues, a README roadmap and needs on the Canopy map all help the next reading.
 

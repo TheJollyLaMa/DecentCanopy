@@ -1,6 +1,6 @@
 {
   "week": "2026-W53",
-  "generatedAt": "2027-01-02T17:07:25.054Z",
+  "generatedAt": "2027-01-02T18:40:08.234Z",
   "member": {
     "slug": "bertux",
     "name": "bertux",
@@ -126,7 +126,8 @@
         "license": "MIT",
         "licenseFlag": null,
         "savingsText": "≈ 730 lines · 50 functions · 200 tests already written",
-        "kind": "code"
+        "kind": "code",
+        "onMap": true
       },
       "need": {
         "label": "ENS directory: resolve Agency contracts and sites by name instead of hard-coding them",
@@ -209,7 +210,8 @@
             "license": "MIT",
             "licenseFlag": null,
             "savingsText": "≈ 300 lines · 23 functions · 134 tests already written",
-            "kind": "code"
+            "kind": "code",
+            "onMap": true
           },
           "need": {
             "label": "Gift newcomers a free decentagency.eth subname, not only a paid .eth",
@@ -275,7 +277,8 @@
             "license": "MIT",
             "licenseFlag": null,
             "savingsText": "≈ 93 lines · 10 functions · 29 tests already written",
-            "kind": "code"
+            "kind": "code",
+            "onMap": true
           },
           "need": {
             "label": "Agency contracts: show their .eth names on BaseScan with Base primary names",
@@ -324,7 +327,7 @@
   ],
   "maybe": [
     {
-      "id": "2026-W53:bertux:thejollylama/decentcanopy#99~bertux/good-names:repo",
+      "id": "2026-W53:bertux:a-decent-agency/a-decent-agency.github.io#50~bertux/good-names:repo",
       "rank": 1,
       "direction": "from-you",
       "withMember": {
@@ -345,51 +348,116 @@
         "license": "MIT",
         "licenseFlag": null,
         "savingsText": null,
-        "kind": "repo"
+        "kind": "repo",
+        "onMap": true
       },
       "need": {
-        "label": "Free off-chain ENS subnames for Canopy creators (name.decentcanopy.eth)",
-        "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/99",
-        "repo": "TheJollyLaMa/DecentCanopy",
-        "source": "TheJollyLaMa/DecentCanopy #99",
+        "label": "Tracker: ENS as the Agency identity, directory and payment layer",
+        "url": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/50",
+        "repo": "A-Decent-Agency/a-decent-agency.github.io",
+        "source": "A-Decent-Agency/a-decent-agency.github.io #50",
         "kind": "issue",
         "evidenceText": "open issue"
       },
-      "match": 0.7461,
-      "strength": 0.4477,
+      "match": 0.7084,
+      "strength": 0.425,
       "coverage": {
-        "covered": 2,
-        "total": 4,
+        "covered": 0,
+        "total": 12,
         "done": 0,
         "parts": [
           {
-            "text": "A newly onboarded creator can claim name.decentcanopy.eth from the creator panel without paying gas.",
-            "covered": true,
-            "score": 0.7089,
-            "bestOfferLabel": "profile page (gateway)",
-            "bestOfferUrl": "https://github.com/bertux/decent-names/blob/c0f4bd377f8253a8f9eb53ada55fb88b0fcbae20/gateway/profile-page.js",
-            "bestOfferId": "bertux/good-names:gateway/profile-page.js"
-          },
-          {
-            "text": "The name resolves in the ENS app, euc.li and eth.limo, and in an ethers getResolver / getAvatar check.",
-            "covered": true,
-            "score": 0.6899,
-            "bestOfferLabel": "ens normalize (gateway)",
-            "bestOfferUrl": "https://github.com/bertux/decent-names/blob/c0f4bd377f8253a8f9eb53ada55fb88b0fcbae20/gateway/ens-normalize.js",
-            "bestOfferId": "bertux/good-names:gateway/ens-normalize.js"
-          },
-          {
-            "text": "Records sync from the creator's Canopy profile.",
+            "text": "38 ENS directory: every Agency app name points to its latest Supporter token",
             "covered": false,
-            "score": 0.5282,
+            "score": 0.6037,
             "bestOfferLabel": null,
             "bestOfferUrl": null,
             "bestOfferId": null
           },
           {
-            "text": "Clear error and unavailable states are shown when the gateway is down.",
+            "text": "39 ENS directory: resolve Agency contracts and sites by name instead of hard-coding them",
             "covered": false,
-            "score": 0.536,
+            "score": 0.6461,
+            "bestOfferLabel": null,
+            "bestOfferUrl": null,
+            "bestOfferId": null
+          },
+          {
+            "text": "40 Show Basenames and Base primary names in every Decent wallet display",
+            "covered": false,
+            "score": 0.5948,
+            "bestOfferLabel": null,
+            "bestOfferUrl": null,
+            "bestOfferId": null
+          },
+          {
+            "text": "41 Supporter perk: token holders can claim a free subname under the app they back",
+            "covered": false,
+            "score": 0.5401,
+            "bestOfferLabel": null,
+            "bestOfferUrl": null,
+            "bestOfferId": null
+          },
+          {
+            "text": "42 Gift newcomers a free decentagency.eth subname, not only a paid .eth",
+            "covered": false,
+            "score": 0.6175,
+            "bestOfferLabel": null,
+            "bestOfferUrl": null,
+            "bestOfferId": null
+          },
+          {
+            "text": "43 Pay and tip by name across Busking, Market and Canopy funding",
+            "covered": false,
+            "score": 0.4277,
+            "bestOfferLabel": null,
+            "bestOfferUrl": null,
+            "bestOfferId": null
+          },
+          {
+            "text": "44 Radio on ENS: tune DBusk/DJuke stations and artists by name",
+            "covered": false,
+            "score": 0.5047,
+            "bestOfferLabel": null,
+            "bestOfferUrl": null,
+            "bestOfferId": null
+          },
+          {
+            "text": "45 Calendar: book-by-name and knowledge profiles from ENS",
+            "covered": false,
+            "score": 0.5251,
+            "bestOfferLabel": null,
+            "bestOfferUrl": null,
+            "bestOfferId": null
+          },
+          {
+            "text": "46 Market: storefronts at seller names",
+            "covered": false,
+            "score": 0.493,
+            "bestOfferLabel": null,
+            "bestOfferUrl": null,
+            "bestOfferId": null
+          },
+          {
+            "text": "47 Pilgrimages: hosts, routes and sponsors verified by ENS",
+            "covered": false,
+            "score": 0.5052,
+            "bestOfferLabel": null,
+            "bestOfferUrl": null,
+            "bestOfferId": null
+          },
+          {
+            "text": "48 DecentCity / Voyager: ENS names as addresses in the shared city",
+            "covered": false,
+            "score": 0.6112,
+            "bestOfferLabel": null,
+            "bestOfferUrl": null,
+            "bestOfferId": null
+          },
+          {
+            "text": "49 Planning Office: live map of the decentagency.eth name tree",
+            "covered": false,
+            "score": 0.5971,
             "bestOfferLabel": null,
             "bestOfferUrl": null,
             "bestOfferId": null
@@ -397,23 +465,130 @@
         ]
       },
       "qualifiedBy": "whole",
-      "why": "TheJollyLaMa is heading toward \"Free off-chain ENS subnames for Canopy creators (name.decentcanopy.eth)\", and your decent-names in bertux/decent-names (repo description only) already does something close (0.75). It covers 2 of 4 parts of the need.",
+      "why": "TheJollyLaMa is heading toward \"Tracker: ENS as the Agency identity, directory and payment layer\", and your decent-names in bertux/decent-names (repo description only) already does something close (0.71). It covers 0 of 12 parts of the need.",
       "suggestedIssues": [
         {
-          "repo": "TheJollyLaMa/DecentCanopy",
-          "title": "Explore bertux's decent-names for: Free off-chain ENS subnames for Canopy creators (name.decentcanopy.eth)",
-          "body": "Canopy introduction suggestion. bertux has decent-names (https://github.com/bertux/decent-names) that may help with: Free off-chain ENS subnames for Canopy creators (name.decentcanopy.eth) (https://github.com/TheJollyLaMa/DecentCanopy/issues/99).\n\nLicense: MIT. Permissive: reuse, change and share freely; keep their copyright and license notice with the code.\n\nReuse decision (fill in): donor file/symbol/commit · reuse / adapt / extract / build new · incompatibilities (runtime, auth, storage, chain, license).\n\n- [ ] Acceptance test: Free off-chain ENS subnames for Canopy creators (name.decentcanopy.eth), working in TheJollyLaMa/DecentCanopy, with credit as the license asks.",
-          "newIssueUrl": "https://github.com/TheJollyLaMa/DecentCanopy/issues/new?title=Explore%20bertux's%20decent-names%20for%3A%20Free%20off-chain%20ENS%20subnames%20for%20Canopy%20creators%20(name.decentcanopy.eth)&body=Canopy%20introduction%20suggestion.%20bertux%20has%20decent-names%20(https%3A%2F%2Fgithub.com%2Fbertux%2Fdecent-names)%20that%20may%20help%20with%3A%20Free%20off-chain%20ENS%20subnames%20for%20Canopy%20creators%20(name.decentcanopy.eth)%20(https%3A%2F%2Fgithub.com%2FTheJollyLaMa%2FDecentCanopy%2Fissues%2F99).%0A%0ALicense%3A%20MIT.%20Permissive%3A%20reuse%2C%20change%20and%20share%20freely%3B%20keep%20their%20copyright%20and%20license%20notice%20with%20the%20code.%0A%0AReuse%20decision%20(fill%20in)%3A%20donor%20file%2Fsymbol%2Fcommit%20%C2%B7%20reuse%20%2F%20adapt%20%2F%20extract%20%2F%20build%20new%20%C2%B7%20incompatibilities%20(runtime%2C%20auth%2C%20storage%2C%20chain%2C%20license).%0A%0A-%20%5B%20%5D%20Acceptance%20test%3A%20Free%20off-chain%20ENS%20subnames%20for%20Canopy%20creators%20(name.decentcanopy.eth)%2C%20working%20in%20TheJollyLaMa%2FDecentCanopy%2C%20with%20credit%20as%20the%20license%20asks."
+          "repo": "A-Decent-Agency/a-decent-agency.github.io",
+          "title": "Explore bertux's decent-names for: Tracker: ENS as the Agency identity, directory and payment layer",
+          "body": "Canopy introduction suggestion. bertux has decent-names (https://github.com/bertux/decent-names) that may help with: Tracker: ENS as the Agency identity, directory and payment layer (https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/50).\n\nLicense: MIT. Permissive: reuse, change and share freely; keep their copyright and license notice with the code.\n\nReuse decision (fill in): donor file/symbol/commit · reuse / adapt / extract / build new · incompatibilities (runtime, auth, storage, chain, license).\n\n- [ ] Acceptance test: Tracker: ENS as the Agency identity, directory and payment layer, working in A-Decent-Agency/a-decent-agency.github.io, with credit as the license asks.",
+          "newIssueUrl": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/new?title=Explore%20bertux's%20decent-names%20for%3A%20Tracker%3A%20ENS%20as%20the%20Agency%20identity%2C%20directory%20and%20payment%20layer&body=Canopy%20introduction%20suggestion.%20bertux%20has%20decent-names%20(https%3A%2F%2Fgithub.com%2Fbertux%2Fdecent-names)%20that%20may%20help%20with%3A%20Tracker%3A%20ENS%20as%20the%20Agency%20identity%2C%20directory%20and%20payment%20layer%20(https%3A%2F%2Fgithub.com%2FA-Decent-Agency%2Fa-decent-agency.github.io%2Fissues%2F50).%0A%0ALicense%3A%20MIT.%20Permissive%3A%20reuse%2C%20change%20and%20share%20freely%3B%20keep%20their%20copyright%20and%20license%20notice%20with%20the%20code.%0A%0AReuse%20decision%20(fill%20in)%3A%20donor%20file%2Fsymbol%2Fcommit%20%C2%B7%20reuse%20%2F%20adapt%20%2F%20extract%20%2F%20build%20new%20%C2%B7%20incompatibilities%20(runtime%2C%20auth%2C%20storage%2C%20chain%2C%20license).%0A%0A-%20%5B%20%5D%20Acceptance%20test%3A%20Tracker%3A%20ENS%20as%20the%20Agency%20identity%2C%20directory%20and%20payment%20layer%2C%20working%20in%20A-Decent-Agency%2Fa-decent-agency.github.io%2C%20with%20credit%20as%20the%20license%20asks."
         },
         {
           "repo": "bertux/decent-names",
-          "title": "Could decent-names help TheJollyLaMa? (Free off-chain ENS subnames for Canopy creators (name.decentcanopy.eth))",
-          "body": "Hi bertux, the Canopy's weekly reading suggested your decent-names (https://github.com/bertux/decent-names) could help TheJollyLaMa with: Free off-chain ENS subnames for Canopy creators (name.decentcanopy.eth) (https://github.com/TheJollyLaMa/DecentCanopy/issues/99).\n\nOnly a suggestion: would you be open to it being reused or adapted? Any notes on how it works, or what to keep in mind, are welcome.\n\n- [ ] bertux says yes / no / \"let's talk\"",
-          "newIssueUrl": "https://github.com/bertux/decent-names/issues/new?title=Could%20decent-names%20help%20TheJollyLaMa%3F%20(Free%20off-chain%20ENS%20subnames%20for%20Canopy%20creators%20(name.decentcanopy.eth))&body=Hi%20bertux%2C%20the%20Canopy's%20weekly%20reading%20suggested%20your%20decent-names%20(https%3A%2F%2Fgithub.com%2Fbertux%2Fdecent-names)%20could%20help%20TheJollyLaMa%20with%3A%20Free%20off-chain%20ENS%20subnames%20for%20Canopy%20creators%20(name.decentcanopy.eth)%20(https%3A%2F%2Fgithub.com%2FTheJollyLaMa%2FDecentCanopy%2Fissues%2F99).%0A%0AOnly%20a%20suggestion%3A%20would%20you%20be%20open%20to%20it%20being%20reused%20or%20adapted%3F%20Any%20notes%20on%20how%20it%20works%2C%20or%20what%20to%20keep%20in%20mind%2C%20are%20welcome.%0A%0A-%20%5B%20%5D%20bertux%20says%20yes%20%2F%20no%20%2F%20%22let's%20talk%22"
+          "title": "Could decent-names help TheJollyLaMa? (Tracker: ENS as the Agency identity, directory and payment layer)",
+          "body": "Hi bertux, the Canopy's weekly reading suggested your decent-names (https://github.com/bertux/decent-names) could help TheJollyLaMa with: Tracker: ENS as the Agency identity, directory and payment layer (https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/50).\n\nOnly a suggestion: would you be open to it being reused or adapted? Any notes on how it works, or what to keep in mind, are welcome.\n\n- [ ] bertux says yes / no / \"let's talk\"",
+          "newIssueUrl": "https://github.com/bertux/decent-names/issues/new?title=Could%20decent-names%20help%20TheJollyLaMa%3F%20(Tracker%3A%20ENS%20as%20the%20Agency%20identity%2C%20directory%20and%20payment%20layer)&body=Hi%20bertux%2C%20the%20Canopy's%20weekly%20reading%20suggested%20your%20decent-names%20(https%3A%2F%2Fgithub.com%2Fbertux%2Fdecent-names)%20could%20help%20TheJollyLaMa%20with%3A%20Tracker%3A%20ENS%20as%20the%20Agency%20identity%2C%20directory%20and%20payment%20layer%20(https%3A%2F%2Fgithub.com%2FA-Decent-Agency%2Fa-decent-agency.github.io%2Fissues%2F50).%0A%0AOnly%20a%20suggestion%3A%20would%20you%20be%20open%20to%20it%20being%20reused%20or%20adapted%3F%20Any%20notes%20on%20how%20it%20works%2C%20or%20what%20to%20keep%20in%20mind%2C%20are%20welcome.%0A%0A-%20%5B%20%5D%20bertux%20says%20yes%20%2F%20no%20%2F%20%22let's%20talk%22"
         }
       ],
-      "agentBrief": "You are helping TheJollyLaMa explore one Canopy introduction. It is a suggestion: check the fit honestly and ask before changing anything.\n\nGoal: Free off-chain ENS subnames for Canopy creators (name.decentcanopy.eth) in TheJollyLaMa/DecentCanopy (https://github.com/TheJollyLaMa/DecentCanopy/issues/99).\nCandidate donor: bertux's decent-names: https://github.com/bertux/decent-names (commit c0f4bd3). License: MIT. Permissive: reuse, change and share freely; keep their copyright and license notice with the code.\n\nSteps:\n1. Read the donor at the pinned commit and the receiving project. Say plainly if it does not fit.\n2. Decide: reuse as-is, adapt, extract, or build new. Note runtime, auth, storage, chain (Base only) and license differences.\n3. If it fits, draft a small change in TheJollyLaMa/DecentCanopy only, with credit as the license asks. Never push to or file issues in bertux's repositories; hand TheJollyLaMa a drafted note for them instead.\n4. Prove it with one acceptance test: Free off-chain ENS subnames for Canopy creators (name.decentcanopy.eth).\n\nReport back: the reuse decision (donor file/symbol/commit, choice, incompatibilities, test result)."
+      "agentBrief": "You are helping TheJollyLaMa explore one Canopy introduction. It is a suggestion: check the fit honestly and ask before changing anything.\n\nGoal: Tracker: ENS as the Agency identity, directory and payment layer in A-Decent-Agency/a-decent-agency.github.io (https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/50).\nCandidate donor: bertux's decent-names: https://github.com/bertux/decent-names (commit c0f4bd3). License: MIT. Permissive: reuse, change and share freely; keep their copyright and license notice with the code.\n\nSteps:\n1. Read the donor at the pinned commit and the receiving project. Say plainly if it does not fit.\n2. Decide: reuse as-is, adapt, extract, or build new. Note runtime, auth, storage, chain (Base only) and license differences.\n3. If it fits, draft a small change in A-Decent-Agency/a-decent-agency.github.io only, with credit as the license asks. Never push to or file issues in bertux's repositories; hand TheJollyLaMa a drafted note for them instead.\n4. Prove it with one acceptance test: Tracker: ENS as the Agency identity, directory and payment layer.\n\nReport back: the reuse decision (donor file/symbol/commit, choice, incompatibilities, test result)."
     }
   ],
-  "fresh": []
+  "fresh": [],
+  "connections": [
+    {
+      "id": "2026-W53:bertux~thejollylama",
+      "with": {
+        "slug": "thejollylama",
+        "wallet": "0x807061df657a7697c04045da7d16d941861caabc",
+        "name": "TheJollyLaMa"
+      },
+      "state": "connected",
+      "count": 12,
+      "score": 0.7514,
+      "summary": "bertux's NameNFT contract may help TheJollyLaMa with “ENS directory: resolve Agency contracts and sites by name instead of…” (12 threads), and they already talk on GitHub."
+    },
+    {
+      "id": "2026-W53:bertux~coi",
+      "with": {
+        "slug": "coi",
+        "wallet": "0xacd59e854adf632d2322404198624f757c868c97",
+        "name": "Coi"
+      },
+      "state": "bonded",
+      "count": 0,
+      "score": 0,
+      "summary": "bertux and Coi already ship code together on GitHub, with no code match this week."
+    }
+  ],
+  "offMap": [
+    {
+      "repo": "bertux/ans",
+      "url": "https://github.com/bertux/ans",
+      "description": "Avalanche Name Service",
+      "pushedAt": "2026-12-12T01:56:42Z",
+      "license": null,
+      "capabilities": 6,
+      "needs": 0
+    },
+    {
+      "repo": "bertux/eliza-tg",
+      "url": "https://github.com/bertux/eliza-tg",
+      "description": "",
+      "pushedAt": "2025-01-12T19:00:15Z",
+      "license": "MIT",
+      "capabilities": 1,
+      "needs": 0
+    },
+    {
+      "repo": "bertux/launchpad-contracts",
+      "url": "https://github.com/bertux/launchpad-contracts",
+      "description": "Launchpad contracts : one-transaction token launch into permanently locked Algebra liquidityl, with fees split 50/30/20 on chain",
+      "pushedAt": "2026-09-20T06:15:56Z",
+      "license": null,
+      "capabilities": 7,
+      "needs": 0
+    },
+    {
+      "repo": "bertux/portis-web3",
+      "url": "https://github.com/bertux/portis-web3",
+      "description": "Created with CodeSandbox",
+      "pushedAt": "2026-06-24T21:52:05Z",
+      "license": null,
+      "capabilities": 1,
+      "needs": 0
+    },
+    {
+      "repo": "bertux/subgraph-query",
+      "url": "https://github.com/bertux/subgraph-query",
+      "description": "",
+      "pushedAt": "2025-03-15T15:40:33Z",
+      "license": null,
+      "capabilities": 1,
+      "needs": 0
+    }
+  ],
+  "bringToMap": [
+    {
+      "repo": "bertux/ans",
+      "url": "https://github.com/bertux/ans",
+      "license": null,
+      "strands": 1,
+      "helps": [
+        "bertux"
+      ],
+      "best": {
+        "label": "AvalancheCCIPResolver contract",
+        "url": "https://github.com/bertux/ans/blob/967c6ff1d94fdef041b3bf61f3e5a7075f258926/src/AvalancheCCIPResolver.sol",
+        "score": 0.7788,
+        "to": {
+          "slug": "bertux",
+          "repo": "bertux/decent-names",
+          "issue": {
+            "number": 1,
+            "url": "https://github.com/bertux/decent-names/issues/1",
+            "title": "Test on Fuji testnet"
+          },
+          "label": "Test on Fuji testnet",
+          "url": "https://github.com/bertux/decent-names/issues/1"
+        }
+      },
+      "nextStep": {
+        "who": "bertux",
+        "action": "bring-to-map",
+        "title": "Add ans to the Canopy map",
+        "url": "https://thejollylama.github.io/DecentCanopy/?canopy=creators"
+      }
+    }
+  ],
+  "wanted": []
 }

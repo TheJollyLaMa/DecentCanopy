@@ -1,6 +1,6 @@
 {
   "week": "2026-W53",
-  "generatedAt": "2027-01-02T17:07:25.054Z",
+  "generatedAt": "2027-01-02T18:40:08.234Z",
   "member": {
     "slug": "coi",
     "name": "Coi",
@@ -338,7 +338,8 @@
         "license": null,
         "licenseFlag": "⚖️ No license yet — ask Coi before reusing",
         "savingsText": "≈ 120 lines · 12 functions · 26 tests already written",
-        "kind": "code"
+        "kind": "code",
+        "onMap": true
       },
       "need": {
         "label": "v0.2: share basket resale royalties with the creators whose tokens are inside",
@@ -501,7 +502,8 @@
             "license": null,
             "licenseFlag": "⚖️ No license yet — ask Coi before reusing",
             "savingsText": "≈ 280 lines · 1 function · 0 tests already written",
-            "kind": "code"
+            "kind": "code",
+            "onMap": true
           },
           "need": {
             "label": "Add bounded creator self-service minting",
@@ -519,5 +521,143 @@
     }
   ],
   "maybe": [],
-  "fresh": []
+  "fresh": [],
+  "connections": [
+    {
+      "id": "2026-W53:coi~thejollylama",
+      "with": {
+        "slug": "thejollylama",
+        "wallet": "0x807061df657a7697c04045da7d16d941861caabc",
+        "name": "TheJollyLaMa"
+      },
+      "state": "connected",
+      "count": 12,
+      "score": 0.7276,
+      "summary": "Coi's TokenDistributor contract may help TheJollyLaMa with “v0.2: share basket resale royalties with the creators whose tokens…” (12 threads), and they already talk on GitHub."
+    },
+    {
+      "id": "2026-W53:bertux~coi",
+      "with": {
+        "slug": "bertux",
+        "wallet": "0x476e2651bf97de8a26e4a05a9c8e00a6efa1390c",
+        "name": "bertux"
+      },
+      "state": "bonded",
+      "count": 0,
+      "score": 0,
+      "summary": "bertux and Coi already ship code together on GitHub, with no code match this week."
+    }
+  ],
+  "offMap": [
+    {
+      "repo": "CalangoFlux/agrofamiliapp",
+      "url": "https://github.com/CalangoFlux/agrofamiliapp",
+      "description": "",
+      "pushedAt": "2025-06-27T20:45:48Z",
+      "license": null,
+      "capabilities": 46,
+      "needs": 0
+    },
+    {
+      "repo": "CalangoFlux/coisas_boas_baya_nativa",
+      "url": "https://github.com/CalangoFlux/coisas_boas_baya_nativa",
+      "description": "",
+      "pushedAt": "2025-06-29T00:37:34Z",
+      "license": null,
+      "capabilities": 41,
+      "needs": 0
+    },
+    {
+      "repo": "CalangoFlux/testing",
+      "url": "https://github.com/CalangoFlux/testing",
+      "description": "just testing",
+      "pushedAt": "2025-09-06T22:19:13Z",
+      "license": "MIT",
+      "capabilities": 0,
+      "needs": 0
+    },
+    {
+      "repo": "CalangoFlux/upflux",
+      "url": "https://github.com/CalangoFlux/upflux",
+      "description": "",
+      "pushedAt": "2025-08-13T20:14:51Z",
+      "license": null,
+      "capabilities": 36,
+      "needs": 0
+    },
+    {
+      "repo": "CalangoFlux/voxmeet-ai",
+      "url": "https://github.com/CalangoFlux/voxmeet-ai",
+      "description": "VoxMeetAI é um assistente inteligente de reuniões capaz de participar automaticamente de chamadas no Google Meet, realizar tradução verbal em tempo real, transcrever conversas e gerar documentação estruturada com resumo e tarefas diretamente no Google Drive",
+      "pushedAt": "2026-03-27T01:28:16Z",
+      "license": "MIT",
+      "capabilities": 4,
+      "needs": 0
+    },
+    {
+      "repo": "cauetomaz/mp-hack",
+      "url": "https://github.com/cauetomaz/mp-hack",
+      "description": "This repository contains all the project files for the Build on Minipay Hackathon.",
+      "pushedAt": "2025-04-11T10:28:53Z",
+      "license": "GPL-3.0",
+      "capabilities": 0,
+      "needs": 0
+    },
+    {
+      "repo": "cauetomaz/TPStrategy",
+      "url": "https://github.com/cauetomaz/TPStrategy",
+      "description": "Task Protocol Strategy",
+      "pushedAt": "2025-02-04T07:03:56Z",
+      "license": "MIT",
+      "capabilities": 1,
+      "needs": 0
+    },
+    {
+      "repo": "sumitrabliss/ama.runa-landing",
+      "url": "https://github.com/sumitrabliss/ama.runa-landing",
+      "description": "",
+      "pushedAt": "2026-01-30T14:47:26Z",
+      "license": null,
+      "capabilities": 1,
+      "needs": 0
+    },
+    {
+      "repo": "sumitrabliss/hummingbird-temple-codes-raffle",
+      "url": "https://github.com/sumitrabliss/hummingbird-temple-codes-raffle",
+      "description": "",
+      "pushedAt": "2026-06-26T15:12:14Z",
+      "license": null,
+      "capabilities": 1,
+      "needs": 0
+    },
+    {
+      "repo": "sumitrabliss/light-a-flame-of-love",
+      "url": "https://github.com/sumitrabliss/light-a-flame-of-love",
+      "description": "",
+      "pushedAt": "2026-07-20T17:41:39Z",
+      "license": null,
+      "capabilities": 1,
+      "needs": 0
+    },
+    {
+      "repo": "sumitrabliss/me",
+      "url": "https://github.com/sumitrabliss/me",
+      "description": "",
+      "pushedAt": "2026-03-16T23:01:39Z",
+      "license": null,
+      "capabilities": 2,
+      "needs": 0
+    },
+    {
+      "repo": "sumitrabliss/medicine-unite",
+      "url": "https://github.com/sumitrabliss/medicine-unite",
+      "description": "Brazilian association",
+      "pushedAt": "2026-06-15T19:07:07Z",
+      "license": null,
+      "capabilities": 1,
+      "needs": 0
+    }
+  ],
+  "bringToMap": [],
+  "wanted": []
 }
