@@ -4,7 +4,7 @@
 
 ## Maintainer checklist
 
-1. Configure **Settings -> Pages -> Source -> GitHub Actions**. [Publish Site](../.github/workflows/publish-site.yml) deploys main and successful publication/reward/backup workflow outcomes.
+1. Configure **Settings -> Pages -> Source -> GitHub Actions**. [Publish Site](../.github/workflows/publish-site.yml) deploys main and successful publication/reward/backup workflow outcomes. It also publishes `beta/<name>` branches at `/beta/<slug>/` ([beta builds](../docs/BETA.md)).
 2. Set `PINATA_JWT` in **Settings -> Secrets and variables -> Actions** with public upload permissions. Creator publication and canopy backups use it.
 3. Deploy the relay Worker (`cd relay && npx wrangler deploy`, config in [`relay/wrangler.toml`](../relay/wrangler.toml)). Keep `GITHUB_TOKEN` only in the Worker's secrets: a fine-grained token limited to this repo, Contents read/write and Metadata read for dispatch.
 4. Restrict `ALLOWED_ORIGINS` to the site origin (and explicit local origins during testing). The relay also accepts IPFS subdomain gateway origins (`*.ipfs.inbrowser.link`, `*.ipfs.dweb.link`, `*.ipfs.w3s.link`) so the IPFS copy can publish; set `ALLOW_IPFS_GATEWAYS=false` to turn that off. Set the correct relay URL in [community rewards](../community-rewards.json).
