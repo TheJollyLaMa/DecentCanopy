@@ -154,6 +154,10 @@ try {
       assert.ok(await held.getByRole('button',{name:'List for sale',exact:true}).isVisible());
       const flip = issued.getByRole('button', { name: /Flip artwork/ });
       await flip.hover();
+      assert.equal(await flip.locator('.shelf-art-faces').evaluate(el => getComputedStyle(el).animationName), 'flip-wiggle');
+      assert.ok(await flip.locator('.flip-hint').isVisible());
+      assert.equal(await flip.getAttribute('aria-pressed'), 'false', 'hover hints; it does not flip');
+      await flip.click();
       await page.waitForFunction(() => getComputedStyle(document.querySelector('.shelf-art-faces')).transform.startsWith('matrix3d(-1,'));
       assert.deepEqual(await flip.locator('img').evaluateAll(imgs => imgs.map(img => img.getAttribute('src').split('/').pop())), ['front.png', 'back.png']);
       await issued.getByRole('button', { name: 'Next issued edition' }).click();

@@ -183,36 +183,59 @@ export async function officialRows(wallet, tokens, model, batch, mirrorFor = () 
       verified.set(token, uri);
     }
   });
-  return offers.filter(o => verified.has(o.token)).map(({ token, listing, label }) => ({
-    title: (token.metadataStatus === 'ok' && model.tokenName(token)) || label || `Supporter #${token.tokenId}`,
-    pictures: picturesFor({ tokenId: token.tokenId, collection: chain.nft, metadataURI: verified.get(token) },
-      token, model, mirrorFor), tokenId: token.tokenId, quantity: listing.available,
-    source: 'Official collection escrow', collection: chain.nft, market: chain.escrow, metadataURI: verified.get(token),
-    listingId: listing.id, symbol: 'USDC', decimals: 6, priceUnits: listing.priceAmount, href: model.listingUrl(token, listing),
-  }));
+  return offers.filter(o => verified.has(o.token)).map(({ token, listing, label }) => {
+    const art = { tokenId: token.tokenId, collection: chain.nft, metadataURI: verified.get(token) };
+    return {
+      title: (token.metadataStatus === 'ok' && model.tokenName(token)) || label || `Supporter #${token.tokenId}`,
+      pictures: picturesFor(art, token, model, mirrorFor), backs: backsFor(art, token, model, mirrorFor),
+      tokenId: token.tokenId, quantity: listing.available,
+      source: 'Official collection escrow', collection: chain.nft, market: chain.escrow, metadataURI: verified.get(token),
+      listingId: listing.id, symbol: 'USDC', decimals: 6, priceUnits: listing.priceAmount, href: model.listingUrl(token, listing),
+    };
+  });
 }
+
+const mirrorOf = (row, mirrorFor) =>
+  mirrorFor({ chainId: 8453, contract: row.collection, tokenId: row.tokenId, metadataUri: row.metadataURI });
+const sameMetadata = (row, token, model) => token?.chainId === 8453 && same(token.contract, row.collection) &&
+  token.tokenId === row.tokenId && model.mediaUrl(token.metadataUri) === model.mediaUrl(row.metadataURI) && token.metadataStatus === 'ok';
 
 export function picturesFor(row, token, model, mirrorFor) {
   const pictures = [];
   if (row.metadataURI?.startsWith('ipfs://')) {
-    const identity = { chainId: 8453, contract: row.collection, tokenId: row.tokenId, metadataUri: row.metadataURI };
-    const mirror = mirrorFor(identity);
+    const mirror = mirrorOf(row, mirrorFor);
     if (mirror?.frontPreview) pictures.push({ url: mirror.frontPreview, label: 'Official release artwork matched to the token URI' });
     if (projectEmblem(row) && ['76', '80', '82'].includes(row.tokenId)) {
       pictures.push({ url: `assets/creator-canopy/editions/${row.tokenId}.webp`, label: 'Verified release front' });
     }
-    if (token?.chainId === 8453 && same(token.contract, row.collection) && token.tokenId === row.tokenId &&
-        model.mediaUrl(token.metadataUri) === model.mediaUrl(row.metadataURI) && token.metadataStatus === 'ok' && model.mediaUrl(token.image)) {
+    if (sameMetadata(row, token, model) && model.mediaUrl(token.image)) {
       pictures.push({ url: model.mediaUrl(token.image), label: 'Image referenced by token metadata' });
     }
   }
   return pictures;
 }
 
-export async function listingPictures(row, token, model, mirrorFor,
+// Back artwork follows the same token-URI binding as the front.
+export function backsFor(row, token, model, mirrorFor) {
+  const backs = [];
+  if (row.metadataURI?.startsWith('ipfs://')) {
+    const mirror = mirrorOf(row, mirrorFor);
+    if (mirror?.backPreview) backs.push(mirror.backPreview);
+    if (projectEmblem(row) && ['76', '80', '82'].includes(row.tokenId)) backs.push(`assets/creator-canopy/editions/${row.tokenId}-back.webp`);
+    if (sameMetadata(row, token, model) && model.mediaUrl(token.properties?.back_image)) backs.push(model.mediaUrl(token.properties.back_image));
+  }
+  return backs;
+}
+
+export async function listingPictures(...args) {
+  return (await listingArtwork(...args)).pictures;
+}
+
+export async function listingArtwork(row, token, model, mirrorFor,
   fetchJSON = (...args) => window.CanopyPublicSource.fetchJSON(...args)) {
-  const pictures = picturesFor(row, token, model, mirrorFor);
-  if (pictures.length || !row.metadataURI?.startsWith('ipfs://')) return pictures;
+  const art = source => ({ pictures: picturesFor(row, source, model, mirrorFor), backs: backsFor(row, source, model, mirrorFor) });
+  const known = art(token);
+  if (known.pictures.length || !row.metadataURI?.startsWith('ipfs://')) return known;
   // New sidecar editions can be missing from a partial scheduled snapshot.
   // Read only the URI returned by the verified listing's collection/token.
   const path = row.metadataURI.slice(7).replace(/^ipfs\//, '')
@@ -224,14 +247,14 @@ export async function listingPictures(row, token, model, mirrorFor,
       if (!metadata || Array.isArray(metadata) || !model.mediaUrl(metadata.image)) {
         throw new Error('Token metadata has no public image URL');
       }
-      return picturesFor(row, {
+      return art({
         chainId: 8453, contract: row.collection, tokenId: row.tokenId,
-        metadataUri: row.metadataURI, metadataStatus: 'ok', image: metadata.image,
-      }, model, mirrorFor);
+        metadataUri: row.metadataURI, metadataStatus: 'ok', image: metadata.image, properties: metadata.properties,
+      });
     } catch (cause) { error = cause; }
   }
   console.warn('[Canopy edition artwork]', row.collection, row.tokenId, error);
-  return pictures;
+  return known;
 }
 
 const orbitCache = new Map();
@@ -301,12 +324,13 @@ async function loadOrbit(wallet) {
   const rows = await Promise.all([...projects.rows,...projects.resales].map(async row => {
     const issuer = projects.publicRecords.find(r => same(r.wallet,row.issuer));
     const key = `${row.collection.toLowerCase()}:${row.tokenId}:${row.metadataURI}`;
-    if (!artwork.has(key)) artwork.set(key, listingPictures(row,
+    if (!artwork.has(key)) artwork.set(key, listingArtwork(row,
       snapshot.tokens.find(t => t.tokenId === row.tokenId && t.chainId === 8453 && same(t.contract, row.collection)),
       model, mirrorFor));
+    const { pictures, backs } = await artwork.get(key);
     return { ...row,
       projectImage: model.httpsUrl(issuer.projects.find(p => p.key === row.projectKey)?.image),
-      pictures: await artwork.get(key), story:editionStory(row,snapshot.tokens.find(t => t.chainId===8453 && t.tokenId===row.tokenId),issuer,projects.publicRecords,model) };
+      pictures, backs, story:editionStory(row,snapshot.tokens.find(t => t.chainId===8453 && t.tokenId===row.tokenId),issuer,projects.publicRecords,model) };
   }));
   if (expiresAt <= Date.now()) throw new Error('Sale verification expired; check again');
   const all = [...rows.filter(r=>same(r.issuer,wallet)), ...(legacy?.rows || []).map(row => {

@@ -27,6 +27,31 @@ export function appendEditionImage(parent, urls, label, fallback, lazy = false) 
   img.onerror = next; parent.append(img); next();
 }
 
+function artFace(label, urls, lazy) {
+  const face = element('span', '', 'shelf-art-face');
+  appendEditionImage(face,urls,label,`${label} unavailable`,lazy);
+  return face;
+}
+
+// Artwork with a back becomes a flip button with a visible ↻ hint.
+export function flipArt(name, fronts, backs, lazy = true) {
+  const art = element(backs.length ? 'button' : 'div', '', 'shelf-art');
+  const faces = element('span', '', 'shelf-art-faces');
+  faces.append(artFace(`${name} · front`, fronts, lazy));
+  art.append(faces);
+  if (backs.length) {
+    art.classList.add('shelf-flip');
+    art.setAttribute('aria-label', `Flip artwork: ${name}`);
+    art.setAttribute('aria-pressed', 'false');
+    art.onclick = () => art.setAttribute('aria-pressed', String(art.getAttribute('aria-pressed') !== 'true'));
+    faces.append(artFace(`${name} · back`, backs, lazy));
+    const hint = element('span', '↻', 'flip-hint');
+    hint.setAttribute('aria-hidden', 'true');
+    art.append(hint);
+  }
+  return art;
+}
+
 export function buyControls(row, onBuy, accessibleName) {
   const box = element('div', '', 'edition-buy'), label = element('label','Qty '), input = element('input');
   input.type = 'number'; input.inputMode = 'numeric'; input.min = input.step = input.value = '1';
@@ -69,8 +94,9 @@ export function saleCard(wallet, row, fresh, refresh, { inProject = false } = {}
   type.append(element('small', 'SUPPORTER EDITION'), element('h3', name));
   title.append(projectFace(row), type);
   const price = `${window.ethers.formatUnits(row.priceUnits, row.decimals).replace(/\.0+$/, '')} ${row.symbol}`;
-  const front = element('div', '', 'sale-edition-front');
-  appendEditionImage(front,(row.pictures || []).map(p=>p.url),`${name} · collectible front`,`#${row.tokenId} · NFT artwork unavailable`);
+  const front = element('div', '', 'sale-edition-front'), fronts = (row.pictures || []).map(p=>p.url);
+  if (row.backs?.length) front.append(flipArt(name, fronts, row.backs, false));
+  else appendEditionImage(front,fronts,`${name} · collectible front`,`#${row.tokenId} · NFT artwork unavailable`);
   ownedBadge(front, row.collection, row.tokenId);
   front.append(shareEdition(row), economicsButton(row, () => fresh() ? row : null));
   const foot = element('div', '', 'sale-terms'), info = element('div');
