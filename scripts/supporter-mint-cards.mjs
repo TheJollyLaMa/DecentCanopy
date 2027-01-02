@@ -95,8 +95,14 @@ function reviewProof(s) {
   return `<div data-art-proofs>${proofs(d)}</div><strong>${esc(d.name)}</strong><p>${esc(d.description)}</p><div class="mint-balance">Mint ${d.amount} · Keep ${p.keep} · List ${p.list}${p.airdrop!=='0'?` · Gift ${p.airdrop}`:''}</div>
     <p>${d.list!=='0'?`${esc(d.price)} USDC each · 10% primary sale fee. `:''}${(royaltyBps(d.royalty)/100).toFixed(2)}% creator royalty.${d.give?` Agency gift: ${BigInt(d.amount)/10n} editions.`:''}</p>`;
 }
+// Approved: one press saves, mints and lists. Waiting: the same press only saves, and says so.
 function reviewCard(s) {
-  return reviewProof(s)+`<p class="mint-hint">✍️ Free public save first · not a mint. Then confirm ${s.d.list==='0'?'the mint':'minting and listing'} in your wallet.<br>⚸ Waiting on a steward? Your saved design waits in ✨ For You for one-press 🚀 Mint &amp; list.</p>
+  const list=s.d.list!=='0';
+  if(s.approved) return reviewProof(s)+`<p class="mint-hint">🚀 One press · ✍️ free public save if needed → 👛 mint${list?' → 🏷 list':''} in your wallet.</p>
+    <div class="mint-actions">${action('art','Edit edition',true)}${action('finalize',list?'🚀 Mint & list':'🚀 Mint')}</div>`;
+  if(s.approved===false) return reviewProof(s)+`<p class="mint-hint">⚸ Waiting on a steward · this saves your design, <strong>not a mint</strong>.<br>🔔 Once approved: ✨ For You → 🚀 Mint &amp; list · one press.</p>
+    <div class="mint-actions">${action('art','Edit edition',true)}${action('save','⚸ Save for approval')}</div>`;
+  return reviewProof(s)+`<p class="mint-hint">✍️ Free public save first · not a mint. Then confirm ${list?'minting and listing':'the mint'} in your wallet.<br>⚸ Waiting on a steward? Your saved design waits in ✨ For You for one-press 🚀 Mint &amp; list.</p>
     <div class="mint-actions">${action('art','Edit edition',true)}${action('save','Save & continue')}</div>`;
 }
 const unsent = j => !j.pending && !j.lastRevertedHash && Object.keys(j.completed).length===0;
@@ -183,6 +189,11 @@ function paint(s) {
 async function setup(s) {
   identity(s); s.w ||= mintWallet(s.owner); s.c ||= await mintConfig(); await s.w.check();
 }
+// A passive read (no wallet prompt) so the review button says whether it mints or only saves.
+async function readApproval(s) {
+  try { await setup(s); s.approved=await stewardApproved(s.owner,s.key,s.w,s.c); } catch { return; }
+  if(s===state && s.stage==='review' && !s.busy) paint(s);
+}
 async function guarded(s,fn) {
   if(!s || s.busy || s!==state) return;
   clearTimeout(s.refresh);
@@ -262,6 +273,7 @@ async function openMint(owner,key,campaign='',trigger=document.activeElement) {
       try { if(draft) { editionFields(s.d); mintPlan(s.d); ready=true; } } catch {}
       stage(s,ready?'review':'art');
       if(draft) status.textContent='🎨 Your saved design is back.';
+      void readApproval(s);
       // ✨ For You after approval: one press mints and lists the saved design.
       if(ready && campaign?.finalize) await act(s,'finalize');
     }
