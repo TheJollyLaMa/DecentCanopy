@@ -1,5 +1,7 @@
 # DecentCanopy
 
+[**Contributing Guide**](CONTRIBUTING.md)
+
 ## Marathon sprint
 
 The [public sprint record](wiki/Marathon-Sprint.md) separates reviewed source,
