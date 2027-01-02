@@ -287,13 +287,27 @@ check its receipt instead of submitting again.
 Open the neon umbrella wheel in your creator toolbar. **Airdrop** embeds the Base distributor
 in place. Add Ommm, USDC or both, enter amounts per wallet and add each recipient.
 The review stays inside the panel. Preparing or cancelling sends nothing; confirming
-may require separate token approvals before the batch. **Baskets** reads your connected wallet, including Supporters issued by
-other creators. Select an edition or enter an ERC-20, ERC-721 or ERC-1155 contract
-and quantity. Add a front and optional back (GIFs supported) and an independent
-USDC price. Download the local draft before closing or switching wallets.
-The draft contains your wallet and artwork; it is not an upload, approval or mint.
-The [Market prototype](https://github.com/TheJollyLaMa/DecentMarket/pull/114)
-is not deployed. [DecentBaskets](https://thejollylama.github.io/DecentCanopy/?canopy=creators&view=1&entity=decent-project:0x807061df657a7697c04045da7d16d941861caabc:office-decent-baskets&details=1&focus=1)
+may require separate token approvals before the batch. **Baskets** packs tokens you hold into one
+[DecentBaskets v0.1](https://basescan.org/address/0x435a9c0dB7234E31AF25cA4aDbEa86366C202E0b#code) NFT on Base in four steps:
+
+1. 🧺 **Choose tokens.** Your Supporter editions appear as artwork squares. Drag one into the basket, tap it or press
+   Enter. The basket table shows the art, title, token number, regular Market price and an editable amount capped at
+   your balance. **+ Another Base token** adds any ERC-20, ERC-721 or ERC-1155 you hold (up to 32 assets).
+2. 🎨 **Dress the basket.** Name it, add a story and drop a front and optional back (GIFs supported). Without a
+   front, the basket art is used.
+3. 🏷️ **Price.** An optional Base USDC price lists the basket when it is minted. Leave it empty to keep it unlisted.
+4. 🚀 **Mint.** One press pins the art and basket file to IPFS, approves the basket contract only when it is not
+   already approved, packs the tokens and reads the basket number from the `Packed` event. It shows each step and
+   the BaseScan links. It never reports a mint without a confirmed receipt.
+
+Wallet prompts: 1 for the pack, plus 1 approval per token contract that is not yet approved. Pinning needs no
+prompt with IPFS Desktop (🌳 Pin the Canopy); otherwise it asks for one free signature per new image and one for the
+basket file. The Canopy relay's `/basket-metadata` route pins basket files only for published creators.
+Your draft autosaves on this device for your wallet. **Open draft file** (or dropping the file on the panel)
+continues a `decent-basket-draft` you downloaded earlier; **Save draft file** keeps a copy. The maker's first sale
+has no resale royalty; later packed sales through the contract pay 10% to the Agency
+([rules](https://github.com/TheJollyLaMa/DecentMarket/blob/acc39fb1114cba9fe1714984ac54fbdb46be5a52/docs/DECENT-BASKETS.md)).
+[DecentBaskets](https://thejollylama.github.io/DecentCanopy/?canopy=creators&view=1&entity=decent-project:0x807061df657a7697c04045da7d16d941861caabc:office-decent-baskets&details=1&focus=1)
 has a signed project profile. Use **Edit project**, not a second adoption.
 
 The tool embeds [DecentAirdrop](https://github.com/TheJollyLaMa/DecentAirdrop/pull/8)

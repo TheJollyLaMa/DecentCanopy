@@ -1791,11 +1791,11 @@
       "name": "DecentBaskets",
       "focus": "inventory",
       "purpose": "Design a transferable basket of Base Supporter editions, ERC-20s and NFTs. Keep it packed, sell it at its own price or unpack the original assets.",
-      "currentState": "Design and local prototype only. No live basket contract, custody or sales. Packed resales are designed to pay 10% to the Agency.",
-      "nextAction": "Review custody, resale, recovery and redemption before any Base deployment.",
-      "repositoryNote": "Market prototype under review; separate from multi-item checkout and DecentAirdrop distribution.",
+      "currentState": "DecentBaskets v0.1 is deployed and verified on Base. The Canopy creator toolbar packs held tokens into a basket with one Mint press and lists it at an optional USDC price. Packed resales pay 10% to the Agency.",
+      "nextAction": "Deploy the relay /basket-metadata route so every published creator can pin basket files without IPFS Desktop, then add unpack and resale views.",
+      "repositoryNote": "Contract in DecentMarket; Canopy hosts the mint widget. Separate from multi-item checkout and DecentAirdrop distribution.",
       "tags": ["Supporter", "basket", "ERC-20", "ERC-721", "ERC-1155"],
-      "evidence": [{"label":"Market prototype review", "url":"https://github.com/TheJollyLaMa/DecentMarket/pull/114"}]
+      "evidence": [{"label":"Market prototype review", "url":"https://github.com/TheJollyLaMa/DecentMarket/pull/114"}, {"label":"Verified DecentBaskets v0.1 on BaseScan", "url":"https://basescan.org/address/0x435a9c0dB7234E31AF25cA4aDbEa86366C202E0b#code"}, {"label":"Deployment and mainnet round trip", "url":"https://github.com/TheJollyLaMa/DecentMarket/blob/acc39fb1114cba9fe1714984ac54fbdb46be5a52/DEPLOYMENTS.md"}]
     },
     {
       "id": "airdrop",

@@ -5,10 +5,10 @@ const format = import('../scripts/supporter-edition.mjs');
 const fail = (status, error) => ({ status, body: { error } });
 
 // Legacy endpoint on purpose: its keys can be scoped to pinFileToIPFS alone (no list, unpin or delete).
-async function pinUploadOnly(bytes, token, fetchImpl) {
+async function pinUploadOnly(bytes, token, fetchImpl, { filename = 'supporter.json', name = 'DecentCanopy Supporter edition' } = {}) {
   const form = new FormData();
-  form.append('file', new Blob([bytes], { type: 'application/json' }), 'supporter.json');
-  form.append('pinataMetadata', JSON.stringify({ name: 'DecentCanopy Supporter edition' }));
+  form.append('file', new Blob([bytes], { type: 'application/json' }), filename);
+  form.append('pinataMetadata', JSON.stringify({ name }));
   form.append('pinataOptions', JSON.stringify({ cidVersion: 1 }));
   const response = await fetchImpl('https://api.pinata.cloud/pinning/pinFileToIPFS', {
     method: 'POST', headers: { Authorization: `Bearer ${token}` }, body: form, redirect: 'error', signal: AbortSignal.timeout(60000),
@@ -74,4 +74,4 @@ function editionPublisher({ token, fetchImpl, repoJson, verifyMessage, now, limi
     return response;
   };
 }
-module.exports = { editionPublisher };
+module.exports = { editionPublisher, pinUploadOnly };
