@@ -1,0 +1,93 @@
+name: Canopy Introductions
+# Weekly suggestion session: read every public repo on the Canopy map, write one report per member and open a PR
+# for steward review. Merging that PR publishes the week (the 🤝 For You card turns on); closing it skips the week.
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+  pull_request:
+    types: [closed]
+    paths: [data/introductions.json]
+permissions:
+  contents: write
+  pull-requests: write
+concurrency:
+  group: canopy-introductions
+  cancel-in-progress: false
+jobs:
+  read:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: tools/introductions/package-lock.json
+      - name: Cache the local embedding model
+        uses: actions/cache@v4
+        with:
+          path: tools/introductions/.model-cache
+          key: introductions-model-arctic-embed-xs-${{ hashFiles('tools/introductions/package-lock.json', 'tools/introductions/embedder.mjs') }}
+          restore-keys: introductions-model-arctic-embed-xs-
+      - run: npm ci --prefix tools/introductions
+      - run: node --test test/introductions.test.mjs
+      - name: Read the map and write this week's introductions
+        run: node tools/introductions/run.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Open or update the review PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          week=$(node -p 'require("./data/introductions.json").week')
+          branch="introductions/$week"
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git switch -c "$branch"
+          git add data/introductions.json "reports/introductions/$week"
+          if git diff --cached --quiet; then echo 'No introductions changed.'; exit 0; fi
+          git commit -q -m "introductions: $week" -m 'Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>'
+          git push -q --force origin "$branch"
+          BLOB="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$branch" node -e '
+            const i = require("./data/introductions.json"), r = i.reader;
+            const rows = i.members.map(m => `| ${m.name} | ${m.count} | ${m.maybe} | [report](${process.env.BLOB}/${m.report}) |`);
+            console.log([`🤝 Weekly Canopy introductions for **${i.week}**: suggestions only, for steward review.`, "",
+              `📚 Read ${r.repos} public map repos · ${r.symbols} functions/classes · ${r.capabilities} capabilities · ${r.needs} needs · model ${r.model} · min match ${r.minScore}`, "",
+              "| Member | Introductions | Maybe | |", "| --- | --- | --- | --- |", ...rows, "",
+              "✅ **Merge to publish**: `published` flips to true on main and members with at least one introduction see a 🤝 card in For You.",
+              "🙅 **Close to skip** this week. Nothing is sent to anyone either way."].join("\n"));
+          ' > "$RUNNER_TEMP/body.md"
+          pr=$(gh pr list --head "$branch" --state open --json number -q '.[0].number')
+          if [ -n "$pr" ]; then gh pr edit "$pr" --body-file "$RUNNER_TEMP/body.md"
+          elif ! gh pr create --base main --head "$branch" --title "Canopy introductions $week" --body-file "$RUNNER_TEMP/body.md"; then
+            echo "::warning::Could not open the PR (allow GitHub Actions to create pull requests in the repo settings). Open it by hand: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$branch?expand=1"
+          fi
+  publish:
+    # One press: merging the weekly PR publishes it.
+    if: github.event_name == 'pull_request' && github.event.pull_request.merged == true && startsWith(github.event.pull_request.head.ref, 'introductions/') && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Publish the merged week
+        run: |
+          node -e '
+            const fs = require("fs"), file = "data/introductions.json", index = JSON.parse(fs.readFileSync(file, "utf8"));
+            if (index.published === true) process.exit(0);
+            Object.assign(index, { published: true, publishedAt: new Date().toISOString() });
+            fs.writeFileSync(file, `${JSON.stringify(index, null, 2)}\n`);
+          '
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add data/introductions.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -q -m "introductions: publish $(node -p 'require("./data/introductions.json").week')" -m 'Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>'
+          git pull -q --rebase origin main
+          git push -q origin HEAD:main

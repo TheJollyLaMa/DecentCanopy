@@ -318,3 +318,7 @@
 .cc-link label.cc-for > input { min-width:0; width:100%; }
 :is(.sp-flags, .sp-alert, .sp-list, .same-person-ask, .cc-invite) a { color:#ffd76a; font-weight:700; text-decoration:underline; text-underline-offset:2px; }
 :is(.sp-flags, .sp-alert, .sp-list, .same-person-ask, .cc-invite) a:hover, :is(.sp-flags, .sp-alert, .sp-list, .same-person-ask, .cc-invite) a:focus-visible { color:#fff3c4; }
+
+/* 🤝 Weekly introductions (scripts/introductions-for-you.mjs): one high-contrast link to the member's report. */
+.introductions-card .introductions-link { display: inline-block; margin-top: 6px; padding: 8px 14px; border-radius: 999px; background: #ffd76a; color: #10261b; font-weight: 700; text-decoration: none; }
+.introductions-card .introductions-link:hover, .introductions-card .introductions-link:focus-visible { background: #fff1b8; outline: 2px solid #10261b; outline-offset: 2px; }

@@ -1,0 +1,17 @@
+{
+  "name": "canopy-introductions",
+  "private": true,
+  "description": "Weekly Canopy introductions reader: reads public map repos and plans, then suggests who could help whom.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "introductions": "node run.mjs"
+  },
+  "dependencies": {
+    "@babel/parser": "7.29.21",
+    "@huggingface/transformers": "4.4.0"
+  }
+}
