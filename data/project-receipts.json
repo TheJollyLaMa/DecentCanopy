@@ -2,9 +2,9 @@
   "version": 1,
   "chainId": 8453,
   "collection": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
-  "through": 78299553,
-  "blockHash": "0xe197447cdc6853bbb8535c3fa8276f07b4c5f49541c0dde4c76c4d60b612dca3",
-  "checkedAt": "2027-01-02T00:38:06.000Z",
+  "through": 78404433,
+  "blockHash": "0xbcba13a5bbc9166b05dc67f55be0358c6aeb83d9886a52568ce6d87475898177",
+  "checkedAt": "2027-01-02T06:27:42.000Z",
   "remaining": 0,
   "events": [
     {
@@ -1638,6 +1638,17 @@
       "txHash": "0x864b25b9d7620997349835e2e37503aade6d9b7a81500a43edf183c0c1e3e567",
       "logIndex": 6,
       "blockNumber": 78173111
+    },
+    {
+      "issuer": "0x807061df657a7697c04045da7d16d941861caabc",
+      "projectId": "decent-project:0x807061df657a7697c04045da7d16d941861caabc:office-decent-baskets",
+      "tokenId": "91",
+      "recipient": "0xcaeed8422fb5682c298b7f0971906d446ffd4e7a",
+      "quantity": "100",
+      "total": "1000",
+      "txHash": "0x6364da2e62abdf3b0dd679c52febaab89f1e2f5c05f73478ee72dac5d4c0022e",
+      "logIndex": 6,
+      "blockNumber": 78336504
     }
   ]
 }
