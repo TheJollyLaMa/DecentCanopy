@@ -72,11 +72,14 @@ export async function repoInfo(repo, { fetchImpl = fetch, token = process.env.GI
   };
   const info = await get('');
   if (!info || info.private !== false || info.visibility !== 'public') return null;
-  const issues = info.has_issues ? await get('/issues?state=open&sort=updated&direction=desc&per_page=30') || [] : [];
+  // A token without `issues: read` gets 404 here even for public repos; say so instead of reading "no issues".
+  const list = info.has_issues ? await get('/issues?state=open&sort=updated&direction=desc&per_page=30') : [];
+  if (!list) console.warn(`⚠️ ${repo}: open issues could not be read (give the token issues: read)`);
+  const issues = list || [];
   return {
     repo, fullName: info.full_name, url: info.html_url, defaultBranch: info.default_branch, description: info.description || '',
     topics: info.topics || [], archived: !!info.archived, fork: !!info.fork, upstream: info.source?.full_name || info.parent?.full_name || null,
-    sizeKb: info.size || 0,
+    sizeKb: info.size || 0, issuesUnread: !list,
     license: info.license?.spdx_id && info.license.spdx_id !== 'NOASSERTION' ? info.license.spdx_id : info.license ? 'Other' : null,
     issues: issues.filter(i => !i.pull_request).map(i => ({ number: i.number, title: i.title, body: String(i.body || '').slice(0, 4000),
       url: i.html_url, labels: (i.labels || []).map(l => l.name || l).filter(Boolean) })),

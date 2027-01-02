@@ -113,7 +113,7 @@ export async function main() {
   await fs.rm(path.join(ROOT, dir), { recursive: true, force: true });
   await fs.mkdir(path.join(ROOT, dir), { recursive: true });
   const stats = { repos: snapshot.repos.length, skipped: snapshot.skipped, capabilities: has.filter(h => h.kind === 'code').length,
-    has: has.length, needs: needs.length, tiers: Object.fromEntries(['tested', 'used', 'documented', 'name-only'].map(t => [t, has.filter(h => h.kind === 'code' && h.evidence?.tier === t).length])), symbols: snapshot.repos.reduce((n, r) => n + r.stats.symbols, 0), model: MODEL, minScore: options.minScore };
+    has: has.length, needs: needs.length, issuesUnread: snapshot.repos.filter(r => r.issuesUnread).length, tiers: Object.fromEntries(['tested', 'used', 'documented', 'name-only'].map(t => [t, has.filter(h => h.kind === 'code' && h.evidence?.tier === t).length])), symbols: snapshot.repos.reduce((n, r) => n + r.stats.symbols, 0), model: MODEL, minScore: options.minScore };
   const entries = [];
   for (const member of [...snapshot.members].sort((a, b) => a.id.localeCompare(b.id))) {
     const report = memberReport({ member, week, found, has, needs, snapshot, repoBy, stats, options });
@@ -123,7 +123,7 @@ export async function main() {
   }
   await fs.writeFile(path.join(ROOT, 'data/introductions.json'), `${JSON.stringify(indexJson({ week, generatedAt: now.toISOString(), members: entries, stats }), null, 2)}\n`);
   if (!flag('--keep') && !snapshotFile) await fs.rm(workdir, { recursive: true, force: true });
-  console.log(`🤝 ${week}: ${stats.repos} repos · ${stats.symbols} functions/classes · ${stats.capabilities} capabilities · ${stats.needs} needs · ` +
+  console.log(`🤝 ${week}: ${stats.repos} repos · ${stats.symbols} functions/classes · ${stats.capabilities} capabilities · ${stats.needs} needs${stats.issuesUnread ? ` (⚠️ issues unread in ${stats.issuesUnread} repos)` : ''} · ` +
     `${entries.reduce((n, e) => n + e.count, 0)} introductions for ${entries.filter(e => e.count).length}/${entries.length} members · ${((Date.now() - started) / 1000).toFixed(1)} s`);
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) await main();

@@ -250,7 +250,7 @@ export function indexJson({ week, generatedAt, members, stats = {}, published = 
   return {
     version: 1, week, generatedAt, published,
     reader: { repos: stats.repos ?? 0, skipped: (stats.skipped || []).length, symbols: stats.symbols ?? 0, capabilities: stats.capabilities ?? 0,
-      tiers: stats.tiers || {}, has: stats.has ?? 0, needs: stats.needs ?? 0, model: stats.model || '', minScore: stats.minScore ?? null },
+      tiers: stats.tiers || {}, has: stats.has ?? 0, needs: stats.needs ?? 0, issuesUnread: stats.issuesUnread ?? 0, model: stats.model || '', minScore: stats.minScore ?? null },
     members: members.map(({ id, name, wallet, report, count, maybe = 0 }) => ({ id, name, wallet, report, count, maybe })),
   };
 }
