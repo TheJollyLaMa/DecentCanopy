@@ -111,6 +111,8 @@ function panel(root,node,nodes,edges) {
     ${node.image ? `<img src="${esc(node.image)}" alt="" referrerpolicy="no-referrer">` : ''}
     <h2 class="details-title" tabindex="-1">${esc(node.name)}</h2>
     ${node.description ? `<p>${esc(node.description)}</p>` : ''}
+    ${node.match ? `<details class="radar-match"><summary>🤝 Why we'd match <span aria-hidden="true">ⓘ</span></summary>
+      <p>${esc(node.match.why)}</p><p>🧭 <strong>Next step:</strong> ${esc(node.match.next)}</p></details>` : ''}
     ${node.websiteUrl ? link(node.websiteUrl,node.radarLabel ? `Explore ${node.name}` : node.kind==='contract' ? 'View on BaseScan' : node.kind==='creator' ? 'Creator panel' : 'Open public source') : ''}
     ${(node.links || []).map(([href,title])=>link(href,title)).join('')}
     ${node.fundingEvidence ? link(...node.fundingEvidence) : ''}
