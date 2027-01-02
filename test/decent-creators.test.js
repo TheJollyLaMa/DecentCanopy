@@ -312,6 +312,35 @@ test('community edition HTTP route pins only exact authorized project bytes and 
   assert.equal((await post(await envelope(bytes.replace('Forest','Birch')+' '))).status,400);
   assert.equal((await post(await envelope(bytes.replace('Forest','Pine')+' '))).status,429);
 });
+test('basket metadata route pins only signed DecentBaskets files from published creators', async t => {
+  const { id } = require('../relay/node_modules/ethers');
+  const { basketMetadata, basketSaveMessage, assetRows } = await import('../scripts/basket-mint.mjs');
+  const r = record(), origin = 'https://canopy.example';
+  const index = {version:1,updatedAt:NOW.toISOString(),creators:[{record:r,...await signed(r),cid:CID,publishedAt:NOW.toISOString()}]};
+  const file = maker => basketMetadata({name:'Picnic',image:`ipfs://${CID2}`,maker,rows:assetRows([{kind:2,token:'0x'+'e6'.repeat(20),id:'70',amount:'2'}])});
+  const envelope = async (signer=owner, metadata=file(signer.address.toLowerCase())) => {
+    const from = signer.address.toLowerCase(), issuedAt = +NOW;
+    return {owner:from,metadata,issuedAt,signature:await signer.signMessage(basketSaveMessage({owner:from,origin,issuedAt,digest:id(metadata)}))};
+  };
+  let pins = 0;
+  const relay = createRelay({token:'test-github',editionPinToken:'test-pinning',allowedOrigins:[origin],repository:'o/r',verifyMessage,now:()=>+NOW,
+    fetchImpl:async(url, init)=>{
+      if (url.startsWith('https://api.github.com/')) return Response.json(index);
+      assert.equal(init.body.get('file').name,'basket.json');pins++;
+      return Response.json({IpfsHash:CID2});
+    }});
+  const server = require('node:http').createServer(relay.handle);
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  t.after(()=>new Promise(resolve=>server.close(resolve)));
+  const route = `http://127.0.0.1:${server.address().port}/basket-metadata`;
+  const post = body => fetch(route,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  assert.deepEqual(await (await fetch(route,{headers:{Origin:origin}})).json(),{ok:true});
+  assert.equal((await post(await envelope(stranger))).status,403,'unpublished maker');
+  assert.equal((await post(await envelope(owner,file(stranger.address.toLowerCase())))).status,400,'file made for another maker');
+  assert.equal((await post({...await envelope(),metadata:file(owner.address.toLowerCase())+' '})).status,403,'bytes changed after signing');
+  const ok = await post(await envelope());
+  assert.equal(ok.status,200);assert.deepEqual(await ok.json(),{cid:CID2});assert.equal(pins,1);
+});
 test('workflow entrypoint persists an explicit missing-pinning-secret error without changing profiles', async () => {
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'decent-creator-main-'));
   try {

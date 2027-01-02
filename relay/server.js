@@ -14,6 +14,7 @@ const CreatorRecords = require('../scripts/creator-records');
 const { createGitHubOAuth } = require('./github-oauth');
 const ledger = require('./ledger-threads');
 const { editionPublisher } = require('./supporter-editions');
+const { basketPublisher } = require('./basket-metadata');
 
 const MAX_BODY_BYTES = 40 * 1024;
 const MAX_CLOCK_SKEW_MS = 10 * 60 * 1000;
@@ -71,6 +72,7 @@ function createRelay({
   const ledgerThreads = ledger.reader({provider:ledgerProvider,store:ledgerStore,verifyMessage,now,
     loadIndex:() => repoJson('data/decent-creators.json')});
   const saveEdition = editionPublisher({ token:editionPinToken, fetchImpl, repoJson, verifyMessage, now, limited });
+  const saveBasket = basketPublisher({ token:editionPinToken, fetchImpl, repoJson, verifyMessage, now, limited });
 
   function limited(key, limit) {
     const time = now();
@@ -158,7 +160,9 @@ function createRelay({
         const result = await publicationStatus(publication[1]);
         return send(result.status, result.body);
       }
-      if (req.method === 'POST' && ['/requests','/supporter-editions'].includes(url.pathname)) {
+      // Lets the basket widget skip this route, and its signature, until the relay is deployed with a pin key.
+      if (req.method === 'GET' && url.pathname === '/basket-metadata') return send(editionPinToken ? 200 : 503, { ok: !!editionPinToken });
+      if (req.method === 'POST' && ['/requests','/supporter-editions','/basket-metadata'].includes(url.pathname)) {
         if (!origin) return send(403, { error: 'Origin header required.' });
         if (!String(req.headers['content-type'] || '').startsWith('application/json')) return send(415, { error: 'Send JSON.' });
         const raw = await readBody(req);
@@ -169,7 +173,8 @@ function createRelay({
           return send(400, { error: 'Invalid JSON.' });
         }
         const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
-        const result = url.pathname === '/supporter-editions' ? await saveEdition(body, origin, ip) : await submit(body, ip);
+        const result = url.pathname === '/supporter-editions' ? await saveEdition(body, origin, ip)
+          : url.pathname === '/basket-metadata' ? await saveBasket(body, origin, ip) : await submit(body, ip);
         return send(result.status, result.body);
       }
       return send(404, { error: 'Not found.' });
