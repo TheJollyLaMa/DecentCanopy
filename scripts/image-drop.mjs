@@ -3,6 +3,8 @@
 // A zone uses its own file input, or the input matched by its attribute value within the surrounding dialog.
 const ZONE = '[data-image-drop]';
 const carriesFiles = event => [...(event.dataTransfer?.types || [])].includes('Files');
+// Visible file inputs outside a zone (e.g. JSON restores) keep the browser's own drop handling.
+const nativeInput = node => !!node?.matches?.('input[type="file"]:not(:disabled)');
 
 function accepts(input, file) {
   const rules = (input.accept || '').toLowerCase().split(',').map(rule => rule.trim()).filter(Boolean);
@@ -46,20 +48,22 @@ export function installImageDrop(doc = document) {
   };
   doc.addEventListener('dragover', event => {
     if (!carriesFiles(event) || event.defaultPrevented) return;
-    event.preventDefault();
     const zone = dropTarget(event.target)?.zone || null;
-    event.dataTransfer.dropEffect = zone ? 'copy' : 'none';
     if (lit !== zone) { lit?.classList.remove('is-image-drop'); zone?.classList.add('is-image-drop'); lit = zone; }
     root.classList.add('is-image-dragging');
     // Files dragged in from outside never fire dragend, so the highlight fades once dragover stops.
     clearTimeout(idle); idle = setTimeout(clear, 900);
+    if (!zone && nativeInput(event.target)) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = zone ? 'copy' : 'none';
   });
   doc.addEventListener('drop', event => {
     if (!carriesFiles(event) || event.defaultPrevented) { clear(); return; }
-    // Left alone, a stray drop opens the file in this tab and loses the draft in progress.
-    event.preventDefault();
     const target = dropTarget(event.target);
     clear();
+    if (!target && nativeInput(event.target)) return;
+    // Left alone, a stray drop opens the file in this tab and loses the draft in progress.
+    event.preventDefault();
     if (target) useDroppedFile(target.input, event.dataTransfer.files);
   });
 }

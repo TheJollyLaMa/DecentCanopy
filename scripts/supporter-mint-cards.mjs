@@ -5,7 +5,7 @@ import { parseRecipients } from './vendor/market/edition-airdrop.mjs';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const action = (key,label,light=false) => `<button type="button" data-mint-action="${key}" class="${light?'mint-quiet':'mint-next'}">${esc(label)}</button>`;
-const field = (key,title,v,extra='') => `<label>${esc(title)}<input data-field="${key}" value="${esc(v)}" ${extra}></label>`;
+const field = (key,title,v,extra='',label='') => `<label${label}>${esc(title)}<input data-field="${key}" value="${esc(v)}" ${extra}></label>`;
 const unitField = (key,title,v) => field(key,title,v,'inputmode="numeric" maxlength="20"');
 const royaltyInfo = ['💸 Your cut each time a collector resells on Decent Market: 5% of a 20 USDC resale is 1 USDC.',
   '🔒 Set at mint for this series. Your own sales don’t pay it.',
@@ -40,7 +40,7 @@ function artProof(value,label,key) {
 function proofs(d) {
   return artProof(d.image,'Token front','image')+(d.back?.trim()?artProof(d.back,'Token back','back'):'');
 }
-const pickArt = (key,label) => `<button type="button" class="mint-quiet" data-mint-pick="${key}">📷 ${label}</button><input type="file" data-mint-file="${key}" accept="image/png,image/jpeg,image/webp,image/gif" hidden>`;
+const pickArt = (key,label) => `<button type="button" class="mint-quiet" data-mint-pick="${key}" data-image-drop="[data-mint-file=${key}]">📷 ${label}</button><input type="file" data-mint-file="${key}" accept="image/png,image/jpeg,image/webp,image/gif" hidden>`;
 function watchPreviews() {
   for(const img of body.querySelectorAll('.mint-art img')) {
     const note=img.previousElementSibling;
@@ -54,7 +54,7 @@ function titleCard(s) {
   return `<section aria-label="Collectible artwork" data-image-drop><strong>Collectible artwork</strong><div data-art-proofs>${proofs(d)}</div><p class="mint-hint">${s.project.image?'Keep your project cover or choose a different file.':'Choose the front collectors will see.'} Both sides accept animated GIFs, PNG, JPG or WebP up to 8 MB each. Uploads are public; GIFs are shared unchanged.</p>`+
     pickArt('image','Upload front artwork')+`</section>`+field('name','Edition name',d.name,'maxlength="120"')+
     `<label>What will this edition support?<textarea data-field="description" maxlength="1200" rows="2">${esc(d.description)}</textarea></label>`+
-    `<details data-image-drop><summary>Artwork links &amp; optional back</summary>${field('image','Front image · HTTPS or IPFS',d.image,'maxlength="2048"')}${pickArt('back','Upload optional back')}${field('back','Back image · HTTPS or IPFS',d.back,'maxlength="2048"')}</details>`+
+    `<details><summary data-image-drop="[data-mint-file=back]">Artwork links &amp; optional back</summary>${field('image','Front image · HTTPS or IPFS',d.image,'maxlength="2048"',' data-image-drop="[data-mint-file=image]"')}${pickArt('back','Upload optional back')}${field('back','Back image · HTTPS or IPFS',d.back,'maxlength="2048"',' data-image-drop="[data-mint-file=back]"')}</details>`+
     action('plan','Next · editions');
 }
 const saleInfo=['🏷 How many editions go on the Market right after minting, so supporters can buy them.',

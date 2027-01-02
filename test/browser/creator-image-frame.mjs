@@ -54,6 +54,7 @@ try {
   assert.deepEqual(await drag('[data-shape=avatar] .creator-image-thumb','dragover'),[true,true,true]);
   assert.deepEqual(await drag('#creator-dialog legend','dragover'),[true,false,true]);
   assert.deepEqual(await drag('#creator-dialog legend','drop'),[true,false,false]);
+  assert.deepEqual(await drag('#creator-import','dragover'),[false,false,true]);
   assert.equal(await dialog.count(),0);
   assert.deepEqual(await drag('[data-shape=avatar] .creator-image-thumb','drop'),[true,false,false]);
   await dialog.getByRole('button',{name:'Cancel'}).tap();
