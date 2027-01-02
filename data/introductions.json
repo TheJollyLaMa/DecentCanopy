@@ -1,22 +1,22 @@
 {
-  "version": 1,
+  "version": 3,
   "week": "2026-W53",
-  "generatedAt": "2027-01-02T17:07:25.054Z",
+  "generatedAt": "2027-01-02T18:58:58.592Z",
   "published": false,
   "reader": {
     "repos": 55,
     "skipped": 0,
-    "symbols": 15945,
-    "capabilities": 1908,
+    "symbols": 16526,
+    "capabilities": 2091,
     "tiers": {
-      "tested": 888,
-      "used": 537,
-      "documented": 232,
-      "name-only": 251
+      "tested": 898,
+      "used": 610,
+      "documented": 256,
+      "name-only": 327
     },
-    "has": 2051,
-    "needs": 248,
-    "parts": 1134,
+    "has": 2261,
+    "needs": 261,
+    "parts": 1165,
     "issuesUnread": 0,
     "model": "Snowflake/snowflake-arctic-embed-xs",
     "minScore": 0.7,
@@ -28,11 +28,49 @@
       "partFloor": 0.62,
       "partMutualK": 3,
       "partDiscount": 0.9,
-      "freshPerMember": 3
+      "freshPerMember": 3,
+      "faintFloor": 0.62,
+      "faintPart": 0.7,
+      "faintPerOffer": 2
     },
-    "fresh": 3,
+    "fresh": 12,
     "mergedPulls": 109,
-    "unlicensed": 13
+    "unlicensed": 13,
+    "offMap": 23,
+    "github": {
+      "accounts": 8,
+      "calls": {
+        "core": 359,
+        "search": 42,
+        "collaborators": 39,
+        "details": 20
+      },
+      "notes": [
+        "collaborators of bertux/* not readable (403)",
+        "collaborators of calangoflux/* not readable (403)",
+        "collaborators of cauetomaz/* not readable (403)",
+        "collaborators of exergiasol/* not readable (403)",
+        "collaborators of sumitrabliss/* not readable (403)",
+        "collaborators of withinthevacuum/* not readable (403)"
+      ]
+    },
+    "connections": {
+      "pairs": 4,
+      "strands": 26,
+      "self": 13,
+      "wanted": 10,
+      "kinds": {
+        "introduction": 7,
+        "maybe": 18,
+        "bring-to-map": 3,
+        "fresh": 11
+      },
+      "states": {
+        "connected": 1,
+        "suggested": 1,
+        "bonded": 2
+      }
+    }
   },
   "members": [
     {
@@ -44,7 +82,11 @@
       "maybe": 1,
       "fresh": 0,
       "detail": "data/introductions/2026-W53/bertux.json",
-      "report": "reports/introductions/2026-W53/bertux.md"
+      "report": "reports/introductions/2026-W53/bertux.md",
+      "github": [
+        "bertux"
+      ],
+      "offMap": 5
     },
     {
       "slug": "coi",
@@ -55,7 +97,14 @@
       "maybe": 0,
       "fresh": 0,
       "detail": "data/introductions/2026-W53/coi.json",
-      "report": "reports/introductions/2026-W53/coi.md"
+      "report": "reports/introductions/2026-W53/coi.md",
+      "github": [
+        "calangoflux",
+        "cauetomaz",
+        "exergiasol",
+        "sumitrabliss"
+      ],
+      "offMap": 12
     },
     {
       "slug": "gustavito",
@@ -66,7 +115,9 @@
       "maybe": 0,
       "fresh": 0,
       "detail": "data/introductions/2026-W53/gustavito.json",
-      "report": "reports/introductions/2026-W53/gustavito.md"
+      "report": "reports/introductions/2026-W53/gustavito.md",
+      "github": [],
+      "offMap": 0
     },
     {
       "slug": "joseph-goats",
@@ -77,7 +128,9 @@
       "maybe": 0,
       "fresh": 0,
       "detail": "data/introductions/2026-W53/joseph-goats.json",
-      "report": "reports/introductions/2026-W53/joseph-goats.md"
+      "report": "reports/introductions/2026-W53/joseph-goats.md",
+      "github": [],
+      "offMap": 0
     },
     {
       "slug": "thejollylama",
@@ -88,7 +141,12 @@
       "maybe": 1,
       "fresh": 3,
       "detail": "data/introductions/2026-W53/thejollylama.json",
-      "report": "reports/introductions/2026-W53/thejollylama.md"
+      "report": "reports/introductions/2026-W53/thejollylama.md",
+      "github": [
+        "a-decent-agency",
+        "thejollylama"
+      ],
+      "offMap": 6
     },
     {
       "slug": "withinthevacuum",
@@ -99,7 +157,12 @@
       "maybe": 0,
       "fresh": 0,
       "detail": "data/introductions/2026-W53/withinthevacuum.json",
-      "report": "reports/introductions/2026-W53/withinthevacuum.md"
+      "report": "reports/introductions/2026-W53/withinthevacuum.md",
+      "github": [
+        "withinthevacuum"
+      ],
+      "offMap": 0
     }
-  ]
+  ],
+  "connections": "data/introductions/2026-W53/connections.json"
 }

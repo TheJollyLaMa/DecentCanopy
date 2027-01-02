@@ -26,7 +26,18 @@
 
 ---
 
-🌿 **No introductions for Withinthevacuum this week**. The reader looked through 55 public repos on the Canopy map and found no close match backed by used or tested code.
+🌿 **No introductions for Withinthevacuum this week**. The reader looked through 55 public repos on the Canopy map and 23 members' repos not on it yet and found no close match backed by used or tested code.
+
+---
+
+## ✨ Connections
+
+Threads between you and other members this week: 💪 introduction · 🧩 partial or fresh code · 🌫️ maybe. State comes from public GitHub traffic between you: 💡 suggested · 🤝 connected · 🔗 bonded.
+
+- 🔗 bonded **TheJollyLaMa** · 2 threads · e.g. [Give Whole Canopy independent layers and a creator mandala](https://github.com/TheJollyLaMa/DecentCanopy/pull/264)
+  TheJollyLaMa's city art may help Withinthevacuum with “W8W Mandala Algorithm: The W8W Mandala Algorithm explores the idea…” (2 threads, both ways), and they already ship code together.
+  - 🌫️ maybe · city art (used code in a-decent-agency.github.io) may help “W8W Mandala Algorithm: The W8W Mandala Algorithm explores the idea…”. → [Explore TheJollyLaMa's city art](https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/new?title=Explore%20TheJollyLaMa's%20city%20art&body=Canopy%20connection%3A%20TheJollyLaMa's%20city%20art%20(https%3A%2F%2Fgithub.com%2FA-Decent-Agency%2Fa-decent-agency.github.io%2Fblob%2F59fc399679d1cb07c77d4df5e883834ce000d00e%2Fjs%2Fcity-art.js)%20may%20help%20with%20%E2%80%9CW8W%20Mandala%20Algorithm%3A%20The%20W8W%20Mandala%20Algorithm%20explores%20the%20idea%20that%20nature%20uses%20the%20same%20fundamental%20principles%20to%20generate%20an%E2%80%A6%E2%80%9D%20(https%3A%2F%2Fthejollylama.github.io%2FDecentCanopy%2F%3Fview%3D1%26entity%3Ddecent-creator%3A0x405bb3cdf23833bb27bad6629b7cd4f01688235f%26details%3D1).%20Suggestion%20only%3B%20license%3A%20Apache-2.0.)
+  - 🌫️ maybe · Mandala Generator — withinthevacuum (used code in W8W-Mandala-Algorithm) may help “Plan DLang: varied visual concepts, seek-and-find scenes and 3+…”. → [Explore Withinthevacuum's Mandala Generator — withinthevacuum](https://github.com/TheJollyLaMa/DLang/issues/1#new_comment_field)
 
 Introductions start from where you are heading: open issues, a README roadmap and needs on the Canopy map all help the next reading.
 

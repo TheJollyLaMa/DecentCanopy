@@ -33,10 +33,29 @@
 
 ---
 
-🌱 **1 introduction for bertux this week**, from 55 public repos on the Canopy map. Suggestions only: keep what helps, ignore the rest.
+🌱 **1 introduction for bertux this week**, from 55 public repos on the Canopy map and 23 members' repos not on it yet. Suggestions only: keep what helps, ignore the rest.
 
 1. 🎁 [TheJollyLaMa](https://thejollylama.github.io/DecentCanopy/?view=1&entity=decent-creator:0x807061df657a7697c04045da7d16d941861caabc&details=1) is heading toward “ENS directory: resolve Agency contracts and sites by name instead of hard-coding them” ([A-Decent-Agency/a-decent-agency.github.io #39](https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/39)) → your **[NameNFT contract](https://github.com/bertux/decent-names/blob/c0f4bd377f8253a8f9eb53ada55fb88b0fcbae20/src/NameNFT.sol)** (🧪 tested in 16 files, used by 17 more) fits
    <sub>🧩 covers 1 of 4 parts · 💾 ≈ 730 lines · 50 functions · 200 tests already written</sub>
+
+---
+
+## ✨ Connections
+
+Threads between you and other members this week: 💪 introduction · 🧩 partial or fresh code · 🌫️ maybe. State comes from public GitHub traffic between you: 💡 suggested · 🤝 connected · 🔗 bonded.
+
+- 🤝 connected **TheJollyLaMa** · 12 threads · e.g. [One person, one referral: explore proof-of-personhood for Canopy onboarding](https://github.com/TheJollyLaMa/DecentCanopy/issues/254)
+  bertux's NameNFT contract may help TheJollyLaMa with “ENS directory: resolve Agency contracts and sites by name instead of…” (12 threads), and they already talk on GitHub.
+  - 💪 introduction · NameNFT contract (tested code in decent-names) may help “ENS directory: resolve Agency contracts and sites by name instead of…”. → [Explore bertux's NameNFT contract](https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/39#new_comment_field)
+  - 💪 introduction · SubdomainRegistrar contract (tested code in decent-names) may help “Gift newcomers a free decentagency.eth subname, not only a paid .eth”. → [Explore bertux's SubdomainRegistrar contract](https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/42#new_comment_field)
+  - 💪 introduction · HumanRegistrar contract (tested code in decent-names) may help “Agency contracts: show their .eth names on BaseScan with Base…”. → [Explore bertux's HumanRegistrar contract](https://github.com/TheJollyLaMa/DecentCanopy/issues/166#new_comment_field)
+  - …and 9 more on the map
+- 🔗 bonded **Coi** · 0 threads · e.g. [Create coi.md](https://github.com/bertux/bertux/pull/1)
+  bertux and Coi already ship code together on GitHub, with no code match this week.
+- 🪞 **Between your own repos** · 1 thread
+  - 💪 bring-to-map · AvalancheCCIPResolver contract (tested code in ans, not on the map yet) may help “Test on Fuji testnet”. → [Add ans to the Canopy map](https://thejollylama.github.io/DecentCanopy/?canopy=creators)
+
+📦 **Bring to the map** · [ans](https://github.com/bertux/ans) (1 thread, for your other repos). Code there matches open needs; [add the repo to your Canopy record](https://thejollylama.github.io/DecentCanopy/?canopy=creators) so others can find it.
 
 ---
 
@@ -142,7 +161,7 @@ Report back: the reuse decision (donor file/symbol/commit, choice, incompatibili
 
 Weaker matches: one side is only described so far, not seen in used code. Worth a glance, not a plan.
 
-- 📄 your [decent-names](https://github.com/bertux/decent-names) (repo description only) ↔ [TheJollyLaMa](https://thejollylama.github.io/DecentCanopy/?view=1&entity=decent-creator:0x807061df657a7697c04045da7d16d941861caabc&details=1)'s “Free off-chain ENS subnames for Canopy creators (name.decentcanopy.eth)” ([TheJollyLaMa/DecentCanopy #99](https://github.com/TheJollyLaMa/DecentCanopy/issues/99)) · match 0.75
+- 📄 your [decent-names](https://github.com/bertux/decent-names) (repo description only) ↔ [TheJollyLaMa](https://thejollylama.github.io/DecentCanopy/?view=1&entity=decent-creator:0x807061df657a7697c04045da7d16d941861caabc&details=1)'s “Tracker: ENS as the Agency identity, directory and payment layer” ([A-Decent-Agency/a-decent-agency.github.io #50](https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/50)) · match 0.71
 
 ---
 

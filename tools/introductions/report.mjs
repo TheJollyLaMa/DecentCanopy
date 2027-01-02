@@ -67,7 +67,7 @@ const ownerName = (has, snapshot) => personInfo(has.person, snapshot).name;
 
 const who = p => `[${md(p.name)}](${p.url})${p.member ? '' : ' (not on the Canopy yet)'}`;
 const needLink = need => `[${md(need.source)}](${need.url})`;
-const hasLink = has => `[${md(has.name)}](${has.url})`;
+const hasLink = has => `[${md(has.name)}](${has.url})${has.onMap === false ? ' 📦 _not on the Canopy map yet_' : ''}`;
 const repoLink = (fullName, sha) => fullName ? `[${fullName}](https://github.com/${fullName}${sha ? `/tree/${sha}` : ''})` : '';
 
 function runtimeFit(has, receiver) {
@@ -268,7 +268,7 @@ const needJson = need => ({ label: need.title, url: need.url, repo: need.fullNam
   evidenceText: evidenceWords(need.evidence) });
 const offerJson = (has, owner) => ({ label: has.name, url: has.url, repo: has.fullName || null, tier: has.evidence?.tier || null,
   evidenceText: evidenceWords(has.evidence), lines: has.savings?.lines ?? null, functions: has.savings?.functions ?? null, tests: has.savings?.tests ?? null,
-  license: has.license || null, licenseFlag: licenseFlag(has.license, owner) || null, savingsText: savingsText(has.savings) || null, kind: has.kind });
+  license: has.license || null, licenseFlag: licenseFlag(has.license, owner) || null, savingsText: savingsText(has.savings) || null, kind: has.kind, onMap: has.onMap !== false });
 const memberJson = p => ({ slug: p.id, name: p.name, canopyUrl: p.member ? p.url : null, wallet: p.wallet || null, ...(p.member ? {} : { githubUrl: p.url }) });
 
 /** One pair as the UI reads it. `me` is the report's member; the pair goes either way (their code → my need, or mine → theirs). */
@@ -352,11 +352,34 @@ function freshLines(items, snapshot) {
   return out;
 }
 
+const STATE = { suggested: '💡 suggested', connected: '🤝 connected', bonded: '🔗 bonded' };
+const STRENGTH = { strong: '💪', medium: '🧩', faint: '🌫️' };
+/** ✨ Connections, short and top-down: each pair with its state, then its first few threads; bring-to-map and wanted after. */
+export function connectionLines(slug, { connections = [], self = [], bringToMap = [], wanted = [] }) {
+  const mine = connections.filter(c => c.a.slug === slug || c.b.slug === slug), selfMine = self.find(x => x.slug === slug)?.strands || [];
+  if (!mine.length && !selfMine.length && !bringToMap.length && !wanted.length) return [];
+  const out = ['## ✨ Connections', '', 'Threads between you and other members this week: 💪 introduction · 🧩 partial or fresh code · 🌫️ maybe. State comes from public GitHub traffic between you: 💡 suggested · 🤝 connected · 🔗 bonded.', ''];
+  const link = step => step.url ? `[${md(step.title)}](${step.url})` : md(step.title);
+  const thread = s => `  - ${STRENGTH[s.strength] || '·'} ${s.kind} · ${md(s.brief)} → ${link(s.nextStep)}`;
+  for (const c of mine) {
+    const other = c.a.slug === slug ? c.b : c.a, evidence = c.state !== 'suggested' && c.stateEvidence[0];
+    out.push(`- ${STATE[c.state]} **${md(other.name)}** · ${plural(c.count, 'thread')}${evidence ? ` · e.g. [${md(evidence.title)}](${evidence.url})` : ''}`, `  ${md(c.summary)}`);
+    out.push(...c.strands.slice(0, 3).map(thread));
+    if (c.strands.length > 3) out.push(`  - …and ${c.strands.length - 3} more on the map`);
+  }
+  if (selfMine.length) out.push(`- 🪞 **Between your own repos** · ${plural(selfMine.length, 'thread')}`, ...selfMine.slice(0, 3).map(thread));
+  const nameOf = s => s === slug ? 'your other repos' : connections.flatMap(c => [c.a, c.b]).find(p => p.slug === s)?.name || s;
+  if (bringToMap.length) out.push('', `📦 **Bring to the map** · ${bringToMap.map(b => `[${md(repoName(b.repo))}](${b.url}) (${plural(b.strands, 'thread')}, for ${b.helps.map(nameOf).map(md).join(', ')})`).join(' · ')}. Code there matches open needs; [add the repo to your Canopy record](${bringToMap[0].nextStep.url}) so others can find it.`);
+  if (wanted.length) out.push('', `🙋 **Wanted** · your open needs no public code matched yet. Someone may have private code: ${wanted.slice(0, 3).map(w => `[${md(repoName(w.repo))} #${w.issue.number}](${w.issue.url}) ${quote(w.issue.title)}`).join(' · ')}`);
+  out.push('');
+  return out;
+}
+
 /**
  * Builds one member's report: { markdown, json, count, maybe, fresh }.
  * `found` is findIntroductions() output; `has`/`needs` are everything read this week; `fresh` is matchFresh() output for everyone.
  */
-export function memberReport({ member, week, found, has = [], needs = [], snapshot, repoBy = () => null, stats = {}, options = {}, fresh = [], generatedAt = null }) {
+export function memberReport({ member, week, found, has = [], needs = [], snapshot, repoBy = () => null, stats = {}, options = {}, fresh = [], generatedAt = null, connections = null }) {
   const me = personInfo(member.key, snapshot);
   const runtimeOf = repo => {
     const counts = (repoBy(repo)?.caps || []).reduce((m, c) => m.set(c.runtime, (m.get(c.runtime) || 0) + 1), new Map());
@@ -365,9 +388,11 @@ export function memberReport({ member, week, found, has = [], needs = [], snapsh
   const mine = forPerson(found.introductions, member.key, options).map(intro => ({ ...intro, otherInfo: personInfo(intro.other, snapshot), meInfo: me }));
   const maybe = maybeFor(found.maybe || [], member.key, mine, options);
   const freshMine = fresh.filter(f => f.need.person === member.key).slice(0, options.freshPerMember ?? 3);
-  const rows = (snapshot.repos || []).filter(r => r.person?.key === member.key).map(readiness);
-  const portrait = selfPortrait({ key: member.key, has, needs, promises: found.promises, repoBy });
-  const read = `${stats.repos ?? snapshot.repos.length} public repos on the Canopy map`;
+  // The mirror and readiness stay about the member's repos on the map; repos found off the map are listed on their own.
+  const onMap = x => x.onMap !== false;
+  const rows = (snapshot.repos || []).filter(r => r.person?.key === member.key && onMap(r)).map(readiness);
+  const portrait = selfPortrait({ key: member.key, has: has.filter(onMap), needs: needs.filter(onMap), promises: found.promises.filter(p => onMap(p.has)), repoBy });
+  const read = `${stats.repos ?? snapshot.repos.length} public repos on the Canopy map${stats.offMap ? ` and ${stats.offMap} members' repos not on it yet` : ''}`;
   const out = [`# 🤝 Your Canopy introductions · ${week}`, '', ...portraitLines(portrait, rows), '---', ''];
   const freshNote = freshMine.length ? ` and ${plural(freshMine.length, 'fresh-code note')} 🔔` : '';
   if (!mine.length) {
@@ -377,6 +402,8 @@ export function memberReport({ member, week, found, has = [], needs = [], snapsh
     out.push(...mine.map(oneLine), '');
   }
   if (freshMine.length) out.push('---', '', ...freshLines(freshMine, snapshot));
+  const slug = me.id, conn = connections ? connectionLines(slug, connections) : [];
+  if (conn.length) out.push('---', '', ...conn);
   if (mine.length) {
     out.push('---', '', '## Why these fit', '');
     mine.forEach((intro, i) => out.push(...section(intro, i, runtimeOf)));
@@ -430,18 +457,30 @@ export function memberReport({ member, week, found, has = [], needs = [], snapsh
     }),
     maybe: maybe.map((pair, i) => pairJson(pair, { me, snapshot, rank: i + 1, week })),
     fresh: freshMine.map(f => freshJson(f, { snapshot, week, me })),
+    ...(connections ? {
+      connections: (connections.connections || []).filter(c => c.a.slug === slug || c.b.slug === slug).map(c => ({ id: c.id, with: c.a.slug === slug ? c.b : c.a,
+        state: c.state, count: c.count, score: c.score, summary: c.summary })),
+      offMap: connections.offMap || [], bringToMap: connections.bringToMap || [], wanted: connections.wanted || [],
+    } : {}),
   };
-  return { markdown: out.join('\n'), json, count: mine.length, maybe: maybe.length, fresh: freshMine.length };
+  // Which intro id each pair got in this file (pairs under "also" share their lead's id), so map strands can point at it.
+  const ids = [];
+  json.introductions.forEach((intro, i) => [...mine[i].forMe, ...mine[i].forThem].forEach(p => ids.push({ key: `${p.need.id}~${p.has.id}`, id: intro.id, forMe: p.need.person === member.key })));
+  maybe.forEach((p, i) => ids.push({ key: `${p.need.id}~${p.has.id}`, id: json.maybe[i].id, forMe: p.need.person === member.key }));
+  freshMine.forEach((f, i) => ids.push({ key: `${f.item.id}~${f.need.id}`, id: json.fresh[i].id, forMe: true }));
+  return { markdown: out.join('\n'), json, count: mine.length, maybe: maybe.length, fresh: freshMine.length, ids };
 }
 
 /** data/introductions.json: the week index the For You card reads. Merging the weekly PR publishes it. */
-export function indexJson({ week, generatedAt, members, stats = {}, published = false }) {
+export function indexJson({ week, generatedAt, members, stats = {}, published = false, connections = null }) {
   return {
-    version: 1, week, generatedAt, published,
+    version: 3, week, generatedAt, published,
     reader: { repos: stats.repos ?? 0, skipped: (stats.skipped || []).length, symbols: stats.symbols ?? 0, capabilities: stats.capabilities ?? 0,
       tiers: stats.tiers || {}, has: stats.has ?? 0, needs: stats.needs ?? 0, parts: stats.parts ?? 0, issuesUnread: stats.issuesUnread ?? 0, model: stats.model || '', minScore: stats.minScore ?? null,
-      thresholds: stats.thresholds || {}, fresh: stats.fresh ?? 0, mergedPulls: stats.mergedPulls ?? 0, unlicensed: stats.unlicensed ?? 0 },
+      thresholds: stats.thresholds || {}, fresh: stats.fresh ?? 0, mergedPulls: stats.mergedPulls ?? 0, unlicensed: stats.unlicensed ?? 0,
+      offMap: stats.offMap ?? 0, github: stats.github || null, connections: stats.connections || null },
     // Every member on the map, even with nothing this week; `detail` is the per-member JSON the UI renders.
-    members: members.map(({ id, name, wallet, report, detail = null, count, maybe = 0, fresh = 0 }) => ({ slug: id, id, name, wallet, count, maybe, fresh, detail, report })),
+    members: members.map(({ id, name, wallet, report, detail = null, count, maybe = 0, fresh = 0, github = [], offMap = 0 }) => ({ slug: id, id, name, wallet, count, maybe, fresh, detail, report, github, offMap })),
+    connections,
   };
 }

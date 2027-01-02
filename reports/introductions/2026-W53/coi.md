@@ -53,10 +53,27 @@
 
 ---
 
-🌱 **1 introduction for Coi this week**, from 55 public repos on the Canopy map. Suggestions only: keep what helps, ignore the rest.
+🌱 **1 introduction for Coi this week**, from 55 public repos on the Canopy map and 23 members' repos not on it yet. Suggestions only: keep what helps, ignore the rest.
 
 1. 🎁 [TheJollyLaMa](https://thejollylama.github.io/DecentCanopy/?view=1&entity=decent-creator:0x807061df657a7697c04045da7d16d941861caabc&details=1) is heading toward “v0.2: share basket resale royalties with the creators whose tokens are inside” ([TheJollyLaMa/DecentBaskets #1](https://github.com/TheJollyLaMa/DecentBaskets/issues/1)) → your **[TokenDistributor contract](https://github.com/cauetomaz/capsula/blob/6f031677de08ea02b968a934fd6a3dbb126b1a1f/smart-contracts/contracts/TokenDistributor.sol)** (🧪 tested in 2 files, used by 24 more) fits
    <sub>🧩 covers 1 of 14 parts · 💾 ≈ 120 lines · 12 functions · 26 tests already written · ⚖️ No license yet on your repo: add one so TheJollyLaMa may reuse it</sub>
+
+---
+
+## ✨ Connections
+
+Threads between you and other members this week: 💪 introduction · 🧩 partial or fresh code · 🌫️ maybe. State comes from public GitHub traffic between you: 💡 suggested · 🤝 connected · 🔗 bonded.
+
+- 💡 suggested **TheJollyLaMa** · 12 threads
+  Coi's TokenDistributor contract may help TheJollyLaMa with “v0.2: share basket resale royalties with the creators whose tokens…” (12 threads).
+  - 💪 introduction · TokenDistributor contract (tested code in capsula) may help “v0.2: share basket resale royalties with the creators whose tokens…”. → [Explore Coi's TokenDistributor contract](https://github.com/TheJollyLaMa/DecentBaskets/issues/1#new_comment_field)
+  - 💪 introduction · configure panels (distributor admin) (used code in capsula) may help “Add bounded creator self-service minting”. → [Explore Coi's configure panels (distributor admin)](https://github.com/TheJollyLaMa/DecentMarket/issues/new?title=Explore%20Coi's%20configure%20panels%20(distributor%20admin)&body=Canopy%20connection%3A%20Coi's%20configure%20panels%20(distributor%20admin)%20(https%3A%2F%2Fgithub.com%2Fcauetomaz%2Fcapsula%2Fblob%2F6f031677de08ea02b968a934fd6a3dbb126b1a1f%2Fweb-app%2Fapp%2F%255Bcommunity%255D%2Fdistributor-admin%2FConfigurePanels.tsx)%20may%20help%20with%20%E2%80%9CAdd%20bounded%20creator%20self-service%20minting%E2%80%9D%20(https%3A%2F%2Fgithub.com%2FTheJollyLaMa%2FDecentMarket%2Fissues%2F47).%20Suggestion%20only%3B%20license%3A%20none%20yet%2C%20so%20ask%20first.)
+  - 🌫️ maybe · ethers service (blockchain) (used code in capsula) may help “Creator studio: self-service project Supporter DNFT minting and…”. → [Explore Coi's ethers service (blockchain)](https://github.com/TheJollyLaMa/DecentCanopy/issues/74#new_comment_field)
+  - …and 9 more on the map
+- 🔗 bonded **bertux** · 0 threads · e.g. [Create coi.md](https://github.com/bertux/bertux/pull/1)
+  bertux and Coi already ship code together on GitHub, with no code match this week.
+
+📦 **Bring to the map** · [agrofamiliapp](https://github.com/CalangoFlux/agrofamiliapp) (1 thread, for TheJollyLaMa). Code there matches open needs; [add the repo to your Canopy record](https://thejollylama.github.io/DecentCanopy/?canopy=creators) so others can find it.
 
 ---
 

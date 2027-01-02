@@ -88,7 +88,7 @@ export function issueNeeds(repo) {
     const { parts, done, found } = needParts(issue.body, issue.title);
     return { id: `${repo.repo}#${issue.number}`, kind: 'issue', person: repo.person.key, repo: repo.repo, fullName: repo.fullName,
       title: clip(issue.title, 140), detail: firstParagraph(issue.body), url: issue.url, source: `${repo.fullName} #${issue.number}`,
-      evidence: { tier: 'issue-reported' }, parts, partsDone: done, partsFound: found };
+      evidence: { tier: 'issue-reported' }, parts, partsDone: done, partsFound: found, updatedAt: issue.updatedAt || null };
   }).map(need => ({ ...need, text: `${need.title}. ${need.detail}`.trim() }));
 }
 
