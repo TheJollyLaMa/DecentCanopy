@@ -1,4 +1,4 @@
-import { artwork, autoForSale, currentProject, editionFields, journalKey, fitForSale, lockSeries, mintConfig, mintPlan, saleRoom, mintWallet, offerUnits, prepareSeries, restoreSeries, reviewSeries, royaltyBps, savedEditionDraft, checkSavedEdition, stewardApproved } from './supporter-mint-session.mjs';
+import { artwork, autoForSale, currentProject, editionFields, journalKey, fitForSale, lockSeries, mintConfig, mintPlan, saleRoom, mintWallet, offerUnits, prepareSeries, restoreSeries, reviewEdition, reviewSeries, royaltyBps, saveEdition, savedEditionDraft, checkSavedEdition, stewardApproved } from './supporter-mint-session.mjs';
 import { clearMintDraft, readMintDraft, saveMintDraft } from './mint-draft.mjs';
 import { prepareAndUpload, walletSigner, UPLOAD_STAGES } from './creator-image-upload.mjs';
 import { walletProvider } from './canopy-wallet.mjs';
@@ -96,7 +96,7 @@ function reviewProof(s) {
     <p>${d.list!=='0'?`${esc(d.price)} USDC each · 10% primary sale fee. `:''}${(royaltyBps(d.royalty)/100).toFixed(2)}% creator royalty.${d.give?` Agency gift: ${BigInt(d.amount)/10n} editions.`:''}</p>`;
 }
 function reviewCard(s) {
-  return reviewProof(s)+`<p class="mint-hint">Save the public edition first. Then confirm ${s.d.list==='0'?'the mint':'minting and listing'} in your wallet.</p>
+  return reviewProof(s)+`<p class="mint-hint">✍️ Free public save first · not a mint. Then confirm ${s.d.list==='0'?'the mint':'minting and listing'} in your wallet.<br>⚸ Waiting on a steward? Your saved design waits in ✨ For You for one-press 🚀 Mint &amp; list.</p>
     <div class="mint-actions">${action('art','Edit edition',true)}${action('save','Save & continue')}</div>`;
 }
 const unsent = j => !j.pending && !j.lastRevertedHash && Object.keys(j.completed).length===0;
@@ -253,11 +253,17 @@ async function openMint(owner,key,campaign='',trigger=document.activeElement) {
       }
     } else {
       const draft=readMintDraft(localStorage,owner,key);
-      if(draft) Object.assign(s.d,draft.d,{listTouched:true});
+      if(draft) {
+        Object.assign(s.d,draft.d,{listTouched:true});
+        s.pinCache=draft.pin && {...draft.pin};
+        s.campaign ||= campaignId(draft.campaign); s.referral ||= campaignId(draft.referral);
+      }
       let ready=false;
       try { if(draft) { editionFields(s.d); mintPlan(s.d); ready=true; } } catch {}
       stage(s,ready?'review':'art');
       if(draft) status.textContent='🎨 Your saved design is back.';
+      // ✨ For You after approval: one press mints and lists the saved design.
+      if(ready && campaign?.finalize) await act(s,'finalize');
     }
   });
 }
@@ -309,6 +315,14 @@ async function sendPlan(s) {
 }
 async function act(s,key) {
   remember(s);
+  if(key==='finalize') {
+    await act(s,'save');
+    if(s!==state || !dialog.open || s.stage!=='wallet' || !s.client?.quote) return;
+    status.textContent='🚀 Minting & listing your saved design…';
+    await lockSeries(s.owner,s.key,()=>sendPlan(s));
+    if(s===state && s.arrive) dialog.close();
+    return;
+  }
   if(key==='art') return stage(s,key);
   if(key==='wallet'||key==='retry') { stage(s,'wallet'); return lockSeries(s.owner,s.key,()=>estimate(s)); }
   if(key==='plan') { if(s.stage==='art') editionFields(s.d); return stage(s,'plan'); }
@@ -324,7 +338,18 @@ async function act(s,key) {
     }
   } else if(key==='save') {
     status.textContent='Checking steward approval…';
-    if(!await stewardApproved(s.owner,s.key,s.w,s.c)) return awaitSteward(s);
+    if(!await stewardApproved(s.owner,s.key,s.w,s.c)) {
+      // Save publicly now so approval leaves only the wallet steps. A failed early save never blocks the wait:
+      // the one-press mint retries it, and only verified saves are kept.
+      keepDraft(s);
+      try {
+        await locked(async()=>{
+          const review=await reviewEdition(s.owner,s.key,s.d,s.referral?{referralCampaignId:s.referral}:{},s.w,s.c,s.campaign,s.pinCache);
+          s.pinCache=await saveEdition(review,s.w,s.c,{...s.pinCache},message=>{status.textContent=message;});
+        });
+      } catch(error) { console.warn('[Canopy mint] Public save will retry after approval:',error.message); }
+      return awaitSteward(s);
+    }
     status.textContent='Checking your published project and steward approval…';
     await locked(async()=>{
       const review=await reviewSeries(s.owner,s.key,s.d,s.referral?{referralCampaignId:s.referral}:{},s.w,s.c,s.campaign,s.pinCache);
@@ -370,17 +395,18 @@ async function act(s,key) {
   }
 }
 let previewTimer;
+const keepDraft=s=>saveMintDraft(localStorage,s.owner,s.key,s.d,s.project.name,{pin:s.pinCache,campaign:s.campaign,referral:s.referral});
 // Not approved yet: keep the design, celebrate, then show where the approval notice will arrive.
 async function awaitSteward(s) {
   remember(s);
-  saveMintDraft(localStorage,s.owner,s.key,s.d,s.project.name);
+  keepDraft(s);
   dialog.close();
   let image='';
   try { image=s.d.image?.trim()?artwork(s.d.image.trim()).replace(/^ipfs:\/\//,'https://ipfs.io/ipfs/'):''; } catch {}
   try {
     const {publicationCelebration}=await import('./publish-celebration.mjs');
-    await publicationCelebration({title:`${s.project.name} · Supporter edition`,image,caption:'🎨 Design saved · ⚸ in the steward queue',
-      note:'🔔 Your approval notice will wait in ✨ For You',glyphs:['✦','⚸','🔔','✨','🎨','🌱','🎁','🌳'],clearing:'🌲 ✦ ⚸ 🔔 ✨ 🌳 🌲'});
+    await publicationCelebration({title:`${s.project.name} · Supporter edition`,image,caption:'🎨 Saved · not minted yet · ⚸ waiting for a steward',
+      note:'🔔 Once approved: ✨ For You → 🚀 Mint & list · one press',glyphs:['✦','⚸','🔔','✨','🎨','🌱','🎁','🌳'],clearing:'🌲 ✦ ⚸ 🔔 ✨ 🌳 🌲'});
   } catch(error) { console.warn('[Canopy mint waiting]',error); }
   window.dispatchEvent(new CustomEvent('decentcanopy:for-you-guide',{detail:{key:`mint-waiting:${s.owner}:${s.key}`}}));
 }

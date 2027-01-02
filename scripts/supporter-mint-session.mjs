@@ -97,7 +97,8 @@ export async function stewardApproved(owner,key,w,c) {
     minter.isCreatorProjectApproved(owner,eth.id(creatorProjectId(owner,key)))]);
   return creator && project;
 }
-export async function reviewSeries(owner,key,draft,referral,w,c,firstProjectCampaign='',previousFile) {
+// The edition file and terms, without the steward checks: a design can be saved publicly while it waits for approval.
+export async function reviewEdition(owner,key,draft,referral,w,c,firstProjectCampaign='',previousFile) {
   const art = editionFields(draft), plan = mintPlan(draft), id = creatorProjectId(owner,key);
   if (localStorage.getItem(journalKey(owner,key))) throw Error('This project already has a saved series. Close and reopen it to resume.');
   await w.check();
@@ -108,11 +109,16 @@ export async function reviewSeries(owner,key,draft,referral,w,c,firstProjectCamp
     ...(plan.list !== '0' ? {proposedUnitPrice:offerUnits(draft.price.trim())} : {})};
   await checkCreatorCode(m,w.provider,c.runtimeHashes);
   m.giftRecipient = m.give ? await new globalThis.ethers.Contract(m.minter,CREATOR_MINTER_ABI,w.provider).editionGiftRecipient() : globalThis.ethers.ZeroAddress;
-  await checkCreatorContracts(m,w.provider); await w.check();
+  await w.check();
   // An unrelated main commit must not turn a gateway retry into another public upload.
   const source = previousFile?.profileCid === profileCid ? previousFile.revision : revision;
   const bytes = editionBytes(art,{website:p.website,amount:m.amount,royaltyBps:m.royaltyBps,id,owner,profileCid,revision:source});
   return { manifest:m, profileCid, revision:source, bytes };
+}
+export async function reviewSeries(owner,key,draft,referral,w,c,firstProjectCampaign='',previousFile) {
+  const review = await reviewEdition(owner,key,draft,referral,w,c,firstProjectCampaign,previousFile);
+  await checkCreatorContracts(review.manifest,w.provider); await w.check();
+  return review;
 }
 async function pinWithCanopy(metadata, owner, key, w, relay, onStatus, localFailed) {
   const url = relay && new URL(relay);
@@ -133,8 +139,9 @@ async function pinWithCanopy(metadata, owner, key, w, relay, onStatus, localFail
   if (!response.ok || !editionCid.test(result?.cid)) throw Error(result?.error || 'Canopy could not confirm the public edition save. Please retry.');
   return result.cid;
 }
-export async function prepareSeries(review,w,c,cache,onStatus) {
-  const { manifest:m, profileCid, bytes } = review, { creator:owner, projectKey:key } = m;
+// One free signature (none with IPFS Desktop); an unchanged edition reuses its earlier public save.
+export async function saveEdition(review,w,c,cache,onStatus) {
+  const { profileCid, bytes } = review, { creator:owner, projectKey:key } = review.manifest;
   const blob = new Blob([bytes],{type:'application/json'});
   await w.check();
   if (bytes !== cache.bytes) {
@@ -150,6 +157,11 @@ export async function prepareSeries(review,w,c,cache,onStatus) {
   onStatus('Checking the saved copy against your review…');
   await verifyPublicPin(blob,cache.cid,'edition metadata');
   if ((await currentProject(owner,key)).cid !== profileCid) throw Error('Your published profile changed. Review the edition again.');
+  return cache;
+}
+export async function prepareSeries(review,w,c,cache,onStatus) {
+  const { manifest:m, bytes } = review, { creator:owner, projectKey:key } = m;
+  await saveEdition(review,w,c,cache,onStatus);
   await checkCreatorCode(m,w.provider,c.runtimeHashes);
   await checkCreatorContracts(m,w.provider);
   await w.check();

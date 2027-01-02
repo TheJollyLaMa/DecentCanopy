@@ -245,10 +245,14 @@
 .mint-waiting-card { border-style: dashed; border-color: #7ff3e688; }
 .mint-waiting-card .cc-card-head > span { display: inline-block; animation: for-you-wait 2.4s ease-in-out infinite; }
 @keyframes for-you-wait { 50% { transform: rotate(180deg); } }
+.approval-ready { border-color: #7ff3e6; box-shadow: 0 0 0 1px #7ff3e655, 0 0 22px #7ff3e633; }
+.approval-ready [data-finalize] { justify-self: start; padding: 10px 20px; border: 0; border-radius: 999px; color: #04211d; font-weight: 800;
+  background: linear-gradient(115deg, #7ff3e6, #4fd1ff 50%, #b8fff5) 0 0 / 200% 100%; box-shadow: 0 0 16px #7ff3e666; animation: proceeds-button 3s ease-in-out infinite alternate; }
+.approval-ready [data-finalize]:hover, .approval-ready [data-finalize]:focus-visible { outline: 2px solid #e8fffb; outline-offset: 2px; }
 .ankh-menu button.for-you-guide { color: #fff7d6; background: #f2d17b2e; box-shadow: inset 0 0 0 2px #f2d17b, 0 0 18px #f2d17b88; animation: for-you-guide .8s ease-in-out infinite alternate; }
 @keyframes for-you-guide { to { box-shadow: inset 0 0 0 2px #fff6cf, 0 0 28px #f2d17bcc; } }
 @media (prefers-reduced-motion: reduce) {
-  .cc-ens-icon, .for-you-burst i, .proceeds-card, .toolbar-btn.proceeds-collect, .mint-waiting-card .cc-card-head > span, .ankh-menu button.for-you-guide { animation: none; }
+  .cc-ens-icon, .for-you-burst i, .proceeds-card, .toolbar-btn.proceeds-collect, .mint-waiting-card .cc-card-head > span, .approval-ready [data-finalize], .ankh-menu button.for-you-guide { animation: none; }
   .ankh-right[data-for-you-new] .ankh-coin { animation: none; border-color: #f2d17b; }
 }
 /* ⚸ Steward approval queue */

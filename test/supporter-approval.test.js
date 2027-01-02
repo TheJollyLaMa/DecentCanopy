@@ -237,10 +237,17 @@ test('a design saved before steward approval waits in For You, then returns as r
   const data = new Map(), storage = { get length() { return data.size; }, key: i => [...data.keys()][i] ?? null,
     getItem: k => data.get(k) ?? null, setItem: (k, v) => data.set(k, String(v)), removeItem: k => data.delete(k) };
   const me = '0x' + '2'.repeat(40), other = '0x' + '3'.repeat(40);
-  saveMintDraft(storage, me.toUpperCase(), 'garden', { name: 'Garden Supporter', image: 'ipfs://x', amount: '5', give: true, rows: 'private' }, 'Garden <3>');
+  const pin = { bytes: '{"name":"Garden"}', cid: 'baf' + 'a'.repeat(55), profileCid: 'baf' + 'b'.repeat(55), revision: 'c'.repeat(40) };
+  saveMintDraft(storage, me.toUpperCase(), 'garden', { name: 'Garden Supporter', image: 'ipfs://x', amount: '5', give: true, rows: 'private' }, 'Garden <3>',
+    { pin: { ...pin, extra: 'dropped' }, campaign: 'first-1', referral: 'not a campaign!' });
   saveMintDraft(storage, other, 'elsewhere', { name: 'Other' }, 'Other');
   storage.setItem(`decentcanopy:mint-draft:${me}:broken`, '{');
-  assert.deepEqual(readMintDraft(storage, me, 'garden').d, { name: 'Garden Supporter', image: 'ipfs://x', amount: '5', give: true });
+  const saved = readMintDraft(storage, me, 'garden');
+  assert.deepEqual(saved.d, { name: 'Garden Supporter', image: 'ipfs://x', amount: '5', give: true });
+  assert.deepEqual([saved.pin, saved.campaign, saved.referral], [pin, 'first-1', ''], 'the public save survives the steward wait');
+  saveMintDraft(storage, me, 'bad-pin', { name: 'B' }, 'B', { pin: { ...pin, cid: 'https://evil.example' } });
+  assert.equal(readMintDraft(storage, me, 'bad-pin').pin, undefined);
+  clearMintDraft(storage, me, 'bad-pin');
   const drafts = mintDrafts(storage, me);
   assert.deepEqual(drafts.map(d => d.key), ['garden']);
   const hash = (w, k) => id(`decent-project:${w}:${k}`);
@@ -249,8 +256,12 @@ test('a design saved before steward approval waits in For You, then returns as r
   assert.deepEqual(pendingDrafts(drafts, new Map([[`${me}:garden`, true]]), me), []);
   assert.deepEqual(pendingDrafts(drafts, new Map(), me, new Set([hash(me, 'garden')]), hash), []);
   const card = forYouPendingCard(drafts[0]);
-  assert.match(card, /Garden &lt;3&gt; · waiting for a steward[\s\S]*ankh → ✨ For You/);
-  assert.match(forYouApprovalCard({ key: 'garden', name: 'Garden' }, undefined, '', true), /saved design is ready[\s\S]*🎨 Mint my saved design/);
+  assert.match(card, /Garden &lt;3&gt; · waiting for a steward[\s\S]*not minted yet[\s\S]*ankh → ✨ For You/);
+  const garden = { key: 'garden', name: 'Garden' }, design = { d: { name: 'Garden <Supporter>', amount: '5', list: '3', price: '2' } };
+  assert.match(forYouApprovalCard(garden, undefined, '', design),
+    /approval-ready[\s\S]*Garden &lt;Supporter&gt; · 🪙 5 to mint · 🏷 3 for sale at 2 USDC[\s\S]*data-finalize="1">🚀 Mint &amp; list</);
+  assert.match(forYouApprovalCard(garden, undefined, '', { d: { amount: '5', list: '0' } }), /all kept in your wallet[\s\S]*>🚀 Mint</);
+  assert.doesNotMatch(forYouApprovalCard(garden, undefined, 'Edition saved · not minted', design), /data-finalize/, 'a saved series resumes instead');
   clearMintDraft(storage, me, 'garden');
   assert.equal(readMintDraft(storage, me, 'garden'), null);
 });
