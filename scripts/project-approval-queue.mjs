@@ -90,12 +90,19 @@ export function savedSeriesStatus(win, p) {
   }
 }
 
-export function forYouApprovalCard(p, limit, saved = '', design = false) {
+// A design saved while waiting needs no form after approval: one press mints it, then lists it.
+function readyDesign(d = {}) {
+  const sale = /^[1-9]\d*$/.test(d.list || '') ? `🏷 ${esc(d.list)} for sale${d.price ? ` at ${esc(d.price)} USDC` : ''}` : '👛 all kept in your wallet';
+  return `<p>🎨 ${esc(d.name || 'Your saved design')} · 🪙 ${esc(d.amount || '?')} to mint · ${sale}</p>
+    <p class="fp-muted">👛 Your wallet confirms the mint${/^[1-9]/.test(d.list || '') ? ', then the listing' : ''}. Nothing to fill in again.</p>`;
+}
+export function forYouApprovalCard(p, limit, saved = '', design = null) {
   const capped = limit !== undefined && BigInt(limit) < BigInt(UNCAPPED_EDITIONS);
-  return `<article class="cc-card approval-for-you"><div class="cc-card-head"><span aria-hidden="true">✦</span>
+  const finish = !saved && design, listing = /^[1-9]/.test(design?.d?.list || '');
+  return `<article class="cc-card approval-for-you${finish ? ' approval-ready' : ''}"><div class="cc-card-head"><span aria-hidden="true">${finish ? '🚀' : '✦'}</span>
     <strong>${esc(p.name)}${saved ? ' · Supporters' : ' is approved'}</strong></div>
-    <p>${saved ? esc(saved) : `${design ? '🎨 Your saved design is ready · ' : ''}Your project can mint Supporters now · ${capped ? `up to ${esc(limit)} editions per series` : 'as many editions as you like'}.`}</p>
-    <button type="button" class="toolbar-btn" data-approval-mint="${esc(p.key)}">${saved ? 'Resume saved series' : design ? '🎨 Mint my saved design' : '✦ Mint a Supporter series'}</button>
+    ${saved ? `<p>${esc(saved)}</p>` : finish ? readyDesign(design.d) : `<p>Your project can mint Supporters now · ${capped ? `up to ${esc(limit)} editions per series` : 'as many editions as you like'}.</p>`}
+    <button type="button" class="toolbar-btn" data-approval-mint="${esc(p.key)}"${finish ? ' data-finalize="1"' : ''}>${saved ? 'Resume saved series' : finish ? (listing ? '🚀 Mint &amp; list' : '🚀 Mint') : '✦ Mint a Supporter series'}</button>
     <button type="button" class="mint-quiet" data-approval-dismiss="${esc(p.key)}">Not now</button></article>`;
 }
 
@@ -103,7 +110,8 @@ export function forYouApprovalCard(p, limit, saved = '', design = false) {
 export function forYouPendingCard(draft) {
   return `<article class="cc-card approval-for-you mint-waiting-card"><div class="cc-card-head"><span aria-hidden="true">⏳</span>
     <strong>${esc(draft.project || draft.key)} · waiting for a steward</strong></div>
-    <p>🎨 Design saved · ⚸ in the steward queue · 🔔 your notice lands right here</p>
+    <p>🎨 Saved · <strong>not minted yet</strong> · ⚸ in the steward queue</p>
+    <p>🚀 Once approved, one press right here mints &amp; lists it</p>
     <p class="fp-muted">Find it anytime: ☥ right ankh → ✨ For You</p></article>`;
 }
 
@@ -159,9 +167,9 @@ export function mountApprovalQueue({ doc = document, win = window, root, minter,
     const mine = minted ? mintNudges(approvedFor(known, approvals, me), { minted, dismissed: dismissed(me),
       hasOffice: (wallet, key) => !!win.CanopyOfficeProjects?.officeEdition?.(wallet, key), hash }) : [];
     store.set('project-approval', mine.map(p => {
-      const saved = savedSeriesStatus(win, p), design = designs.some(d => d.key === p.key);
-      return { wallet: p.wallet, key: `approved:${p.wallet}:${p.key}`,
-        html: forYouApprovalCard(p, limits.get(p.wallet), saved, design), ping: saved ? `${p.name} · ${saved}` : `✦ ${p.name} is approved · mint time ✨` };
+      const saved = savedSeriesStatus(win, p), design = designs.find(d => d.key === p.key);
+      return { wallet: p.wallet, key: `approved:${p.wallet}:${p.key}`, html: forYouApprovalCard(p, limits.get(p.wallet), saved, design),
+        ping: saved ? `${p.name} · ${saved}` : design ? `🚀 ${p.name} is approved · one press to mint & list` : `✦ ${p.name} is approved · mint time ✨` };
     }));
     const pending = pendingDrafts(designs, approvals, me, minted, hash);
     store.set('project-pending', pending.map(d => ({ wallet: me, key: `mint-waiting:${me}:${d.key}`,
@@ -211,7 +219,7 @@ export function mountApprovalQueue({ doc = document, win = window, root, minter,
     const button = event.target.closest('[data-approval-mint]');
     if (!button) return;
     doc.getElementById('canopy-for-you')?.close();
-    void win.CanopySupporterMint?.open(viewer(), button.dataset.approvalMint, { resume:true });
+    void win.CanopySupporterMint?.open(viewer(), button.dataset.approvalMint, { resume:true, finalize:button.dataset.finalize === '1' });
   });
   doc.addEventListener('click', event => { if (event.target.closest('[data-for-you-refresh]')) void refresh(); });
   win.addEventListener('decentcanopy:series-closed', event => {

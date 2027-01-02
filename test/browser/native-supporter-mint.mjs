@@ -171,11 +171,11 @@ try{
   await change({chain:'0x1'});await click('save');await status(/creator’s account on Base/);
   await change({chain:'0x2105',account:ethers.ZeroAddress});await click('save');await status(/creator’s account on Base/);
   const draftKey=`decentcanopy:mint-draft:${owner}:${key}`;
-  // Not approved yet: the design is kept, the sprite celebrates, and the creator is guided to ✨ For You.
+  // Not approved yet: the design is saved publicly and kept, the sprite celebrates, and the creator is guided to ✨ For You.
   const awaitSteward=async reopen=>{
     await page.evaluate(()=>{window.guided=null;addEventListener('decentcanopy:for-you-guide',e=>{window.guided=e.detail.key;},{once:true});});
     await click('save');
-    await page.locator('.publish-celebration').filter({hasText:'in the steward queue'}).waitFor();
+    await page.locator('.publish-celebration').filter({hasText:'not minted yet'}).waitFor();
     assert.equal(await card.isVisible(),false);
     await page.waitForFunction(()=>window.guided,null,{timeout:8000});
     assert.equal(await page.evaluate(()=>window.guided),`mint-waiting:${owner}:${key}`);
@@ -186,7 +186,7 @@ try{
   };
   await change({account:owner});
   await awaitSteward(()=>page.getByRole('button',{name:'Mint',exact:true}).click());
-  assert.equal(await page.evaluate(()=>window.pins||0),0);
+  assert.deepEqual(await page.evaluate(()=>[window.desktopAttempts,window.pins,window.communityPins||0]),[1,1,0],'saved before approval');
   assert.match(await card.innerText(),/Tour crew and venue support/);
   await change({approved:true,mismatch:true});await click('save');await status(/matching edition metadata/);assert.equal(await read(),null);
   await change({mismatch:false,noQuote:true});await click('save');await status(/fee estimate unavailable/);
@@ -210,18 +210,20 @@ try{
     await window.CanopySupporterMint.open(owner,key,{firstProject});
   },{owner,key,firstProject,campaign});
   await design(true);
-  await change({approved:false});
-  await awaitSteward(()=>page.evaluate(({owner,key,firstProject})=>window.CanopySupporterMint.open(owner,key,{firstProject}),{owner,key,firstProject}));
-  assert.equal(await card.locator('img[alt="Token front"]').getAttribute('src'),frontUrl);
-  assert.equal(await card.locator('img[alt="Token back"]').getAttribute('src'),backUrl);
-  assert.match(await card.innerText(),/3\.27% creator royalty/);assert.deepEqual(await txs(),[]);
-  await change({approved:true});
   await page.evaluate(async k=>{
     localStorage.removeItem(k);
     (await import('/scripts/canopy-local-node.mjs')).rememberCanopyNode(localStorage);
   },nodeHistory);
-  await change({desktopOffline:true,declineSave:true});await click('save');await status(/signature declined/);
+  // A failed early save (Desktop offline, signature declined) never blocks the wait; it is retried after approval.
+  await change({approved:false,desktopOffline:true,declineSave:true});
+  await awaitSteward(()=>page.evaluate(({owner,key,firstProject})=>window.CanopySupporterMint.open(owner,key,{firstProject}),{owner,key,firstProject}));
   assert.deepEqual(await page.evaluate(()=>[window.desktopAttempts,window.pins,window.communityPins||0]),[2,1,0]);
+  assert.equal(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)).pin,draftKey),undefined);
+  assert.equal(await card.locator('img[alt="Token front"]').getAttribute('src'),frontUrl);
+  assert.equal(await card.locator('img[alt="Token back"]').getAttribute('src'),backUrl);
+  assert.match(await card.innerText(),/3\.27% creator royalty/);assert.deepEqual(await txs(),[]);
+  await change({approved:true});await click('save');await status(/signature declined/);
+  assert.deepEqual(await page.evaluate(()=>[window.desktopAttempts,window.pins,window.communityPins||0]),[3,1,0]);
   await page.evaluate(()=>localStorage.removeItem('decentcanopy:local-node-used'));
   await change({declineSave:false,communityOffline:true});await click('save');await status(/Community save unavailable/);
   assert.equal(await read(),null);
@@ -230,7 +232,7 @@ try{
   await change({mismatch:false,declineSave:true});await click('save');await action('send').waitFor();
   assert.equal(await page.evaluate(k=>localStorage.getItem(k),draftKey),null);
   assert.equal(await card.locator('h2').innerText(),'Review & mint');
-  assert.deepEqual(await page.evaluate(()=>[window.desktopAttempts,window.pins,window.communityPins]),[2,1,1]);
+  assert.deepEqual(await page.evaluate(()=>[window.desktopAttempts,window.pins,window.communityPins]),[3,1,1]);
   assert.deepEqual(await txs(),[]);
   const metadata=await page.evaluate(()=>JSON.parse(window.pinned));
   assert.equal(metadata.properties.royalty_bps,327);
@@ -325,5 +327,21 @@ try{
   assert.match(await card.innerText(),/Minted · listing not yet confirmed/);
   await change({declineStep:null});await click('retry');await send();
   assert.deepEqual(await txs(),['registerAndMintProduct','setApprovalForAll','list']);
+  // Saved while waiting, then approved: one press in ✨ For You mints and lists, with no second save signature.
+  await page.evaluate(k=>{localStorage.removeItem(k);sessionStorage.removeItem('mock-chain');},journal);
+  await visit();await change({approved:false,confirmations:2});
+  await page.getByRole('button',{name:'Mint',exact:true}).click();await design();
+  await awaitSteward(()=>page.getByRole('button',{name:'Mint',exact:true}).click());
+  assert.ok(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)).pin?.cid,draftKey));
+  await card.getByRole('button',{name:'Close Supporter mint'}).click();
+  const savedPins=await page.evaluate(()=>window.communityPins||0);assert.equal(savedPins,1);
+  await change({approved:true,declineSave:true});
+  await page.evaluate(({owner,key})=>window.CanopySupporterMint.open(owner,key,{resume:true,finalize:true}),{owner,key});
+  await page.locator('.creator-grove[open]').waitFor({timeout:15000});
+  assert.equal(await card.isVisible(),false);
+  assert.deepEqual(await txs(),['registerAndMintProduct','setApprovalForAll','list']);
+  assert.equal(await page.evaluate(k=>localStorage.getItem(k),draftKey),null);
+  assert.equal(await page.evaluate(()=>window.communityPins),savedPins,'the one press reuses the save made while waiting');
+  assert.equal((await read()).listingId,'0');
   assert.deepEqual(errors,[]);console.log('PASS: artwork upload, keep/list split without new gifts, finishing previously reserved gifts, single review, Desktop and community saves, exact-byte verification, retry, separate mint consent, two-confirmation receipts and reload recovery. Offline fixtures only.');
 }finally{await browser.close();}
