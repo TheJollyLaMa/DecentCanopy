@@ -173,7 +173,7 @@ try {
   await page.locator('#radar-index').waitFor();
   const select = page.locator('#radar-index'), panel = page.locator('#details-panel.open');
   assert.equal(await page.locator('#canopy-map').inputValue(),'radar');
-  assert.deepEqual(await select.locator('optgroup[label="Intellectual wealth"] option').allTextContents(),['Precious Plastic','One Army','IPFS']);
+  assert.deepEqual(await select.locator('optgroup[label="Intellectual wealth"] option').allTextContents(),['Precious Plastic','One Army','IPFS','Retribalize']);
   assert.deepEqual(await select.locator('optgroup[label="Monetary funding"] option').allTextContents(),
     ['Giveth · verified','GoodDollar · unverified','IPFS Grants · verified','Octant · verified','Karma · unverified','Filecoin · verified']);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true);
@@ -191,6 +191,13 @@ try {
   await panel.getByRole('button',{name:/Pinner Canopy/}).click();
   await page.locator('#canopy-pinners-dialog[open]').waitFor();
   await page.locator('#canopy-pinners-dialog').evaluate(d=>d.close());
+  await select.selectOption('radar:retribalize');
+  const match = panel.locator('details.radar-match');
+  assert.equal(await match.getAttribute('open'),null);
+  await match.getByText(/Why we'd match/).click();
+  await match.getByText(/Next step:/).waitFor();
+  assert.equal(await panel.getByRole('link',{name:/Canopy introductions · #223/}).getAttribute('href'),'https://github.com/TheJollyLaMa/DecentCanopy/issues/223');
+  assert.equal(await panel.locator('[name=tag]').inputValue(),'learning');
   await filter.selectOption('Monetary funding');
   await panel.waitFor({state:'hidden'});
   await select.selectOption('radar:karma');

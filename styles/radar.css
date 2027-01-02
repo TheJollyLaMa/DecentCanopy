@@ -62,6 +62,10 @@
 .radar-panel img { max-height:12rem; width:100%; object-fit:cover; border-radius:14px; }
 .radar-panel small, #radar-entry small { color:#b6c9d6; }
 .radar-panel .related-entity { display:grid; text-align:left; gap:.3rem; }
+.radar-match { border-left:2px solid #91f2df; padding:.6rem; background:#122034; border-radius:0 9px 9px 0; }
+.radar-match p { margin:.6rem 0 0; }
+.radar-match summary { cursor:pointer; color:#91f2df; font-weight:650; }
+.radar-match summary:focus-visible { outline:2px solid #fff; outline-offset:2px; }
 .radar-note { border-left:2px solid #91f2df; padding:.6rem; background:#122034; }
 .radar-note p { margin:.6rem 0; }
 .radar-panel form { display:grid; gap:.7rem; min-width:0; }
