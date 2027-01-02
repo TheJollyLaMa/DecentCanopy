@@ -1,0 +1,593 @@
+{
+  "week": "2026-W01",
+  "generatedAt": "2027-01-02T12:00:00.000Z",
+  "connections": [
+    {
+      "id": "2026-W01:bertux~thejollylama",
+      "a": {
+        "slug": "bertux",
+        "wallet": "0x476e2651bf97de8a26e4a05a9c8e00a6efa1390c",
+        "name": "bertux"
+      },
+      "b": {
+        "slug": "thejollylama",
+        "wallet": "0x807061df657a7697c04045da7d16d941861caabc",
+        "name": "TheJollyLaMa"
+      },
+      "state": "suggested",
+      "stateEvidence": [],
+      "count": 4,
+      "score": 0.78,
+      "summary": "bertux's tested NameNFT contract already does much of what TheJollyLaMa's ENS directory needs.",
+      "strands": [
+        {
+          "id": "s-namenft",
+          "kind": "introduction",
+          "strength": "strong",
+          "score": 0.78,
+          "from": {
+            "slug": "bertux",
+            "repo": "bertux/decent-names",
+            "url": "https://github.com/bertux/decent-names/blob/main/src/NameNFT.sol",
+            "label": "NameNFT contract",
+            "onMap": true,
+            "tier": "tested",
+            "license": "MIT"
+          },
+          "to": {
+            "slug": "thejollylama",
+            "repo": "A-Decent-Agency/a-decent-agency.github.io",
+            "issue": {
+              "number": 39,
+              "url": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/39",
+              "title": "ENS directory: resolve Agency contracts and sites by name instead of hard-coding them"
+            }
+          },
+          "purpose": [
+            "names",
+            "identity"
+          ],
+          "project": {
+            "from": "DecentNames",
+            "to": "DecentAgency Office"
+          },
+          "brief": "A tested ERC-721 that mints and resolves names: 3 of the ENS directory's 5 parts.",
+          "coverage": {
+            "covered": 3,
+            "total": 5
+          },
+          "nextStep": {
+            "who": "thejollylama",
+            "action": "file-issue",
+            "title": "Reuse NameNFT for the ENS directory",
+            "url": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/new?title=Reuse+NameNFT+for+the+ENS+directory&body=bertux%2Fdecent-names+NameNFT+covers+3+of+5+parts+of+%2339."
+          },
+          "introId": "bertux-namenft-ens-directory"
+        },
+        {
+          "id": "s-subname",
+          "kind": "partial",
+          "strength": "medium",
+          "score": 0.55,
+          "from": {
+            "slug": "bertux",
+            "repo": "bertux/decent-names",
+            "url": "https://github.com/bertux/decent-names/blob/main/src/SubdomainRegistrar.sol",
+            "label": "SubdomainRegistrar contract",
+            "onMap": true,
+            "tier": "used",
+            "license": "MIT"
+          },
+          "to": {
+            "slug": "thejollylama",
+            "repo": "TheJollyLaMa/DecentCanopy",
+            "issue": {
+              "number": 301,
+              "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/301",
+              "title": "Gift newcomers a free decentagency.eth subname"
+            }
+          },
+          "purpose": [
+            "names",
+            "onboarding"
+          ],
+          "project": {
+            "from": "DecentNames",
+            "to": "DecentCanopy"
+          },
+          "brief": "Registers subnames under a parent name; the free-gift flow is still to build.",
+          "coverage": {
+            "covered": 1,
+            "total": 3
+          },
+          "nextStep": {
+            "who": "bertux",
+            "action": "comment",
+            "title": "Offer SubdomainRegistrar for free subnames",
+            "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/301#new_comment_field"
+          },
+          "introId": "bertux-subdomain-free-subname"
+        },
+        {
+          "id": "s-suggest",
+          "kind": "maybe",
+          "strength": "faint",
+          "score": 0.34,
+          "from": {
+            "slug": "thejollylama",
+            "repo": "TheJollyLaMa/DecentCanopy",
+            "url": "https://github.com/TheJollyLaMa/DecentCanopy/blob/main/scripts/ens-suggest.mjs",
+            "label": "ENS name suggestions",
+            "onMap": true,
+            "tier": "used",
+            "license": "Apache-2.0"
+          },
+          "to": {
+            "slug": "bertux",
+            "repo": "bertux/decent-names",
+            "issue": {
+              "number": 4,
+              "url": "https://github.com/bertux/decent-names/issues/4",
+              "title": "Suggest names from a creator profile"
+            }
+          },
+          "purpose": [
+            "names"
+          ],
+          "project": {
+            "from": "DecentCanopy",
+            "to": "DecentNames"
+          },
+          "brief": "Canopy already suggests ENS names from a creator profile.",
+          "coverage": null,
+          "nextStep": {
+            "who": "thejollylama",
+            "action": "comment",
+            "title": "Point bertux at ens-suggest.mjs",
+            "url": "https://github.com/bertux/decent-names/issues/4#new_comment_field"
+          },
+          "introId": null
+        },
+        {
+          "id": "s-wrapper",
+          "kind": "bring-to-map",
+          "strength": "faint",
+          "score": 0.3,
+          "from": {
+            "slug": "bertux",
+            "repo": "bertux/name-wrapper-tools",
+            "url": "https://github.com/bertux/name-wrapper-tools",
+            "label": "Name wrapper helpers",
+            "onMap": false,
+            "tier": "documented",
+            "license": "MIT"
+          },
+          "to": {
+            "slug": "thejollylama",
+            "repo": "TheJollyLaMa/DecentCanopy",
+            "issue": null
+          },
+          "purpose": [
+            "names"
+          ],
+          "project": {
+            "from": null,
+            "to": "DecentCanopy"
+          },
+          "brief": "Public helpers for wrapped names, read on GitHub but not on the Canopy map yet.",
+          "coverage": null,
+          "nextStep": {
+            "who": "bertux",
+            "action": "bring-to-map",
+            "title": "Add name-wrapper-tools to your Canopy project",
+            "url": "https://github.com/bertux/name-wrapper-tools"
+          },
+          "introId": null
+        }
+      ]
+    },
+    {
+      "id": "2026-W01:coi~thejollylama",
+      "a": {
+        "slug": "coi",
+        "wallet": "0xacd59e854adf632d2322404198624f757c868c97",
+        "name": "Coi"
+      },
+      "b": {
+        "slug": "thejollylama",
+        "wallet": "0x807061df657a7697c04045da7d16d941861caabc",
+        "name": "TheJollyLaMa"
+      },
+      "state": "connected",
+      "stateEvidence": [
+        {
+          "kind": "issue",
+          "url": "https://github.com/TheJollyLaMa/DecentBaskets/issues/1#issuecomment-1",
+          "title": "v0.2: share basket resale royalties",
+          "repo": "TheJollyLaMa/DecentBaskets",
+          "by": "cauetomaz",
+          "at": "2026-12-20T10:00:00Z"
+        }
+      ],
+      "count": 2,
+      "score": 0.71,
+      "summary": "Coi's TokenDistributor splits payments the way DecentBaskets v0.2 wants to share resale royalties.",
+      "strands": [
+        {
+          "id": "s-distributor",
+          "kind": "partial",
+          "strength": "strong",
+          "score": 0.71,
+          "from": {
+            "slug": "coi",
+            "repo": "cauetomaz/capsula",
+            "url": "https://github.com/cauetomaz/capsula/blob/main/contracts/TokenDistributor.sol",
+            "label": "TokenDistributor contract",
+            "onMap": true,
+            "tier": "tested",
+            "license": null
+          },
+          "to": {
+            "slug": "thejollylama",
+            "repo": "TheJollyLaMa/DecentBaskets",
+            "issue": {
+              "number": 1,
+              "url": "https://github.com/TheJollyLaMa/DecentBaskets/issues/1",
+              "title": "v0.2: share basket resale royalties with the creators whose tokens are inside"
+            }
+          },
+          "purpose": [
+            "payments",
+            "royalties"
+          ],
+          "project": {
+            "from": "Capsula",
+            "to": "DecentBaskets"
+          },
+          "brief": "Pays each holder their share in one call; 2 of 4 royalty parts.",
+          "coverage": {
+            "covered": 2,
+            "total": 4
+          },
+          "nextStep": {
+            "who": "thejollylama",
+            "action": "file-issue",
+            "title": "Adapt TokenDistributor for basket royalties",
+            "url": "https://github.com/TheJollyLaMa/DecentBaskets/issues/new?title=Adapt+TokenDistributor+for+basket+royalties&body=cauetomaz%2Fcapsula+TokenDistributor+covers+2+of+4+parts.+No+license+yet%3A+ask+Coi+first."
+          },
+          "introId": "coi-tokendistributor-basket-royalties"
+        },
+        {
+          "id": "s-split-tips",
+          "kind": "fresh",
+          "strength": "medium",
+          "score": 0.5,
+          "from": {
+            "slug": "thejollylama",
+            "repo": "TheJollyLaMa/DecentBusking",
+            "url": "https://github.com/TheJollyLaMa/DecentBusking",
+            "label": "Split tips between pinners (#749)",
+            "onMap": true,
+            "tier": "used",
+            "license": "Apache-2.0"
+          },
+          "to": {
+            "slug": "coi",
+            "repo": "cauetomaz/praca-social",
+            "issue": {
+              "number": 12,
+              "url": "https://github.com/cauetomaz/praca-social/issues/12",
+              "title": "Split donations between organisers"
+            }
+          },
+          "purpose": [
+            "payments"
+          ],
+          "project": {
+            "from": "DecentBusking",
+            "to": "Praça Social"
+          },
+          "brief": "Merged this week: splits one payment between several wallets.",
+          "coverage": null,
+          "nextStep": {
+            "who": "coi",
+            "action": "review-pr",
+            "title": "Look at DecentBusking #749",
+            "url": "https://github.com/TheJollyLaMa/DecentBusking/pull/749"
+          },
+          "introId": null
+        }
+      ]
+    },
+    {
+      "id": "2026-W01:thejollylama~withinthevacuum",
+      "a": {
+        "slug": "thejollylama",
+        "wallet": "0x807061df657a7697c04045da7d16d941861caabc",
+        "name": "TheJollyLaMa"
+      },
+      "b": {
+        "slug": "withinthevacuum",
+        "wallet": "0x405bb3cdf23833bb27bad6629b7cd4f01688235f",
+        "name": "Withinthevacuum"
+      },
+      "state": "bonded",
+      "stateEvidence": [
+        {
+          "kind": "pr-merged",
+          "url": "https://github.com/TheJollyLaMa/DecentCanopy/pull/250",
+          "title": "Mandala view",
+          "repo": "TheJollyLaMa/DecentCanopy",
+          "by": "withinthevacuum",
+          "at": "2026-11-02T10:00:00Z"
+        }
+      ],
+      "count": 1,
+      "score": 0.6,
+      "summary": "Withinthevacuum's mandala renderer already lives in the Canopy; one more part could follow.",
+      "strands": [
+        {
+          "id": "s-mandala",
+          "kind": "introduction",
+          "strength": "medium",
+          "score": 0.6,
+          "from": {
+            "slug": "withinthevacuum",
+            "repo": "withinthevacuum/withinthevacuum.github.io",
+            "url": "https://github.com/withinthevacuum/withinthevacuum.github.io/blob/main/mandala.js",
+            "label": "Mandala renderer",
+            "onMap": true,
+            "tier": "documented",
+            "license": null
+          },
+          "to": {
+            "slug": "thejollylama",
+            "repo": "TheJollyLaMa/DecentCanopy",
+            "issue": {
+              "number": 250,
+              "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/250",
+              "title": "Mandala view for creator art"
+            }
+          },
+          "purpose": [
+            "art",
+            "maps"
+          ],
+          "project": {
+            "from": "W8W Mandala Algorithm",
+            "to": "DecentCanopy"
+          },
+          "brief": "Draws mandalas from text and images; the creator-art part is still open.",
+          "coverage": {
+            "covered": 1,
+            "total": 2
+          },
+          "nextStep": {
+            "who": "thejollylama",
+            "action": "comment",
+            "title": "Ask about the creator-art part",
+            "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/250#new_comment_field"
+          },
+          "introId": null
+        }
+      ]
+    },
+    {
+      "id": "2026-W01:bertux~coi",
+      "a": {
+        "slug": "bertux",
+        "wallet": "0x476e2651bf97de8a26e4a05a9c8e00a6efa1390c",
+        "name": "bertux"
+      },
+      "b": {
+        "slug": "coi",
+        "wallet": "0xacd59e854adf632d2322404198624f757c868c97",
+        "name": "Coi"
+      },
+      "state": "suggested",
+      "stateEvidence": [],
+      "count": 1,
+      "score": 0.32,
+      "summary": "Coi's donation splitter could share bertux's name-sale revenue.",
+      "strands": [
+        {
+          "id": "s-donations",
+          "kind": "maybe",
+          "strength": "faint",
+          "score": 0.32,
+          "from": {
+            "slug": "coi",
+            "repo": "cauetomaz/praca-social",
+            "url": "https://github.com/cauetomaz/praca-social",
+            "label": "Donation splitter",
+            "onMap": true,
+            "tier": "used",
+            "license": null
+          },
+          "to": {
+            "slug": "bertux",
+            "repo": "bertux/decent-names",
+            "issue": {
+              "number": 7,
+              "url": "https://github.com/bertux/decent-names/issues/7",
+              "title": "Split name sale revenue"
+            }
+          },
+          "purpose": [
+            "payments",
+            "names"
+          ],
+          "project": {
+            "from": "Praça Social",
+            "to": "DecentNames"
+          },
+          "brief": "Splits donations between organisers; could split name sales too.",
+          "coverage": null,
+          "nextStep": {
+            "who": "bertux",
+            "action": "file-issue",
+            "title": "Split name sales with the donation splitter",
+            "url": "https://github.com/bertux/decent-names/issues/new?title=Split+name+sales+with+the+donation+splitter&body=cauetomaz%2Fpraca-social+may+fit+%237."
+          },
+          "introId": null
+        }
+      ]
+    },
+    {
+      "id": "2026-W01:gustavito~joseph-goats",
+      "a": {
+        "slug": "gustavito",
+        "wallet": "0x6543c99d0e073c140fd08a741c6cfdcd1449da94",
+        "name": "Gustavito"
+      },
+      "b": {
+        "slug": "joseph-goats",
+        "wallet": "0xe4fa0660aa101c000afd65fec97aa7ec7a544533",
+        "name": "Joseph Goats"
+      },
+      "state": "connected",
+      "stateEvidence": [
+        {
+          "kind": "mention",
+          "url": "https://github.com/joseph-goats/goat-trail/issues/1#issuecomment-2",
+          "title": "Goat herd tracker",
+          "repo": "joseph-goats/goat-trail",
+          "by": "gustavito",
+          "at": "2026-12-01T10:00:00Z"
+        }
+      ],
+      "count": 0,
+      "score": 0,
+      "summary": "Gustavito and Joseph Goats already talk on GitHub; no code match this week.",
+      "strands": []
+    }
+  ],
+  "self": [
+    {
+      "slug": "thejollylama",
+      "strands": [
+        {
+          "id": "s-self-head",
+          "kind": "fresh",
+          "strength": "medium",
+          "score": 0.52,
+          "from": {
+            "slug": "thejollylama",
+            "repo": "TheJollyLaMa/DecentHead",
+            "url": "https://github.com/TheJollyLaMa/DecentHead",
+            "label": "Session header (#42)",
+            "onMap": true,
+            "tier": "used",
+            "license": "Apache-2.0"
+          },
+          "to": {
+            "slug": "thejollylama",
+            "repo": "TheJollyLaMa/DecentCanopy",
+            "issue": {
+              "number": 268,
+              "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/268",
+              "title": "Shared header across apps"
+            }
+          },
+          "purpose": [
+            "ui"
+          ],
+          "project": {
+            "from": "DecentHead",
+            "to": "DecentCanopy"
+          },
+          "brief": "Merged in DecentHead this week; DecentCanopy asks for the same header.",
+          "coverage": null,
+          "nextStep": {
+            "who": "thejollylama",
+            "action": "file-issue",
+            "title": "Use the DecentHead header in Canopy",
+            "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/new?title=Use+the+DecentHead+header+in+Canopy&body=DecentHead+%2342+fits+%23268."
+          },
+          "introId": null
+        },
+        {
+          "id": "s-self-spark",
+          "kind": "bring-to-map",
+          "strength": "faint",
+          "score": 0.3,
+          "from": {
+            "slug": "thejollylama",
+            "repo": "TheJollyLaMa/DecentSpark",
+            "url": "https://github.com/TheJollyLaMa/DecentSpark",
+            "label": "Spark timers",
+            "onMap": false,
+            "tier": "documented",
+            "license": "Apache-2.0"
+          },
+          "to": {
+            "slug": "thejollylama",
+            "repo": "TheJollyLaMa/DecentCanopy",
+            "issue": null
+          },
+          "purpose": [
+            "time"
+          ],
+          "project": {
+            "from": null,
+            "to": "DecentCanopy"
+          },
+          "brief": "A public repo read on GitHub that is not on the Canopy map yet.",
+          "coverage": null,
+          "nextStep": {
+            "who": "thejollylama",
+            "action": "bring-to-map",
+            "title": "Add DecentSpark to your Canopy project",
+            "url": "https://github.com/TheJollyLaMa/DecentSpark"
+          },
+          "introId": null
+        }
+      ]
+    }
+  ],
+  "wanted": [
+    {
+      "slug": "gustavito",
+      "repo": "gustavito/regen-good-roots",
+      "issue": {
+        "number": 3,
+        "url": "https://github.com/gustavito/regen-good-roots/issues/3",
+        "title": "Map community gardens on Base"
+      },
+      "purpose": [
+        "maps",
+        "community"
+      ],
+      "ask": "Have code for this, even private? Comment on the issue.",
+      "commentUrl": "https://github.com/gustavito/regen-good-roots/issues/3#new_comment_field"
+    },
+    {
+      "slug": "thejollylama",
+      "repo": "TheJollyLaMa/DecentCanopy",
+      "issue": {
+        "number": 280,
+        "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/280",
+        "title": "Offline-first map tiles"
+      },
+      "purpose": [
+        "maps"
+      ],
+      "ask": "Have code for this, even private? Comment on the issue.",
+      "commentUrl": "https://github.com/TheJollyLaMa/DecentCanopy/issues/280#new_comment_field"
+    },
+    {
+      "slug": "joseph-goats",
+      "repo": "joseph-goats/goat-trail",
+      "issue": {
+        "number": 1,
+        "url": "https://github.com/joseph-goats/goat-trail/issues/1",
+        "title": "Goat herd tracker"
+      },
+      "purpose": [
+        "tracking"
+      ],
+      "ask": "Have code for this, even private? Comment on the issue.",
+      "commentUrl": "https://github.com/joseph-goats/goat-trail/issues/1#new_comment_field"
+    }
+  ]
+}

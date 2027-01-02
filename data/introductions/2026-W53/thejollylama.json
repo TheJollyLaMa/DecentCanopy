@@ -1,0 +1,1489 @@
+{
+  "week": "2026-W53",
+  "generatedAt": "2027-01-02T18:58:58.592Z",
+  "member": {
+    "slug": "thejollylama",
+    "name": "TheJollyLaMa",
+    "wallet": "0x807061df657a7697c04045da7d16d941861caabc",
+    "canopyUrl": "https://thejollylama.github.io/DecentCanopy/?view=1&entity=decent-creator:0x807061df657a7697c04045da7d16d941861caabc&details=1"
+  },
+  "headline": {
+    "introductions": 2,
+    "fresh": 3,
+    "maybe": 1,
+    "reposRead": 33,
+    "readinessScore": 5.2,
+    "readinessMax": 6
+  },
+  "mirror": {
+    "repos": 33,
+    "counts": {
+      "tested": 756,
+      "used": 237,
+      "documented": 189,
+      "nameOnly": 41,
+      "needs": 242
+    },
+    "offers": [
+      {
+        "label": "Public fund and payment indexers",
+        "url": "https://github.com/TheJollyLaMa/DecentBusking/blob/77dbf70d62480c84310dcc6d860e731256c7bf2f/discord-bot/fund-ledger.js",
+        "repo": "TheJollyLaMa/DecentBusking",
+        "tier": "tested",
+        "evidenceText": "tested in 76 files, used by 13 more"
+      },
+      {
+        "label": "Signed public project/repository discovery",
+        "url": "https://github.com/TheJollyLaMa/DecentCanopy/pull/35",
+        "repo": "TheJollyLaMa/DecentCanopy",
+        "tier": "tested",
+        "evidenceText": "tested in 19 files, used by 37 more"
+      },
+      {
+        "label": "ERC-1155 escrow sales",
+        "url": "https://github.com/TheJollyLaMa/DecentMarket/blob/2942cf84692bc6752039b68fb425711703fe4927/contracts/DecentEscrow_v001.sol",
+        "repo": "TheJollyLaMa/DecentMarket",
+        "tier": "tested",
+        "evidenceText": "tested in 22 files, used by 24 more"
+      }
+    ],
+    "heading": [
+      {
+        "label": "DecentCalendar v1 blueprint: paid time, presence and knowledge on Base",
+        "url": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/15",
+        "source": "A-Decent-Agency/a-decent-agency.github.io #15"
+      },
+      {
+        "label": "📜⚸ 🎰 🎶 Juke the Squid  🦑",
+        "url": "https://github.com/A-Decent-Agency/DecentJukebox/issues/1",
+        "source": "A-Decent-Agency/DecentJukebox #1"
+      },
+      {
+        "label": "Validate a deployed DHearse worker and genuine second host",
+        "url": "https://github.com/A-Decent-Agency/DHearse/issues/4",
+        "source": "A-Decent-Agency/DHearse #4"
+      }
+    ],
+    "mismatches": [
+      {
+        "label": "uni v2 lp",
+        "url": "https://github.com/TheJollyLaMa/jolly-sim-siddhi/blob/9d2ab578e71a9c6cf8357e3f391f98420ce07b05/server/scripts/UniV2_LP.py",
+        "repo": "TheJollyLaMa/jolly-sim-siddhi",
+        "text": "26 functions/classes that no other file or test uses."
+      }
+    ],
+    "readiness": [
+      {
+        "repo": "A-Decent-Agency/a-decent-agency.github.io",
+        "url": "https://github.com/A-Decent-Agency/a-decent-agency.github.io",
+        "license": "Apache-2.0",
+        "readme": true,
+        "tests": true,
+        "ci": true,
+        "issues": true,
+        "openIssues": 21,
+        "site": "https://decentagency.space/",
+        "score": 6,
+        "scoreMax": 6
+      },
+      {
+        "repo": "A-Decent-Agency/DBuskRadio",
+        "url": "https://github.com/A-Decent-Agency/DBuskRadio",
+        "license": "Apache-2.0",
+        "readme": true,
+        "tests": true,
+        "ci": true,
+        "issues": false,
+        "openIssues": 0,
+        "site": "https://decentagency.space/DBuskRadio/",
+        "score": 5,
+        "scoreMax": 6
+      },
+      {
+        "repo": "A-Decent-Agency/DecentJukebox",
+        "url": "https://github.com/A-Decent-Agency/DecentJukebox",
+        "license": "Apache-2.0",
+        "readme": true,
+        "tests": true,
+        "ci": true,
+        "issues": true,
+        "openIssues": 2,
+        "site": "https://decentagency.space/DecentJukebox/",
+        "score": 6,
+        "scoreMax": 6
+      },
+      {
+        "repo": "A-Decent-Agency/DHearse",
+        "url": "https://github.com/A-Decent-Agency/DHearse",
+        "license": "Apache-2.0",
+        "readme": true,
+        "tests": true,
+        "ci": true,
+        "issues": true,
+        "openIssues": 1,
+        "site": "https://decentagency.space/DHearse/",
+        "score": 6,
+        "scoreMax": 6
+      },
+      {
+        "repo": "A-Decent-Agency/DMTv",
+        "url": "https://github.com/A-Decent-Agency/DMTv",
+        "license": "Apache-2.0",
+        "readme": true,
+        "tests": true,
+        "ci": true,
+        "issues": false,
+        "openIssues": 0,
+        "site": "https://decentagency.space/DMTv/",
+        "score": 5,
+        "scoreMax": 6
+      },
+      {
+        "repo": "A-Decent-Agency/DVert",
+        "url": "https://github.com/A-Decent-Agency/DVert",
+        "license": "Apache-2.0",
+        "readme": false,
+        "tests": true,
+        "ci": true,
+        "issues": true,
+        "openIssues": 1,
+        "site": "https://decentagency.space/DVert/",
+        "score": 5,
+        "scoreMax": 6
+      },
+      {
+        "repo": "TheJollyLaMa/AJollyDecentCodeCamp",
+        "url": "https://github.com/TheJollyLaMa/AJollyDecentCodeCamp",
+        "license": "Apache-2.0",
+        "readme": false,
+        "tests": false,
+        "ci": false,
+        "issues": false,
+        "openIssues": 0,
+        "site": null,
+        "score": 1,
+        "scoreMax": 6
+      },
+      {
+        "repo": "TheJollyLaMa/Arduino_Smarthome",
+        "url": "https://github.com/TheJollyLaMa/Arduino_Smarthome",
+        "license": "Apache-2.0",
+        "readme": true,
+        "tests": false,
+        "ci": false,
+        "issues": true,
+        "openIssues": 1,
+        "site": "https://thejollylama.github.io/Arduino_Smarthome/",
+        "score": 4,
+        "scoreMax": 6
+      },
+      {
+        "repo": "TheJollyLaMa/ArtFi",
+        "url": "https://github.com/TheJollyLaMa/ArtFi",
+        "license": "Apache-2.0",
+        "readme": true,
+        "tests": true,
+        "ci": true,
+        "issues": true,
+        "openIssues": 3,
+        "site": "https://thejollylama.github.io/ArtFi/",
+        "score": 6,
+        "scoreMax": 6
+      },
+      {
+        "repo": "TheJollyLaMa/BabelBet",
+        "url": "https://github.com/TheJollyLaMa/BabelBet",
+        "license": "Apache-2.0",
+        "readme": true,
+        "tests": true,
+        "ci": false,
+        "issues": true,
+        "openIssues": 4,
+        "site": null,
+        "score": 4,
+        "scoreMax": 6
+      },
+      {
+        "repo": "TheJollyLaMa/BigNuten_Vanilla",
+        "url": "https://github.com/TheJollyLaMa/BigNuten_Vanilla",
+        "license": "Apache-2.0",
+        "readme": true,
+        "tests": true,
+        "ci": true,
+        "issues": true,
+        "openIssues": 9,
+        "site": "https://thejollylama.github.io/BigNuten_Vanilla/",
+        "score": 6,
+        "scoreMax": 6
+      },
+      {
+        "repo": "TheJollyLaMa/Decent_NDA",
+        "url": "https://github.com/TheJollyLaMa/Decent_NDA",
+        "license": "Apache-2.0",
+        "readme": true,
+        "tests": true,
+        "ci": true,
+        "issues": true,
+        "openIssues": 1,
+        "site": "https://thejollylama.github.io/Decent_NDA/",
+        "score": 6,
+        "scoreMax": 6
+      },
+      {
+        "repo": "TheJollyLaMa/Decent_UCAN_Play",
+        "url": "https://github.com/TheJollyLaMa/Decent_UCAN_Play",
+        "license": "Apache-2.0",
+        "readme": true,
+        "tests": true,
+        "ci": true,
+        "issues": true,
+        "openIssues": 1,
+        "site": "https://thejollylama.github.io/Decent_UCAN_Play/",
+        "score": 6,
+        "scoreMax": 6
+      },
+      {
+        "repo": "TheJollyLaMa/DecentAgency",
+        "url": "https://github.com/TheJollyLaMa/DecentAgency",
+        "license": "Apache-2.0",
+        "readme": false,
+        "tests": true,
+        "ci": true,
+        "issues": true,
+        "openIssues": 1,
+        "site": null,
+        "score": 4,
+        "scoreMax": 6
+      },
+      {
+        "repo": "TheJollyLaMa/DecentAirdrop",
+        "url": "https://github.com/TheJollyLaMa/DecentAirdrop",
+        "license": "Apache-2.0",
+        "readme": true,
+        "tests": true,
+        "ci": true,
+        "issues": true,
+        "openIssues": 4,
+        "site": "https://thejollylama.github.io/DecentAirdrop/",
+        "score": 6,
+        "scoreMax": 6
+      },
+      {
+        "repo": "TheJollyLaMa/DecentBaskets",
+        "url": "https://github.com/TheJollyLaMa/DecentBaskets",
+        "license": "MIT",
+        "readme": true,
+        "tests": true,
+        "ci": true,
+        "issues": true,
+        "openIssues": 1,
+        "site": "https://thejollylama.github.io/DecentBaskets/",
+        "score": 6,
+        "scoreMax": 6
+      },
+      {
+        "repo": "TheJollyLaMa/DecentBusking",
+        "url": "https://github.com/TheJollyLaMa/DecentBusking",
+        "license": "Apache-2.0",
+        "readme": true,
+        "tests": true,
+        "ci": true,
+        "issues": true,
+        "openIssues": 30,
+        "site": "https://thejollylama.github.io/DecentBusking/",
+        "score": 6,
+        "scoreMax": 6
+      },
+      {
+        "repo": "TheJollyLaMa/DecentCalendar",
+        "url": "https://github.com/TheJollyLaMa/DecentCalendar",
+        "license": "Apache-2.0",
+        "readme": true,
+        "tests": true,
+        "ci": true,
+        "issues": true,
+        "openIssues": 23,
+        "site": "https://thejollylama.github.io/DecentCalendar/",
+        "score": 6,
+        "scoreMax": 6
+      },
+      {
+        "repo": "TheJollyLaMa/DecentCanopy",
+        "url": "https://github.com/TheJollyLaMa/DecentCanopy",
+        "license": "Apache-2.0",
+        "readme": true,
+        "tests": true,
+        "ci": true,
+        "issues": true,
+        "openIssues": 27,
+        "site": "https://thejollylama.github.io/DecentCanopy/",
+        "score": 6,
+        "scoreMax": 6
+      },
+      {
+        "repo": "TheJollyLaMa/DecentEscrow",
+        "url": "https://github.com/TheJollyLaMa/DecentEscrow",
+        "license": "Apache-2.0",
+        "readme": true,
+        "tests": true,
+        "ci": true,
+        "issues": true,
+        "openIssues": 1,
+        "site": "https://thejollylama.github.io/DecentEscrow/",
+        "score": 6,
+        "scoreMax": 6
+      },
+      {
+        "repo": "TheJollyLaMa/DecentHead",
+        "url": "https://github.com/TheJollyLaMa/DecentHead",
+        "license": "Apache-2.0",
+        "readme": true,
+        "tests": true,
+        "ci": true,
+        "issues": true,
+        "openIssues": 5,
+        "site": "https://thejollylama.github.io/DecentHead/",
+        "score": 6,
+        "scoreMax": 6
+      },
+      {
+        "repo": "TheJollyLaMa/DecentInvoice",
+        "url": "https://github.com/TheJollyLaMa/DecentInvoice",
+        "license": "Apache-2.0",
+        "readme": true,
+        "tests": true,
+        "ci": true,
+        "issues": true,
+        "openIssues": 1,
+        "site": "https://thejollylama.github.io/DecentInvoice/",
+        "score": 6,
+        "scoreMax": 6
+      },
+      {
+        "repo": "TheJollyLaMa/DecentMarket",
+        "url": "https://github.com/TheJollyLaMa/DecentMarket",
+        "license": "Apache-2.0",
+        "readme": true,
+        "tests": true,
+        "ci": true,
+        "issues": true,
+        "openIssues": 9,
+        "site": "https://thejollylama.github.io/DecentMarket/",
+        "score": 6,
+        "scoreMax": 6
+      },
+      {
+        "repo": "TheJollyLaMa/DecentPilgrimages",
+        "url": "https://github.com/TheJollyLaMa/DecentPilgrimages",
+        "license": "Apache-2.0",
+        "readme": true,
+        "tests": true,
+        "ci": true,
+        "issues": true,
+        "openIssues": 5,
+        "site": "https://thejollylama.github.io/DecentPilgrimages/",
+        "score": 6,
+        "scoreMax": 6
+      },
+      {
+        "repo": "TheJollyLaMa/DecentSubscriptions",
+        "url": "https://github.com/TheJollyLaMa/DecentSubscriptions",
+        "license": "Apache-2.0",
+        "readme": true,
+        "tests": true,
+        "ci": true,
+        "issues": true,
+        "openIssues": 1,
+        "site": "https://thejollylama.github.io/DecentSubscriptions/",
+        "score": 6,
+        "scoreMax": 6
+      },
+      {
+        "repo": "TheJollyLaMa/DecentVoyager",
+        "url": "https://github.com/TheJollyLaMa/DecentVoyager",
+        "license": "Apache-2.0",
+        "readme": true,
+        "tests": true,
+        "ci": true,
+        "issues": true,
+        "openIssues": 3,
+        "site": "https://thejollylama.github.io/DecentVoyager/",
+        "score": 6,
+        "scoreMax": 6
+      },
+      {
+        "repo": "TheJollyLaMa/DLang",
+        "url": "https://github.com/TheJollyLaMa/DLang",
+        "license": "Apache-2.0",
+        "readme": true,
+        "tests": true,
+        "ci": true,
+        "issues": true,
+        "openIssues": 10,
+        "site": "https://thejollylama.github.io/DLang/",
+        "score": 6,
+        "scoreMax": 6
+      },
+      {
+        "repo": "TheJollyLaMa/GreenTeaHut_01",
+        "url": "https://github.com/TheJollyLaMa/GreenTeaHut_01",
+        "license": "Apache-2.0",
+        "readme": true,
+        "tests": true,
+        "ci": true,
+        "issues": true,
+        "openIssues": 2,
+        "site": "https://thejollylama.github.io/GreenTeaHut_01/",
+        "score": 6,
+        "scoreMax": 6
+      },
+      {
+        "repo": "TheJollyLaMa/jolly-sim-siddhi",
+        "url": "https://github.com/TheJollyLaMa/jolly-sim-siddhi",
+        "license": "Apache-2.0",
+        "readme": false,
+        "tests": true,
+        "ci": false,
+        "issues": true,
+        "openIssues": 2,
+        "site": "https://thejollylama.github.io/jolly-sim-siddhi/",
+        "score": 4,
+        "scoreMax": 6
+      },
+      {
+        "repo": "TheJollyLaMa/JollySandbox",
+        "url": "https://github.com/TheJollyLaMa/JollySandbox",
+        "license": "Apache-2.0",
+        "readme": true,
+        "tests": false,
+        "ci": false,
+        "issues": false,
+        "openIssues": 0,
+        "site": "https://thejollylama.github.io/JollySandbox/",
+        "score": 3,
+        "scoreMax": 6
+      },
+      {
+        "repo": "TheJollyLaMa/qArt-code",
+        "url": "https://github.com/TheJollyLaMa/qArt-code",
+        "license": "GPL-3.0",
+        "readme": true,
+        "tests": false,
+        "ci": false,
+        "issues": false,
+        "openIssues": 0,
+        "site": "https://thejollylama.github.io/qArt-code/",
+        "score": 3,
+        "scoreMax": 6
+      },
+      {
+        "repo": "TheJollyLaMa/TheGreenTeaParty",
+        "url": "https://github.com/TheJollyLaMa/TheGreenTeaParty",
+        "license": "Apache-2.0",
+        "readme": true,
+        "tests": true,
+        "ci": false,
+        "issues": true,
+        "openIssues": 1,
+        "site": "https://thejollylama.github.io/TheGreenTeaParty/",
+        "score": 5,
+        "scoreMax": 6
+      },
+      {
+        "repo": "TheJollyLaMa/UmbrellaAcademy",
+        "url": "https://github.com/TheJollyLaMa/UmbrellaAcademy",
+        "license": "Apache-2.0",
+        "readme": true,
+        "tests": false,
+        "ci": false,
+        "issues": true,
+        "openIssues": 1,
+        "site": null,
+        "score": 3,
+        "scoreMax": 6
+      }
+    ]
+  },
+  "introductions": [
+    {
+      "id": "2026-W53:thejollylama:a-decent-agency/a-decent-agency.github.io#39~bertux/good-names:src/NameNFT.sol",
+      "rank": 1,
+      "direction": "for-you",
+      "withMember": {
+        "slug": "bertux",
+        "name": "bertux",
+        "canopyUrl": "https://thejollylama.github.io/DecentCanopy/?view=1&entity=decent-creator:0x476e2651bf97de8a26e4a05a9c8e00a6efa1390c&details=1",
+        "wallet": "0x476e2651bf97de8a26e4a05a9c8e00a6efa1390c"
+      },
+      "offer": {
+        "label": "NameNFT contract",
+        "url": "https://github.com/bertux/decent-names/blob/c0f4bd377f8253a8f9eb53ada55fb88b0fcbae20/src/NameNFT.sol",
+        "repo": "bertux/decent-names",
+        "tier": "tested",
+        "evidenceText": "tested in 16 files, used by 17 more",
+        "lines": 726,
+        "functions": 50,
+        "tests": 200,
+        "license": "MIT",
+        "licenseFlag": null,
+        "savingsText": "≈ 730 lines · 50 functions · 200 tests already written",
+        "kind": "code",
+        "onMap": true
+      },
+      "need": {
+        "label": "ENS directory: resolve Agency contracts and sites by name instead of hard-coding them",
+        "url": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/39",
+        "repo": "A-Decent-Agency/a-decent-agency.github.io",
+        "source": "A-Decent-Agency/a-decent-agency.github.io #39",
+        "kind": "issue",
+        "evidenceText": "open issue"
+      },
+      "match": 0.7514,
+      "strength": 0.7514,
+      "coverage": {
+        "covered": 1,
+        "total": 4,
+        "done": 0,
+        "parts": [
+          {
+            "text": "Map the contracts per app (start with the settlements router, Supporter contracts and payroll)",
+            "covered": false,
+            "score": 0.5267,
+            "bestOfferLabel": null,
+            "bestOfferUrl": null,
+            "bestOfferId": null
+          },
+          {
+            "text": "Choose a naming scheme ( contract.app.decentagency.eth , or text records on the app name)",
+            "covered": true,
+            "score": 0.7312,
+            "bestOfferLabel": "NameNFT contract",
+            "bestOfferUrl": "https://github.com/bertux/decent-names/blob/c0f4bd377f8253a8f9eb53ada55fb88b0fcbae20/src/NameNFT.sol",
+            "bestOfferId": "bertux/good-names:src/NameNFT.sol"
+          },
+          {
+            "text": "Shared resolver helper with a cache and a pinned fallback; refuse to send funds when the record and the fallback disagree",
+            "covered": false,
+            "score": 0.5677,
+            "bestOfferLabel": null,
+            "bestOfferUrl": null,
+            "bestOfferId": null
+          },
+          {
+            "text": "Coordinate with 37: directory updates should go through the Safe",
+            "covered": false,
+            "score": 0.4082,
+            "bestOfferLabel": null,
+            "bestOfferUrl": null,
+            "bestOfferId": null
+          }
+        ]
+      },
+      "qualifiedBy": "whole",
+      "why": "Your open issue \"ENS directory: resolve Agency contracts and sites by name instead of hard-coding them\" is close in meaning (0.75) to bertux's NameNFT contract in bertux/decent-names, which is tested in 16 files, used by 17 more. It covers 1 of 4 parts of the need. Already written: ≈ 730 lines, 50 functions, 200 tests.",
+      "suggestedIssues": [
+        {
+          "repo": "A-Decent-Agency/a-decent-agency.github.io",
+          "title": "Explore bertux's NameNFT contract for: ENS directory: resolve Agency contracts and sites by name instead of hard-coding ",
+          "body": "Canopy introduction suggestion. bertux has NameNFT contract (https://github.com/bertux/decent-names/blob/c0f4bd377f8253a8f9eb53ada55fb88b0fcbae20/src/NameNFT.sol) that may help with: ENS directory: resolve Agency contracts and sites by name instead of hard-coding them (https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/39).\n\nLicense: MIT. Permissive: reuse, change and share freely; keep their copyright and license notice with the code.\n\nReuse decision (fill in): donor file/symbol/commit · reuse / adapt / extract / build new · incompatibilities (runtime, auth, storage, chain, license).\n\n- [ ] Acceptance test: ENS directory: resolve Agency contracts and sites by name instead of hard-coding them, working in A-Decent-Agency/a-decent-agency.github.io, with credit as the license asks.",
+          "newIssueUrl": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/new?title=Explore%20bertux's%20NameNFT%20contract%20for%3A%20ENS%20directory%3A%20resolve%20Agency%20contracts%20and%20sites%20by%20name%20instead%20of%20hard-coding%20&body=Canopy%20introduction%20suggestion.%20bertux%20has%20NameNFT%20contract%20(https%3A%2F%2Fgithub.com%2Fbertux%2Fdecent-names%2Fblob%2Fc0f4bd377f8253a8f9eb53ada55fb88b0fcbae20%2Fsrc%2FNameNFT.sol)%20that%20may%20help%20with%3A%20ENS%20directory%3A%20resolve%20Agency%20contracts%20and%20sites%20by%20name%20instead%20of%20hard-coding%20them%20(https%3A%2F%2Fgithub.com%2FA-Decent-Agency%2Fa-decent-agency.github.io%2Fissues%2F39).%0A%0ALicense%3A%20MIT.%20Permissive%3A%20reuse%2C%20change%20and%20share%20freely%3B%20keep%20their%20copyright%20and%20license%20notice%20with%20the%20code.%0A%0AReuse%20decision%20(fill%20in)%3A%20donor%20file%2Fsymbol%2Fcommit%20%C2%B7%20reuse%20%2F%20adapt%20%2F%20extract%20%2F%20build%20new%20%C2%B7%20incompatibilities%20(runtime%2C%20auth%2C%20storage%2C%20chain%2C%20license).%0A%0A-%20%5B%20%5D%20Acceptance%20test%3A%20ENS%20directory%3A%20resolve%20Agency%20contracts%20and%20sites%20by%20name%20instead%20of%20hard-coding%20them%2C%20working%20in%20A-Decent-Agency%2Fa-decent-agency.github.io%2C%20with%20credit%20as%20the%20license%20asks."
+        },
+        {
+          "repo": "bertux/decent-names",
+          "title": "Could NameNFT contract help TheJollyLaMa? (ENS directory: resolve Agency contracts and sites by name instead of hard-cod",
+          "body": "Hi bertux, the Canopy's weekly reading suggested your NameNFT contract (https://github.com/bertux/decent-names/blob/c0f4bd377f8253a8f9eb53ada55fb88b0fcbae20/src/NameNFT.sol) could help TheJollyLaMa with: ENS directory: resolve Agency contracts and sites by name instead of hard-coding them (https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/39).\n\nOnly a suggestion: would you be open to it being reused or adapted? Any notes on how it works, or what to keep in mind, are welcome.\n\n- [ ] bertux says yes / no / \"let's talk\"",
+          "newIssueUrl": "https://github.com/bertux/decent-names/issues/new?title=Could%20NameNFT%20contract%20help%20TheJollyLaMa%3F%20(ENS%20directory%3A%20resolve%20Agency%20contracts%20and%20sites%20by%20name%20instead%20of%20hard-cod&body=Hi%20bertux%2C%20the%20Canopy's%20weekly%20reading%20suggested%20your%20NameNFT%20contract%20(https%3A%2F%2Fgithub.com%2Fbertux%2Fdecent-names%2Fblob%2Fc0f4bd377f8253a8f9eb53ada55fb88b0fcbae20%2Fsrc%2FNameNFT.sol)%20could%20help%20TheJollyLaMa%20with%3A%20ENS%20directory%3A%20resolve%20Agency%20contracts%20and%20sites%20by%20name%20instead%20of%20hard-coding%20them%20(https%3A%2F%2Fgithub.com%2FA-Decent-Agency%2Fa-decent-agency.github.io%2Fissues%2F39).%0A%0AOnly%20a%20suggestion%3A%20would%20you%20be%20open%20to%20it%20being%20reused%20or%20adapted%3F%20Any%20notes%20on%20how%20it%20works%2C%20or%20what%20to%20keep%20in%20mind%2C%20are%20welcome.%0A%0A-%20%5B%20%5D%20bertux%20says%20yes%20%2F%20no%20%2F%20%22let's%20talk%22"
+        }
+      ],
+      "agentBrief": "You are helping TheJollyLaMa explore one Canopy introduction. It is a suggestion: check the fit honestly and ask before changing anything.\n\nGoal: ENS directory: resolve Agency contracts and sites by name instead of hard-coding them in A-Decent-Agency/a-decent-agency.github.io (https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/39).\nCandidate donor: bertux's NameNFT contract: https://github.com/bertux/decent-names/blob/c0f4bd377f8253a8f9eb53ada55fb88b0fcbae20/src/NameNFT.sol (commit c0f4bd3). License: MIT. Permissive: reuse, change and share freely; keep their copyright and license notice with the code.\nEntry points:\n  - NameNFT (src/NameNFT.sol:20) https://github.com/bertux/decent-names/blob/c0f4bd377f8253a8f9eb53ada55fb88b0fcbae20/src/NameNFT.sol#L20\n  - _beforeTokenTransfer (src/NameNFT.sol:120) https://github.com/bertux/decent-names/blob/c0f4bd377f8253a8f9eb53ada55fb88b0fcbae20/src/NameNFT.sol#L120\n  - computeNamehash (src/NameNFT.sol:448) https://github.com/bertux/decent-names/blob/c0f4bd377f8253a8f9eb53ada55fb88b0fcbae20/src/NameNFT.sol#L448\n  - isAvailable (src/NameNFT.sol:487) https://github.com/bertux/decent-names/blob/c0f4bd377f8253a8f9eb53ada55fb88b0fcbae20/src/NameNFT.sol#L487\n  - normalize (src/NameNFT.sol:572) https://github.com/bertux/decent-names/blob/c0f4bd377f8253a8f9eb53ada55fb88b0fcbae20/src/NameNFT.sol#L572\n\nSteps:\n1. Read the donor at the pinned commit and the receiving project. Say plainly if it does not fit.\n2. Decide: reuse as-is, adapt, extract, or build new. Note runtime, auth, storage, chain (Base only) and license differences.\n3. If it fits, draft a small change in A-Decent-Agency/a-decent-agency.github.io only, with credit as the license asks. Never push to or file issues in bertux's repositories; hand TheJollyLaMa a drafted note for them instead.\n4. Prove it with one acceptance test: ENS directory: resolve Agency contracts and sites by name instead of hard-coding them.\n\nReport back: the reuse decision (donor file/symbol/commit, choice, incompatibilities, test result).",
+      "also": [
+        {
+          "direction": "for-you",
+          "offer": {
+            "label": "SubdomainRegistrar contract",
+            "url": "https://github.com/bertux/decent-names/blob/c0f4bd377f8253a8f9eb53ada55fb88b0fcbae20/src/SubdomainRegistrar.sol",
+            "repo": "bertux/decent-names",
+            "tier": "tested",
+            "evidenceText": "tested in 13 files, used by 9 more",
+            "lines": 302,
+            "functions": 23,
+            "tests": 134,
+            "license": "MIT",
+            "licenseFlag": null,
+            "savingsText": "≈ 300 lines · 23 functions · 134 tests already written",
+            "kind": "code",
+            "onMap": true
+          },
+          "need": {
+            "label": "Gift newcomers a free decentagency.eth subname, not only a paid .eth",
+            "url": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/42",
+            "repo": "A-Decent-Agency/a-decent-agency.github.io",
+            "source": "A-Decent-Agency/a-decent-agency.github.io #42",
+            "kind": "issue",
+            "evidenceText": "open issue"
+          },
+          "match": 0.7255,
+          "strength": 0.7255,
+          "coverage": {
+            "covered": 1,
+            "total": 4,
+            "done": 0,
+            "parts": [
+              {
+                "text": "Add a \"subname\" option to the direct/referral gift flows (same For You card)",
+                "covered": false,
+                "score": 0.5534,
+                "bestOfferLabel": null,
+                "bestOfferUrl": null,
+                "bestOfferId": null
+              },
+              {
+                "text": "Decide emancipated (recipient-owned, irreversible; requires wrapping the parent) vs parent-controlled (revocable); explain honestly in the ⓘ panel that a subname depends on decentagency.eth , unlike a full .eth they own outright",
+                "covered": true,
+                "score": 0.7003,
+                "bestOfferLabel": "SubdomainRegistrar contract",
+                "bestOfferUrl": "https://github.com/bertux/decent-names/blob/c0f4bd377f8253a8f9eb53ada55fb88b0fcbae20/src/SubdomainRegistrar.sol",
+                "bestOfferId": "bertux/good-names:src/SubdomainRegistrar.sol"
+              },
+              {
+                "text": "Parent renewal plan, so gifted names never lapse with the parent",
+                "covered": false,
+                "score": 0.5117,
+                "bestOfferLabel": null,
+                "bestOfferUrl": null,
+                "bestOfferId": null
+              },
+              {
+                "text": "Upgrade path: a newcomer can later get their own .eth and keep their Canopy history",
+                "covered": false,
+                "score": 0.5582,
+                "bestOfferLabel": null,
+                "bestOfferUrl": null,
+                "bestOfferId": null
+              }
+            ]
+          }
+        },
+        {
+          "direction": "for-you",
+          "offer": {
+            "label": "HumanRegistrar contract",
+            "url": "https://github.com/bertux/decent-names/blob/c0f4bd377f8253a8f9eb53ada55fb88b0fcbae20/src/HumanRegistrar.sol",
+            "repo": "bertux/decent-names",
+            "tier": "tested",
+            "evidenceText": "tested in 6 files, used by 2 more",
+            "lines": 93,
+            "functions": 10,
+            "tests": 29,
+            "license": "MIT",
+            "licenseFlag": null,
+            "savingsText": "≈ 93 lines · 10 functions · 29 tests already written",
+            "kind": "code",
+            "onMap": true
+          },
+          "need": {
+            "label": "Agency contracts: show their .eth names on BaseScan with Base primary names",
+            "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/166",
+            "repo": "TheJollyLaMa/DecentCanopy",
+            "source": "TheJollyLaMa/DecentCanopy #166",
+            "kind": "issue",
+            "evidenceText": "open issue"
+          },
+          "match": 0.7245,
+          "strength": 0.7245,
+          "coverage": {
+            "covered": 1,
+            "total": 3,
+            "done": 0,
+            "parts": [
+              {
+                "text": "🧪 Pilot one contract first. Set its Base primary name through ENS's ENSIP-19 reverse registrar on Base, then check what BaseScan and a wallet actually show. If BaseScan ignores ENS Base primary names (it may read only Basenames), record…",
+                "covered": true,
+                "score": 0.6647,
+                "bestOfferLabel": "decent names entry",
+                "bestOfferUrl": "https://github.com/bertux/decent-names/blob/c0f4bd377f8253a8f9eb53ada55fb88b0fcbae20/snap/src/index.ts",
+                "bestOfferId": "bertux/good-names:snap/src/index.ts"
+              },
+              {
+                "text": "If it works, then after a naming batch confirms, offer one Base press that sets primary names for every selected contract the connected Agency wallet owns. To verify: that the registrar's setNameForAddr accepts the owner() of an Ownable…",
+                "covered": false,
+                "score": 0.6774,
+                "bestOfferLabel": null,
+                "bestOfferUrl": null,
+                "bestOfferId": null
+              },
+              {
+                "text": "The tree shows ✓ when the forward and reverse names match.",
+                "covered": false,
+                "score": 0.5323,
+                "bestOfferLabel": null,
+                "bestOfferUrl": null,
+                "bestOfferId": null
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-W53:thejollylama:thejollylama/decentbaskets#1~cauetomaz/capsula:smart-contracts/contracts/TokenDistributor.sol",
+      "rank": 2,
+      "direction": "for-you",
+      "withMember": {
+        "slug": "coi",
+        "name": "Coi",
+        "canopyUrl": "https://thejollylama.github.io/DecentCanopy/?view=1&entity=decent-creator:0xacd59e854adf632d2322404198624f757c868c97&details=1",
+        "wallet": "0xacd59e854adf632d2322404198624f757c868c97"
+      },
+      "offer": {
+        "label": "TokenDistributor contract",
+        "url": "https://github.com/cauetomaz/capsula/blob/6f031677de08ea02b968a934fd6a3dbb126b1a1f/smart-contracts/contracts/TokenDistributor.sol",
+        "repo": "cauetomaz/capsula",
+        "tier": "tested",
+        "evidenceText": "tested in 2 files, used by 24 more",
+        "lines": 119,
+        "functions": 12,
+        "tests": 26,
+        "license": null,
+        "licenseFlag": "⚖️ No license yet — ask Coi before reusing",
+        "savingsText": "≈ 120 lines · 12 functions · 26 tests already written",
+        "kind": "code",
+        "onMap": true
+      },
+      "need": {
+        "label": "v0.2: share basket resale royalties with the creators whose tokens are inside",
+        "url": "https://github.com/TheJollyLaMa/DecentBaskets/issues/1",
+        "repo": "TheJollyLaMa/DecentBaskets",
+        "source": "TheJollyLaMa/DecentBaskets #1",
+        "kind": "issue",
+        "evidenceText": "open issue"
+      },
+      "match": 0.7104,
+      "strength": 0.7104,
+      "coverage": {
+        "covered": 1,
+        "total": 14,
+        "done": 0,
+        "parts": [
+          {
+            "text": "Creators: each component token that supports ERC-2981 pays its royaltyInfo receiver a share. The share is that component's portion of the price, at that token's royalty rate.",
+            "covered": true,
+            "score": 0.669,
+            "bestOfferLabel": "TokenDistributor contract",
+            "bestOfferUrl": "https://github.com/cauetomaz/capsula/blob/6f031677de08ea02b968a934fd6a3dbb126b1a1f/smart-contracts/contracts/TokenDistributor.sol",
+            "bestOfferId": "cauetomaz/capsula:smart-contracts/contracts/TokenDistributor.sol"
+          },
+          {
+            "text": "Agency: keeps the remainder, including the share for components without royalties (e.g. ERC-20s).",
+            "covered": false,
+            "score": 0.5974,
+            "bestOfferLabel": null,
+            "bestOfferUrl": null,
+            "bestOfferId": null
+          },
+          {
+            "text": "Total: buyers still pay the listed price. The fee stays 10% unless we decide otherwise (see below).",
+            "covered": false,
+            "score": 0.4861,
+            "bestOfferLabel": null,
+            "bestOfferUrl": null,
+            "bestOfferId": null
+          },
+          {
+            "text": "Recovery: admin recovery stays in by default. Keep the v0.1 powers (pause, emergencyReturn to the holder only, recoverStray for unreserved tokens only) plus recovery for unclaimed royalty balances, until we explicitly board it up.",
+            "covered": false,
+            "score": 0.6268,
+            "bestOfferLabel": null,
+            "bestOfferUrl": null,
+            "bestOfferId": null
+          },
+          {
+            "text": "Chain and verification: Base only, settling in Base USDC; verify the source on BaseScan when deploying.",
+            "covered": false,
+            "score": 0.5446,
+            "bestOfferLabel": null,
+            "bestOfferUrl": null,
+            "bestOfferId": null
+          },
+          {
+            "text": "Migration: v0.1 baskets stay on v0.1. Holders can unpack and repack into v0.2. Show each basket's version in Canopy.",
+            "covered": false,
+            "score": 0.5617,
+            "bestOfferLabel": null,
+            "bestOfferUrl": null,
+            "bestOfferId": null
+          },
+          {
+            "text": "Tests: basket of 2 Supporter tokens from different creators + 1 ERC-20.",
+            "covered": false,
+            "score": 0.6056,
+            "bestOfferLabel": null,
+            "bestOfferUrl": null,
+            "bestOfferId": null
+          },
+          {
+            "text": "The first sale pays no fee.",
+            "covered": false,
+            "score": 0.437,
+            "bestOfferLabel": null,
+            "bestOfferUrl": null,
+            "bestOfferId": null
+          },
+          {
+            "text": "A resale pays each creator their share, and the Agency the remainder.",
+            "covered": false,
+            "score": 0.5936,
+            "bestOfferLabel": null,
+            "bestOfferUrl": null,
+            "bestOfferId": null
+          },
+          {
+            "text": "All amounts add up exactly to the price, including with rounding dust.",
+            "covered": false,
+            "score": 0.4949,
+            "bestOfferLabel": null,
+            "bestOfferUrl": null,
+            "bestOfferId": null
+          },
+          {
+            "text": "Tests: a reverting or non-ERC-2981 receiver doesn't block buy() ; its share goes to the Agency or stays claimable.",
+            "covered": false,
+            "score": 0.5869,
+            "bestOfferLabel": null,
+            "bestOfferUrl": null,
+            "bestOfferId": null
+          },
+          {
+            "text": "Tests: 32-asset basket resale stays within a sensible gas budget.",
+            "covered": false,
+            "score": 0.4612,
+            "bestOfferLabel": null,
+            "bestOfferUrl": null,
+            "bestOfferId": null
+          },
+          {
+            "text": "Fork rehearsal + Base deploy, verified on BaseScan; deployment recorded in DecentMarket deployments/ and Canopy data/agency-contract-names.json .",
+            "covered": false,
+            "score": 0.5555,
+            "bestOfferLabel": null,
+            "bestOfferUrl": null,
+            "bestOfferId": null
+          },
+          {
+            "text": "Canopy basket panel and For You card show the split.",
+            "covered": false,
+            "score": 0.4912,
+            "bestOfferLabel": null,
+            "bestOfferUrl": null,
+            "bestOfferId": null
+          }
+        ]
+      },
+      "qualifiedBy": "whole",
+      "why": "Your open issue \"v0.2: share basket resale royalties with the creators whose tokens are inside\" is close in meaning (0.71) to Coi's TokenDistributor contract in cauetomaz/capsula, which is tested in 2 files, used by 24 more. It covers 1 of 14 parts of the need. Already written: ≈ 120 lines, 12 functions, 26 tests. ⚖️ No license yet — ask Coi before reusing.",
+      "suggestedIssues": [
+        {
+          "repo": "TheJollyLaMa/DecentBaskets",
+          "title": "Explore Coi's TokenDistributor contract for: v0.2: share basket resale royalties with the creators whose tokens are insi",
+          "body": "Canopy introduction suggestion. Coi has TokenDistributor contract (https://github.com/cauetomaz/capsula/blob/6f031677de08ea02b968a934fd6a3dbb126b1a1f/smart-contracts/contracts/TokenDistributor.sol) that may help with: v0.2: share basket resale royalties with the creators whose tokens are inside (https://github.com/TheJollyLaMa/DecentBaskets/issues/1).\n\nLicense: none. No license: all rights stay with the creator by default. Ask them before reusing any code; ideas and conversation are free.\n\nReuse decision (fill in): donor file/symbol/commit · reuse / adapt / extract / build new · incompatibilities (runtime, auth, storage, chain, license).\n\n- [ ] Acceptance test: v0.2: share basket resale royalties with the creators whose tokens are inside, working in TheJollyLaMa/DecentBaskets, with credit as the license asks.",
+          "newIssueUrl": "https://github.com/TheJollyLaMa/DecentBaskets/issues/new?title=Explore%20Coi's%20TokenDistributor%20contract%20for%3A%20v0.2%3A%20share%20basket%20resale%20royalties%20with%20the%20creators%20whose%20tokens%20are%20insi&body=Canopy%20introduction%20suggestion.%20Coi%20has%20TokenDistributor%20contract%20(https%3A%2F%2Fgithub.com%2Fcauetomaz%2Fcapsula%2Fblob%2F6f031677de08ea02b968a934fd6a3dbb126b1a1f%2Fsmart-contracts%2Fcontracts%2FTokenDistributor.sol)%20that%20may%20help%20with%3A%20v0.2%3A%20share%20basket%20resale%20royalties%20with%20the%20creators%20whose%20tokens%20are%20inside%20(https%3A%2F%2Fgithub.com%2FTheJollyLaMa%2FDecentBaskets%2Fissues%2F1).%0A%0ALicense%3A%20none.%20No%20license%3A%20all%20rights%20stay%20with%20the%20creator%20by%20default.%20Ask%20them%20before%20reusing%20any%20code%3B%20ideas%20and%20conversation%20are%20free.%0A%0AReuse%20decision%20(fill%20in)%3A%20donor%20file%2Fsymbol%2Fcommit%20%C2%B7%20reuse%20%2F%20adapt%20%2F%20extract%20%2F%20build%20new%20%C2%B7%20incompatibilities%20(runtime%2C%20auth%2C%20storage%2C%20chain%2C%20license).%0A%0A-%20%5B%20%5D%20Acceptance%20test%3A%20v0.2%3A%20share%20basket%20resale%20royalties%20with%20the%20creators%20whose%20tokens%20are%20inside%2C%20working%20in%20TheJollyLaMa%2FDecentBaskets%2C%20with%20credit%20as%20the%20license%20asks."
+        },
+        {
+          "repo": "cauetomaz/capsula",
+          "title": "Could TokenDistributor contract help TheJollyLaMa? (v0.2: share basket resale royalties with the creators whose tokens a",
+          "body": "Hi Coi, the Canopy's weekly reading suggested your TokenDistributor contract (https://github.com/cauetomaz/capsula/blob/6f031677de08ea02b968a934fd6a3dbb126b1a1f/smart-contracts/contracts/TokenDistributor.sol) could help TheJollyLaMa with: v0.2: share basket resale royalties with the creators whose tokens are inside (https://github.com/TheJollyLaMa/DecentBaskets/issues/1).\n\nOnly a suggestion: would you be open to it being reused or adapted? Any notes on how it works, or what to keep in mind, are welcome.\n\nThis repository has no license yet, so nobody may reuse the code without asking you. Adding one (for example MIT or Apache-2.0) would make that clear.\n\n- [ ] Coi says yes / no / \"let's talk\"",
+          "newIssueUrl": "https://github.com/cauetomaz/capsula/issues/new?title=Could%20TokenDistributor%20contract%20help%20TheJollyLaMa%3F%20(v0.2%3A%20share%20basket%20resale%20royalties%20with%20the%20creators%20whose%20tokens%20a&body=Hi%20Coi%2C%20the%20Canopy's%20weekly%20reading%20suggested%20your%20TokenDistributor%20contract%20(https%3A%2F%2Fgithub.com%2Fcauetomaz%2Fcapsula%2Fblob%2F6f031677de08ea02b968a934fd6a3dbb126b1a1f%2Fsmart-contracts%2Fcontracts%2FTokenDistributor.sol)%20could%20help%20TheJollyLaMa%20with%3A%20v0.2%3A%20share%20basket%20resale%20royalties%20with%20the%20creators%20whose%20tokens%20are%20inside%20(https%3A%2F%2Fgithub.com%2FTheJollyLaMa%2FDecentBaskets%2Fissues%2F1).%0A%0AOnly%20a%20suggestion%3A%20would%20you%20be%20open%20to%20it%20being%20reused%20or%20adapted%3F%20Any%20notes%20on%20how%20it%20works%2C%20or%20what%20to%20keep%20in%20mind%2C%20are%20welcome.%0A%0AThis%20repository%20has%20no%20license%20yet%2C%20so%20nobody%20may%20reuse%20the%20code%20without%20asking%20you.%20Adding%20one%20(for%20example%20MIT%20or%20Apache-2.0)%20would%20make%20that%20clear.%0A%0A-%20%5B%20%5D%20Coi%20says%20yes%20%2F%20no%20%2F%20%22let's%20talk%22"
+        }
+      ],
+      "agentBrief": "You are helping TheJollyLaMa explore one Canopy introduction. It is a suggestion: check the fit honestly and ask before changing anything.\n\nGoal: v0.2: share basket resale royalties with the creators whose tokens are inside in TheJollyLaMa/DecentBaskets (https://github.com/TheJollyLaMa/DecentBaskets/issues/1).\nCandidate donor: Coi's TokenDistributor contract: https://github.com/cauetomaz/capsula/blob/6f031677de08ea02b968a934fd6a3dbb126b1a1f/smart-contracts/contracts/TokenDistributor.sol (commit 6f03167). License: none. No license: all rights stay with the creator by default. Ask them before reusing any code; ideas and conversation are free.\nEntry points:\n  - TokenDistributor (smart-contracts/contracts/TokenDistributor.sol:11) https://github.com/cauetomaz/capsula/blob/6f031677de08ea02b968a934fd6a3dbb126b1a1f/smart-contracts/contracts/TokenDistributor.sol#L11\n  - ConfigUpdated (smart-contracts/contracts/TokenDistributor.sol:33) https://github.com/cauetomaz/capsula/blob/6f031677de08ea02b968a934fd6a3dbb126b1a1f/smart-contracts/contracts/TokenDistributor.sol#L33\n  - CreatorAdded (smart-contracts/contracts/TokenDistributor.sol:34) https://github.com/cauetomaz/capsula/blob/6f031677de08ea02b968a934fd6a3dbb126b1a1f/smart-contracts/contracts/TokenDistributor.sol#L34\n  - CreatorRemoved (smart-contracts/contracts/TokenDistributor.sol:35) https://github.com/cauetomaz/capsula/blob/6f031677de08ea02b968a934fd6a3dbb126b1a1f/smart-contracts/contracts/TokenDistributor.sol#L35\n  - DistributionCreated (smart-contracts/contracts/TokenDistributor.sol:36) https://github.com/cauetomaz/capsula/blob/6f031677de08ea02b968a934fd6a3dbb126b1a1f/smart-contracts/contracts/TokenDistributor.sol#L36\n\nSteps:\n1. Read the donor at the pinned commit and the receiving project. Say plainly if it does not fit.\n2. Decide: reuse as-is, adapt, extract, or build new. Note runtime, auth, storage, chain (Base only) and license differences.\n3. If it fits, draft a small change in TheJollyLaMa/DecentBaskets only, with credit as the license asks. Never push to or file issues in Coi's repositories; hand TheJollyLaMa a drafted note for them instead.\n4. Prove it with one acceptance test: v0.2: share basket resale royalties with the creators whose tokens are inside.\n\nReport back: the reuse decision (donor file/symbol/commit, choice, incompatibilities, test result).",
+      "also": [
+        {
+          "direction": "for-you",
+          "offer": {
+            "label": "configure panels (distributor admin)",
+            "url": "https://github.com/cauetomaz/capsula/blob/6f031677de08ea02b968a934fd6a3dbb126b1a1f/web-app/app/%5Bcommunity%5D/distributor-admin/ConfigurePanels.tsx",
+            "repo": "cauetomaz/capsula",
+            "tier": "used",
+            "evidenceText": "used by 1 other file",
+            "lines": 280,
+            "functions": 1,
+            "tests": 0,
+            "license": null,
+            "licenseFlag": "⚖️ No license yet — ask Coi before reusing",
+            "savingsText": "≈ 280 lines · 1 function · 0 tests already written",
+            "kind": "code",
+            "onMap": true
+          },
+          "need": {
+            "label": "Add bounded creator self-service minting",
+            "url": "https://github.com/TheJollyLaMa/DecentMarket/issues/47",
+            "repo": "TheJollyLaMa/DecentMarket",
+            "source": "Canopy map · DecentMarket",
+            "kind": "map-need",
+            "evidenceText": "open issue"
+          },
+          "match": 0.7071,
+          "strength": 0.6364,
+          "coverage": null
+        }
+      ]
+    }
+  ],
+  "maybe": [
+    {
+      "id": "2026-W53:thejollylama:a-decent-agency/a-decent-agency.github.io#50~bertux/good-names:repo",
+      "rank": 1,
+      "direction": "for-you",
+      "withMember": {
+        "slug": "bertux",
+        "name": "bertux",
+        "canopyUrl": "https://thejollylama.github.io/DecentCanopy/?view=1&entity=decent-creator:0x476e2651bf97de8a26e4a05a9c8e00a6efa1390c&details=1",
+        "wallet": "0x476e2651bf97de8a26e4a05a9c8e00a6efa1390c"
+      },
+      "offer": {
+        "label": "decent-names",
+        "url": "https://github.com/bertux/decent-names",
+        "repo": "bertux/decent-names",
+        "tier": "documented",
+        "evidenceText": "repo description only",
+        "lines": null,
+        "functions": null,
+        "tests": null,
+        "license": "MIT",
+        "licenseFlag": null,
+        "savingsText": null,
+        "kind": "repo",
+        "onMap": true
+      },
+      "need": {
+        "label": "Tracker: ENS as the Agency identity, directory and payment layer",
+        "url": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/50",
+        "repo": "A-Decent-Agency/a-decent-agency.github.io",
+        "source": "A-Decent-Agency/a-decent-agency.github.io #50",
+        "kind": "issue",
+        "evidenceText": "open issue"
+      },
+      "match": 0.7084,
+      "strength": 0.425,
+      "coverage": {
+        "covered": 0,
+        "total": 12,
+        "done": 0,
+        "parts": [
+          {
+            "text": "38 ENS directory: every Agency app name points to its latest Supporter token",
+            "covered": false,
+            "score": 0.6037,
+            "bestOfferLabel": null,
+            "bestOfferUrl": null,
+            "bestOfferId": null
+          },
+          {
+            "text": "39 ENS directory: resolve Agency contracts and sites by name instead of hard-coding them",
+            "covered": false,
+            "score": 0.6461,
+            "bestOfferLabel": null,
+            "bestOfferUrl": null,
+            "bestOfferId": null
+          },
+          {
+            "text": "40 Show Basenames and Base primary names in every Decent wallet display",
+            "covered": false,
+            "score": 0.5948,
+            "bestOfferLabel": null,
+            "bestOfferUrl": null,
+            "bestOfferId": null
+          },
+          {
+            "text": "41 Supporter perk: token holders can claim a free subname under the app they back",
+            "covered": false,
+            "score": 0.5401,
+            "bestOfferLabel": null,
+            "bestOfferUrl": null,
+            "bestOfferId": null
+          },
+          {
+            "text": "42 Gift newcomers a free decentagency.eth subname, not only a paid .eth",
+            "covered": false,
+            "score": 0.6175,
+            "bestOfferLabel": null,
+            "bestOfferUrl": null,
+            "bestOfferId": null
+          },
+          {
+            "text": "43 Pay and tip by name across Busking, Market and Canopy funding",
+            "covered": false,
+            "score": 0.4277,
+            "bestOfferLabel": null,
+            "bestOfferUrl": null,
+            "bestOfferId": null
+          },
+          {
+            "text": "44 Radio on ENS: tune DBusk/DJuke stations and artists by name",
+            "covered": false,
+            "score": 0.5047,
+            "bestOfferLabel": null,
+            "bestOfferUrl": null,
+            "bestOfferId": null
+          },
+          {
+            "text": "45 Calendar: book-by-name and knowledge profiles from ENS",
+            "covered": false,
+            "score": 0.5251,
+            "bestOfferLabel": null,
+            "bestOfferUrl": null,
+            "bestOfferId": null
+          },
+          {
+            "text": "46 Market: storefronts at seller names",
+            "covered": false,
+            "score": 0.493,
+            "bestOfferLabel": null,
+            "bestOfferUrl": null,
+            "bestOfferId": null
+          },
+          {
+            "text": "47 Pilgrimages: hosts, routes and sponsors verified by ENS",
+            "covered": false,
+            "score": 0.5052,
+            "bestOfferLabel": null,
+            "bestOfferUrl": null,
+            "bestOfferId": null
+          },
+          {
+            "text": "48 DecentCity / Voyager: ENS names as addresses in the shared city",
+            "covered": false,
+            "score": 0.6112,
+            "bestOfferLabel": null,
+            "bestOfferUrl": null,
+            "bestOfferId": null
+          },
+          {
+            "text": "49 Planning Office: live map of the decentagency.eth name tree",
+            "covered": false,
+            "score": 0.5971,
+            "bestOfferLabel": null,
+            "bestOfferUrl": null,
+            "bestOfferId": null
+          }
+        ]
+      },
+      "qualifiedBy": "whole",
+      "why": "Your open issue \"Tracker: ENS as the Agency identity, directory and payment layer\" is close in meaning (0.71) to bertux's decent-names in bertux/decent-names, which is repo description only. It covers 0 of 12 parts of the need.",
+      "suggestedIssues": [
+        {
+          "repo": "A-Decent-Agency/a-decent-agency.github.io",
+          "title": "Explore bertux's decent-names for: Tracker: ENS as the Agency identity, directory and payment layer",
+          "body": "Canopy introduction suggestion. bertux has decent-names (https://github.com/bertux/decent-names) that may help with: Tracker: ENS as the Agency identity, directory and payment layer (https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/50).\n\nLicense: MIT. Permissive: reuse, change and share freely; keep their copyright and license notice with the code.\n\nReuse decision (fill in): donor file/symbol/commit · reuse / adapt / extract / build new · incompatibilities (runtime, auth, storage, chain, license).\n\n- [ ] Acceptance test: Tracker: ENS as the Agency identity, directory and payment layer, working in A-Decent-Agency/a-decent-agency.github.io, with credit as the license asks.",
+          "newIssueUrl": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/new?title=Explore%20bertux's%20decent-names%20for%3A%20Tracker%3A%20ENS%20as%20the%20Agency%20identity%2C%20directory%20and%20payment%20layer&body=Canopy%20introduction%20suggestion.%20bertux%20has%20decent-names%20(https%3A%2F%2Fgithub.com%2Fbertux%2Fdecent-names)%20that%20may%20help%20with%3A%20Tracker%3A%20ENS%20as%20the%20Agency%20identity%2C%20directory%20and%20payment%20layer%20(https%3A%2F%2Fgithub.com%2FA-Decent-Agency%2Fa-decent-agency.github.io%2Fissues%2F50).%0A%0ALicense%3A%20MIT.%20Permissive%3A%20reuse%2C%20change%20and%20share%20freely%3B%20keep%20their%20copyright%20and%20license%20notice%20with%20the%20code.%0A%0AReuse%20decision%20(fill%20in)%3A%20donor%20file%2Fsymbol%2Fcommit%20%C2%B7%20reuse%20%2F%20adapt%20%2F%20extract%20%2F%20build%20new%20%C2%B7%20incompatibilities%20(runtime%2C%20auth%2C%20storage%2C%20chain%2C%20license).%0A%0A-%20%5B%20%5D%20Acceptance%20test%3A%20Tracker%3A%20ENS%20as%20the%20Agency%20identity%2C%20directory%20and%20payment%20layer%2C%20working%20in%20A-Decent-Agency%2Fa-decent-agency.github.io%2C%20with%20credit%20as%20the%20license%20asks."
+        },
+        {
+          "repo": "bertux/decent-names",
+          "title": "Could decent-names help TheJollyLaMa? (Tracker: ENS as the Agency identity, directory and payment layer)",
+          "body": "Hi bertux, the Canopy's weekly reading suggested your decent-names (https://github.com/bertux/decent-names) could help TheJollyLaMa with: Tracker: ENS as the Agency identity, directory and payment layer (https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/50).\n\nOnly a suggestion: would you be open to it being reused or adapted? Any notes on how it works, or what to keep in mind, are welcome.\n\n- [ ] bertux says yes / no / \"let's talk\"",
+          "newIssueUrl": "https://github.com/bertux/decent-names/issues/new?title=Could%20decent-names%20help%20TheJollyLaMa%3F%20(Tracker%3A%20ENS%20as%20the%20Agency%20identity%2C%20directory%20and%20payment%20layer)&body=Hi%20bertux%2C%20the%20Canopy's%20weekly%20reading%20suggested%20your%20decent-names%20(https%3A%2F%2Fgithub.com%2Fbertux%2Fdecent-names)%20could%20help%20TheJollyLaMa%20with%3A%20Tracker%3A%20ENS%20as%20the%20Agency%20identity%2C%20directory%20and%20payment%20layer%20(https%3A%2F%2Fgithub.com%2FA-Decent-Agency%2Fa-decent-agency.github.io%2Fissues%2F50).%0A%0AOnly%20a%20suggestion%3A%20would%20you%20be%20open%20to%20it%20being%20reused%20or%20adapted%3F%20Any%20notes%20on%20how%20it%20works%2C%20or%20what%20to%20keep%20in%20mind%2C%20are%20welcome.%0A%0A-%20%5B%20%5D%20bertux%20says%20yes%20%2F%20no%20%2F%20%22let's%20talk%22"
+        }
+      ],
+      "agentBrief": "You are helping TheJollyLaMa explore one Canopy introduction. It is a suggestion: check the fit honestly and ask before changing anything.\n\nGoal: Tracker: ENS as the Agency identity, directory and payment layer in A-Decent-Agency/a-decent-agency.github.io (https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/50).\nCandidate donor: bertux's decent-names: https://github.com/bertux/decent-names (commit c0f4bd3). License: MIT. Permissive: reuse, change and share freely; keep their copyright and license notice with the code.\n\nSteps:\n1. Read the donor at the pinned commit and the receiving project. Say plainly if it does not fit.\n2. Decide: reuse as-is, adapt, extract, or build new. Note runtime, auth, storage, chain (Base only) and license differences.\n3. If it fits, draft a small change in A-Decent-Agency/a-decent-agency.github.io only, with credit as the license asks. Never push to or file issues in bertux's repositories; hand TheJollyLaMa a drafted note for them instead.\n4. Prove it with one acceptance test: Tracker: ENS as the Agency identity, directory and payment layer.\n\nReport back: the reuse decision (donor file/symbol/commit, choice, incompatibilities, test result)."
+    }
+  ],
+  "fresh": [
+    {
+      "id": "2026-W53:thejollylama:thejollylama/decenthead!42~thejollylama/decentairdrop#11",
+      "pr": {
+        "repo": "TheJollyLaMa/DecentHead",
+        "number": 42,
+        "title": "About: Supporter token in the header, one-press purchase (v2.1.0)",
+        "url": "https://github.com/TheJollyLaMa/DecentHead/pull/42",
+        "mergedAt": "2027-01-02T06:25:30Z",
+        "author": "TheJollyLaMa"
+      },
+      "need": {
+        "label": "Create DecentAirdrop's Canopy project and Supporter token series",
+        "url": "https://github.com/TheJollyLaMa/DecentAirdrop/issues/11",
+        "repo": "TheJollyLaMa/DecentAirdrop",
+        "source": "TheJollyLaMa/DecentAirdrop #11",
+        "kind": "issue",
+        "evidenceText": "open issue"
+      },
+      "sameMember": true,
+      "withMember": {
+        "slug": "thejollylama",
+        "name": "TheJollyLaMa",
+        "canopyUrl": "https://thejollylama.github.io/DecentCanopy/?view=1&entity=decent-creator:0x807061df657a7697c04045da7d16d941861caabc&details=1",
+        "wallet": "0x807061df657a7697c04045da7d16d941861caabc"
+      },
+      "match": 0.8348,
+      "strength": 0.8348,
+      "why": "Your own DecentHead just merged code that may help DecentAirdrop #11 (match 0.83).",
+      "changed": [
+        {
+          "label": "about",
+          "url": "https://github.com/TheJollyLaMa/DecentHead/blob/4b2ce403f3c587097d8dc9360eeacf7bc071d46b/js/about.js",
+          "tier": "tested"
+        },
+        {
+          "label": "config",
+          "url": "https://github.com/TheJollyLaMa/DecentHead/blob/4b2ce403f3c587097d8dc9360eeacf7bc071d46b/js/config.js",
+          "tier": "tested"
+        },
+        {
+          "label": "decent head entry",
+          "url": "https://github.com/TheJollyLaMa/DecentHead/blob/4b2ce403f3c587097d8dc9360eeacf7bc071d46b/js/main.js",
+          "tier": "tested"
+        },
+        {
+          "label": "Support a Decent release",
+          "url": "https://github.com/TheJollyLaMa/DecentHead/blob/4b2ce403f3c587097d8dc9360eeacf7bc071d46b/supporter/buy.html",
+          "tier": "tested"
+        }
+      ],
+      "license": "Apache-2.0",
+      "licenseFlag": null,
+      "suggestedIssues": [
+        {
+          "repo": "TheJollyLaMa/DecentAirdrop",
+          "title": "Reuse TheJollyLaMa/DecentHead#42 for: Create DecentAirdrop's Canopy project and Supporter token series",
+          "body": "Canopy fresh-code suggestion. Your own TheJollyLaMa/DecentHead just merged #42 \"About: Supporter token in the header, one-press purchase (v2.1.0)\" (https://github.com/TheJollyLaMa/DecentHead/pull/42) on 2027-01-02, which may help with: Create DecentAirdrop's Canopy project and Supporter token series (https://github.com/TheJollyLaMa/DecentAirdrop/issues/11).\n\nChanged code: about (https://github.com/TheJollyLaMa/DecentHead/blob/4b2ce403f3c587097d8dc9360eeacf7bc071d46b/js/about.js), config (https://github.com/TheJollyLaMa/DecentHead/blob/4b2ce403f3c587097d8dc9360eeacf7bc071d46b/js/config.js), decent head entry (https://github.com/TheJollyLaMa/DecentHead/blob/4b2ce403f3c587097d8dc9360eeacf7bc071d46b/js/main.js), Support a Decent release (https://github.com/TheJollyLaMa/DecentHead/blob/4b2ce403f3c587097d8dc9360eeacf7bc071d46b/supporter/buy.html).\n\nSame owner, so reuse is yours to decide; a shared module may beat a copy.\n\nReuse decision (fill in): donor file/symbol/commit · reuse / adapt / extract / build new · incompatibilities (runtime, auth, storage, chain, license).\n\n- [ ] Acceptance test: Create DecentAirdrop's Canopy project and Supporter token series, working in TheJollyLaMa/DecentAirdrop.",
+          "newIssueUrl": "https://github.com/TheJollyLaMa/DecentAirdrop/issues/new?title=Reuse%20TheJollyLaMa%2FDecentHead%2342%20for%3A%20Create%20DecentAirdrop's%20Canopy%20project%20and%20Supporter%20token%20series&body=Canopy%20fresh-code%20suggestion.%20Your%20own%20TheJollyLaMa%2FDecentHead%20just%20merged%20%2342%20%22About%3A%20Supporter%20token%20in%20the%20header%2C%20one-press%20purchase%20(v2.1.0)%22%20(https%3A%2F%2Fgithub.com%2FTheJollyLaMa%2FDecentHead%2Fpull%2F42)%20on%202027-01-02%2C%20which%20may%20help%20with%3A%20Create%20DecentAirdrop's%20Canopy%20project%20and%20Supporter%20token%20series%20(https%3A%2F%2Fgithub.com%2FTheJollyLaMa%2FDecentAirdrop%2Fissues%2F11).%0A%0AChanged%20code%3A%20about%20(https%3A%2F%2Fgithub.com%2FTheJollyLaMa%2FDecentHead%2Fblob%2F4b2ce403f3c587097d8dc9360eeacf7bc071d46b%2Fjs%2Fabout.js)%2C%20config%20(https%3A%2F%2Fgithub.com%2FTheJollyLaMa%2FDecentHead%2Fblob%2F4b2ce403f3c587097d8dc9360eeacf7bc071d46b%2Fjs%2Fconfig.js)%2C%20decent%20head%20entry%20(https%3A%2F%2Fgithub.com%2FTheJollyLaMa%2FDecentHead%2Fblob%2F4b2ce403f3c587097d8dc9360eeacf7bc071d46b%2Fjs%2Fmain.js)%2C%20Support%20a%20Decent%20release%20(https%3A%2F%2Fgithub.com%2FTheJollyLaMa%2FDecentHead%2Fblob%2F4b2ce403f3c587097d8dc9360eeacf7bc071d46b%2Fsupporter%2Fbuy.html).%0A%0ASame%20owner%2C%20so%20reuse%20is%20yours%20to%20decide%3B%20a%20shared%20module%20may%20beat%20a%20copy.%0A%0AReuse%20decision%20(fill%20in)%3A%20donor%20file%2Fsymbol%2Fcommit%20%C2%B7%20reuse%20%2F%20adapt%20%2F%20extract%20%2F%20build%20new%20%C2%B7%20incompatibilities%20(runtime%2C%20auth%2C%20storage%2C%20chain%2C%20license).%0A%0A-%20%5B%20%5D%20Acceptance%20test%3A%20Create%20DecentAirdrop's%20Canopy%20project%20and%20Supporter%20token%20series%2C%20working%20in%20TheJollyLaMa%2FDecentAirdrop."
+        }
+      ],
+      "agentBrief": "You are helping TheJollyLaMa check whether freshly merged code helps an open need. It is a suggestion: check the fit honestly and ask before changing anything.\n\nGoal: Create DecentAirdrop's Canopy project and Supporter token series in TheJollyLaMa/DecentAirdrop (https://github.com/TheJollyLaMa/DecentAirdrop/issues/11).\nFresh code: TheJollyLaMa/DecentHead PR #42 \"About: Supporter token in the header, one-press purchase (v2.1.0)\" by TheJollyLaMa, merged 2027-01-02: https://github.com/TheJollyLaMa/DecentHead/pull/42 (see its Files tab). Same owner.\nChanged capabilities:\n  - about: https://github.com/TheJollyLaMa/DecentHead/blob/4b2ce403f3c587097d8dc9360eeacf7bc071d46b/js/about.js\n  - config: https://github.com/TheJollyLaMa/DecentHead/blob/4b2ce403f3c587097d8dc9360eeacf7bc071d46b/js/config.js\n  - decent head entry: https://github.com/TheJollyLaMa/DecentHead/blob/4b2ce403f3c587097d8dc9360eeacf7bc071d46b/js/main.js\n  - Support a Decent release: https://github.com/TheJollyLaMa/DecentHead/blob/4b2ce403f3c587097d8dc9360eeacf7bc071d46b/supporter/buy.html\n\nSteps:\n1. Read the PR diff and the receiving repo. Say plainly if it does not fit.\n2. Decide: reuse as-is, adapt, extract into a shared module, or build new. Note runtime, auth, storage, chain (Base only) and license differences.\n3. If it fits, draft a small change in TheJollyLaMa/DecentAirdrop only.\n4. Prove it with one acceptance test: Create DecentAirdrop's Canopy project and Supporter token series.\n\nReport back: the reuse decision (donor file/symbol/commit, choice, incompatibilities, test result)."
+    },
+    {
+      "id": "2026-W53:thejollylama:thejollylama/decentmarket!114~thejollylama/decentbaskets#1",
+      "pr": {
+        "repo": "TheJollyLaMa/DecentMarket",
+        "number": 114,
+        "title": "Prototype transferable DecentBaskets with redemption and resale",
+        "url": "https://github.com/TheJollyLaMa/DecentMarket/pull/114",
+        "mergedAt": "2027-01-01T23:14:34Z",
+        "author": "TheJollyLaMa"
+      },
+      "need": {
+        "label": "v0.2: share basket resale royalties with the creators whose tokens are inside",
+        "url": "https://github.com/TheJollyLaMa/DecentBaskets/issues/1",
+        "repo": "TheJollyLaMa/DecentBaskets",
+        "source": "TheJollyLaMa/DecentBaskets #1",
+        "kind": "issue",
+        "evidenceText": "open issue"
+      },
+      "sameMember": true,
+      "withMember": {
+        "slug": "thejollylama",
+        "name": "TheJollyLaMa",
+        "canopyUrl": "https://thejollylama.github.io/DecentCanopy/?view=1&entity=decent-creator:0x807061df657a7697c04045da7d16d941861caabc&details=1",
+        "wallet": "0x807061df657a7697c04045da7d16d941861caabc"
+      },
+      "match": 0.8166,
+      "strength": 0.8166,
+      "why": "Your own DecentMarket just merged code that may help DecentBaskets #1 (match 0.82).",
+      "changed": [
+        {
+          "label": "DecentBaskets contract",
+          "url": "https://github.com/TheJollyLaMa/DecentMarket/blob/acc39fb1114cba9fe1714984ac54fbdb46be5a52/contracts/DecentBaskets.sol",
+          "tier": "tested"
+        },
+        {
+          "label": "deploy decent baskets",
+          "url": "https://github.com/TheJollyLaMa/DecentMarket/blob/acc39fb1114cba9fe1714984ac54fbdb46be5a52/scripts/deploy_decent_baskets.js",
+          "tier": "documented"
+        },
+        {
+          "label": "rehearse decent baskets fork",
+          "url": "https://github.com/TheJollyLaMa/DecentMarket/blob/acc39fb1114cba9fe1714984ac54fbdb46be5a52/scripts/rehearse_decent_baskets_fork.js",
+          "tier": "documented"
+        },
+        {
+          "label": "smoke decent baskets base",
+          "url": "https://github.com/TheJollyLaMa/DecentMarket/blob/acc39fb1114cba9fe1714984ac54fbdb46be5a52/scripts/smoke_decent_baskets_base.js",
+          "tier": "documented"
+        }
+      ],
+      "license": "Apache-2.0",
+      "licenseFlag": null,
+      "suggestedIssues": [
+        {
+          "repo": "TheJollyLaMa/DecentBaskets",
+          "title": "Reuse TheJollyLaMa/DecentMarket#114 for: v0.2: share basket resale royalties with the creators whose tokens are inside",
+          "body": "Canopy fresh-code suggestion. Your own TheJollyLaMa/DecentMarket just merged #114 \"Prototype transferable DecentBaskets with redemption and resale\" (https://github.com/TheJollyLaMa/DecentMarket/pull/114) on 2027-01-01, which may help with: v0.2: share basket resale royalties with the creators whose tokens are inside (https://github.com/TheJollyLaMa/DecentBaskets/issues/1).\n\nChanged code: DecentBaskets contract (https://github.com/TheJollyLaMa/DecentMarket/blob/acc39fb1114cba9fe1714984ac54fbdb46be5a52/contracts/DecentBaskets.sol), deploy decent baskets (https://github.com/TheJollyLaMa/DecentMarket/blob/acc39fb1114cba9fe1714984ac54fbdb46be5a52/scripts/deploy_decent_baskets.js), rehearse decent baskets fork (https://github.com/TheJollyLaMa/DecentMarket/blob/acc39fb1114cba9fe1714984ac54fbdb46be5a52/scripts/rehearse_decent_baskets_fork.js), smoke decent baskets base (https://github.com/TheJollyLaMa/DecentMarket/blob/acc39fb1114cba9fe1714984ac54fbdb46be5a52/scripts/smoke_decent_baskets_base.js).\n\nSame owner, so reuse is yours to decide; a shared module may beat a copy.\n\nReuse decision (fill in): donor file/symbol/commit · reuse / adapt / extract / build new · incompatibilities (runtime, auth, storage, chain, license).\n\n- [ ] Acceptance test: v0.2: share basket resale royalties with the creators whose tokens are inside, working in TheJollyLaMa/DecentBaskets.",
+          "newIssueUrl": "https://github.com/TheJollyLaMa/DecentBaskets/issues/new?title=Reuse%20TheJollyLaMa%2FDecentMarket%23114%20for%3A%20v0.2%3A%20share%20basket%20resale%20royalties%20with%20the%20creators%20whose%20tokens%20are%20inside&body=Canopy%20fresh-code%20suggestion.%20Your%20own%20TheJollyLaMa%2FDecentMarket%20just%20merged%20%23114%20%22Prototype%20transferable%20DecentBaskets%20with%20redemption%20and%20resale%22%20(https%3A%2F%2Fgithub.com%2FTheJollyLaMa%2FDecentMarket%2Fpull%2F114)%20on%202027-01-01%2C%20which%20may%20help%20with%3A%20v0.2%3A%20share%20basket%20resale%20royalties%20with%20the%20creators%20whose%20tokens%20are%20inside%20(https%3A%2F%2Fgithub.com%2FTheJollyLaMa%2FDecentBaskets%2Fissues%2F1).%0A%0AChanged%20code%3A%20DecentBaskets%20contract%20(https%3A%2F%2Fgithub.com%2FTheJollyLaMa%2FDecentMarket%2Fblob%2Facc39fb1114cba9fe1714984ac54fbdb46be5a52%2Fcontracts%2FDecentBaskets.sol)%2C%20deploy%20decent%20baskets%20(https%3A%2F%2Fgithub.com%2FTheJollyLaMa%2FDecentMarket%2Fblob%2Facc39fb1114cba9fe1714984ac54fbdb46be5a52%2Fscripts%2Fdeploy_decent_baskets.js)%2C%20rehearse%20decent%20baskets%20fork%20(https%3A%2F%2Fgithub.com%2FTheJollyLaMa%2FDecentMarket%2Fblob%2Facc39fb1114cba9fe1714984ac54fbdb46be5a52%2Fscripts%2Frehearse_decent_baskets_fork.js)%2C%20smoke%20decent%20baskets%20base%20(https%3A%2F%2Fgithub.com%2FTheJollyLaMa%2FDecentMarket%2Fblob%2Facc39fb1114cba9fe1714984ac54fbdb46be5a52%2Fscripts%2Fsmoke_decent_baskets_base.js).%0A%0ASame%20owner%2C%20so%20reuse%20is%20yours%20to%20decide%3B%20a%20shared%20module%20may%20beat%20a%20copy.%0A%0AReuse%20decision%20(fill%20in)%3A%20donor%20file%2Fsymbol%2Fcommit%20%C2%B7%20reuse%20%2F%20adapt%20%2F%20extract%20%2F%20build%20new%20%C2%B7%20incompatibilities%20(runtime%2C%20auth%2C%20storage%2C%20chain%2C%20license).%0A%0A-%20%5B%20%5D%20Acceptance%20test%3A%20v0.2%3A%20share%20basket%20resale%20royalties%20with%20the%20creators%20whose%20tokens%20are%20inside%2C%20working%20in%20TheJollyLaMa%2FDecentBaskets."
+        }
+      ],
+      "agentBrief": "You are helping TheJollyLaMa check whether freshly merged code helps an open need. It is a suggestion: check the fit honestly and ask before changing anything.\n\nGoal: v0.2: share basket resale royalties with the creators whose tokens are inside in TheJollyLaMa/DecentBaskets (https://github.com/TheJollyLaMa/DecentBaskets/issues/1).\nFresh code: TheJollyLaMa/DecentMarket PR #114 \"Prototype transferable DecentBaskets with redemption and resale\" by TheJollyLaMa, merged 2027-01-01: https://github.com/TheJollyLaMa/DecentMarket/pull/114 (see its Files tab). Same owner.\nChanged capabilities:\n  - DecentBaskets contract: https://github.com/TheJollyLaMa/DecentMarket/blob/acc39fb1114cba9fe1714984ac54fbdb46be5a52/contracts/DecentBaskets.sol\n  - deploy decent baskets: https://github.com/TheJollyLaMa/DecentMarket/blob/acc39fb1114cba9fe1714984ac54fbdb46be5a52/scripts/deploy_decent_baskets.js\n  - rehearse decent baskets fork: https://github.com/TheJollyLaMa/DecentMarket/blob/acc39fb1114cba9fe1714984ac54fbdb46be5a52/scripts/rehearse_decent_baskets_fork.js\n  - smoke decent baskets base: https://github.com/TheJollyLaMa/DecentMarket/blob/acc39fb1114cba9fe1714984ac54fbdb46be5a52/scripts/smoke_decent_baskets_base.js\n\nSteps:\n1. Read the PR diff and the receiving repo. Say plainly if it does not fit.\n2. Decide: reuse as-is, adapt, extract into a shared module, or build new. Note runtime, auth, storage, chain (Base only) and license differences.\n3. If it fits, draft a small change in TheJollyLaMa/DecentBaskets only.\n4. Prove it with one acceptance test: v0.2: share basket resale royalties with the creators whose tokens are inside.\n\nReport back: the reuse decision (donor file/symbol/commit, choice, incompatibilities, test result)."
+    },
+    {
+      "id": "2026-W53:thejollylama:thejollylama/decentcanopy!268~thejollylama/decentmarket#85",
+      "pr": {
+        "repo": "TheJollyLaMa/DecentCanopy",
+        "number": 268,
+        "title": "Automate Supporter fees and add creator basket drafts",
+        "url": "https://github.com/TheJollyLaMa/DecentCanopy/pull/268",
+        "mergedAt": "2027-01-01T18:07:10Z",
+        "author": "TheJollyLaMa"
+      },
+      "need": {
+        "label": "Epic: Community Supporter tokens — mint, Canopy, Lobby, Market and resale",
+        "url": "https://github.com/TheJollyLaMa/DecentMarket/issues/85",
+        "repo": "TheJollyLaMa/DecentMarket",
+        "source": "TheJollyLaMa/DecentMarket #85",
+        "kind": "issue",
+        "evidenceText": "open issue"
+      },
+      "sameMember": true,
+      "withMember": {
+        "slug": "thejollylama",
+        "name": "TheJollyLaMa",
+        "canopyUrl": "https://thejollylama.github.io/DecentCanopy/?view=1&entity=decent-creator:0x807061df657a7697c04045da7d16d941861caabc&details=1",
+        "wallet": "0x807061df657a7697c04045da7d16d941861caabc"
+      },
+      "match": 0.8004,
+      "strength": 0.8004,
+      "why": "Your own DecentCanopy just merged code that may help DecentMarket #85 (match 0.80).",
+      "changed": [
+        {
+          "label": "DecentCanopy | Fractal Project Constellation",
+          "url": "https://github.com/TheJollyLaMa/DecentCanopy/blob/ac02c2b88271c5a8ad0def8cdb5287f99d93a47b/index.html",
+          "tier": "used"
+        },
+        {
+          "label": "creator distribution",
+          "url": "https://github.com/TheJollyLaMa/DecentCanopy/blob/ac02c2b88271c5a8ad0def8cdb5287f99d93a47b/scripts/creator-distribution.mjs",
+          "tier": "tested"
+        },
+        {
+          "label": "decent creators",
+          "url": "https://github.com/TheJollyLaMa/DecentCanopy/blob/ac02c2b88271c5a8ad0def8cdb5287f99d93a47b/scripts/decent-creators.js",
+          "tier": "tested"
+        },
+        {
+          "label": "edition share",
+          "url": "https://github.com/TheJollyLaMa/DecentCanopy/blob/ac02c2b88271c5a8ad0def8cdb5287f99d93a47b/scripts/edition-share.mjs",
+          "tier": "tested"
+        },
+        {
+          "label": "supporter mint cards",
+          "url": "https://github.com/TheJollyLaMa/DecentCanopy/blob/ac02c2b88271c5a8ad0def8cdb5287f99d93a47b/scripts/supporter-mint-cards.mjs",
+          "tier": "tested"
+        },
+        {
+          "label": "supporter mint session",
+          "url": "https://github.com/TheJollyLaMa/DecentCanopy/blob/ac02c2b88271c5a8ad0def8cdb5287f99d93a47b/scripts/supporter-mint-session.mjs",
+          "tier": "tested"
+        }
+      ],
+      "license": "Apache-2.0",
+      "licenseFlag": null,
+      "suggestedIssues": [
+        {
+          "repo": "TheJollyLaMa/DecentMarket",
+          "title": "Reuse TheJollyLaMa/DecentCanopy#268 for: Epic: Community Supporter tokens — mint, Canopy, Lobby, Market and resale",
+          "body": "Canopy fresh-code suggestion. Your own TheJollyLaMa/DecentCanopy just merged #268 \"Automate Supporter fees and add creator basket drafts\" (https://github.com/TheJollyLaMa/DecentCanopy/pull/268) on 2027-01-01, which may help with: Epic: Community Supporter tokens — mint, Canopy, Lobby, Market and resale (https://github.com/TheJollyLaMa/DecentMarket/issues/85).\n\nChanged code: DecentCanopy | Fractal Project Constellation (https://github.com/TheJollyLaMa/DecentCanopy/blob/ac02c2b88271c5a8ad0def8cdb5287f99d93a47b/index.html), creator distribution (https://github.com/TheJollyLaMa/DecentCanopy/blob/ac02c2b88271c5a8ad0def8cdb5287f99d93a47b/scripts/creator-distribution.mjs), decent creators (https://github.com/TheJollyLaMa/DecentCanopy/blob/ac02c2b88271c5a8ad0def8cdb5287f99d93a47b/scripts/decent-creators.js), edition share (https://github.com/TheJollyLaMa/DecentCanopy/blob/ac02c2b88271c5a8ad0def8cdb5287f99d93a47b/scripts/edition-share.mjs), supporter mint cards (https://github.com/TheJollyLaMa/DecentCanopy/blob/ac02c2b88271c5a8ad0def8cdb5287f99d93a47b/scripts/supporter-mint-cards.mjs), supporter mint session (https://github.com/TheJollyLaMa/DecentCanopy/blob/ac02c2b88271c5a8ad0def8cdb5287f99d93a47b/scripts/supporter-mint-session.mjs).\n\nSame owner, so reuse is yours to decide; a shared module may beat a copy.\n\nReuse decision (fill in): donor file/symbol/commit · reuse / adapt / extract / build new · incompatibilities (runtime, auth, storage, chain, license).\n\n- [ ] Acceptance test: Epic: Community Supporter tokens — mint, Canopy, Lobby, Market and resale, working in TheJollyLaMa/DecentMarket.",
+          "newIssueUrl": "https://github.com/TheJollyLaMa/DecentMarket/issues/new?title=Reuse%20TheJollyLaMa%2FDecentCanopy%23268%20for%3A%20Epic%3A%20Community%20Supporter%20tokens%20%E2%80%94%20mint%2C%20Canopy%2C%20Lobby%2C%20Market%20and%20resale&body=Canopy%20fresh-code%20suggestion.%20Your%20own%20TheJollyLaMa%2FDecentCanopy%20just%20merged%20%23268%20%22Automate%20Supporter%20fees%20and%20add%20creator%20basket%20drafts%22%20(https%3A%2F%2Fgithub.com%2FTheJollyLaMa%2FDecentCanopy%2Fpull%2F268)%20on%202027-01-01%2C%20which%20may%20help%20with%3A%20Epic%3A%20Community%20Supporter%20tokens%20%E2%80%94%20mint%2C%20Canopy%2C%20Lobby%2C%20Market%20and%20resale%20(https%3A%2F%2Fgithub.com%2FTheJollyLaMa%2FDecentMarket%2Fissues%2F85).%0A%0AChanged%20code%3A%20DecentCanopy%20%7C%20Fractal%20Project%20Constellation%20(https%3A%2F%2Fgithub.com%2FTheJollyLaMa%2FDecentCanopy%2Fblob%2Fac02c2b88271c5a8ad0def8cdb5287f99d93a47b%2Findex.html)%2C%20creator%20distribution%20(https%3A%2F%2Fgithub.com%2FTheJollyLaMa%2FDecentCanopy%2Fblob%2Fac02c2b88271c5a8ad0def8cdb5287f99d93a47b%2Fscripts%2Fcreator-distribution.mjs)%2C%20decent%20creators%20(https%3A%2F%2Fgithub.com%2FTheJollyLaMa%2FDecentCanopy%2Fblob%2Fac02c2b88271c5a8ad0def8cdb5287f99d93a47b%2Fscripts%2Fdecent-creators.js)%2C%20edition%20share%20(https%3A%2F%2Fgithub.com%2FTheJollyLaMa%2FDecentCanopy%2Fblob%2Fac02c2b88271c5a8ad0def8cdb5287f99d93a47b%2Fscripts%2Fedition-share.mjs)%2C%20supporter%20mint%20cards%20(https%3A%2F%2Fgithub.com%2FTheJollyLaMa%2FDecentCanopy%2Fblob%2Fac02c2b88271c5a8ad0def8cdb5287f99d93a47b%2Fscripts%2Fsupporter-mint-cards.mjs)%2C%20supporter%20mint%20session%20(https%3A%2F%2Fgithub.com%2FTheJollyLaMa%2FDecentCanopy%2Fblob%2Fac02c2b88271c5a8ad0def8cdb5287f99d93a47b%2Fscripts%2Fsupporter-mint-session.mjs).%0A%0ASame%20owner%2C%20so%20reuse%20is%20yours%20to%20decide%3B%20a%20shared%20module%20may%20beat%20a%20copy.%0A%0AReuse%20decision%20(fill%20in)%3A%20donor%20file%2Fsymbol%2Fcommit%20%C2%B7%20reuse%20%2F%20adapt%20%2F%20extract%20%2F%20build%20new%20%C2%B7%20incompatibilities%20(runtime%2C%20auth%2C%20storage%2C%20chain%2C%20license).%0A%0A-%20%5B%20%5D%20Acceptance%20test%3A%20Epic%3A%20Community%20Supporter%20tokens%20%E2%80%94%20mint%2C%20Canopy%2C%20Lobby%2C%20Market%20and%20resale%2C%20working%20in%20TheJollyLaMa%2FDecentMarket."
+        }
+      ],
+      "agentBrief": "You are helping TheJollyLaMa check whether freshly merged code helps an open need. It is a suggestion: check the fit honestly and ask before changing anything.\n\nGoal: Epic: Community Supporter tokens — mint, Canopy, Lobby, Market and resale in TheJollyLaMa/DecentMarket (https://github.com/TheJollyLaMa/DecentMarket/issues/85).\nFresh code: TheJollyLaMa/DecentCanopy PR #268 \"Automate Supporter fees and add creator basket drafts\" by TheJollyLaMa, merged 2027-01-01: https://github.com/TheJollyLaMa/DecentCanopy/pull/268 (see its Files tab). Same owner.\nChanged capabilities:\n  - DecentCanopy | Fractal Project Constellation: https://github.com/TheJollyLaMa/DecentCanopy/blob/ac02c2b88271c5a8ad0def8cdb5287f99d93a47b/index.html\n  - creator distribution: https://github.com/TheJollyLaMa/DecentCanopy/blob/ac02c2b88271c5a8ad0def8cdb5287f99d93a47b/scripts/creator-distribution.mjs\n  - decent creators: https://github.com/TheJollyLaMa/DecentCanopy/blob/ac02c2b88271c5a8ad0def8cdb5287f99d93a47b/scripts/decent-creators.js\n  - edition share: https://github.com/TheJollyLaMa/DecentCanopy/blob/ac02c2b88271c5a8ad0def8cdb5287f99d93a47b/scripts/edition-share.mjs\n  - supporter mint cards: https://github.com/TheJollyLaMa/DecentCanopy/blob/ac02c2b88271c5a8ad0def8cdb5287f99d93a47b/scripts/supporter-mint-cards.mjs\n  - supporter mint session: https://github.com/TheJollyLaMa/DecentCanopy/blob/ac02c2b88271c5a8ad0def8cdb5287f99d93a47b/scripts/supporter-mint-session.mjs\n\nSteps:\n1. Read the PR diff and the receiving repo. Say plainly if it does not fit.\n2. Decide: reuse as-is, adapt, extract into a shared module, or build new. Note runtime, auth, storage, chain (Base only) and license differences.\n3. If it fits, draft a small change in TheJollyLaMa/DecentMarket only.\n4. Prove it with one acceptance test: Epic: Community Supporter tokens — mint, Canopy, Lobby, Market and resale.\n\nReport back: the reuse decision (donor file/symbol/commit, choice, incompatibilities, test result)."
+    }
+  ],
+  "connections": [
+    {
+      "id": "2026-W53:bertux~thejollylama",
+      "with": {
+        "slug": "bertux",
+        "wallet": "0x476e2651bf97de8a26e4a05a9c8e00a6efa1390c",
+        "name": "bertux"
+      },
+      "state": "connected",
+      "count": 12,
+      "score": 0.7514,
+      "summary": "bertux's NameNFT contract may help TheJollyLaMa with “ENS directory: resolve Agency contracts and sites by name instead of…” (12 threads), and they already talk on GitHub."
+    },
+    {
+      "id": "2026-W53:coi~thejollylama",
+      "with": {
+        "slug": "coi",
+        "wallet": "0xacd59e854adf632d2322404198624f757c868c97",
+        "name": "Coi"
+      },
+      "state": "suggested",
+      "count": 12,
+      "score": 0.7197,
+      "summary": "Coi's TokenDistributor contract may help TheJollyLaMa with “v0.2: share basket resale royalties with the creators whose tokens…” (12 threads)."
+    },
+    {
+      "id": "2026-W53:thejollylama~withinthevacuum",
+      "with": {
+        "slug": "withinthevacuum",
+        "wallet": "0x405bb3cdf23833bb27bad6629b7cd4f01688235f",
+        "name": "Withinthevacuum"
+      },
+      "state": "bonded",
+      "count": 2,
+      "score": 0.6701,
+      "summary": "TheJollyLaMa's city art may help Withinthevacuum with “W8W Mandala Algorithm: The W8W Mandala Algorithm explores the idea…” (2 threads, both ways), and they already ship code together."
+    }
+  ],
+  "offMap": [
+    {
+      "repo": "TheJollyLaMa/arti-ZEN_FUN-d",
+      "url": "https://github.com/TheJollyLaMa/arti-ZEN_FUN-d",
+      "description": "A fun place to learn how to grow your match multiple with Artizen",
+      "pushedAt": "2026-08-20T13:59:33Z",
+      "license": "MIT",
+      "capabilities": 2,
+      "needs": 2
+    },
+    {
+      "repo": "TheJollyLaMa/DecentWeighIn",
+      "url": "https://github.com/TheJollyLaMa/DecentWeighIn",
+      "description": "A Decent app to weigh in with your pals.",
+      "pushedAt": "2026-03-09T13:41:37Z",
+      "license": "Other",
+      "capabilities": 12,
+      "needs": 0
+    },
+    {
+      "repo": "TheJollyLaMa/JollyJukeBox",
+      "url": "https://github.com/TheJollyLaMa/JollyJukeBox",
+      "description": "Web3 JukeBox",
+      "pushedAt": "2026-11-28T16:04:29Z",
+      "license": "MIT",
+      "capabilities": 10,
+      "needs": 8
+    },
+    {
+      "repo": "TheJollyLaMa/JollysGuerrillaWarOnCancer",
+      "url": "https://github.com/TheJollyLaMa/JollysGuerrillaWarOnCancer",
+      "description": "A decent collection of the various ways, means, and methods for the public to offset the challenges presented to us by the environmental degradation caused by the corporate overlords we bow to.",
+      "pushedAt": "2026-08-23T16:34:18Z",
+      "license": "Unlicense",
+      "capabilities": 3,
+      "needs": 0
+    },
+    {
+      "repo": "TheJollyLaMa/QuickLiquidityChecker",
+      "url": "https://github.com/TheJollyLaMa/QuickLiquidityChecker",
+      "description": "Liquidity verifier for Quickswap Algebra V3 positions",
+      "pushedAt": "2025-03-11T06:54:00Z",
+      "license": "MIT",
+      "capabilities": 2,
+      "needs": 2
+    },
+    {
+      "repo": "TheJollyLaMa/SHT_MON",
+      "url": "https://github.com/TheJollyLaMa/SHT_MON",
+      "description": "A monitor fo Yo SHT",
+      "pushedAt": "2025-04-18T14:29:18Z",
+      "license": "MIT",
+      "capabilities": 3,
+      "needs": 0
+    }
+  ],
+  "bringToMap": [
+    {
+      "repo": "TheJollyLaMa/JollyJukeBox",
+      "url": "https://github.com/TheJollyLaMa/JollyJukeBox",
+      "license": "MIT",
+      "strands": 1,
+      "helps": [
+        "thejollylama"
+      ],
+      "best": {
+        "label": "icons",
+        "url": "https://github.com/TheJollyLaMa/JollyJukeBox/blob/ee409875c5b7d0f197b1497223263b262ddbc2cd/public/scripts/icons.js",
+        "score": 0.7251,
+        "to": {
+          "slug": "thejollylama",
+          "repo": "TheJollyLaMa/DecentCanopy",
+          "issue": {
+            "number": 133,
+            "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/133",
+            "title": "Radio: jukebox icon opens an embedded DJuke panel piped into the main DBusk radio"
+          },
+          "label": "Radio: jukebox icon opens an embedded DJuke panel piped into the main DBusk radio",
+          "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/133"
+        }
+      },
+      "nextStep": {
+        "who": "thejollylama",
+        "action": "bring-to-map",
+        "title": "Add JollyJukeBox to the Canopy map",
+        "url": "https://thejollylama.github.io/DecentCanopy/?canopy=creators"
+      }
+    }
+  ],
+  "wanted": [
+    {
+      "slug": "thejollylama",
+      "repo": "TheJollyLaMa/DLang",
+      "issue": {
+        "number": 20,
+        "url": "https://github.com/TheJollyLaMa/DLang/issues/20",
+        "title": "🎵 Songs sidepanel: translate DecentBusking song lyrics, credit artists, native voices earn per play"
+      },
+      "purpose": [
+        "media"
+      ],
+      "ask": "Have code for this, even private? Comment on the issue.",
+      "commentUrl": "https://github.com/TheJollyLaMa/DLang/issues/20#new_comment_field"
+    },
+    {
+      "slug": "thejollylama",
+      "repo": "TheJollyLaMa/DecentCanopy",
+      "issue": {
+        "number": 254,
+        "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/254",
+        "title": "One person, one referral: explore proof-of-personhood for Canopy onboarding"
+      },
+      "purpose": [
+        "identity",
+        "names",
+        "maps"
+      ],
+      "ask": "Have code for this, even private? Comment on the issue.",
+      "commentUrl": "https://github.com/TheJollyLaMa/DecentCanopy/issues/254#new_comment_field"
+    },
+    {
+      "slug": "thejollylama",
+      "repo": "TheJollyLaMa/DecentCanopy",
+      "issue": {
+        "number": 256,
+        "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/256",
+        "title": "Joint projects: let several creators or a Safe multisig share one Canopy project"
+      },
+      "purpose": [
+        "governance",
+        "maps",
+        "identity"
+      ],
+      "ask": "Have code for this, even private? Comment on the issue.",
+      "commentUrl": "https://github.com/TheJollyLaMa/DecentCanopy/issues/256#new_comment_field"
+    },
+    {
+      "slug": "thejollylama",
+      "repo": "TheJollyLaMa/DecentBusking",
+      "issue": {
+        "number": 744,
+        "url": "https://github.com/TheJollyLaMa/DecentBusking/issues/744",
+        "title": "🎪 Show & tell: first DVert ads with new Canopy members, in their own languages"
+      },
+      "purpose": [
+        "maps"
+      ],
+      "ask": "Have code for this, even private? Comment on the issue.",
+      "commentUrl": "https://github.com/TheJollyLaMa/DecentBusking/issues/744#new_comment_field"
+    },
+    {
+      "slug": "thejollylama",
+      "repo": "TheJollyLaMa/DecentBusking",
+      "issue": {
+        "number": 736,
+        "url": "https://github.com/TheJollyLaMa/DecentBusking/issues/736",
+        "title": "Contributor request: reconcile pending USDC rows against Base batch receipts"
+      },
+      "purpose": [],
+      "ask": "Have code for this, even private? Comment on the issue.",
+      "commentUrl": "https://github.com/TheJollyLaMa/DecentBusking/issues/736#new_comment_field"
+    }
+  ]
+}

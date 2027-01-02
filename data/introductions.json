@@ -1,8 +1,168 @@
 {
-  "version": 1,
-  "week": null,
-  "generatedAt": null,
+  "version": 3,
+  "week": "2026-W53",
+  "generatedAt": "2027-01-02T18:58:58.592Z",
   "published": false,
-  "reader": {},
-  "members": []
+  "reader": {
+    "repos": 55,
+    "skipped": 0,
+    "symbols": 16526,
+    "capabilities": 2091,
+    "tiers": {
+      "tested": 898,
+      "used": 610,
+      "documented": 256,
+      "name-only": 327
+    },
+    "has": 2261,
+    "needs": 261,
+    "parts": 1165,
+    "issuesUnread": 0,
+    "model": "Snowflake/snowflake-arctic-embed-xs",
+    "minScore": 0.7,
+    "thresholds": {
+      "minScore": 0.7,
+      "mutualK": 5,
+      "partMin": 0.66,
+      "partQualify": 0.75,
+      "partFloor": 0.62,
+      "partMutualK": 3,
+      "partDiscount": 0.9,
+      "freshPerMember": 3,
+      "faintFloor": 0.62,
+      "faintPart": 0.7,
+      "faintPerOffer": 2
+    },
+    "fresh": 12,
+    "mergedPulls": 109,
+    "unlicensed": 13,
+    "offMap": 23,
+    "github": {
+      "accounts": 8,
+      "calls": {
+        "core": 359,
+        "search": 42,
+        "collaborators": 39,
+        "details": 20
+      },
+      "notes": [
+        "collaborators of bertux/* not readable (403)",
+        "collaborators of calangoflux/* not readable (403)",
+        "collaborators of cauetomaz/* not readable (403)",
+        "collaborators of exergiasol/* not readable (403)",
+        "collaborators of sumitrabliss/* not readable (403)",
+        "collaborators of withinthevacuum/* not readable (403)"
+      ]
+    },
+    "connections": {
+      "pairs": 4,
+      "strands": 26,
+      "self": 13,
+      "wanted": 10,
+      "kinds": {
+        "introduction": 7,
+        "maybe": 18,
+        "bring-to-map": 3,
+        "fresh": 11
+      },
+      "states": {
+        "connected": 1,
+        "suggested": 1,
+        "bonded": 2
+      }
+    }
+  },
+  "members": [
+    {
+      "slug": "bertux",
+      "id": "bertux",
+      "name": "bertux",
+      "wallet": "0x476e2651bf97de8a26e4a05a9c8e00a6efa1390c",
+      "count": 1,
+      "maybe": 1,
+      "fresh": 0,
+      "detail": "data/introductions/2026-W53/bertux.json",
+      "report": "reports/introductions/2026-W53/bertux.md",
+      "github": [
+        "bertux"
+      ],
+      "offMap": 5
+    },
+    {
+      "slug": "coi",
+      "id": "coi",
+      "name": "Coi",
+      "wallet": "0xacd59e854adf632d2322404198624f757c868c97",
+      "count": 1,
+      "maybe": 0,
+      "fresh": 0,
+      "detail": "data/introductions/2026-W53/coi.json",
+      "report": "reports/introductions/2026-W53/coi.md",
+      "github": [
+        "calangoflux",
+        "cauetomaz",
+        "exergiasol",
+        "sumitrabliss"
+      ],
+      "offMap": 12
+    },
+    {
+      "slug": "gustavito",
+      "id": "gustavito",
+      "name": "Gustavito",
+      "wallet": "0x6543c99d0e073c140fd08a741c6cfdcd1449da94",
+      "count": 0,
+      "maybe": 0,
+      "fresh": 0,
+      "detail": "data/introductions/2026-W53/gustavito.json",
+      "report": "reports/introductions/2026-W53/gustavito.md",
+      "github": [],
+      "offMap": 0
+    },
+    {
+      "slug": "joseph-goats",
+      "id": "joseph-goats",
+      "name": "Joseph Goats",
+      "wallet": "0xe4fa0660aa101c000afd65fec97aa7ec7a544533",
+      "count": 0,
+      "maybe": 0,
+      "fresh": 0,
+      "detail": "data/introductions/2026-W53/joseph-goats.json",
+      "report": "reports/introductions/2026-W53/joseph-goats.md",
+      "github": [],
+      "offMap": 0
+    },
+    {
+      "slug": "thejollylama",
+      "id": "thejollylama",
+      "name": "TheJollyLaMa",
+      "wallet": "0x807061df657a7697c04045da7d16d941861caabc",
+      "count": 2,
+      "maybe": 1,
+      "fresh": 3,
+      "detail": "data/introductions/2026-W53/thejollylama.json",
+      "report": "reports/introductions/2026-W53/thejollylama.md",
+      "github": [
+        "a-decent-agency",
+        "thejollylama"
+      ],
+      "offMap": 6
+    },
+    {
+      "slug": "withinthevacuum",
+      "id": "withinthevacuum",
+      "name": "Withinthevacuum",
+      "wallet": "0x405bb3cdf23833bb27bad6629b7cd4f01688235f",
+      "count": 0,
+      "maybe": 0,
+      "fresh": 0,
+      "detail": "data/introductions/2026-W53/withinthevacuum.json",
+      "report": "reports/introductions/2026-W53/withinthevacuum.md",
+      "github": [
+        "withinthevacuum"
+      ],
+      "offMap": 0
+    }
+  ],
+  "connections": "data/introductions/2026-W53/connections.json"
 }

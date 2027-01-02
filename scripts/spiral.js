@@ -1414,18 +1414,20 @@
     const communityPulsing = showRepositoryActivity() && window.CanopyRepositoryActivityUI?.pulses().length > 0 ||
       window.CanopyLedgerThreads?.pulses(now).length > 0 && isCreatorMode && showAssoc && zoom >= NEAR_LOD_ZOOM;
     if (activityReplay && !replaying) activityReplay = null;
-    if (needRender || animating || arranging || replaying || heating || communityPulsing || purchaseWave) {
+    const intro = introductionTick();
+    if (needRender || animating || arranging || replaying || heating || communityPulsing || purchaseWave || intro.render) {
       needRender = false;
-      render();
+      render(now);
     }
-    if (animating || arranging || needRender || replaying) {
+    if (animating || arranging || needRender || replaying || intro.fast) {
       if (!rafId) rafId = requestAnimationFrame(onAnimFrame);
-    } else if ((heating || communityPulsing || purchaseWave) && !rafId && !ambientTimer) {
-      // Ambient heat and traveling lights do not need a full canvas redraw at display refresh rate.
+    } else if ((heating || communityPulsing || purchaseWave || intro.wait) && !rafId && !ambientTimer) {
+      // Ambient heat and traveling lights do not need a full canvas redraw at display refresh rate; introduction lines twinkle at ~30 fps.
+      const ambient = heating || communityPulsing || purchaseWave ? 1000 / 12 : Infinity;
       ambientTimer = window.setTimeout(() => {
         ambientTimer = null;
         if (!document.hidden && !rafId) rafId = requestAnimationFrame(onAnimFrame);
-      }, 1000 / 12);
+      }, Math.min(ambient, intro.wait || Infinity));
     }
   }
 
@@ -1442,7 +1444,7 @@
     return true;
   }
 
-  function render() {
+  function render(now = performance.now()) {
     const W = cw();
     const H = ch();
     const lod = currentLod();
@@ -1466,6 +1468,7 @@
     drawTrackHubs(lod, focusContext, world);
     drawBranchEdges(lod, focusContext, world);
     if (showAssoc && (isAgencyMode || isCreatorMode || lod !== 'far')) drawAssociationEdges(focusContext, world);
+    drawIntroductionLines(world, now);
     if (showRepositoryActivity()) {
       drawRepositoryHeat(focusContext, world);
       drawCommunityPulses(focusContext, world);
@@ -2194,6 +2197,208 @@
 
   // ---- Hit testing --------------------------------------------------------------
 
+  // 🤝 Introductions light show (scripts/introductions-for-you.mjs; reader v3 connections). Drawn only when that module publishes
+  // lines: a published week on the live Canopy, any week in beta. One neon hairline per strand (up to 12, slightly fanned) so
+  // pairs with many reasons glow brighter. ✨ suggested: two halves almost meet, the count sits in the gap · 🔗 connected: the gap
+  // closes · 💞 bonded: a solid glowing line. The count badge opens that pair. Twinkles at ~30 fps while on screen, static when
+  // the visitor prefers reduced motion; the first visit in a new week ignites the lines one after another.
+  const INTRO_NEON = { suggested: '#ff4fd8', connected: '#35f2ff', bonded: '#c8ff3e', self: '#ffd76a' };
+  const INTRO_MAX_STRANDS = 12, INTRO_IGNITE_MS = 600;
+  let introductionMarks = [], introFilter = null, introIgnite = null, introDrawn = 0, introIgniteEnd = 0;
+  const introReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const introBlocked = () => !!document.querySelector('dialog[open]');
+  function introHash(value) {
+    let h = 2166136261;
+    for (const c of String(value)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
+    return (h >>> 0) / 4294967296;
+  }
+  // The piece of a quadratic curve between t0 and t1 (blossoming), so halves can grow toward the middle.
+  function introSegment(p0, c, p1, t0, t1) {
+    const at = (u, v) => ({ x: (1 - u) * (1 - v) * p0.x + ((1 - u) * v + u * (1 - v)) * c.x + u * v * p1.x,
+      y: (1 - u) * (1 - v) * p0.y + ((1 - u) * v + u * (1 - v)) * c.y + u * v * p1.y });
+    return [at(t0, t0), at(t0, t1), at(t1, t1)];
+  }
+  function introStroke(p0, c, p1, ranges) {
+    ctx.beginPath();
+    for (const [t0, t1] of ranges) {
+      if (t1 - t0 <= 0.001) continue;
+      const [a, q, b] = introSegment(p0, c, p1, t0, t1);
+      ctx.moveTo(a.x, a.y);
+      ctx.quadraticCurveTo(q.x, q.y, b.x, b.y);
+    }
+    ctx.stroke();
+  }
+  const introBend = (p0, p1, bend) => ({ x: (p0.x + p1.x) / 2 - (p1.y - p0.y) * bend, y: (p0.y + p1.y) / 2 + (p1.x - p0.x) * bend });
+  function introStrands(line) {
+    const listed = Array.isArray(line.strands) ? line.strands.filter(strand => strand && strand.id) : [];
+    const count = Math.max(1, Math.min(INTRO_MAX_STRANDS, listed.length || Number(line.count) || 1));
+    const strands = listed.length ? listed : Array.from({ length: count }, (_, k) => ({ id: `${line.id}#${k}`, score: Number(line.score) || .5 }));
+    const lit = introFilter && introFilter.strands.size ? strands.filter(strand => introFilter.strands.has(strand.id)) : strands;
+    return [...(lit.length ? lit : strands)].sort((a, b) => (Number(b.score) || 0) - (Number(a.score) || 0)).slice(0, INTRO_MAX_STRANDS);
+  }
+  function drawIntroductionLines(world, now = performance.now()) {
+    introductionMarks = [];
+    const lines = Array.isArray(window.CanopyIntroductionLines) ? window.CanopyIntroductionLines : [];
+    const selves = Array.isArray(window.CanopyIntroductionSelf) ? window.CanopyIntroductionSelf : [];
+    const badges = [];
+    introDrawn = 0;
+    if (!lines.length && !selves.length) { window.CanopyIntroductionLightsState = { drawn: 0, animating: false, igniting: false, pending: false, badges }; return; }
+    const reduced = introReduced(), lod = currentLod();
+    const drawable = lines.map(line => ({ line, source: nodeMap[`decent-creator:${line.a}`], target: nodeMap[`decent-creator:${line.b}`] }))
+      .filter(item => item.source && item.target && edgeVisible(item.source, item.target, world));
+    // ✨ First visit in a new week: wait until the map is in view (no dialog on top), then ignite one line after another.
+    if (window.CanopyIntroductionIgnite && drawable.length && !introBlocked() && !reduced) {
+      const step = drawable.length > 1 ? Math.min(360, 1400 / (drawable.length - 1)) : 0;
+      introIgnite = { start: now, step, order: new Map(drawable.map((item, i) => [item.line.id, i])) };
+      introIgniteEnd = now + step * (drawable.length - 1) + INTRO_IGNITE_MS;
+      try { window.CanopyIntroductionIgnite.done?.(); } catch {}
+      window.CanopyIntroductionIgnite = null;
+    } else if (window.CanopyIntroductionIgnite && reduced) {
+      try { window.CanopyIntroductionIgnite.done?.(); } catch {}
+      window.CanopyIntroductionIgnite = null;
+    }
+    const pending = !!window.CanopyIntroductionIgnite;
+    if (introIgnite && now > introIgniteEnd) introIgnite = null;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (const { line, source, target } of drawable) {
+      let reach = 1;
+      if (pending) reach = 0;
+      else if (introIgnite) {
+        const order = introIgnite.order.get(line.id) ?? introIgnite.order.size;
+        reach = Math.max(0, Math.min(1, (now - introIgnite.start - order * introIgnite.step) / INTRO_IGNITE_MS));
+        reach = 1 - (1 - reach) ** 3;
+      }
+      if (reach <= 0) continue;
+      introDrawn++;
+      const state = INTRO_NEON[line.state] ? line.state : 'suggested', colour = INTRO_NEON[state];
+      const matches = !introFilter || introFilter.pairs.has(line.pair || line.id);
+      const lit = selectedNode && (selectedNode === source || selectedNode === target);
+      const dim = (matches ? 1 : .12) * (lit ? 1.25 : 1);
+      const len = Math.hypot(target.x - source.x, target.y - source.y) || 1;
+      const gap = state === 'suggested' ? Math.min(.2, (15 / zoom) / len) : 0;
+      const half = reach * .5;
+      const ranges = [[0, Math.min(half, .5 - gap)], [Math.max(1 - half, .5 + gap), 1]];
+      const centre = introBend(source, target, .1);
+      ctx.globalCompositeOperation = 'lighter';
+      // Soft two-layer underglow, then the hairlines (additive, so a pile of strands reads as a brighter, more solid line).
+      ctx.strokeStyle = hexAlpha(colour, Math.min(1, .035 * dim));
+      ctx.lineWidth = 18 / zoom;
+      introStroke(source, centre, target, ranges);
+      ctx.strokeStyle = hexAlpha(colour, Math.min(1, (state === 'bonded' ? .16 : .09) * dim));
+      ctx.lineWidth = (state === 'bonded' ? 9 : 6) / zoom;
+      introStroke(source, centre, target, ranges);
+      const strands = introStrands(line), n = strands.length;
+      strands.forEach((strand, k) => {
+        const phase = introHash(strand.id), speed = 1.1 + phase * 1.9;
+        const twinkle = reduced ? .85 : .5 + .5 * Math.sin(now / 1000 * speed + phase * Math.PI * 2);
+        const score = Math.max(0, Math.min(1, Number(strand.score) || (strand.strength === 'strong' ? .8 : strand.strength === 'medium' ? .55 : .3)));
+        ctx.strokeStyle = hexAlpha(colour, Math.min(1, (.26 + .6 * score) * (.35 + .65 * twinkle) * dim));
+        ctx.lineWidth = 1 / zoom;
+        introStroke(source, introBend(source, target, .1 + (k - (n - 1) / 2) * .009), target, ranges);
+      });
+      if (state === 'bonded') {
+        ctx.strokeStyle = hexAlpha(colour, Math.min(1, .8 * dim));
+        ctx.lineWidth = 2.2 / zoom;
+        introStroke(source, centre, target, ranges);
+      }
+      // ✨ Sparks: racing tips while igniting; then flowing toward the gap (suggested), meeting (connected) or crossing (bonded).
+      if (!reduced && matches) {
+        const flow = (now / (state === 'bonded' ? 3200 : 2400) + introHash(line.id)) % 1, reachGap = .5 - gap;
+        const heads = reach < 1 ? [half, 1 - half] : state === 'bonded' ? [flow] : [flow * reachGap, 1 - flow * reachGap];
+        const fade = reach < 1 ? 1 : Math.sin(Math.PI * flow);
+        for (const t of heads) {
+          const p = introSegment(source, centre, target, t, t)[0], r = 6 / zoom;
+          const glow = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+          glow.addColorStop(0, `rgba(255,255,255,${(.9 * fade).toFixed(3)})`);
+          glow.addColorStop(.35, hexAlpha(colour, .7 * fade));
+          glow.addColorStop(1, hexAlpha(colour, 0));
+          ctx.fillStyle = glow;
+          ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.globalCompositeOperation = 'source-over';
+      if (reach < .85) continue;
+      const m = introSegment(source, centre, target, .5, .5)[0];
+      const r = 9.5 / zoom, pulse = reduced ? 0 : .5 + .5 * Math.sin(now / 700 + introHash(line.id) * 6);
+      if (state === 'suggested' && matches) {
+        ctx.strokeStyle = hexAlpha(colour, .18 + .22 * pulse);
+        ctx.lineWidth = 1 / zoom;
+        ctx.beginPath(); ctx.arc(m.x, m.y, r + (3 + 3 * pulse) / zoom, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.fillStyle = hexAlpha('#0f172a', matches ? .92 : .6);
+      ctx.strokeStyle = hexAlpha(colour, matches ? .95 : .3);
+      ctx.lineWidth = 1.6 / zoom;
+      ctx.beginPath(); ctx.arc(m.x, m.y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      const count = Math.max(0, Math.floor(Number(line.count) || 0));
+      ctx.fillStyle = matches ? '#ffffff' : 'rgba(255,255,255,.35)';
+      ctx.font = `700 ${(count > 9 ? 9 : 10.5) / zoom}px system-ui, sans-serif`;
+      ctx.fillText(count ? String(count) : state === 'bonded' ? '💞' : '🔗', m.x, m.y + .5 / zoom);
+      introductionMarks.push({ x: m.x, y: m.y, r: Math.max(r, 16 / zoom), line });
+      const screen = worldToScreen(m.x, m.y);
+      badges.push({ id: line.id, pair: line.pair || '', state, count, x: screen.x, y: screen.y, dim: !matches });
+    }
+    // 🪞 Own-repo strands: a slowly turning dashed ring around the member's blip, with the count.
+    for (const self of pending ? [] : selves) {
+      const node = nodeMap[`decent-creator:${self.wallet}`];
+      if (!node || !pointInBounds(node.x, node.y, world, 40 / zoom)) continue;
+      introDrawn++;
+      const matches = !introFilter || introFilter.pairs.has(self.pair);
+      const ring = nodeRadius(node, lod) + 7 / zoom;
+      ctx.strokeStyle = hexAlpha(INTRO_NEON.self, matches ? .75 : .12);
+      ctx.lineWidth = 1.2 / zoom;
+      ctx.setLineDash([3 / zoom, 4 / zoom]);
+      ctx.lineDashOffset = reduced ? 0 : -(now / 90) / zoom;
+      ctx.beginPath(); ctx.arc(node.x, node.y, ring, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]); ctx.lineDashOffset = 0;
+      const r = 7.5 / zoom, bx = node.x + ring + r * .6, by = node.y;
+      ctx.fillStyle = '#0f172a'; ctx.strokeStyle = hexAlpha(INTRO_NEON.self, matches ? .95 : .3); ctx.lineWidth = 1.3 / zoom;
+      ctx.beginPath(); ctx.arc(bx, by, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = matches ? '#ffffff' : 'rgba(255,255,255,.35)';
+      ctx.font = `700 ${8.5 / zoom}px system-ui, sans-serif`;
+      ctx.fillText(String(self.count), bx, by + .5 / zoom);
+      const line = { id: self.pair, pair: self.pair, member: self.slug };
+      introductionMarks.push({ x: bx, y: by, r: Math.max(r, 14 / zoom), line });
+      const screen = worldToScreen(bx, by);
+      badges.push({ id: self.pair, pair: self.pair, state: 'self', count: self.count, x: screen.x, y: screen.y, dim: !matches });
+    }
+    ctx.restore();
+    window.CanopyIntroductionLightsState = { drawn: introDrawn, animating: introDrawn > 0 && !reduced && !introBlocked(), igniting: !!introIgnite, pending, badges };
+  }
+  /** How the render loop ticks for the light show: igniting → every frame, twinkling → ~30 fps, behind a dialog → a cheap poll. */
+  let introWasBlocked = false;
+  function introductionTick() {
+    const none = { render: false, fast: false, wait: 0 }, waiting = !!window.CanopyIntroductionIgnite, reduced = introReduced();
+    if (!introDrawn && !waiting || reduced && !waiting && !introWasBlocked) return none;
+    if (introIgnite) return { render: true, fast: true, wait: 0 };
+    if (introBlocked()) { introWasBlocked = true; return { render: false, fast: false, wait: 500 }; }
+    const reopened = introWasBlocked;
+    introWasBlocked = false;
+    if (reduced || !introDrawn) return { render: reopened, fast: false, wait: 0 };
+    return { render: true, fast: false, wait: 1000 / 30 };
+  }
+  function introductionAt(mx, my) {
+    if (!introductionMarks.length) return null;
+    const world = screenToWorld(mx, my);
+    let best = null, bestD = Infinity;
+    for (const mark of introductionMarks) {
+      const d = Math.hypot(mark.x - world.x, mark.y - world.y);
+      if (d <= mark.r && d < bestD) { best = mark.line; bestD = d; }
+    }
+    return best;
+  }
+  function openIntroduction(line) {
+    const detail = line.pair ? { pair: line.pair } : { member: line.member, focus: line.id };
+    window.dispatchEvent(new CustomEvent('decentcanopy:introductions-open', { detail }));
+  }
+  window.addEventListener('decentcanopy:introduction-filter', event => {
+    const detail = event.detail;
+    introFilter = detail ? { pairs: new Set(detail.pairs || []), strands: new Set(detail.strands || []) } : null;
+    scheduleRender();
+  });
+
   function hitTest(mx, my) {
     if (screenMap) for (const [id,{x,y,w}] of screenMap.names) {
       if (Math.abs(mx-x)<=w/2 && Math.abs(my-y)<=8.5) return nodeMap[id] || null;
@@ -2372,6 +2577,7 @@
       startPurchaseWave({ origins: [id] });
     });
 
+    window.addEventListener('decentcanopy:introduction-lines', scheduleRender);
     window.addEventListener('decentcanopy:focus-entity', event => {
       if (!allEntitiesById[event.detail]) return;
       if (!nodeMap[event.detail]) {
@@ -2455,9 +2661,10 @@
     }
 
     const hit = hitTest(mx, my);
+    if (!hit) canvas.style.cursor = introductionAt(mx, my) ? 'pointer' : 'grab';
     if (hit !== hoveredNode) {
       hoveredNode = hit;
-      canvas.style.cursor = hit ? 'pointer' : 'grab';
+      canvas.style.cursor = hit || introductionAt(mx, my) ? 'pointer' : 'grab';
       if (hit) showTooltip(hit, mx, my);
       else hideTooltip();
       scheduleRender();
@@ -2498,8 +2705,11 @@
     }
     const { mx, my } = mousePos(event);
     const hit = hitTest(mx, my);
+    const introduction = hit ? null : introductionAt(mx, my);
     if (hit) {
       focusNode(hit, { recordHistory: true, openDetails: true });
+    } else if (introduction) {
+      openIntroduction(introduction);
     } else if (focusMode) {
       exitFocus({ keepHistory: true });
     }
@@ -2558,7 +2768,9 @@
     // touchstart prevents the synthetic click so a tap needs its own hit test.
     if (whole && touchPrev) {
       const hit = hitTest(touchPrev.x,touchPrev.y);
+      const introduction = hit ? null : introductionAt(touchPrev.x, touchPrev.y);
       if (hit) focusNode(hit);
+      else if (introduction) openIntroduction(introduction);
       else if (focusMode) exitFocus();
     }
     pointerDown = false;

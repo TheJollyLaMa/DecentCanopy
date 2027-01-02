@@ -1,0 +1,165 @@
+{
+  "week": "2026-W01",
+  "generatedAt": "2027-01-02T12:00:00.000Z",
+  "member": {
+    "slug": "bertux",
+    "name": "bertux",
+    "wallet": "0x476e2651bf97de8a26e4a05a9c8e00a6efa1390c",
+    "canopyUrl": "https://thejollylama.github.io/DecentCanopy/?view=1&entity=decent-creator:0x476e2651bf97de8a26e4a05a9c8e00a6efa1390c&details=1"
+  },
+  "headline": {
+    "introductions": 1,
+    "fresh": 0,
+    "reposRead": 3,
+    "readinessScore": 3.7,
+    "readinessMax": 6
+  },
+  "mirror": {
+    "repos": 3,
+    "counts": {
+      "tested": 33,
+      "used": 41,
+      "documented": 7,
+      "nameOnly": 11,
+      "needs": 2
+    },
+    "offers": [
+      {
+        "label": "NameNFT contract",
+        "url": "https://github.com/bertux/decent-names/blob/c0f4bd377f8253a8f9eb53ada55fb88b0fcbae20/src/NameNFT.sol",
+        "repo": "bertux/decent-names",
+        "tier": "tested",
+        "evidenceText": "tested in 16 files, used by 17 more"
+      },
+      {
+        "label": "networks (scaffold eth)",
+        "url": "https://github.com/bertux/CalangoHackTeam-ETH-LATAM-Hackathon-2025/blob/9945302be8c64435318945a48de2a7a163f8c846/packages/nextjs/utils/scaffold-eth/networks.ts",
+        "repo": "bertux/CalangoHackTeam-ETH-LATAM-Hackathon-2025",
+        "tier": "used",
+        "evidenceText": "used by 17 other files"
+      },
+      {
+        "label": "format",
+        "url": "https://github.com/bertux/cookie-claim/blob/76631bc0394a8aca0483f59a99b8ab6dbeb641b9/src/utils/format.ts",
+        "repo": "bertux/cookie-claim",
+        "tier": "used",
+        "evidenceText": "used by 3 other files"
+      }
+    ],
+    "heading": [
+      {
+        "label": "Test on Fuji testnet",
+        "url": "https://github.com/bertux/decent-names/issues/1",
+        "source": "issue"
+      },
+      {
+        "label": "Good Name Service: ownerless, neutral fork of gwei-names",
+        "url": "https://thejollylama.github.io/DecentCanopy/?view=1&entity=decent-creator:0x476e2651bf97de8a26e4a05a9c8e00a6efa1390c&details=1",
+        "source": "canopy"
+      }
+    ],
+    "mismatches": [],
+    "readiness": [
+      {
+        "repo": "bertux/decent-names",
+        "url": "https://github.com/bertux/decent-names",
+        "license": "MIT",
+        "readme": true,
+        "tests": true,
+        "ci": true,
+        "issues": true,
+        "site": false,
+        "score": 5,
+        "scoreMax": 6
+      },
+      {
+        "repo": "bertux/cookie-claim",
+        "url": "https://github.com/bertux/cookie-claim",
+        "license": null,
+        "readme": true,
+        "tests": false,
+        "ci": false,
+        "issues": false,
+        "site": true,
+        "score": 2,
+        "scoreMax": 6
+      }
+    ]
+  },
+  "introductions": [
+    {
+      "id": "bertux-namenft-ens-directory",
+      "rank": 1,
+      "withMember": {
+        "slug": "thejollylama",
+        "name": "TheJollyLaMa",
+        "wallet": "0x807061df657a7697c04045da7d16d941861caabc",
+        "canopyUrl": "https://thejollylama.github.io/DecentCanopy/?view=1&entity=decent-creator:0x807061df657a7697c04045da7d16d941861caabc&details=1"
+      },
+      "offer": {
+        "label": "NameNFT contract",
+        "url": "https://github.com/bertux/decent-names/blob/c0f4bd377f8253a8f9eb53ada55fb88b0fcbae20/src/NameNFT.sol",
+        "repo": "bertux/decent-names",
+        "tier": "tested",
+        "evidenceText": "tested in 16 files, used by 17 more",
+        "lines": 612,
+        "functions": 24,
+        "tests": 16,
+        "license": "MIT"
+      },
+      "need": {
+        "label": "ENS directory: resolve Agency contracts and sites by name instead of hard-coding them",
+        "url": "https://github.com/A-Decent-Agency/a-decent-agency.github.io/issues/39",
+        "repo": "A-Decent-Agency/a-decent-agency.github.io",
+        "source": "issue"
+      },
+      "match": 0.75,
+      "strength": 0.75,
+      "coverage": {
+        "covered": 3,
+        "total": 5,
+        "parts": [
+          {
+            "text": "Compute a name's namehash",
+            "covered": true,
+            "bestOfferLabel": "computeNamehash",
+            "bestOfferUrl": "https://github.com/bertux/decent-names/blob/c0f4bd377f8253a8f9eb53ada55fb88b0fcbae20/src/NameNFT.sol#L448"
+          },
+          {
+            "text": "Check whether a name is free",
+            "covered": true,
+            "bestOfferLabel": "isAvailable",
+            "bestOfferUrl": "https://github.com/bertux/decent-names/blob/c0f4bd377f8253a8f9eb53ada55fb88b0fcbae20/src/NameNFT.sol#L487"
+          },
+          {
+            "text": "Normalise names before lookup",
+            "covered": true,
+            "bestOfferLabel": "normalize",
+            "bestOfferUrl": "https://github.com/bertux/decent-names/blob/c0f4bd377f8253a8f9eb53ada55fb88b0fcbae20/src/NameNFT.sol#L572"
+          },
+          {
+            "text": "Resolve an Agency contract address by name on Base",
+            "covered": false
+          },
+          {
+            "text": "Show the resolved name beside each site link",
+            "covered": false
+          }
+        ]
+      },
+      "why": "TheJollyLaMa is heading toward an ENS directory, and your NameNFT contract already does something close.",
+      "suggestedIssues": [
+        {
+          "repo": "bertux/decent-names",
+          "title": "Could NameNFT help TheJollyLaMa's ENS directory?",
+          "body": "Canopy introduction suggestion.",
+          "newIssueUrl": "https://github.com/bertux/decent-names/issues/new?title=Could%20NameNFT%20help%20TheJollyLaMa%27s%20ENS%20directory%3F&body=Canopy%20introduction%20suggestion."
+        }
+      ],
+      "agentBrief": "Your NameNFT contract (bertux/decent-names @ c0f4bd3, MIT) may help TheJollyLaMa's ENS directory (A-Decent-Agency/a-decent-agency.github.io#39). Covered: namehash, availability, normalisation.",
+      "direction": "from-you"
+    }
+  ],
+  "maybe": [],
+  "fresh": []
+}

@@ -61,6 +61,15 @@ export function people({ agency, creators }, catalog) {
   return { members, owners, personOfRepo: repo => owners.get(ownerOfRepo(repo)) };
 }
 
+/** One GitHub API read: parsed JSON, or null for 404/451. */
+export async function githubGet(route, { fetchImpl = fetch, token = process.env.GITHUB_TOKEN } = {}) {
+  const headers = { Accept: 'application/vnd.github+json', ...(token ? { Authorization: `Bearer ${token}` } : {}) };
+  const response = await fetchImpl(`https://api.github.com${route}`, { headers, signal: AbortSignal.timeout(20000) });
+  if (response.status === 404 || response.status === 451) return null;
+  if (!response.ok) throw new Error(`GitHub read failed for ${route} (HTTP ${response.status})`);
+  return response.json();
+}
+
 /** Public repo facts from the GitHub API; null when it is not public (private, missing or renamed away). */
 export async function repoInfo(repo, { fetchImpl = fetch, token = process.env.GITHUB_TOKEN } = {}) {
   const headers = { Accept: 'application/vnd.github+json', ...(token ? { Authorization: `Bearer ${token}` } : {}) };
@@ -79,10 +88,10 @@ export async function repoInfo(repo, { fetchImpl = fetch, token = process.env.GI
   return {
     repo, fullName: info.full_name, url: info.html_url, defaultBranch: info.default_branch, description: info.description || '',
     topics: info.topics || [], archived: !!info.archived, fork: !!info.fork, upstream: info.source?.full_name || info.parent?.full_name || null,
-    sizeKb: info.size || 0, issuesUnread: !list,
+    sizeKb: info.size || 0, pushedAt: info.pushed_at || null, issuesUnread: !list, homepage: info.homepage || '', hasPages: !!info.has_pages, openIssues: info.open_issues_count ?? null,
     license: info.license?.spdx_id && info.license.spdx_id !== 'NOASSERTION' ? info.license.spdx_id : info.license ? 'Other' : null,
-    issues: issues.filter(i => !i.pull_request).map(i => ({ number: i.number, title: i.title, body: String(i.body || '').slice(0, 4000),
-      url: i.html_url, labels: (i.labels || []).map(l => l.name || l).filter(Boolean) })),
+    issues: issues.filter(i => !i.pull_request).map(i => ({ number: i.number, title: i.title, body: String(i.body || '').slice(0, 12000),
+      url: i.html_url, labels: (i.labels || []).map(l => l.name || l).filter(Boolean), createdAt: i.created_at || null, updatedAt: i.updated_at || null })),
   };
 }
 

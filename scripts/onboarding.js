@@ -148,7 +148,7 @@
     const params = new URLSearchParams(window.location.search);
     if (params.get('startProject') === '1' || (params.get('view') === '1' && /^(?:decent-(?:creator|project)|office-project):/.test(params.get('entity') || ''))) return;
     if (params.get('supporters') === '1' || params.has('creatorMint') || params.has('projectCanopy') || params.get('ens-tree') === 'agency') return;
-    if (params.get('canopyCampaign') || params.get('canopyReferral') || params.get('mintTxHash') || params.has('pinning') || params.get('open') === 'baskets' || el('first-project-dialog')?.open) return;
+    if (params.get('canopyCampaign') || params.get('canopyReferral') || params.get('mintTxHash') || params.has('pinning') || ['baskets', 'introductions'].includes(params.get('open')) || el('first-project-dialog')?.open) return;
     if (params.get('tour') === '1') { openTour(); return; }
     if (params.get('canopy') === 'radar') return;
     if (event.detail?.agency || document.querySelector('.cc-inviter[open]')) return;

@@ -21,7 +21,8 @@ test('ambient frames yield to timers; interactions preempt the wait without dupl
     cancelAnimationFrame: id => frames.delete(id),
     stepCameraAnimation: () => moving, stepConnectionLayout: () => false,
     whole: null, hiddenLayers: new Set(), zoom: 1, FAR_LOD_ZOOM: .78, purchaseWave: null,
-    nodes: [{}], render: () => { rendered++; duringRender(); }
+    nodes: [{}], render: () => { rendered++; duringRender(); },
+    intro: { render: false, fast: false, wait: 0 }, introductionTick: () => sandbox.intro
   };
   vm.createContext(sandbox);
   vm.runInContext(`let needRender = false, rafId = null, activityReplay = null;\n${source.slice(source.indexOf('  function scheduleRender()'), source.indexOf('  function stepConnectionLayout('))}`, sandbox);
@@ -75,6 +76,11 @@ test('ambient frames yield to timers; interactions preempt the wait without dupl
   sandbox.hiddenLayers.clear();
   schedule(); tick();
   assert.equal(timers.size,1,'heat resumes when repositories return');
+  timers.clear(); ambient = false;
+  sandbox.intro = { render: true, fast: false, wait: 1000 / 30 };
+  schedule(); tick();
+  assert.deepEqual([...timers.values()].map(t => Math.round(t.delay)), [33], '🤝 introduction lines twinkle at ~30 fps, not every frame');
+  assert.equal(frames.size, 0);
 });
 
 test('heat is derived once per node per second, shared by edges and refreshed on snapshot change', async () => {

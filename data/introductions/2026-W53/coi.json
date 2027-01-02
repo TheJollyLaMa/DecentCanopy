@@ -1,0 +1,695 @@
+{
+  "week": "2026-W53",
+  "generatedAt": "2027-01-02T18:58:58.592Z",
+  "member": {
+    "slug": "coi",
+    "name": "Coi",
+    "wallet": "0xacd59e854adf632d2322404198624f757c868c97",
+    "canopyUrl": "https://thejollylama.github.io/DecentCanopy/?view=1&entity=decent-creator:0xacd59e854adf632d2322404198624f757c868c97&details=1"
+  },
+  "headline": {
+    "introductions": 1,
+    "fresh": 0,
+    "maybe": 0,
+    "reposRead": 17,
+    "readinessScore": 2,
+    "readinessMax": 6
+  },
+  "mirror": {
+    "repos": 17,
+    "counts": {
+      "tested": 94,
+      "used": 254,
+      "documented": 33,
+      "nameOnly": 188,
+      "needs": 2
+    },
+    "offers": [
+      {
+        "label": "praca auth",
+        "url": "https://github.com/cauetomaz/praca-social/blob/19c27f38ae105f3a16391652542a91a7e564cdb3/lib/praca-auth.ts",
+        "repo": "cauetomaz/praca-social",
+        "tier": "tested",
+        "evidenceText": "tested in 3 files, used by 58 more"
+      },
+      {
+        "label": "path",
+        "url": "https://github.com/cauetomaz/gpbr-toolkit-credit-coomitments-sarafu/blob/4a273309182b763b1033486d52eb422c4d75ada8/quartz/util/path.ts",
+        "repo": "cauetomaz/gpbr-toolkit-credit-coomitments-sarafu",
+        "tier": "tested",
+        "evidenceText": "tested in 2 files, used by 45 more"
+      },
+      {
+        "label": "TokenDistributor contract",
+        "url": "https://github.com/cauetomaz/capsula/blob/6f031677de08ea02b968a934fd6a3dbb126b1a1f/smart-contracts/contracts/TokenDistributor.sol",
+        "repo": "cauetomaz/capsula",
+        "tier": "tested",
+        "evidenceText": "tested in 2 files, used by 24 more"
+      }
+    ],
+    "heading": [
+      {
+        "label": "GreenPill Brasil: Regenerative Coordination Infrastructure Who we are GreenPill Brasil is a Brazilian community connecting…",
+        "url": "https://thejollylama.github.io/DecentCanopy/?view=1&entity=decent-creator:0xacd59e854adf632d2322404198624f757c868c97&details=1",
+        "source": "Coi's Canopy profile · GreenPill Brasil"
+      },
+      {
+        "label": "growecosystems: we build the tools and economies that sustain the people doing the work in between",
+        "url": "https://thejollylama.github.io/DecentCanopy/?view=1&entity=decent-creator:0xacd59e854adf632d2322404198624f757c868c97&details=1",
+        "source": "Coi's Canopy profile · growecosystems"
+      }
+    ],
+    "mismatches": [
+      {
+        "label": "worker entry",
+        "url": "https://github.com/cauetomaz/exergiasol/blob/1cbdc9ef9345e023d2e04e21ad563684a687ce6c/worker/index.mjs",
+        "repo": "cauetomaz/exergiasol",
+        "text": "35 functions/classes that no other file or test uses."
+      },
+      {
+        "label": "grow observer entry",
+        "url": "https://github.com/cauetomaz/grow-observer/blob/87b9ccba9159ced5f01dcf801707a33fe4c0b228/src/app.js",
+        "repo": "cauetomaz/grow-observer",
+        "text": "21 functions/classes that no other file or test uses."
+      },
+      {
+        "label": "combobox (ui)",
+        "url": "https://github.com/cauetomaz/praca-social/blob/19c27f38ae105f3a16391652542a91a7e564cdb3/components/ui/combobox.tsx",
+        "repo": "cauetomaz/praca-social",
+        "text": "16 functions/classes that no other file or test uses."
+      }
+    ],
+    "readiness": [
+      {
+        "repo": "CalangoFlux/CalangoHackTeam-ETH-LATAM-Hackathon-2025",
+        "url": "https://github.com/CalangoFlux/CalangoHackTeam-ETH-LATAM-Hackathon-2025",
+        "license": "MIT",
+        "readme": true,
+        "tests": true,
+        "ci": true,
+        "issues": false,
+        "openIssues": 0,
+        "site": null,
+        "score": 4,
+        "scoreMax": 6
+      },
+      {
+        "repo": "cauetomaz/atlas-vivo",
+        "url": "https://github.com/cauetomaz/atlas-vivo",
+        "license": null,
+        "readme": true,
+        "tests": true,
+        "ci": false,
+        "issues": false,
+        "openIssues": 0,
+        "site": null,
+        "score": 2,
+        "scoreMax": 6,
+        "fork": "growecosys/atlas-vivo"
+      },
+      {
+        "repo": "cauetomaz/capsula",
+        "url": "https://github.com/cauetomaz/capsula",
+        "license": null,
+        "readme": true,
+        "tests": true,
+        "ci": false,
+        "issues": false,
+        "openIssues": 0,
+        "site": "https://capsula.greenpill.com.br",
+        "score": 3,
+        "scoreMax": 6,
+        "fork": "greenpillbr/capsula"
+      },
+      {
+        "repo": "cauetomaz/exergiasol",
+        "url": "https://github.com/cauetomaz/exergiasol",
+        "license": null,
+        "readme": true,
+        "tests": false,
+        "ci": false,
+        "issues": false,
+        "openIssues": 0,
+        "site": null,
+        "score": 1,
+        "scoreMax": 6
+      },
+      {
+        "repo": "cauetomaz/gpbr-observer",
+        "url": "https://github.com/cauetomaz/gpbr-observer",
+        "license": "GPL-3.0",
+        "readme": true,
+        "tests": true,
+        "ci": false,
+        "issues": false,
+        "openIssues": 0,
+        "site": null,
+        "score": 3,
+        "scoreMax": 6,
+        "fork": "greenpillbr/gpbr-observer"
+      },
+      {
+        "repo": "cauetomaz/gpbr-toolkit-credit-coomitments-sarafu",
+        "url": "https://github.com/cauetomaz/gpbr-toolkit-credit-coomitments-sarafu",
+        "license": null,
+        "readme": true,
+        "tests": true,
+        "ci": true,
+        "issues": false,
+        "openIssues": 0,
+        "site": null,
+        "score": 3,
+        "scoreMax": 6,
+        "fork": "luizfernandosg/local-refi-toolkit"
+      },
+      {
+        "repo": "cauetomaz/green-goods",
+        "url": "https://github.com/cauetomaz/green-goods",
+        "license": null,
+        "readme": true,
+        "tests": true,
+        "ci": false,
+        "issues": false,
+        "openIssues": 0,
+        "site": "https://campgreen.world",
+        "score": 3,
+        "scoreMax": 6,
+        "fork": "greenpill-dev-guild/camp-green"
+      },
+      {
+        "repo": "cauetomaz/grow-observer",
+        "url": "https://github.com/cauetomaz/grow-observer",
+        "license": "GPL-3.0",
+        "readme": true,
+        "tests": false,
+        "ci": false,
+        "issues": false,
+        "openIssues": 0,
+        "site": null,
+        "score": 2,
+        "scoreMax": 6,
+        "fork": "growecosys/grow-observer"
+      },
+      {
+        "repo": "cauetomaz/legal-templates",
+        "url": "https://github.com/cauetomaz/legal-templates",
+        "license": "CC0-1.0",
+        "readme": true,
+        "tests": false,
+        "ci": false,
+        "issues": false,
+        "openIssues": 0,
+        "site": null,
+        "score": 2,
+        "scoreMax": 6,
+        "fork": "General-Legal/legal-templates"
+      },
+      {
+        "repo": "cauetomaz/leis",
+        "url": "https://github.com/cauetomaz/leis",
+        "license": "Other",
+        "readme": false,
+        "tests": null,
+        "ci": null,
+        "issues": false,
+        "openIssues": 0,
+        "site": null,
+        "score": 1,
+        "scoreMax": 6,
+        "fork": "ctresb/leis"
+      },
+      {
+        "repo": "cauetomaz/observatory-unknown",
+        "url": "https://github.com/cauetomaz/observatory-unknown",
+        "license": null,
+        "readme": true,
+        "tests": true,
+        "ci": false,
+        "issues": false,
+        "openIssues": 0,
+        "site": null,
+        "score": 2,
+        "scoreMax": 6,
+        "fork": "growecosys/observatory-unknown"
+      },
+      {
+        "repo": "cauetomaz/onda-jukebox",
+        "url": "https://github.com/cauetomaz/onda-jukebox",
+        "license": null,
+        "readme": true,
+        "tests": false,
+        "ci": false,
+        "issues": false,
+        "openIssues": 0,
+        "site": null,
+        "score": 1,
+        "scoreMax": 6,
+        "fork": "growecosys/onda-jukebox"
+      },
+      {
+        "repo": "cauetomaz/praca-social",
+        "url": "https://github.com/cauetomaz/praca-social",
+        "license": null,
+        "readme": true,
+        "tests": true,
+        "ci": false,
+        "issues": false,
+        "openIssues": 0,
+        "site": "https://praca-social-revamp.vercel.app",
+        "score": 3,
+        "scoreMax": 6,
+        "fork": "growecosys/praca-social"
+      },
+      {
+        "repo": "cauetomaz/regen-toolkit-gpbr",
+        "url": "https://github.com/cauetomaz/regen-toolkit-gpbr",
+        "license": null,
+        "readme": true,
+        "tests": false,
+        "ci": false,
+        "issues": false,
+        "openIssues": 0,
+        "site": null,
+        "score": 1,
+        "scoreMax": 6,
+        "fork": "regen-coordination/regen-toolkit"
+      },
+      {
+        "repo": "cauetomaz/v0.1-uniquefy",
+        "url": "https://github.com/cauetomaz/v0.1-uniquefy",
+        "license": null,
+        "readme": true,
+        "tests": false,
+        "ci": false,
+        "issues": false,
+        "openIssues": 0,
+        "site": "https://v0-v0-1-uniquefy.vercel.app",
+        "score": 2,
+        "scoreMax": 6
+      },
+      {
+        "repo": "exergiasol/EXERGIASOL",
+        "url": "https://github.com/exergiasol/EXERGIASOL",
+        "license": null,
+        "readme": false,
+        "tests": false,
+        "ci": false,
+        "issues": false,
+        "openIssues": 0,
+        "site": null,
+        "score": 0,
+        "scoreMax": 6
+      },
+      {
+        "repo": "sumitrabliss/paradise-n-genesis",
+        "url": "https://github.com/sumitrabliss/paradise-n-genesis",
+        "license": null,
+        "readme": false,
+        "tests": false,
+        "ci": false,
+        "issues": false,
+        "openIssues": 0,
+        "site": "https://sumitrabliss.github.io/paradise-n-genesis/",
+        "score": 1,
+        "scoreMax": 6
+      }
+    ]
+  },
+  "introductions": [
+    {
+      "id": "2026-W53:coi:thejollylama/decentbaskets#1~cauetomaz/capsula:smart-contracts/contracts/TokenDistributor.sol",
+      "rank": 1,
+      "direction": "from-you",
+      "withMember": {
+        "slug": "thejollylama",
+        "name": "TheJollyLaMa",
+        "canopyUrl": "https://thejollylama.github.io/DecentCanopy/?view=1&entity=decent-creator:0x807061df657a7697c04045da7d16d941861caabc&details=1",
+        "wallet": "0x807061df657a7697c04045da7d16d941861caabc"
+      },
+      "offer": {
+        "label": "TokenDistributor contract",
+        "url": "https://github.com/cauetomaz/capsula/blob/6f031677de08ea02b968a934fd6a3dbb126b1a1f/smart-contracts/contracts/TokenDistributor.sol",
+        "repo": "cauetomaz/capsula",
+        "tier": "tested",
+        "evidenceText": "tested in 2 files, used by 24 more",
+        "lines": 119,
+        "functions": 12,
+        "tests": 26,
+        "license": null,
+        "licenseFlag": "⚖️ No license yet — ask Coi before reusing",
+        "savingsText": "≈ 120 lines · 12 functions · 26 tests already written",
+        "kind": "code",
+        "onMap": true
+      },
+      "need": {
+        "label": "v0.2: share basket resale royalties with the creators whose tokens are inside",
+        "url": "https://github.com/TheJollyLaMa/DecentBaskets/issues/1",
+        "repo": "TheJollyLaMa/DecentBaskets",
+        "source": "TheJollyLaMa/DecentBaskets #1",
+        "kind": "issue",
+        "evidenceText": "open issue"
+      },
+      "match": 0.7104,
+      "strength": 0.7104,
+      "coverage": {
+        "covered": 1,
+        "total": 14,
+        "done": 0,
+        "parts": [
+          {
+            "text": "Creators: each component token that supports ERC-2981 pays its royaltyInfo receiver a share. The share is that component's portion of the price, at that token's royalty rate.",
+            "covered": true,
+            "score": 0.669,
+            "bestOfferLabel": "TokenDistributor contract",
+            "bestOfferUrl": "https://github.com/cauetomaz/capsula/blob/6f031677de08ea02b968a934fd6a3dbb126b1a1f/smart-contracts/contracts/TokenDistributor.sol",
+            "bestOfferId": "cauetomaz/capsula:smart-contracts/contracts/TokenDistributor.sol"
+          },
+          {
+            "text": "Agency: keeps the remainder, including the share for components without royalties (e.g. ERC-20s).",
+            "covered": false,
+            "score": 0.5974,
+            "bestOfferLabel": null,
+            "bestOfferUrl": null,
+            "bestOfferId": null
+          },
+          {
+            "text": "Total: buyers still pay the listed price. The fee stays 10% unless we decide otherwise (see below).",
+            "covered": false,
+            "score": 0.4861,
+            "bestOfferLabel": null,
+            "bestOfferUrl": null,
+            "bestOfferId": null
+          },
+          {
+            "text": "Recovery: admin recovery stays in by default. Keep the v0.1 powers (pause, emergencyReturn to the holder only, recoverStray for unreserved tokens only) plus recovery for unclaimed royalty balances, until we explicitly board it up.",
+            "covered": false,
+            "score": 0.6268,
+            "bestOfferLabel": null,
+            "bestOfferUrl": null,
+            "bestOfferId": null
+          },
+          {
+            "text": "Chain and verification: Base only, settling in Base USDC; verify the source on BaseScan when deploying.",
+            "covered": false,
+            "score": 0.5446,
+            "bestOfferLabel": null,
+            "bestOfferUrl": null,
+            "bestOfferId": null
+          },
+          {
+            "text": "Migration: v0.1 baskets stay on v0.1. Holders can unpack and repack into v0.2. Show each basket's version in Canopy.",
+            "covered": false,
+            "score": 0.5617,
+            "bestOfferLabel": null,
+            "bestOfferUrl": null,
+            "bestOfferId": null
+          },
+          {
+            "text": "Tests: basket of 2 Supporter tokens from different creators + 1 ERC-20.",
+            "covered": false,
+            "score": 0.6056,
+            "bestOfferLabel": null,
+            "bestOfferUrl": null,
+            "bestOfferId": null
+          },
+          {
+            "text": "The first sale pays no fee.",
+            "covered": false,
+            "score": 0.437,
+            "bestOfferLabel": null,
+            "bestOfferUrl": null,
+            "bestOfferId": null
+          },
+          {
+            "text": "A resale pays each creator their share, and the Agency the remainder.",
+            "covered": false,
+            "score": 0.5936,
+            "bestOfferLabel": null,
+            "bestOfferUrl": null,
+            "bestOfferId": null
+          },
+          {
+            "text": "All amounts add up exactly to the price, including with rounding dust.",
+            "covered": false,
+            "score": 0.4949,
+            "bestOfferLabel": null,
+            "bestOfferUrl": null,
+            "bestOfferId": null
+          },
+          {
+            "text": "Tests: a reverting or non-ERC-2981 receiver doesn't block buy() ; its share goes to the Agency or stays claimable.",
+            "covered": false,
+            "score": 0.5869,
+            "bestOfferLabel": null,
+            "bestOfferUrl": null,
+            "bestOfferId": null
+          },
+          {
+            "text": "Tests: 32-asset basket resale stays within a sensible gas budget.",
+            "covered": false,
+            "score": 0.4612,
+            "bestOfferLabel": null,
+            "bestOfferUrl": null,
+            "bestOfferId": null
+          },
+          {
+            "text": "Fork rehearsal + Base deploy, verified on BaseScan; deployment recorded in DecentMarket deployments/ and Canopy data/agency-contract-names.json .",
+            "covered": false,
+            "score": 0.5555,
+            "bestOfferLabel": null,
+            "bestOfferUrl": null,
+            "bestOfferId": null
+          },
+          {
+            "text": "Canopy basket panel and For You card show the split.",
+            "covered": false,
+            "score": 0.4912,
+            "bestOfferLabel": null,
+            "bestOfferUrl": null,
+            "bestOfferId": null
+          }
+        ]
+      },
+      "qualifiedBy": "whole",
+      "why": "TheJollyLaMa is heading toward \"v0.2: share basket resale royalties with the creators whose tokens are inside\", and your TokenDistributor contract in cauetomaz/capsula (tested in 2 files, used by 24 more) already does something close (0.71). It covers 1 of 14 parts of the need. Already written: ≈ 120 lines, 12 functions, 26 tests. ⚖️ No license yet — ask Coi before reusing.",
+      "suggestedIssues": [
+        {
+          "repo": "TheJollyLaMa/DecentBaskets",
+          "title": "Explore Coi's TokenDistributor contract for: v0.2: share basket resale royalties with the creators whose tokens are insi",
+          "body": "Canopy introduction suggestion. Coi has TokenDistributor contract (https://github.com/cauetomaz/capsula/blob/6f031677de08ea02b968a934fd6a3dbb126b1a1f/smart-contracts/contracts/TokenDistributor.sol) that may help with: v0.2: share basket resale royalties with the creators whose tokens are inside (https://github.com/TheJollyLaMa/DecentBaskets/issues/1).\n\nLicense: none. No license: all rights stay with the creator by default. Ask them before reusing any code; ideas and conversation are free.\n\nReuse decision (fill in): donor file/symbol/commit · reuse / adapt / extract / build new · incompatibilities (runtime, auth, storage, chain, license).\n\n- [ ] Acceptance test: v0.2: share basket resale royalties with the creators whose tokens are inside, working in TheJollyLaMa/DecentBaskets, with credit as the license asks.",
+          "newIssueUrl": "https://github.com/TheJollyLaMa/DecentBaskets/issues/new?title=Explore%20Coi's%20TokenDistributor%20contract%20for%3A%20v0.2%3A%20share%20basket%20resale%20royalties%20with%20the%20creators%20whose%20tokens%20are%20insi&body=Canopy%20introduction%20suggestion.%20Coi%20has%20TokenDistributor%20contract%20(https%3A%2F%2Fgithub.com%2Fcauetomaz%2Fcapsula%2Fblob%2F6f031677de08ea02b968a934fd6a3dbb126b1a1f%2Fsmart-contracts%2Fcontracts%2FTokenDistributor.sol)%20that%20may%20help%20with%3A%20v0.2%3A%20share%20basket%20resale%20royalties%20with%20the%20creators%20whose%20tokens%20are%20inside%20(https%3A%2F%2Fgithub.com%2FTheJollyLaMa%2FDecentBaskets%2Fissues%2F1).%0A%0ALicense%3A%20none.%20No%20license%3A%20all%20rights%20stay%20with%20the%20creator%20by%20default.%20Ask%20them%20before%20reusing%20any%20code%3B%20ideas%20and%20conversation%20are%20free.%0A%0AReuse%20decision%20(fill%20in)%3A%20donor%20file%2Fsymbol%2Fcommit%20%C2%B7%20reuse%20%2F%20adapt%20%2F%20extract%20%2F%20build%20new%20%C2%B7%20incompatibilities%20(runtime%2C%20auth%2C%20storage%2C%20chain%2C%20license).%0A%0A-%20%5B%20%5D%20Acceptance%20test%3A%20v0.2%3A%20share%20basket%20resale%20royalties%20with%20the%20creators%20whose%20tokens%20are%20inside%2C%20working%20in%20TheJollyLaMa%2FDecentBaskets%2C%20with%20credit%20as%20the%20license%20asks."
+        },
+        {
+          "repo": "cauetomaz/capsula",
+          "title": "Could TokenDistributor contract help TheJollyLaMa? (v0.2: share basket resale royalties with the creators whose tokens a",
+          "body": "Hi Coi, the Canopy's weekly reading suggested your TokenDistributor contract (https://github.com/cauetomaz/capsula/blob/6f031677de08ea02b968a934fd6a3dbb126b1a1f/smart-contracts/contracts/TokenDistributor.sol) could help TheJollyLaMa with: v0.2: share basket resale royalties with the creators whose tokens are inside (https://github.com/TheJollyLaMa/DecentBaskets/issues/1).\n\nOnly a suggestion: would you be open to it being reused or adapted? Any notes on how it works, or what to keep in mind, are welcome.\n\nThis repository has no license yet, so nobody may reuse the code without asking you. Adding one (for example MIT or Apache-2.0) would make that clear.\n\n- [ ] Coi says yes / no / \"let's talk\"",
+          "newIssueUrl": "https://github.com/cauetomaz/capsula/issues/new?title=Could%20TokenDistributor%20contract%20help%20TheJollyLaMa%3F%20(v0.2%3A%20share%20basket%20resale%20royalties%20with%20the%20creators%20whose%20tokens%20a&body=Hi%20Coi%2C%20the%20Canopy's%20weekly%20reading%20suggested%20your%20TokenDistributor%20contract%20(https%3A%2F%2Fgithub.com%2Fcauetomaz%2Fcapsula%2Fblob%2F6f031677de08ea02b968a934fd6a3dbb126b1a1f%2Fsmart-contracts%2Fcontracts%2FTokenDistributor.sol)%20could%20help%20TheJollyLaMa%20with%3A%20v0.2%3A%20share%20basket%20resale%20royalties%20with%20the%20creators%20whose%20tokens%20are%20inside%20(https%3A%2F%2Fgithub.com%2FTheJollyLaMa%2FDecentBaskets%2Fissues%2F1).%0A%0AOnly%20a%20suggestion%3A%20would%20you%20be%20open%20to%20it%20being%20reused%20or%20adapted%3F%20Any%20notes%20on%20how%20it%20works%2C%20or%20what%20to%20keep%20in%20mind%2C%20are%20welcome.%0A%0AThis%20repository%20has%20no%20license%20yet%2C%20so%20nobody%20may%20reuse%20the%20code%20without%20asking%20you.%20Adding%20one%20(for%20example%20MIT%20or%20Apache-2.0)%20would%20make%20that%20clear.%0A%0A-%20%5B%20%5D%20Coi%20says%20yes%20%2F%20no%20%2F%20%22let's%20talk%22"
+        }
+      ],
+      "agentBrief": "You are helping TheJollyLaMa explore one Canopy introduction. It is a suggestion: check the fit honestly and ask before changing anything.\n\nGoal: v0.2: share basket resale royalties with the creators whose tokens are inside in TheJollyLaMa/DecentBaskets (https://github.com/TheJollyLaMa/DecentBaskets/issues/1).\nCandidate donor: Coi's TokenDistributor contract: https://github.com/cauetomaz/capsula/blob/6f031677de08ea02b968a934fd6a3dbb126b1a1f/smart-contracts/contracts/TokenDistributor.sol (commit 6f03167). License: none. No license: all rights stay with the creator by default. Ask them before reusing any code; ideas and conversation are free.\nEntry points:\n  - TokenDistributor (smart-contracts/contracts/TokenDistributor.sol:11) https://github.com/cauetomaz/capsula/blob/6f031677de08ea02b968a934fd6a3dbb126b1a1f/smart-contracts/contracts/TokenDistributor.sol#L11\n  - ConfigUpdated (smart-contracts/contracts/TokenDistributor.sol:33) https://github.com/cauetomaz/capsula/blob/6f031677de08ea02b968a934fd6a3dbb126b1a1f/smart-contracts/contracts/TokenDistributor.sol#L33\n  - CreatorAdded (smart-contracts/contracts/TokenDistributor.sol:34) https://github.com/cauetomaz/capsula/blob/6f031677de08ea02b968a934fd6a3dbb126b1a1f/smart-contracts/contracts/TokenDistributor.sol#L34\n  - CreatorRemoved (smart-contracts/contracts/TokenDistributor.sol:35) https://github.com/cauetomaz/capsula/blob/6f031677de08ea02b968a934fd6a3dbb126b1a1f/smart-contracts/contracts/TokenDistributor.sol#L35\n  - DistributionCreated (smart-contracts/contracts/TokenDistributor.sol:36) https://github.com/cauetomaz/capsula/blob/6f031677de08ea02b968a934fd6a3dbb126b1a1f/smart-contracts/contracts/TokenDistributor.sol#L36\n\nSteps:\n1. Read the donor at the pinned commit and the receiving project. Say plainly if it does not fit.\n2. Decide: reuse as-is, adapt, extract, or build new. Note runtime, auth, storage, chain (Base only) and license differences.\n3. If it fits, draft a small change in TheJollyLaMa/DecentBaskets only, with credit as the license asks. Never push to or file issues in Coi's repositories; hand TheJollyLaMa a drafted note for them instead.\n4. Prove it with one acceptance test: v0.2: share basket resale royalties with the creators whose tokens are inside.\n\nReport back: the reuse decision (donor file/symbol/commit, choice, incompatibilities, test result).",
+      "also": [
+        {
+          "direction": "from-you",
+          "offer": {
+            "label": "configure panels (distributor admin)",
+            "url": "https://github.com/cauetomaz/capsula/blob/6f031677de08ea02b968a934fd6a3dbb126b1a1f/web-app/app/%5Bcommunity%5D/distributor-admin/ConfigurePanels.tsx",
+            "repo": "cauetomaz/capsula",
+            "tier": "used",
+            "evidenceText": "used by 1 other file",
+            "lines": 280,
+            "functions": 1,
+            "tests": 0,
+            "license": null,
+            "licenseFlag": "⚖️ No license yet — ask Coi before reusing",
+            "savingsText": "≈ 280 lines · 1 function · 0 tests already written",
+            "kind": "code",
+            "onMap": true
+          },
+          "need": {
+            "label": "Add bounded creator self-service minting",
+            "url": "https://github.com/TheJollyLaMa/DecentMarket/issues/47",
+            "repo": "TheJollyLaMa/DecentMarket",
+            "source": "Canopy map · DecentMarket",
+            "kind": "map-need",
+            "evidenceText": "open issue"
+          },
+          "match": 0.7071,
+          "strength": 0.6364,
+          "coverage": null
+        }
+      ]
+    }
+  ],
+  "maybe": [],
+  "fresh": [],
+  "connections": [
+    {
+      "id": "2026-W53:coi~thejollylama",
+      "with": {
+        "slug": "thejollylama",
+        "wallet": "0x807061df657a7697c04045da7d16d941861caabc",
+        "name": "TheJollyLaMa"
+      },
+      "state": "suggested",
+      "count": 12,
+      "score": 0.7197,
+      "summary": "Coi's TokenDistributor contract may help TheJollyLaMa with “v0.2: share basket resale royalties with the creators whose tokens…” (12 threads)."
+    },
+    {
+      "id": "2026-W53:bertux~coi",
+      "with": {
+        "slug": "bertux",
+        "wallet": "0x476e2651bf97de8a26e4a05a9c8e00a6efa1390c",
+        "name": "bertux"
+      },
+      "state": "bonded",
+      "count": 0,
+      "score": 0,
+      "summary": "bertux and Coi already ship code together on GitHub, with no code match this week."
+    }
+  ],
+  "offMap": [
+    {
+      "repo": "CalangoFlux/agrofamiliapp",
+      "url": "https://github.com/CalangoFlux/agrofamiliapp",
+      "description": "",
+      "pushedAt": "2025-06-27T20:45:48Z",
+      "license": null,
+      "capabilities": 46,
+      "needs": 0
+    },
+    {
+      "repo": "CalangoFlux/coisas_boas_baya_nativa",
+      "url": "https://github.com/CalangoFlux/coisas_boas_baya_nativa",
+      "description": "",
+      "pushedAt": "2025-06-29T00:37:34Z",
+      "license": null,
+      "capabilities": 41,
+      "needs": 0
+    },
+    {
+      "repo": "CalangoFlux/testing",
+      "url": "https://github.com/CalangoFlux/testing",
+      "description": "just testing",
+      "pushedAt": "2025-09-06T22:19:13Z",
+      "license": "MIT",
+      "capabilities": 0,
+      "needs": 0
+    },
+    {
+      "repo": "CalangoFlux/upflux",
+      "url": "https://github.com/CalangoFlux/upflux",
+      "description": "",
+      "pushedAt": "2025-08-13T20:14:51Z",
+      "license": null,
+      "capabilities": 36,
+      "needs": 0
+    },
+    {
+      "repo": "CalangoFlux/voxmeet-ai",
+      "url": "https://github.com/CalangoFlux/voxmeet-ai",
+      "description": "VoxMeetAI é um assistente inteligente de reuniões capaz de participar automaticamente de chamadas no Google Meet, realizar tradução verbal em tempo real, transcrever conversas e gerar documentação estruturada com resumo e tarefas diretamente no Google Drive",
+      "pushedAt": "2026-03-27T01:28:16Z",
+      "license": "MIT",
+      "capabilities": 4,
+      "needs": 0
+    },
+    {
+      "repo": "cauetomaz/mp-hack",
+      "url": "https://github.com/cauetomaz/mp-hack",
+      "description": "This repository contains all the project files for the Build on Minipay Hackathon.",
+      "pushedAt": "2025-04-11T10:28:53Z",
+      "license": "GPL-3.0",
+      "capabilities": 0,
+      "needs": 0
+    },
+    {
+      "repo": "cauetomaz/TPStrategy",
+      "url": "https://github.com/cauetomaz/TPStrategy",
+      "description": "Task Protocol Strategy",
+      "pushedAt": "2025-02-04T07:03:56Z",
+      "license": "MIT",
+      "capabilities": 1,
+      "needs": 0
+    },
+    {
+      "repo": "sumitrabliss/ama.runa-landing",
+      "url": "https://github.com/sumitrabliss/ama.runa-landing",
+      "description": "",
+      "pushedAt": "2026-01-30T14:47:26Z",
+      "license": null,
+      "capabilities": 1,
+      "needs": 0
+    },
+    {
+      "repo": "sumitrabliss/hummingbird-temple-codes-raffle",
+      "url": "https://github.com/sumitrabliss/hummingbird-temple-codes-raffle",
+      "description": "",
+      "pushedAt": "2026-06-26T15:12:14Z",
+      "license": null,
+      "capabilities": 1,
+      "needs": 0
+    },
+    {
+      "repo": "sumitrabliss/light-a-flame-of-love",
+      "url": "https://github.com/sumitrabliss/light-a-flame-of-love",
+      "description": "",
+      "pushedAt": "2026-07-20T17:41:39Z",
+      "license": null,
+      "capabilities": 1,
+      "needs": 0
+    },
+    {
+      "repo": "sumitrabliss/me",
+      "url": "https://github.com/sumitrabliss/me",
+      "description": "",
+      "pushedAt": "2026-03-16T23:01:39Z",
+      "license": null,
+      "capabilities": 2,
+      "needs": 0
+    },
+    {
+      "repo": "sumitrabliss/medicine-unite",
+      "url": "https://github.com/sumitrabliss/medicine-unite",
+      "description": "Brazilian association",
+      "pushedAt": "2026-06-15T19:07:07Z",
+      "license": null,
+      "capabilities": 1,
+      "needs": 0
+    }
+  ],
+  "bringToMap": [
+    {
+      "repo": "CalangoFlux/agrofamiliapp",
+      "url": "https://github.com/CalangoFlux/agrofamiliapp",
+      "license": null,
+      "strands": 1,
+      "helps": [
+        "thejollylama"
+      ],
+      "best": {
+        "label": "sidebar (ui)",
+        "url": "https://github.com/CalangoFlux/agrofamiliapp/blob/c78714492290710273364c84afb7886e0162f077/components/ui/sidebar.tsx",
+        "score": 0.6809,
+        "to": {
+          "slug": "thejollylama",
+          "repo": "TheJollyLaMa/DecentCanopy",
+          "issue": {
+            "number": 275,
+            "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/275",
+            "title": "BigNuten widget: Supporter-gated move & water break buddy in a left side tab"
+          },
+          "label": "BigNuten widget: Supporter-gated move & water break buddy in a left side tab",
+          "url": "https://github.com/TheJollyLaMa/DecentCanopy/issues/275"
+        }
+      },
+      "nextStep": {
+        "who": "coi",
+        "action": "bring-to-map",
+        "title": "Add agrofamiliapp to the Canopy map",
+        "url": "https://thejollylama.github.io/DecentCanopy/?canopy=creators"
+      }
+    }
+  ],
+  "wanted": []
+}

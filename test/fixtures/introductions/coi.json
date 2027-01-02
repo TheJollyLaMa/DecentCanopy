@@ -1,0 +1,173 @@
+{
+  "week": "2026-W01",
+  "generatedAt": "2027-01-02T12:00:00.000Z",
+  "member": {
+    "slug": "coi",
+    "name": "Coi",
+    "wallet": "0xacd59e854adf632d2322404198624f757c868c97",
+    "canopyUrl": "https://thejollylama.github.io/DecentCanopy/?view=1&entity=decent-creator:0xacd59e854adf632d2322404198624f757c868c97&details=1"
+  },
+  "headline": {
+    "introductions": 1,
+    "fresh": 1,
+    "reposRead": 13,
+    "readinessScore": 2.6,
+    "readinessMax": 6
+  },
+  "mirror": {
+    "repos": 13,
+    "counts": {
+      "tested": 94,
+      "used": 254,
+      "documented": 33,
+      "nameOnly": 188,
+      "needs": 2
+    },
+    "offers": [
+      {
+        "label": "praca auth",
+        "url": "https://github.com/cauetomaz/praca-social/blob/19c27f38ae105f3a16391652542a91a7e564cdb3/lib/praca-auth.ts",
+        "repo": "cauetomaz/praca-social",
+        "tier": "tested",
+        "evidenceText": "tested in 3 files, used by 58 more"
+      },
+      {
+        "label": "TokenDistributor contract",
+        "url": "https://github.com/cauetomaz/capsula/blob/6f031677de08ea02b968a934fd6a3dbb126b1a1f/smart-contracts/contracts/TokenDistributor.sol",
+        "repo": "cauetomaz/capsula",
+        "tier": "tested",
+        "evidenceText": "tested in 2 files, used by 24 more"
+      }
+    ],
+    "heading": [
+      {
+        "label": "GreenPill Brasil: regenerative coordination infrastructure",
+        "url": "https://thejollylama.github.io/DecentCanopy/?view=1&entity=decent-creator:0xacd59e854adf632d2322404198624f757c868c97&details=1",
+        "source": "canopy"
+      },
+      {
+        "label": "growecosystems: tools and economies that sustain the people doing the work in between",
+        "url": "https://thejollylama.github.io/DecentCanopy/?view=1&entity=decent-creator:0xacd59e854adf632d2322404198624f757c868c97&details=1",
+        "source": "canopy"
+      }
+    ],
+    "mismatches": [
+      {
+        "label": "worker entry",
+        "url": "https://github.com/cauetomaz/exergiasol/blob/1cbdc9ef9345e023d2e04e21ad563684a687ce6c/worker/index.mjs",
+        "repo": "cauetomaz/exergiasol",
+        "text": "35 functions/classes that no other file or test uses."
+      }
+    ],
+    "readiness": [
+      {
+        "repo": "cauetomaz/capsula",
+        "url": "https://github.com/cauetomaz/capsula",
+        "license": null,
+        "readme": true,
+        "tests": true,
+        "ci": false,
+        "issues": false,
+        "site": false,
+        "score": 2,
+        "scoreMax": 6
+      },
+      {
+        "repo": "cauetomaz/praca-social",
+        "url": "https://github.com/cauetomaz/praca-social",
+        "license": "MIT",
+        "readme": true,
+        "tests": true,
+        "ci": true,
+        "issues": false,
+        "site": true,
+        "score": 5,
+        "scoreMax": 6
+      }
+    ]
+  },
+  "introductions": [
+    {
+      "id": "coi-tokendistributor-basket-royalties",
+      "rank": 1,
+      "withMember": {
+        "slug": "thejollylama",
+        "name": "TheJollyLaMa",
+        "wallet": "0x807061df657a7697c04045da7d16d941861caabc"
+      },
+      "offer": {
+        "label": "TokenDistributor contract",
+        "url": "https://github.com/cauetomaz/capsula/blob/6f031677de08ea02b968a934fd6a3dbb126b1a1f/smart-contracts/contracts/TokenDistributor.sol",
+        "repo": "cauetomaz/capsula",
+        "tier": "tested",
+        "evidenceText": "tested in 2 files, used by 24 more",
+        "lines": 180,
+        "functions": 9,
+        "tests": 2,
+        "license": null,
+        "licenseFlag": "⚖️ No license yet — ask TheJollyLaMa before reusing"
+      },
+      "need": {
+        "label": "v0.2: share basket resale royalties with the creators whose tokens are inside",
+        "url": "https://github.com/TheJollyLaMa/DecentBaskets/issues/1",
+        "repo": "TheJollyLaMa/DecentBaskets",
+        "source": "issue"
+      },
+      "match": 0.71,
+      "strength": 0.71,
+      "coverage": {
+        "covered": 2,
+        "total": 4,
+        "parts": [
+          {
+            "text": "Split one payment among many creators",
+            "covered": true,
+            "bestOfferLabel": "DistributionCreated",
+            "bestOfferUrl": "https://github.com/cauetomaz/capsula/blob/6f031677de08ea02b968a934fd6a3dbb126b1a1f/smart-contracts/contracts/TokenDistributor.sol#L36"
+          },
+          {
+            "text": "Let each creator claim once",
+            "covered": true,
+            "bestOfferLabel": "TokenDistributor",
+            "bestOfferUrl": "https://github.com/cauetomaz/capsula/blob/6f031677de08ea02b968a934fd6a3dbb126b1a1f/smart-contracts/contracts/TokenDistributor.sol#L11"
+          },
+          {
+            "text": "Read which creators' tokens sit inside a basket",
+            "covered": false
+          },
+          {
+            "text": "Take the royalty on basket resale",
+            "covered": false
+          }
+        ]
+      },
+      "why": "TheJollyLaMa is heading toward basket resale royalties, and your TokenDistributor already splits claims among creators.",
+      "suggestedIssues": [],
+      "agentBrief": "Your TokenDistributor (cauetomaz/capsula @ 6f03167) may help TheJollyLaMa/DecentBaskets#1. Adding a license would let others reuse it."
+    }
+  ],
+  "maybe": [],
+  "fresh": [
+    {
+      "pr": {
+        "repo": "TheJollyLaMa/DecentBusking",
+        "number": 749,
+        "title": "Introduce Purana for confirmed Canopy mints, sales and resales",
+        "url": "https://github.com/TheJollyLaMa/DecentBusking/pull/749",
+        "mergedAt": "2027-01-01T21:55:21Z",
+        "author": "TheJollyLaMa"
+      },
+      "need": {
+        "label": "growecosystems: tools and economies that sustain the people doing the work in between",
+        "url": "https://thejollylama.github.io/DecentCanopy/?view=1&entity=decent-creator:0xacd59e854adf632d2322404198624f757c868c97&details=1",
+        "repo": "",
+        "source": "canopy"
+      },
+      "sameMember": false,
+      "match": 0.64,
+      "why": "Merged this week: announces confirmed mints, sales and resales, close to sustaining the people doing the work.",
+      "suggestedIssues": [],
+      "agentBrief": "Fresh code: TheJollyLaMa/DecentBusking#749 announces confirmed Canopy mints, sales and resales. See whether it helps growecosystems."
+    }
+  ]
+}

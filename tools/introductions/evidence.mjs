@@ -15,6 +15,23 @@ const weight = (tiers, evidence) => tiers[evidence?.tier] ?? Math.min(...Object.
 export const headline = has => HEADLINE_TIERS.has(has?.evidence?.tier);
 export const strength = (score, has, need) => round(score * Math.min(weight(HAS_TIERS, has?.evidence), weight(NEED_TIERS, need?.evidence)));
 
+// Generic helpers (layout, styles, formatting, config…) look similar to many needs without solving any: never a faint thread.
+const HELPER_WORDS = new Set(['layout', 'layouts', 'style', 'styles', 'styling', 'format', 'formats', 'formatter', 'formatters', 'formatting',
+  'normalize', 'normalise', 'normalizer', 'normalization', 'util', 'utils', 'utility', 'utilities', 'helper', 'helpers', 'config', 'configs',
+  'configuration', 'configure', 'constant', 'constants', 'const', 'consts', 'i18n', 'locale', 'locales', 'language', 'languages', 'lang',
+  'translation', 'translations', 'translate', 'rpc', 'deploy', 'deployment']);
+const tokens = text => String(text || '').replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+export const HELPER_MIN_LINES = 15;
+export function genericHelper(has) {
+  if (has?.kind !== 'code') return false;
+  const lines = has.savings?.lines ?? has.lines;
+  if (Number.isFinite(lines) && lines < HELPER_MIN_LINES) return true;
+  const parts = String(has.entry || '').split('/'), base = (parts.at(-1) || '').replace(/\.[^.]+$/, '');
+  const words = [...tokens(base), ...tokens(has.name), ...(/^(index|main|mod|__init__)$/i.test(base) ? tokens(parts.at(-2)) : [])];
+  // One-off scripts and scaffold templates (scaffold-eth's YourContract) are tooling, not something to reuse.
+  return words.some(w => HELPER_WORDS.has(w)) || /^scripts?\//i.test(has.entry || '') || /^your ?contract\b/i.test(has.name || '');
+}
+
 /**
  * Tier for one code capability from cheap facts of the parse:
  * testedIn/usedBy = how many test files / other files mention it, stub = only trivial bodies, documented = README or doc comments.

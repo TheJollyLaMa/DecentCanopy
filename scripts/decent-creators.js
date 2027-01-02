@@ -1098,6 +1098,29 @@
     revealField(field);
     status(`🪪 ${name} added to your draft. Publish it with your other edits at the end.`);
   }
+  // 🗺️ Introductions "bring to the map": add a repo link to a project draft; the creator still previews and signs it.
+  async function linkProjectRepository(key, url) {
+    const owner = wallet();
+    if (!owner || publishing) return false;
+    if (!index.creators.length) await readIndex().catch(() => {});
+    const published = index.creators.find(e => e.record.wallet === owner)?.record || drafts()[owner];
+    const project = published?.projects?.find(p => p.key === key || p.name === key) || published?.projects?.[0];
+    if (!project) { await openEditor(); return false; }
+    if (!(byId('creator-dialog').open && projectRow(project.key) && editingWallet === owner)) await openEditor(project.key);
+    const row = projectRow(project.key);
+    if (!byId('creator-dialog').open || !row || editingWallet !== owner) return false;
+    const field = row.querySelector('[data-field="repositories"]');
+    try {
+      const links = DecentCreatorRecords.repositories([...new Set([...window.CanopyGitHubRepositories.parseInput(field.value), url])]);
+      field.value = links.join('\n');
+    } catch (error) { status(error.message, true); return false; }
+    invalidateRepositoryPreview(row);
+    signed = null;
+    updateProjectSummary(row);
+    revealField(field);
+    status(`🗺️ ${url.replace(/^https:\/\/github\.com\//, '')} added to ${project.name || 'your project'}. Preview it, then publish with your other edits.`);
+    return true;
+  }
   let ensOffer = null;
   function offerProjectEns() {
     const offer = ensOffer;
@@ -1127,7 +1150,7 @@
       status(`🪪 ${name} is yours. Publish it with your other edits at the end.`);
     } });
   }
-  window.DecentCreators = { overlay, openEditor, renderDetails, ensEntries, linkProjectEns, publishRadar, issuedLink: entity => issuedLink(entity),
+  window.DecentCreators = { overlay, openEditor, renderDetails, ensEntries, linkProjectEns, linkProjectRepository, publishRadar, issuedLink: entity => issuedLink(entity),
     publicRecords:() => index.creators.map(entry=>entry.record) };
   document.addEventListener('DOMContentLoaded', () => {
     if (window.fetch) import('./creator-qr-rules.mjs').then(({ goManifest, cachedShortLink }) => {
