@@ -124,7 +124,7 @@ function info(key, label, text) {
     <span popover id="basket-i-${key}" class="basket-pop" role="note"><strong>${esc(label)}</strong>${text}</span>`;
 }
 
-function open(owner) {
+function open(owner, tab = 'drop') {
   const dialog = document.createElement('dialog');
   dialog.className = 'creator-distribution';
   dialog.setAttribute('aria-label','Creator distribution');
@@ -217,6 +217,13 @@ function open(owner) {
     if (!sameWallet(current,window.decentCanopyWallet) || provider!==walletProvider()) close();
   };
   const say = text => { status.textContent = text; };
+  // The header orb sits behind this modal, so the Baskets link offers the same connect press here.
+  const connectButton = () => Object.assign(document.createElement('button'), { type:'button', className:'basket-connect',
+    textContent:'🔗 Connect wallet', onclick:async () => {
+      if (window.CanopyWalletAccounts?.available?.().length) return document.getElementById('wallet-connect-button')?.click();
+      const { walletAppRow } = await import('./wallet-app-links.mjs');
+      $('[data-inventory]').replaceChildren(walletAppRow(document));
+    } });
   $('[data-close]').onclick = close;
   window.addEventListener('decentcanopy:wallet-change',changed);
   dialog.onclose = () => {
@@ -226,6 +233,7 @@ function open(owner) {
     dialog.remove();
   };
   const check = async () => {
+    if (!owner) throw Error('Connect a wallet on Base to pack your tokens.');
     wallet ||= mintWallet(owner);
     await wallet.check();
     if (!dialog.open) throw Error('Basket closed.');
@@ -383,8 +391,9 @@ function open(owner) {
 
   async function inventory() {
     if (loading) return;
-    loading = true;
     const note = $('[data-inventory]');
+    if (!owner) return note.replaceChildren('Connect a wallet on Base to see your tokens. ', connectButton());
+    loading = true;
     note.textContent = '🔎 Looking up your Base Supporters…';
     try {
       await check();
@@ -505,6 +514,7 @@ function open(owner) {
     status.hidden = form.hidden;
     if (!form.hidden) void inventory();
   };
+  if (tab === 'basket') $('[data-tab=basket]').click();
 
   const progress = (key, value, detail) => {
     const li = $(`[data-progress="${key}"]`), note = li.querySelector('small');
@@ -634,9 +644,27 @@ function open(owner) {
     }
   };
   dialog.showModal();
+  return dialog;
 }
 
-if (typeof document !== 'undefined') document.addEventListener('click',event=>{
-  const button=event.target.closest('[data-distribute]');
-  if (button && !document.querySelector('.creator-distribution')) open(button.dataset.distribute.toLowerCase());
-});
+// ?open=baskets opens the Baskets tab in one press: packing for a connected wallet, otherwise the connect state.
+export const linksToBaskets = search => new URLSearchParams(search).get('open') === 'baskets';
+
+if (typeof document !== 'undefined') {
+  document.addEventListener('click',event=>{
+    const button=event.target.closest('[data-distribute]');
+    if (button && !document.querySelector('.creator-distribution')) open(button.dataset.distribute.toLowerCase());
+  });
+  if (linksToBaskets(location.search)) {
+    const owner = () => (window.decentCanopyWallet?.address || '').toLowerCase();
+    let linked, shown = owner();
+    // A restored or newly connected wallet reopens the linked tab for that wallet, until the person closes it.
+    // Registered before the dialog's own listener, which closes it on a wallet change.
+    window.addEventListener('decentcanopy:wallet-change', () => {
+      if (!linked.open || owner() === shown) return;
+      linked.close();
+      linked = open(shown = owner(), 'basket');
+    });
+    linked = open(shown, 'basket');
+  }
+}

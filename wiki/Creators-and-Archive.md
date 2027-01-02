@@ -288,7 +288,9 @@ Open the neon umbrella wheel in your creator toolbar. **Airdrop** embeds the Bas
 in place. Add Ommm, USDC or both, enter amounts per wallet and add each recipient.
 The review stays inside the panel. Preparing or cancelling sends nothing; confirming
 may require separate token approvals before the batch. **Baskets** packs tokens you hold into one
-[DecentBaskets v0.1](https://basescan.org/address/0x435a9c0dB7234E31AF25cA4aDbEa86366C202E0b#code) NFT on Base in four steps:
+[DecentBaskets v0.1](https://basescan.org/address/0x435a9c0dB7234E31AF25cA4aDbEa86366C202E0b#code) NFT on Base in four steps.
+[`?open=baskets`](https://thejollylama.github.io/DecentCanopy/?open=baskets) opens this tab directly; without a
+connected wallet it shows **🔗 Connect wallet**, then reopens on your tokens:
 
 1. 🧺 **Choose tokens.** Your Supporter editions appear as artwork squares. Drag one into the basket, tap it or press
    Enter. The basket table shows the art, title, token number, regular Market price and an editable amount capped at
