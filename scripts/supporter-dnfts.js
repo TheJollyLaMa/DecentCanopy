@@ -43,6 +43,11 @@
     a.rel = 'noopener noreferrer';
     return a;
   }
+  const BLANK_ART = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+  let artModule = null;
+  function artResolver() {
+    try { return artModule ||= import('./supporter-art.mjs'); } catch { return null; }
+  }
   function coin(token, mirror) {
     const frame = element('span', undefined, 'supporter-coin');
     frame.setAttribute('aria-hidden', 'true');
@@ -56,7 +61,12 @@
       image.alt = '';
       image.loading = 'lazy';
       image.referrerPolicy = 'no-referrer';
-      image.addEventListener('error', () => image.remove(), { once: true });
+      // A busy gateway hands over to the shared resolver (other gateways, then retries behind the initials).
+      image.addEventListener('error', () => {
+        const art = artResolver();
+        if (!art) return image.remove();
+        art.then(resolver => resolver.showArt(image, [url], { placeholder: BLANK_ART }), () => image.remove());
+      }, { once: true });
       frame.append(image);
     }
     return frame;

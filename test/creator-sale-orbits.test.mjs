@@ -130,7 +130,7 @@ test('a newly listed edition loads its own metadata without waiting for the sche
   assert.deepEqual(pictures, [
     { url: 'https://gateway.pinata.cloud/ipfs/collectible-front', label: 'Image referenced by token metadata' },
   ]);
-  assert.deepEqual(requests, [['https://gateway.pinata.cloud/ipfs/new-edition', { timeoutMs: 12000, maxBytes: 2_000_000 }]]);
+  assert.deepEqual(requests, [['https://ipfs.filebase.io/ipfs/new-edition', { timeoutMs: 12000, maxBytes: 2_000_000 }]]);
   const mismatched = { ...token, tokenId: '85', image: 'https://example.org/old.png' };
   assert.deepEqual(await listingPictures(row, mismatched, model, () => null, fetchJSON), pictures);
   assert.equal(requests.length, 2, 'mismatched metadata does not suppress the live URI read');
@@ -150,7 +150,7 @@ test('a new edition flips to the back declared in its own live metadata', async 
   assert.deepEqual((await listingArtwork(row, null, model, () => null, async () => ({ image: 'ipfs://front' }))).backs, []);
 });
 
-test('new-edition artwork tries the other public gateway and expands ERC-1155 token IDs', async () => {
+test('new-edition artwork tries the next public gateway and expands ERC-1155 token IDs', async () => {
   const row = { tokenId: '85', collection: chain.nft, metadataURI: 'ipfs://series/{id}.json' };
   const requests = [];
   const pictures = await listingPictures(row, null, model, () => null, async url => {
@@ -159,7 +159,7 @@ test('new-edition artwork tries the other public gateway and expands ERC-1155 to
     return { image: 'ipfs://collectible-front' };
   });
   const path = `series/${'55'.padStart(64, '0')}.json`;
-  assert.deepEqual(requests, [`https://gateway.pinata.cloud/ipfs/${path}`, `https://ipfs.io/ipfs/${path}`]);
+  assert.deepEqual(requests, [`https://ipfs.filebase.io/ipfs/${path}`, `https://gateway.pinata.cloud/ipfs/${path}`]);
   assert.equal(pictures[0].url, 'https://ipfs.io/ipfs/collectible-front');
 });
 

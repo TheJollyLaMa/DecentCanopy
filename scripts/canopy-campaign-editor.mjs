@@ -7,6 +7,7 @@ import { PINNER_DEFAULT_DAY_SHARE, parseAssetAmount, pinnerCampaignFullDays, pin
   pinnerDefaultQualifyingDays } from './vendor/busking/campaign-rules.mjs';
 import { BASE_RPC, ROUTER_FUND_ABI, SETTLEMENT_ROUTER, contributeToFund, readCanopyFunds } from './canopy-funds.mjs';
 import { giftGateReady } from './campaign-gift-escrow.mjs';
+import { showArt } from './supporter-art.mjs';
 
 const SUPPORTER_ABI = ['function balanceOfBatch(address[] accounts,uint256[] ids) view returns(uint256[])'];
 const when = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric',
@@ -232,7 +233,6 @@ export function openCanopyCampaignEditor({ template, campaign = null, startsAt, 
     const total = gifts().map(g => money(campaignBudget(values, g.id), g.id)).join(' + ');
     return `${each} each · ${total} total${token ? ` · ✦ ${name}` : ''}`;
   };
-  const imageUrl = value => { try { return win.DecentCreatorImages?.imageUrl(value) ?? value; } catch { return value; } };
   const giftRow = row('🎁', 'The gift', giftText, (body, done) => {
     const picks = GIFT_ORDER.map(id => {
       const a = CAMPAIGN_ASSETS[id];
@@ -262,8 +262,8 @@ export function openCanopyCampaignEditor({ template, campaign = null, startsAt, 
       });
       if (image) {
         const img = el(doc, 'img');
-        img.src = imageUrl(image); img.alt = ''; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
-        button.append(img);
+        img.alt = ''; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
+        button.append(showArt(img, [image]));
       }
       button.append(el(doc, 'span', '', content));
       button.classList.add('rc-choice');

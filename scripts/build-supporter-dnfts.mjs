@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import Model from './supporter-dnft-model.js';
+import { readTokenMetadata } from './supporter-art.mjs';
 
 const require = createRequire(new URL('../relay/package.json', import.meta.url));
 const ROOT = new URL('../', import.meta.url);
@@ -9,6 +10,8 @@ const read = async name => JSON.parse(await fs.readFile(new URL(name, ROOT), 'ut
 const NFT_ABI = ['function nextTokenId() view returns (uint256)', 'function uri(uint256) view returns (string)', 'function totalMinted(uint256) view returns (uint256)', 'function maxSupply(uint256) view returns (uint256)', 'function creatorOf(uint256) view returns (address)', 'function kindOf(uint256) view returns (uint8)'];
 const ESCROW_ABI = ['function nextListingId() view returns (uint256)', 'function getListing(uint256) view returns (tuple(address nftContract, uint256 tokenId, uint256 priceETH, address priceToken, uint256 priceAmount, uint256 available, bool active, string note))', 'function getNFTBalance(address nftContract, uint256 tokenId) view returns (uint256)'];
 const ZERO = '0x0000000000000000000000000000000000000000';
+// The CreatorSupporterMinter sidecar issues only Supporter editions, so its tokens stay listed while metadata is unreachable.
+const SUPPORTER_MINTERS = { 8453: ['0x3e62ef3e204799ffd658b37b32ff8a359c0af4ad'] };
 
 export function buildCatalog(agency, creators, details) {
   const catalog = new Map();
@@ -43,29 +46,8 @@ async function mapLimit(items, limit, fn) {
   }));
 }
 
-async function metadata(uri, tokenId) {
-  uri = uri.replace(/\{id\}/g, BigInt(tokenId).toString(16).padStart(64, '0'));
-  if (uri.startsWith('data:application/json')) {
-    const [header, body] = uri.split(/,(.*)/s);
-    if (body.length > 2_000_000) throw new Error('Metadata too large');
-    return JSON.parse(header.includes(';base64') ? Buffer.from(body, 'base64').toString() : decodeURIComponent(body));
-  }
-  const urls = uri.startsWith('ipfs://')
-    ? ['https://ipfs.io/ipfs/', 'https://gateway.pinata.cloud/ipfs/'].map(g => g + uri.slice(7).replace(/^ipfs\//, ''))
-    : [Model.httpsUrl(uri)];
-  for (const url of urls.filter(Boolean)) {
-    try {
-      const response = await fetch(url, { signal: AbortSignal.timeout(12_000) });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const text = await response.text();
-      if (text.length > 2_000_000) throw new Error('Metadata too large');
-      const data = JSON.parse(text);
-      if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Invalid metadata');
-      return data;
-    } catch { /* Try the next public IPFS gateway. */ }
-  }
-  throw new Error('Metadata unavailable from public gateways');
-}
+// Shared with the site's art resolver. Two passes ride out gateway rate limits (HTTP 429) on busy runners.
+const metadata = (uri, tokenId) => readTokenMetadata(uri, tokenId, { passes: 2, pauseMs: 3000 });
 
 export async function scan(chainId, config, catalog, previous, dependencies = {}) {
   const { Contract, JsonRpcProvider, FetchRequest, formatUnits } = dependencies.ethers || require('ethers');
@@ -122,19 +104,21 @@ export async function scan(chainId, config, catalog, previous, dependencies = {}
         if (kind === 1n) return;
         const uri = await call(contract, NFT_ABI, 'uri', tokenId);
         const offers = listings.get(key) || [];
+        const creator = await optional('creatorOf');
         let m, metadataStatus = 'ok';
         try { m = await (dependencies.metadata || metadata)(uri, tokenId); }
-        catch {
+        catch (error) {
           const old = previous.find(t => `${t.contract.toLowerCase()}:${t.tokenId}` === key);
           const note = offers.find(l => Model.isSupporter({}, l.note))?.note;
-          if (!old && !note) throw new Error('Metadata unavailable and no Supporter listing note');
+          const sidecar = contract === config.nft.toLowerCase() && (SUPPORTER_MINTERS[chainId] || []).includes(String(creator).toLowerCase());
+          if (!old && !note && !sidecar) throw new Error('Metadata unavailable and no Supporter listing note', { cause: error });
           m = old ? { name: old.name, description: old.description, image: old.image, properties: old.properties }
-            : { name: note, description: 'Name from on-chain escrow listing note; token metadata unavailable.' };
+            : note ? { name: note, description: 'Name from on-chain escrow listing note; token metadata unavailable.' }
+              : { name: `Supporter DNFT #${tokenId}`, description: 'Minted by the Creator Supporter sidecar; token metadata unavailable.' };
           metadataStatus = old ? 'stale' : 'unavailable';
-          issues.push(`Token ${key}: metadata unavailable; ${old ? 'previous metadata' : 'on-chain listing note'} used`);
+          issues.push(`Token ${key}: metadata unavailable (${error.message}); ${old ? 'previous metadata' : note ? 'on-chain listing note' : 'Supporter sidecar placeholder'} used`);
         }
         if (!Model.isSupporter(m, offers.map(l => l.note).join(' '))) return;
-        const creator = await optional('creatorOf');
         const totalMinted = await optional('totalMinted');
         const maxSupply = await optional('maxSupply');
         const token = { metadataStatus, chainId: Number(chainId), contract, tokenId, name: typeof m.name === 'string' ? m.name : `Supporter DNFT #${tokenId}`, description: typeof m.description === 'string' ? m.description : '', image: Model.mediaUrl(m.image), metadataUri: Model.mediaUrl(uri), creator: creator === ZERO ? null : creator, totalMinted: totalMinted === null ? null : String(totalMinted), maxSupply: maxSupply === null ? null : String(maxSupply), projects: Model.matchProjects(m, catalog), listings: offers, properties: m.properties && typeof m.properties === 'object' ? m.properties : {}, observedAt: new Date().toISOString() };
@@ -144,8 +128,8 @@ export async function scan(chainId, config, catalog, previous, dependencies = {}
         token.id = Model.tokenKey(token);
         tokens.push(token);
         console.log(`${config.name}: ${JSON.stringify(token.name)} (#${tokenId}) → ${token.projects.map(p => p.repo).join(', ') || 'creator only'}`);
-      } catch {
-        issues.push(`Token ${key}: metadata or contract reads unavailable`);
+      } catch (error) {
+        issues.push(`Token ${key}: metadata or contract reads unavailable (${error.message})`);
         console.warn(`${config.name}: token ${key} unavailable`);
         const old = previous.find(t => `${t.contract.toLowerCase()}:${t.tokenId}` === key);
         if (old) tokens.push({ ...old, stale: true });

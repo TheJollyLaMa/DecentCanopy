@@ -5,6 +5,7 @@ import { mintWallet, mintConfig, offerUnits } from './supporter-mint-session.mjs
 import { prepareImage, pinLocalFile } from './creator-project-art.mjs';
 import { sameWallet, walletProvider } from './canopy-wallet.mjs';
 import { usesCanopyNode } from './canopy-local-node.mjs';
+import { showArt, chainTokenArt } from './supporter-art.mjs';
 import { uploadPublicImage, walletSigner, IMAGE_UPLOAD_SERVICE } from './creator-image-upload.mjs';
 import { createBrowserIpfsUploader } from './vendor/busking/ipfs-upload.mjs';
 import { baseFeeQuote } from './vendor/market/creator-supporter.mjs';
@@ -260,13 +261,13 @@ function open(owner) {
   }
 
   const titleOf = item => item.title || tokens.get(item.id)?.title || (same(item.token, NFT) ? `Supporter #${item.id}` : `${STANDARDS[item.kind]} ${short(item.token)}`);
-  function artImage(urls, label) {
+  // Supporter art only: a missing image shows a neutral token mark, never another project's logo.
+  const chainArt = id => () => chainTokenArt(id, i => new window.ethers.Contract(NFT, ['function uri(uint256) view returns(string)'], wallet.provider).uri(i))
+    .then(art => art.image);
+  function artImage(urls, label, resolve) {
     const img = document.createElement('img');
-    const list = [...urls.filter(Boolean)];
     img.alt = label; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer'; img.draggable = false;
-    img.onerror = () => { if (list.length) img.src = list.shift(); else { img.onerror = null; img.src = basketArt; img.classList.add('is-fallback'); } };
-    img.src = list.shift() || basketArt;
-    return img;
+    return showArt(img, urls, { resolve });
   }
 
   function renderTray() {
@@ -275,7 +276,7 @@ function open(owner) {
       button.type = 'button'; button.className = 'basket-token'; button.draggable = true; button.dataset.token = token.id;
       button.title = `${token.title} · #${token.id} · ${token.held} held`;
       button.setAttribute('aria-label', `Add ${token.title}, token #${token.id}, ${token.held} held`);
-      button.append(artImage(token.art, ''));
+      button.append(artImage(token.art, '', chainArt(token.id)));
       button.insertAdjacentHTML('beforeend', `<span class="basket-token-id">#${esc(token.id)}</span><span class="basket-token-held">×${esc(token.held)}</span>`);
       button.onclick = () => addToken(token.id);
       button.ondragstart = event => {
@@ -298,7 +299,7 @@ function open(owner) {
       tr.innerHTML = `<td class="basket-thumb"></td><td class="basket-title">${esc(title)}</td>
         <td class="basket-id">${item.kind === 0 ? STANDARDS[0] : `#${esc(item.id)}`}</td><td class="basket-regular">${usdc(price)}</td>
         <td class="basket-amount"></td><td><button type="button" class="basket-remove" aria-label="Remove ${esc(title)} from the basket">✕</button></td>`;
-      tr.querySelector('td').append(artImage([item.art, ...(tokens.get(item.id)?.art || [])], ''));
+      tr.querySelector('td').append(artImage([item.art, ...(tokens.get(item.id)?.art || [])], '', same(item.token, NFT) ? chainArt(item.id) : null));
       const cell = tr.querySelector('.basket-amount');
       if (item.kind === 1) cell.innerHTML = '<span class="basket-fixed">1</span>';
       else {

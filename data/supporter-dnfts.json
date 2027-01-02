@@ -1,107 +1,42 @@
 {
   "version": 1,
-  "generatedAt": "2027-01-02T00:37:47.006Z",
+  "generatedAt": "2027-01-02T06:15:13.159Z",
   "chains": {
     "10": {
       "status": "partial",
       "registered": 22,
       "listings": 7,
       "issues": [
-        "Token 0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:0: metadata unavailable; previous metadata used",
-        "Token 0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:10: metadata or contract reads unavailable",
-        "Token 0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:11: metadata or contract reads unavailable",
-        "Token 0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:12: metadata or contract reads unavailable",
-        "Token 0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:13: metadata or contract reads unavailable",
-        "Token 0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:14: metadata or contract reads unavailable",
-        "Token 0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:15: metadata or contract reads unavailable",
-        "Token 0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:16: metadata or contract reads unavailable",
-        "Token 0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:17: metadata or contract reads unavailable",
-        "Token 0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:18: metadata unavailable; previous metadata used",
-        "Token 0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:19: metadata or contract reads unavailable",
-        "Token 0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:1: metadata unavailable; previous metadata used",
-        "Token 0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:20: metadata or contract reads unavailable",
-        "Token 0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:21: metadata or contract reads unavailable",
-        "Token 0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:2: metadata or contract reads unavailable",
-        "Token 0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:3: metadata unavailable; previous metadata used",
-        "Token 0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:4: metadata unavailable; previous metadata used",
-        "Token 0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:5: metadata unavailable; previous metadata used",
-        "Token 0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:7: metadata or contract reads unavailable",
-        "Token 0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:8: metadata or contract reads unavailable",
-        "Token 0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:9: metadata or contract reads unavailable"
+        "Token 0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:0: metadata unavailable (Metadata unavailable (ipfs.filebase.io timeout; gateway.pinata.cloud timeout; dweb.link HTTP 429; ipfs.io HTTP 429)); previous metadata used",
+        "Token 0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:10: metadata or contract reads unavailable (Metadata unavailable and no Supporter listing note)",
+        "Token 0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:11: metadata or contract reads unavailable (Metadata unavailable and no Supporter listing note)",
+        "Token 0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:12: metadata or contract reads unavailable (Metadata unavailable and no Supporter listing note)",
+        "Token 0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:13: metadata or contract reads unavailable (Metadata unavailable and no Supporter listing note)",
+        "Token 0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:14: metadata or contract reads unavailable (Metadata unavailable and no Supporter listing note)",
+        "Token 0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:15: metadata or contract reads unavailable (Metadata unavailable and no Supporter listing note)",
+        "Token 0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:16: metadata or contract reads unavailable (Metadata unavailable and no Supporter listing note)",
+        "Token 0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:17: metadata or contract reads unavailable (Metadata unavailable and no Supporter listing note)",
+        "Token 0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:18: metadata unavailable (Metadata unavailable (ipfs.filebase.io timeout; gateway.pinata.cloud timeout; dweb.link HTTP 429; ipfs.io HTTP 429)); previous metadata used",
+        "Token 0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:19: metadata or contract reads unavailable (Metadata unavailable and no Supporter listing note)",
+        "Token 0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:1: metadata unavailable (Metadata unavailable (ipfs.filebase.io timeout; gateway.pinata.cloud timeout; dweb.link HTTP 429; ipfs.io HTTP 429)); previous metadata used",
+        "Token 0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:20: metadata or contract reads unavailable (Metadata unavailable and no Supporter listing note)",
+        "Token 0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:21: metadata or contract reads unavailable (Metadata unavailable and no Supporter listing note)",
+        "Token 0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:2: metadata or contract reads unavailable (Metadata unavailable and no Supporter listing note)",
+        "Token 0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:3: metadata unavailable (Metadata unavailable (ipfs.filebase.io timeout; gateway.pinata.cloud timeout; dweb.link HTTP 429; ipfs.io HTTP 429)); previous metadata used",
+        "Token 0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:4: metadata unavailable (Metadata unavailable (ipfs.filebase.io timeout; gateway.pinata.cloud timeout; dweb.link HTTP 429; ipfs.io HTTP 429)); previous metadata used",
+        "Token 0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:5: metadata unavailable (Metadata unavailable (ipfs.filebase.io timeout; gateway.pinata.cloud timeout; dweb.link HTTP 429; ipfs.io HTTP 429)); previous metadata used",
+        "Token 0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:7: metadata or contract reads unavailable (Metadata unavailable and no Supporter listing note)",
+        "Token 0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:8: metadata or contract reads unavailable (Metadata unavailable and no Supporter listing note)",
+        "Token 0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:9: metadata or contract reads unavailable (Metadata unavailable and no Supporter listing note)"
       ],
-      "attemptedAt": "2027-01-02T00:37:04.337Z"
+      "attemptedAt": "2027-01-02T06:14:32.894Z"
     },
     "8453": {
-      "status": "partial",
-      "registered": 91,
+      "status": "ok",
+      "registered": 92,
       "listings": 29,
-      "issues": [
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:26: metadata or contract reads unavailable",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:27: metadata or contract reads unavailable",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:28: metadata or contract reads unavailable",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:29: metadata or contract reads unavailable",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:30: metadata or contract reads unavailable",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:31: metadata or contract reads unavailable",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:32: metadata or contract reads unavailable",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:33: metadata or contract reads unavailable",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:34: metadata or contract reads unavailable",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:35: metadata or contract reads unavailable",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:36: metadata or contract reads unavailable",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:37: metadata or contract reads unavailable",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:38: metadata or contract reads unavailable",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:39: metadata or contract reads unavailable",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:40: metadata or contract reads unavailable",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:41: metadata or contract reads unavailable",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:42: metadata or contract reads unavailable",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:43: metadata or contract reads unavailable",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:44: metadata or contract reads unavailable",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:45: metadata or contract reads unavailable",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:46: metadata or contract reads unavailable",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:47: metadata or contract reads unavailable",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:48: metadata or contract reads unavailable",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:49: metadata or contract reads unavailable",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:50: metadata or contract reads unavailable",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:51: metadata or contract reads unavailable",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:52: metadata or contract reads unavailable",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:53: metadata or contract reads unavailable",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:54: metadata or contract reads unavailable",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:55: metadata or contract reads unavailable",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:56: metadata or contract reads unavailable",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:57: metadata or contract reads unavailable",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:58: metadata or contract reads unavailable",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:59: metadata or contract reads unavailable",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:60: metadata or contract reads unavailable",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:61: metadata or contract reads unavailable",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:62: metadata or contract reads unavailable",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:64: metadata or contract reads unavailable",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:65: metadata or contract reads unavailable",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:66: metadata or contract reads unavailable",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:67: metadata or contract reads unavailable",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:68: metadata or contract reads unavailable",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:69: metadata or contract reads unavailable",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:70: metadata unavailable; previous metadata used",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:71: metadata unavailable; previous metadata used",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:72: metadata unavailable; previous metadata used",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:73: metadata unavailable; previous metadata used",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:74: metadata unavailable; previous metadata used",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:75: metadata unavailable; previous metadata used",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:76: metadata unavailable; previous metadata used",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:77: metadata unavailable; previous metadata used",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:78: metadata unavailable; previous metadata used",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:79: metadata unavailable; previous metadata used",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:80: metadata unavailable; previous metadata used",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:81: metadata unavailable; previous metadata used",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:82: metadata unavailable; previous metadata used",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:83: metadata unavailable; previous metadata used",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:84: metadata unavailable; previous metadata used",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:85: metadata unavailable; previous metadata used",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:86: metadata unavailable; previous metadata used",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:87: metadata unavailable; previous metadata used",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:88: metadata or contract reads unavailable",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:89: metadata unavailable; previous metadata used",
-        "Token 0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:90: metadata unavailable; previous metadata used"
-      ],
-      "attemptedAt": "2027-01-02T00:37:47.005Z"
+      "issues": [],
+      "attemptedAt": "2027-01-02T06:15:13.159Z"
     }
   },
   "tokens": [
@@ -139,7 +74,7 @@
         }
       ],
       "properties": {},
-      "observedAt": "2027-01-02T00:35:49.902Z",
+      "observedAt": "2027-01-02T06:09:19.804Z",
       "id": "10:0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:0",
       "creatorGithub": []
     },
@@ -180,7 +115,7 @@
         }
       ],
       "properties": {},
-      "observedAt": "2027-01-02T00:35:49.828Z",
+      "observedAt": "2027-01-02T06:09:19.802Z",
       "id": "10:0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:1",
       "creatorGithub": []
     },
@@ -218,7 +153,7 @@
         }
       ],
       "properties": {},
-      "observedAt": "2027-01-02T00:36:52.089Z",
+      "observedAt": "2027-01-02T06:13:41.121Z",
       "id": "10:0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:18",
       "creatorGithub": []
     },
@@ -256,7 +191,7 @@
         }
       ],
       "properties": {},
-      "observedAt": "2027-01-02T00:36:02.143Z",
+      "observedAt": "2027-01-02T06:10:12.104Z",
       "id": "10:0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:3",
       "creatorGithub": []
     },
@@ -297,7 +232,7 @@
         }
       ],
       "properties": {},
-      "observedAt": "2027-01-02T00:36:02.436Z",
+      "observedAt": "2027-01-02T06:10:12.067Z",
       "id": "10:0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:4",
       "creatorGithub": []
     },
@@ -338,12 +273,12 @@
         }
       ],
       "properties": {},
-      "observedAt": "2027-01-02T00:36:02.536Z",
+      "observedAt": "2027-01-02T06:10:12.164Z",
       "id": "10:0xe870f7b1d10c41dbc6b75598a5308b9a2bb52958:5",
       "creatorGithub": []
     },
     {
-      "metadataStatus": "stale",
+      "metadataStatus": "ok",
       "chainId": 8453,
       "contract": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
       "tokenId": "70",
@@ -409,12 +344,12 @@
           "artifact_cid": "ipfs://QmZwzHyuSABPNnkdhWBSVqMaGDvbJwLB1aCaZkVQjguzE6"
         }
       },
-      "observedAt": "2027-01-02T00:37:43.200Z",
+      "observedAt": "2027-01-02T06:14:54.121Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:70",
       "creatorGithub": []
     },
     {
-      "metadataStatus": "stale",
+      "metadataStatus": "ok",
       "chainId": 8453,
       "contract": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
       "tokenId": "71",
@@ -479,12 +414,12 @@
           "artifact_cid": "ipfs://QmWJxsqnidQZ4hR2NtsvgnLe7jgE7wC9EmXNw7R6a7HqoG"
         }
       },
-      "observedAt": "2027-01-02T00:37:43.335Z",
+      "observedAt": "2027-01-02T06:14:54.481Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:71",
       "creatorGithub": []
     },
     {
-      "metadataStatus": "stale",
+      "metadataStatus": "ok",
       "chainId": 8453,
       "contract": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
       "tokenId": "72",
@@ -542,12 +477,12 @@
         "site_cid": "bafybeigsij2lmbgkuctllu6xdrb6w4hk5cmrbih2pxl4fzrj45s45eandm",
         "ens_name": "djuke.decentagency.eth"
       },
-      "observedAt": "2027-01-02T00:37:43.470Z",
+      "observedAt": "2027-01-02T06:15:00.408Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:72",
       "creatorGithub": []
     },
     {
-      "metadataStatus": "stale",
+      "metadataStatus": "ok",
       "chainId": 8453,
       "contract": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
       "tokenId": "73",
@@ -605,12 +540,12 @@
         "site_cid": "bafybeig3ttjl47f2fk4pbpg5aoooyqzpxaxzteq6fp3awofk4nzahhvvzy",
         "ens_name": "dvert.decentagency.eth"
       },
-      "observedAt": "2027-01-02T00:37:44.420Z",
+      "observedAt": "2027-01-02T06:14:59.837Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:73",
       "creatorGithub": []
     },
     {
-      "metadataStatus": "stale",
+      "metadataStatus": "ok",
       "chainId": 8453,
       "contract": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
       "tokenId": "74",
@@ -668,12 +603,12 @@
         "site_cid": "bafybeiapgtx7mm3d2rmlnxk23irwa6wlmgm7rka7vmtuppenxabc4lscge",
         "ens_name": "dbusk.decentagency.eth"
       },
-      "observedAt": "2027-01-02T00:37:44.153Z",
+      "observedAt": "2027-01-02T06:14:55.890Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:74",
       "creatorGithub": []
     },
     {
-      "metadataStatus": "stale",
+      "metadataStatus": "ok",
       "chainId": 8453,
       "contract": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
       "tokenId": "75",
@@ -755,12 +690,12 @@
         "site_cid": "bafybeichwabguwq5amum7lxokuqvuro6kiulhz5lotpgplnetdffidzxvy",
         "ens_name": "decentbusking.decentagency.eth"
       },
-      "observedAt": "2027-01-02T00:37:44.285Z",
+      "observedAt": "2027-01-02T06:14:56.443Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:75",
       "creatorGithub": []
     },
     {
-      "metadataStatus": "stale",
+      "metadataStatus": "ok",
       "chainId": 8453,
       "contract": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
       "tokenId": "76",
@@ -830,12 +765,12 @@
         "site_cid": "bafybeieokd6tbhjaehhtpbiz5mzn7yq7ifq2vmgho6cfqw2j57rmnr33ou",
         "ens_name": "bignuten.decentagency.eth"
       },
-      "observedAt": "2027-01-02T00:37:44.458Z",
+      "observedAt": "2027-01-02T06:15:03.101Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:76",
       "creatorGithub": []
     },
     {
-      "metadataStatus": "stale",
+      "metadataStatus": "ok",
       "chainId": 8453,
       "contract": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
       "tokenId": "77",
@@ -927,12 +862,12 @@
         },
         "site_cid": "bafybeigu4i6ovdf5drmb7eyqhopnaureofxinokwn45pp7qiuwus4loucq"
       },
-      "observedAt": "2027-01-02T00:37:44.549Z",
+      "observedAt": "2027-01-02T06:15:00.345Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:77",
       "creatorGithub": []
     },
     {
-      "metadataStatus": "stale",
+      "metadataStatus": "ok",
       "chainId": 8453,
       "contract": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
       "tokenId": "78",
@@ -1000,12 +935,12 @@
         },
         "site_cid": "bafybeidwl2lauhzriokkdpyp24kmo4ro6p5u75s63f7vcttch7ns5gotzq"
       },
-      "observedAt": "2027-01-02T00:37:44.898Z",
+      "observedAt": "2027-01-02T06:15:00.838Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:78",
       "creatorGithub": []
     },
     {
-      "metadataStatus": "stale",
+      "metadataStatus": "ok",
       "chainId": 8453,
       "contract": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
       "tokenId": "79",
@@ -1085,12 +1020,12 @@
         },
         "site_cid": "bafybeifj3o26zsw6lidchygkr4ygybobfcpe5ydl5om23wx3o5ymnhm6wy"
       },
-      "observedAt": "2027-01-02T00:37:46.289Z",
+      "observedAt": "2027-01-02T06:15:01.135Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:79",
       "creatorGithub": []
     },
     {
-      "metadataStatus": "stale",
+      "metadataStatus": "ok",
       "chainId": 8453,
       "contract": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
       "tokenId": "80",
@@ -1167,12 +1102,12 @@
           "artifact_cid": "ipfs://QmY2BdbKmqLYnvRHupFRRR4fZFeY6WAtQFfnmBS1PyEqaq"
         }
       },
-      "observedAt": "2027-01-02T00:37:45.039Z",
+      "observedAt": "2027-01-02T06:15:01.484Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:80",
       "creatorGithub": []
     },
     {
-      "metadataStatus": "stale",
+      "metadataStatus": "ok",
       "chainId": 8453,
       "contract": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
       "tokenId": "81",
@@ -1230,12 +1165,12 @@
         "site_cid": "bafybeibg25gr546vjschobyka5lvvf5mrdins4o3x7lgsdejzngbowgjci",
         "ens_name": "dhearse.decentagency.eth"
       },
-      "observedAt": "2027-01-02T00:37:45.174Z",
+      "observedAt": "2027-01-02T06:15:05.569Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:81",
       "creatorGithub": []
     },
     {
-      "metadataStatus": "stale",
+      "metadataStatus": "ok",
       "chainId": 8453,
       "contract": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
       "tokenId": "82",
@@ -1305,12 +1240,12 @@
         "site_cid": "bafybeifhrue7jp3ewcqfvvjr5w6aap7l7ycoudbeee2tmgqpph2v43zmki",
         "ens_name": "dmtv.decentagency.eth"
       },
-      "observedAt": "2027-01-02T00:37:45.310Z",
+      "observedAt": "2027-01-02T06:15:06.408Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:82",
       "creatorGithub": []
     },
     {
-      "metadataStatus": "stale",
+      "metadataStatus": "ok",
       "chainId": 8453,
       "contract": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
       "tokenId": "83",
@@ -1406,12 +1341,12 @@
           "generated": "AI voice"
         }
       },
-      "observedAt": "2027-01-02T00:37:45.448Z",
+      "observedAt": "2027-01-02T06:15:03.869Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:83",
       "creatorGithub": []
     },
     {
-      "metadataStatus": "stale",
+      "metadataStatus": "ok",
       "chainId": 8453,
       "contract": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
       "tokenId": "84",
@@ -1508,12 +1443,12 @@
           "generated": "AI voice"
         }
       },
-      "observedAt": "2027-01-02T00:37:46.849Z",
+      "observedAt": "2027-01-02T06:15:04.236Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:84",
       "creatorGithub": []
     },
     {
-      "metadataStatus": "stale",
+      "metadataStatus": "ok",
       "chainId": 8453,
       "contract": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
       "tokenId": "85",
@@ -1542,12 +1477,12 @@
         "canopyProfileCid": "bafkreie7du3e7rqiro2euf2umnhkdsxhgy2w4brzof2y5uktnmytz6xzy4",
         "canopySourceRevision": "d190cb85203ef41f0db5de3eeef845680488f07a"
       },
-      "observedAt": "2027-01-02T00:37:45.905Z",
+      "observedAt": "2027-01-02T06:15:05.135Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:85",
       "creatorGithub": []
     },
     {
-      "metadataStatus": "stale",
+      "metadataStatus": "ok",
       "chainId": 8453,
       "contract": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
       "tokenId": "86",
@@ -1569,12 +1504,12 @@
         "canopyProfileCid": "bafkreibyw2cl2rovf2p775tu7yklchh64yndm2njxrdprbz3m46yir4zzu",
         "canopySourceRevision": "7328e8c46ff3fe49a23df7465d30f82dbda3cc73"
       },
-      "observedAt": "2027-01-02T00:37:46.058Z",
+      "observedAt": "2027-01-02T06:15:09.254Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:86",
       "creatorGithub": []
     },
     {
-      "metadataStatus": "stale",
+      "metadataStatus": "ok",
       "chainId": 8453,
       "contract": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
       "tokenId": "87",
@@ -1603,12 +1538,143 @@
         "canopyProfileCid": "bafkreiconylxk23v4dbsqacboxsnkvymsp66hxbgm7ln5il4qaquxjxqfm",
         "canopySourceRevision": "f723ec11367cf3c474338df324407d1b1c3389bd"
       },
-      "observedAt": "2027-01-02T00:37:46.198Z",
+      "observedAt": "2027-01-02T06:15:07.283Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:87",
       "creatorGithub": []
     },
     {
-      "metadataStatus": "stale",
+      "metadataStatus": "ok",
+      "chainId": 8453,
+      "contract": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
+      "tokenId": "88",
+      "name": "growecosystems Supporter",
+      "description": "we build the tools and economies that sustain the people doing the work in between",
+      "image": "https://maroon-improved-elk-171.mypinata.cloud/ipfs/bafkreicbgh3g2o2tt55rrtc4difp5hfohn7nvefbns6egyjtpf2k5kp76y",
+      "metadataUri": "https://ipfs.io/ipfs/bafkreid5lbazhhhlfudcunaaybxzvu4kwwihotise4kbvijdnslw62gszm",
+      "creator": "0x3E62Ef3E204799fFD658B37b32Ff8A359c0AF4aD",
+      "totalMinted": "1000",
+      "maxSupply": "1000",
+      "projects": [
+        {
+          "repo": "cauetomaz/atlas-vivo",
+          "name": "growecosystems",
+          "matchedBy": "name/description"
+        },
+        {
+          "repo": "cauetomaz/capsula",
+          "name": "growecosystems",
+          "aliases": [
+            "GreenPill Brasil"
+          ],
+          "matchedBy": "name/description"
+        },
+        {
+          "repo": "cauetomaz/exergiasol",
+          "name": "growecosystems",
+          "aliases": [
+            "GreenPill Brasil"
+          ],
+          "matchedBy": "name/description"
+        },
+        {
+          "repo": "cauetomaz/gpbr-observer",
+          "name": "growecosystems",
+          "aliases": [
+            "GreenPill Brasil"
+          ],
+          "matchedBy": "name/description"
+        },
+        {
+          "repo": "cauetomaz/gpbr-toolkit-credit-coomitments-sarafu",
+          "name": "growecosystems",
+          "aliases": [
+            "GreenPill Brasil"
+          ],
+          "matchedBy": "name/description"
+        },
+        {
+          "repo": "cauetomaz/green-goods",
+          "name": "growecosystems",
+          "aliases": [
+            "GreenPill Brasil"
+          ],
+          "matchedBy": "name/description"
+        },
+        {
+          "repo": "cauetomaz/grow-observer",
+          "name": "growecosystems",
+          "matchedBy": "name/description"
+        },
+        {
+          "repo": "cauetomaz/legal-templates",
+          "name": "growecosystems",
+          "aliases": [
+            "GreenPill Brasil"
+          ],
+          "matchedBy": "name/description"
+        },
+        {
+          "repo": "cauetomaz/leis",
+          "name": "growecosystems",
+          "aliases": [
+            "GreenPill Brasil"
+          ],
+          "matchedBy": "name/description"
+        },
+        {
+          "repo": "cauetomaz/observatory-unknown",
+          "name": "growecosystems",
+          "matchedBy": "name/description"
+        },
+        {
+          "repo": "cauetomaz/onda-jukebox",
+          "name": "growecosystems",
+          "matchedBy": "name/description"
+        },
+        {
+          "repo": "cauetomaz/praca-social",
+          "name": "growecosystems",
+          "matchedBy": "name/description"
+        },
+        {
+          "repo": "cauetomaz/v0.1-uniquefy",
+          "name": "growecosystems",
+          "aliases": [
+            "GreenPill Brasil"
+          ],
+          "matchedBy": "name/description"
+        },
+        {
+          "repo": "exergiasol/exergiasol",
+          "name": "growecosystems",
+          "aliases": [
+            "GreenPill Brasil"
+          ],
+          "matchedBy": "name/description"
+        },
+        {
+          "repo": "sumitrabliss/paradise-n-genesis",
+          "name": "growecosystems",
+          "matchedBy": "name/description"
+        }
+      ],
+      "listings": [],
+      "properties": {
+        "chain": "Base",
+        "supply": "1000",
+        "royalty_bps": 500,
+        "back_image": "https://gateway.pinata.cloud/ipfs/bafybeiaycnbvwd2jzpgu53mxc7n2xrwt33uo7mxla7fdd27k76bzp35zdi",
+        "decentProjectId": "decent-project:0xacd59e854adf632d2322404198624f757c868c97:56212490-7750-4e24-b4e2-183b2eff4541",
+        "creator": "0xacd59e854adf632d2322404198624f757c868c97",
+        "canopyProfileCid": "bafkreifebzyafa5r2irghmfoqnmpfvwmhtexppdsyezfs6lmhmakijmnai",
+        "canopySourceRevision": "4c13d9de481afbe5e9fe7d56b5019a68e1b67afb"
+      },
+      "observedAt": "2027-01-02T06:15:06.931Z",
+      "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:88",
+      "creatorGithub": []
+    },
+    {
+      "metadataStatus": "ok",
       "chainId": 8453,
       "contract": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
       "tokenId": "89",
@@ -1724,12 +1790,12 @@
         "canopyProfileCid": "bafkreieqh5kgmupiw34e2dleogeodo5hw25om35gft5uvmlnwmrqr2han4",
         "canopySourceRevision": "dc65a70bdcc0de1b08aa5cf024c8e8bea8b5b110"
       },
-      "observedAt": "2027-01-02T00:37:46.971Z",
+      "observedAt": "2027-01-02T06:15:13.159Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:89",
       "creatorGithub": []
     },
     {
-      "metadataStatus": "stale",
+      "metadataStatus": "ok",
       "chainId": 8453,
       "contract": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
       "tokenId": "90",
@@ -1758,8 +1824,36 @@
         "canopyProfileCid": "bafkreibzgx6w2h3h7zlguxew4phl5vyjnj35qzozkwiyk3njymrptahbyy",
         "canopySourceRevision": "66981470065890861e1c2049093769c1e758dead"
       },
-      "observedAt": "2027-01-02T00:37:47.005Z",
+      "observedAt": "2027-01-02T06:15:12.653Z",
       "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:90",
+      "creatorGithub": []
+    },
+    {
+      "metadataStatus": "ok",
+      "chainId": 8453,
+      "contract": "0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b",
+      "tokenId": "91",
+      "name": "DecentBaskets Supporter",
+      "description": "Support multiple creators and projects with a single purchase. DecentBaskets lets creators and collectors bundle Supporter tokens, NFTs and other digital assets on Base into a single collectible with its own artwork and price.\n\nKeep it packed, gift it, trade it or unpack it to enjoy the individual assets inside. Each original token retains its identity and royalty terms.\n\nCurrently in development.",
+      "image": "https://thejollylama.github.io/DecentCanopy/assets/creator-canopy/logos/decent-baskets.webp",
+      "metadataUri": "https://ipfs.io/ipfs/bafkreielib3vz3p55fbwhhzovdsffq7o6o5y7kndkjvcdn2h3hqwgtwsnq",
+      "creator": "0x3E62Ef3E204799fFD658B37b32Ff8A359c0AF4aD",
+      "totalMinted": "1000",
+      "maxSupply": "1000",
+      "projects": [],
+      "listings": [],
+      "properties": {
+        "chain": "Base",
+        "supply": "1000",
+        "royalty_bps": 500,
+        "back_image": "https://gateway.pinata.cloud/ipfs/bafybeihzs2kkdxugl6nuzrba5zqmbqy3oneck2fiwqvbbjl52pfmytglpa",
+        "decentProjectId": "decent-project:0x807061df657a7697c04045da7d16d941861caabc:office-decent-baskets",
+        "creator": "0x807061df657a7697c04045da7d16d941861caabc",
+        "canopyProfileCid": "bafkreigdzvqngsgqoh6v3sxiseul3g5q2qitzi66xn2h54wz6inumb3zoq",
+        "canopySourceRevision": "a4e8b49c13c5b7bac8e899623e0a97a53e688e8c"
+      },
+      "observedAt": "2027-01-02T06:15:09.632Z",
+      "id": "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:91",
       "creatorGithub": []
     }
   ],
@@ -1815,32 +1909,59 @@
     "bertux/good-names": [
       "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:87"
     ],
+    "cauetomaz/atlas-vivo": [
+      "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:88"
+    ],
     "cauetomaz/capsula": [
+      "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:88",
       "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:89"
     ],
     "cauetomaz/exergiasol": [
+      "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:88",
       "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:89"
     ],
     "cauetomaz/gpbr-observer": [
+      "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:88",
       "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:89"
     ],
     "cauetomaz/gpbr-toolkit-credit-coomitments-sarafu": [
+      "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:88",
       "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:89"
     ],
     "cauetomaz/green-goods": [
+      "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:88",
       "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:89"
     ],
+    "cauetomaz/grow-observer": [
+      "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:88"
+    ],
     "cauetomaz/legal-templates": [
+      "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:88",
       "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:89"
     ],
     "cauetomaz/leis": [
+      "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:88",
       "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:89"
     ],
+    "cauetomaz/observatory-unknown": [
+      "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:88"
+    ],
+    "cauetomaz/onda-jukebox": [
+      "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:88"
+    ],
+    "cauetomaz/praca-social": [
+      "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:88"
+    ],
     "cauetomaz/v0.1-uniquefy": [
+      "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:88",
       "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:89"
     ],
     "exergiasol/exergiasol": [
+      "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:88",
       "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:89"
+    ],
+    "sumitrabliss/paradise-n-genesis": [
+      "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:88"
     ],
     "bertux/calangohackteam-eth-latam-hackathon-2025": [
       "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:89"
@@ -1886,8 +2007,10 @@
       "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:85",
       "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:86",
       "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:87",
+      "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:88",
       "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:89",
-      "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:90"
+      "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:90",
+      "8453:0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b:91"
     ]
   }
 }
