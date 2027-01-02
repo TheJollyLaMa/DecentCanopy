@@ -27,6 +27,17 @@ const V02_COLLECTION_ABI = [
   'event TransferSingle(address indexed operator,address indexed from,address indexed to,uint256 id,uint256 value)',
   'event ApprovalForAll(address indexed account,address indexed operator,bool approved)',
 ];
+// Read raw fee RPCs instead of getFeeData(): when a wallet omits eth_maxPriorityFeePerGas, ethers substitutes a
+// 1 gwei tip, ~1000× Base's usual tip, and the gas cap then exceeded small Base balances.
+export const BASE_MIN_TIP = 1_000_000n; // 0.001 gwei
+export async function baseFeeQuote(provider) {
+  const [block, suggested] = await Promise.all([provider.send('eth_getBlockByNumber', ['latest', false]),
+    provider.send('eth_maxPriorityFeePerGas', []).then(BigInt, () => 0n)]);
+  const base = BigInt(block?.baseFeePerGas ?? -1);
+  requireValue(base >= 0n, 'Base gas quote unavailable');
+  const maxPriorityFeePerGas = suggested > BASE_MIN_TIP ? suggested : BASE_MIN_TIP;
+  return { maxFeePerGas: base * 2n + maxPriorityFeePerGas, maxPriorityFeePerGas };
+}
 const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
 const requireValue = (condition, message) => { if (!condition) throw new Error(message); };
 const uint = value => typeof value === 'string' && /^(0|[1-9]\d{0,77})$/.test(value) && BigInt(value) < 2n ** 256n;
@@ -110,9 +121,10 @@ export function creatorTransaction(m, session, step) {
 }
 
 export class CreatorSupporter {
-  constructor(manifest, { provider, storage, getWallet, runtimeHashes }) {
+  constructor(manifest, { provider, storage, getWallet, runtimeHashes, feeProvider }) {
     this.manifest = validateCreatorManifest(manifest);
     this.provider = provider; this.storage = storage; this.getWallet = getWallet; this.busy = false;
+    this.feeProvider = feeProvider;
     this.runtimeHashes = runtimeHashes;
     const raw = storage.getItem(creatorJournalKey(manifest));
     this.session = raw ? JSON.parse(raw) : {
@@ -263,7 +275,9 @@ export class CreatorSupporter {
     requireValue(step && !this.session.pending, 'Reconcile pending transactions before requesting a new quote');
     await this.verifyProgress();
     const { tx, gas } = await this.preflight(step, w);
-    const { maxFeePerGas, maxPriorityFeePerGas } = await this.provider.getFeeData();
+    let fees = null;
+    for (const p of [this.feeProvider, this.provider]) if (p && !fees) fees = await baseFeeQuote(p).catch(() => null);
+    const { maxFeePerGas, maxPriorityFeePerGas } = fees || {};
     requireValue(maxFeePerGas > 0n && typeof maxPriorityFeePerGas === 'bigint' && maxFeePerGas >= maxPriorityFeePerGas, 'Base gas quote unavailable');
     await w.check(); this.assertCurrent();
     return this.quote = { step, tx, gasLimit: (gas * 120n + 99n) / 100n, maxFeePerGas, maxPriorityFeePerGas, expires: Date.now() + 60_000 };

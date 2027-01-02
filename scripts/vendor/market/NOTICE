@@ -29,5 +29,7 @@ including uncommitted distribution changes). Canopy adapts the ethers import
 and bounds the confirmation wait; timed-out broadcasts remain pending in the journal.
 Canopy's v4 journal also checks existing operator access and reconciles a
 separate listing against the original terms and exact transfer into custody.
+Canopy quotes Base fees from raw block/tip RPCs (public Base RPC first, then the
+wallet) with a 0.001 gwei minimum tip, instead of ethers' 1 gwei fallback.
 The allocator credits DecentAirdrop/scripts/airdrop-plan.mjs at 67d5737.
 The Jolly LaMa / A Decent Agency; Apache-2.0. See NOTICE.upstream and LICENSE.
