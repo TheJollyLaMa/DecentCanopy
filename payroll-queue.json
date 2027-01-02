@@ -1,4 +1,29 @@
 {
-  "pending": [],
+  "pending": [
+    {
+      "issueRef": "TheJollyLaMa/DecentCanopy#223",
+      "currency": "USDC",
+      "fund": "decentcanopy-repo-dev",
+      "queuedAt": "2027-01-02T15:38:03.031Z",
+      "queuedBy": "TheJollyLaMa",
+      "prNumber": 289,
+      "contributor": "0x807061DF657A7697c04045dA7d16D941861cAABc",
+      "contributorGithub": "TheJollyLaMa",
+      "amount": "8",
+      "role": "implementer"
+    },
+    {
+      "issueRef": "TheJollyLaMa/DecentCanopy#223",
+      "currency": "USDC",
+      "fund": "decentcanopy-repo-dev",
+      "queuedAt": "2027-01-02T15:38:03.031Z",
+      "queuedBy": "TheJollyLaMa",
+      "prNumber": 289,
+      "contributor": "0x476E2651BF97dE8a26e4A05a9c8e00A6EFa1390c",
+      "contributorGithub": "bertux",
+      "amount": "2",
+      "role": "idea-originator"
+    }
+  ],
   "settled": []
 }
