@@ -4,6 +4,7 @@ import { element, listingKey, projectFace, saleCard } from './creator-sale-card.
 import { projectEmblem } from './canopy-emblems.mjs';
 import { ownedBadge } from './edition-wallet.mjs';
 import { shareEdition } from './edition-share.mjs';
+import { basketCoin, forgetBaskets, mapBaskets, openBasket, paintCoin } from './basket-detail.mjs';
 
 export function orbitWallet(node) {
   const wallet = node.creatorRecord?.wallet;
@@ -25,9 +26,10 @@ export function orbitSlots(rows, editions, resales = []) {
 const ownOffers = v => (v.data?.rows || []).filter(r => r.seller?.toLowerCase() === v.wallet);
 const offers = v => [...ownOffers(v), ...(v.data?.resales || [])];
 
-export function createSaleOrbits(wrap, read = readOrbit, repaint = () => {}) {
+// baskets: every live DecentBaskets basket; each orbits its maker beside the editions.
+export function createSaleOrbits(wrap, read = readOrbit, repaint = () => {}, baskets = mapBaskets) {
   const views = new Map();
-  let automaticCheckUsed = false, inspecting, selected, trigger, card;
+  let automaticCheckUsed = false, inspecting, selected, trigger, card, awaited;
   const dialog = element('dialog', '', 'creator-sale-dialog sale-gallery');
   const heading = element('h2');
   heading.id = 'creator-sale-heading';
@@ -64,6 +66,17 @@ export function createSaleOrbits(wrap, read = readOrbit, repaint = () => {}) {
       select.value = current ? selected : '';
       select.onchange = () => { selected = select.value; render(v); content.querySelector('select')?.focus(); };
       content.append(select);
+    }
+    if (v.baskets.length) {
+      const shelf = element('div', '', 'sale-baskets');
+      shelf.setAttribute('role', 'group'); shelf.setAttribute('aria-label', 'Baskets');
+      for (const b of v.baskets) {
+        const open = element('button', `🧺 ${b.name}`, 'toolbar-btn');
+        open.dataset.basket = b.id; open.setAttribute('aria-haspopup', 'dialog');
+        open.onclick = () => openBasket(b, open);
+        shelf.append(open);
+      }
+      content.append(shelf);
     }
     if (current) {
       card = saleCard(current.issuer || v.wallet, current, () => fresh(v) && inspecting === v && selected === listingKey(current), () => load(v));
@@ -104,12 +117,14 @@ export function createSaleOrbits(wrap, read = readOrbit, repaint = () => {}) {
   function paint(v) {
     const rows = fresh(v) ? offers(v) : [];
     const slots = orbitSlots(fresh(v) ? ownOffers(v) : [], v.editions, fresh(v) ? v.data.resales : []), limit = slots.length;
-    const ring = slots.filter(s=>!s.resale).length;
-    v.distance = Math.max(66, ring * 9.6);
+    const ring = slots.filter(s=>!s.resale).length, around = ring + v.baskets.length;
+    const turn = i => around <= 1 ? 0 : -140 + i * 280 / (around - 1);
+    v.distance = Math.max(66, around * 9.6);
     v.root.style.setProperty('--spread', `${v.distance}px`);
-    v.root.dataset.count = String(limit);
+    v.root.dataset.count = String(limit + v.baskets.length);
     v.badge.textContent = v.state === 'loading' ? 'Checking…' : rows.length && !wrap.closest('.whole-mode') ? `Editions · ${rows.length}` : 'Editions';
-    v.badge.setAttribute('aria-label', `${v.name}: Editions · ${rows.length ? `${rows.length} verified listings` : 'check Supporter listings'}`);
+    v.badge.setAttribute('aria-label', `${v.name}: Editions · ${rows.length ? `${rows.length} verified listings` : 'check Supporter listings'}${
+      v.baskets.length ? ` · ${v.baskets.length} basket${v.baskets.length === 1 ? '' : 's'}` : ''}`);
     const coins = new Map([...v.root.querySelectorAll('.creator-sale-coin')].map(c => [c.dataset.key, c]));
     v.rail.hidden = ring === limit;
     slots.forEach(({ row:r, edition, key, resale }, i) => {
@@ -127,13 +142,27 @@ export function createSaleOrbits(wrap, read = readOrbit, repaint = () => {}) {
         ownedBadge(coin, r?.collection || parts?.[2], r?.tokenId || parts?.[3]);
       }
       coins.delete(key);
-      const angle = ring <= 1 || resale ? 0 : -140 + i * 280 / (ring - 1);
+      const angle = resale ? 0 : turn(i);
       coin.parentElement.style.setProperty('--angle', `${angle}deg`); coin.parentElement.style.setProperty('--back', `${-angle}deg`);
       coin.style.setProperty('--sale-accent', emblem?.accent || '#9fffd5');
       coin.dataset.size = emblem?.size || 'medium';
       if (edition) coin.dataset.edition = edition.id; else delete coin.dataset.edition;
       coin.title = r ? `${emblem?.name || r.title} · edition #${r.tokenId} · ${window.ethers.formatUnits(r.priceUnits, r.decimals)} ${r.symbol}` : `${edition.name} · view supporter connections`;
       coin.setAttribute('aria-label', r ? `${coin.title}, listing #${r.listingId}` : coin.title);
+    });
+    v.baskets.forEach((basket, i) => {
+      const key = `basket:${basket.id}`;
+      let coin = coins.get(key);
+      if (!coin) {
+        coin = basketCoin(basket);
+        coin.onclick = () => openBasket(v.baskets.find(b => b.id === basket.id) || basket, coin);
+        const frame = element('div', '', 'orbit-coin-frame is-basket');
+        frame.append(coin); v.coins.append(frame);
+      } else paintCoin(coin, basket);
+      coins.delete(key);
+      const angle = turn(ring + i);
+      coin.parentElement.style.setProperty('--angle', `${angle}deg`); coin.parentElement.style.setProperty('--back', `${-angle}deg`);
+      coin.classList.toggle('is-new', v.fresh === basket.id);
     });
     for (const coin of coins.values()) {
       if (coin.parentElement.contains(document.activeElement)) v.badge.focus({ preventScroll: true });
@@ -166,8 +195,47 @@ export function createSaleOrbits(wrap, read = readOrbit, repaint = () => {}) {
       v.state = 'failed'; paint(v); notice(v);
     }
   }
+  // One shared read for every orbit; a maker's baskets stay with the maker after a resale.
+  async function loadBaskets(v) {
+    const request = v.basketRequest = Symbol();
+    try {
+      const list = (await baskets()).filter(b => b.maker === v.wallet);
+      if (request !== v.basketRequest || !v.root.isConnected) return null;
+      const before = v.baskets.map(b => `${b.id}:${b.listPrice}`).join();
+      v.baskets = list;
+      if (before !== list.map(b => `${b.id}:${b.listPrice}`).join()) {
+        paint(v);
+        if (inspecting === v) render(v);
+      }
+      return list;
+    } catch (error) {
+      console.warn('[Canopy basket orbit]', error);
+      return null;
+    }
+  }
+  // A just-minted basket: reread until Base shows it, then open the ring and pulse the new coin.
+  async function spotlight(v, id, tries = 0) {
+    clearTimeout(v.spotTimer);
+    const list = await loadBaskets(v);
+    if (!v.root.isConnected) return;
+    if (id && !list?.some(b => b.id === id) && tries < 6) {
+      v.spotTimer = setTimeout(() => { forgetBaskets(); void spotlight(v, id, tries + 1); }, 4000);
+      return;
+    }
+    v.fresh = list?.some(b => b.id === id) ? id : null; v.spotlit = true;
+    paint(v); highlight(v, v.inside);
+    v.spotTimer = setTimeout(() => { v.spotlit = false; v.fresh = null; paint(v); highlight(v, v.inside); }, 9000);
+  }
+  window.addEventListener('decentcanopy:baskets-changed', event => {
+    const maker = String(event.detail?.maker || '').toLowerCase(), id = event.detail?.id == null ? null : String(event.detail.id);
+    forgetBaskets();
+    const v = views.get(maker);
+    awaited = v ? null : { maker, id, until: Date.now() + 60_000 };
+    if (v) void spotlight(v, id);
+    for (const other of views.values()) if (other !== v) void loadBaskets(other);
+  });
   function highlight(v, on) {
-    const expanded = on || v.root.matches(':focus-within') || inspecting === v;
+    const expanded = on || v.root.matches(':focus-within') || inspecting === v || !!v.spotlit;
     if (v.root.classList.contains('expanded') !== expanded) { v.root.classList.toggle('expanded', expanded); repaint(); }
     if (expanded && ['idle', 'expired'].includes(v.state) && !v.intentTimer) {
       v.intentTimer = setTimeout(() => { v.intentTimer = 0; void load(v); }, 180);
@@ -208,14 +276,17 @@ export function createSaleOrbits(wrap, read = readOrbit, repaint = () => {}) {
     const coins = element('div'), rail = element('div','','sale-resale-rail');
     rail.setAttribute('role','group'); rail.setAttribute('aria-label','For sale from other creators');
     root.append(badge, coins, rail); wrap.append(root);
-    const v = { wallet, name: node.name, root, badge, coins, rail, state: 'idle', editions:[] };
+    const v = { wallet, name: node.name, root, badge, coins, rail, state: 'idle', editions:[], baskets:[] };
     badge.onclick = () => inspect(v, null, badge);
     root.addEventListener('focusin', () => highlight(v, true));
     root.addEventListener('focusout', () => queueMicrotask(() => highlight(v, v.inside || root.matches(':focus-within'))));
-    paint(v); views.set(wallet, v); return v;
+    paint(v); views.set(wallet, v);
+    if (awaited?.maker === wallet && awaited.until > Date.now()) { void spotlight(v, awaited.id); awaited = null; }
+    else void loadBaskets(v);
+    return v;
   }
   function dispose(v) {
-    clearTimeout(v.expireTimer); clearTimeout(v.intentTimer);
+    clearTimeout(v.expireTimer); clearTimeout(v.intentTimer); clearTimeout(v.spotTimer); v.basketRequest = null;
     v.root.remove(); views.delete(v.wallet);
   }
   return function sync(places) {

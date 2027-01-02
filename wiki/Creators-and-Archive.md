@@ -298,7 +298,8 @@ may require separate token approvals before the batch. **Baskets** packs tokens 
 3. 🏷️ **Price.** An optional Base USDC price lists the basket when it is minted. Leave it empty to keep it unlisted.
 4. 🚀 **Mint.** One press pins the art and basket file to IPFS, approves the basket contract only when it is not
    already approved, packs the tokens and reads the basket number from the `Packed` event. It shows each step and
-   the BaseScan links. It never reports a mint without a confirmed receipt.
+   never reports a mint without a confirmed receipt. Once minted, the window clears your draft and closes, the blue
+   sprite celebrates, and the map flies to your blip, where the new basket pulses in your orbit.
 
 Wallet prompts: 1 for the pack, plus 1 approval per token contract that is not yet approved. Pinning needs no
 prompt with IPFS Desktop (🌳 Pin the Canopy); otherwise it asks for one free signature per new image and one for the
@@ -309,6 +310,21 @@ has no resale royalty; later packed sales through the contract pay 10% to the Ag
 ([rules](https://github.com/TheJollyLaMa/DecentMarket/blob/acc39fb1114cba9fe1714984ac54fbdb46be5a52/docs/DECENT-BASKETS.md)).
 [DecentBaskets](https://thejollylama.github.io/DecentCanopy/?canopy=creators&view=1&entity=decent-project:0x807061df657a7697c04045da7d16d941861caabc:office-decent-baskets&details=1&focus=1)
 has a signed project profile. Use **Edit project**, not a second adoption.
+
+**Baskets on the map.** Each live basket orbits its maker's blip beside the editions, drawn as a woven basket with
+tiny token faces peeking over the rim (the **Editions** gallery lists them too). Press one for its card:
+
+- 🔄 the basket token's front and back (tap to flip), who made and holds it, and BaseScan;
+- 🧺 what is inside, as artwork squares with amounts and current regular prices;
+- 💰 a value table: 💳 cost, 🏷️ list price, 🧺 sell packed and 📦 unpack and sell pieces (price, fees, what you
+  get) and ⚖️ the break-even price, with a 🟢 sell / ⏳ hold / 📦 unpack hint.
+
+The math follows the contracts. A packed sale pays DecentBaskets' 10% royalty, except the maker's first sale. A piece
+sold alone through DecentSupporterListings pays a 10% fee when its creator sells it, otherwise a 5% fee plus the
+creator's royalty. Cost is what you paid (the latest `Sold` to you); for a maker it is the regular value of the
+packed tokens; for a visitor it is the list price. A row turns green only when its net beats that cost. Prices are
+live Base listings read in the browser (gas is extra). An unpriced token, an unlisted basket or an unreadable RPC
+shows "—" with an ⓘ, never a partial total.
 
 The tool embeds [DecentAirdrop](https://github.com/TheJollyLaMa/DecentAirdrop/pull/8)
 and reuses its `67d5737` exact decimal

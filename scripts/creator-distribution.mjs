@@ -9,7 +9,6 @@ import { uploadPublicImage, walletSigner, IMAGE_UPLOAD_SERVICE } from './creator
 import { createBrowserIpfsUploader } from './vendor/busking/ipfs-upload.mjs';
 import { baseFeeQuote } from './vendor/market/creator-supporter.mjs';
 import { publicationCelebration } from './publish-celebration.mjs';
-import { walletHtml } from './wallet-display.mjs';
 import { BASKETS, STANDARDS, MAX_ASSETS, units, shownUnits, ipfsUri, assetRows, basketMetadata, basketSaveMessage,
   draftKey, draftFile, restoreDraft, mintBasket } from './basket-mint.mjs';
 
@@ -195,7 +194,6 @@ function open(owner) {
         <ol class="basket-progress" hidden>${PROGRESS.map(([key,icon,label]) => `<li data-progress="${key}" data-state="idle">
           <span aria-hidden="true">${icon}</span><span>${label}</span><small></small></li>`).join('')}</ol>
         <button type="submit" class="basket-mint" data-mint>🚀 Mint basket</button>
-        <div class="basket-result" hidden></div>
         <p class="basket-draft-row"><small data-autosave>💾 Autosaves on this device</small>
           <a href="#" data-save-file>⤓ Save draft file</a>
           <label class="basket-open">↥ Open draft file<input type="file" data-open-draft accept="application/json,.json"></label></p>
@@ -585,18 +583,6 @@ function open(owner) {
     } finally { fallback.destroy(); }
   }
 
-  function showResult(result) {
-    const box = $('.basket-result'), image = state.front || basketArt;
-    box.hidden = false;
-    box.innerHTML = `<img src="${esc(image)}" alt=""><div><strong>🧺 Basket #${esc(result.id)} is yours</strong>
-      <span>Made by <span data-maker>${walletHtml(owner)}</span> · ${state.items.length} asset${state.items.length === 1 ? '' : 's'}${result.listed ? ` · listed at ${usdc(BigInt(result.listed))}` : ' · unlisted'}</span>
-      <span class="basket-links"><a href="https://basescan.org/tx/${esc(result.hash)}" target="_blank" rel="noopener noreferrer">🔗 Transaction on BaseScan</a>
-      <a href="https://basescan.org/nft/${BASKETS}/${esc(result.id)}" target="_blank" rel="noopener noreferrer">🧺 Basket on BaseScan</a></span></div>`;
-    import('./primary-ens.mjs').then(m => m.ensNameOf(window, owner)).then(name => {
-      if (name && dialog.open) box.querySelector('[data-maker]').textContent = name;
-    }).catch(() => {});
-  }
-
   form.onsubmit = async event => {
     event.preventDefault();
     if (busy) return;
@@ -623,16 +609,20 @@ function open(owner) {
           pinNote('Basket file…');
           return pinMetadata(basketMetadata({ name:state.name, description:state.description, image:front, back, maker:owner, rows, titles }));
         } }, (key, value, detail) => { step = key; progress(key, value, detail); });
+      // Done: forget the draft, close the window, celebrate, then fly the map to the maker's blip and its new basket.
       minted = result;
-      localStorage.removeItem(draftKey(owner));
       clearTimeout(saveTimer);
-      roadmap();
-      say(`🎉 Basket #${result.id} minted on Base.`);
-      showResult(result);
-      mintButton.hidden = true;
-      await publicationCelebration({ host:dialog, title:`🧺 ${state.name} · Basket #${result.id}`, image:state.front || basketArt,
-        caption:result.listed ? `🏷️ Minted and listed at ${usdc(BigInt(result.listed))}` : '🎉 Minted on Base',
-        glyphs:['🧺','🌱','⚸','✨','🎁','🌳','🪴','🚀'], clearing:'🌲 🧺 ⚸ 🎁 🧺 🌳 🌲' });
+      try { localStorage.removeItem(draftKey(owner)); } catch { /* storage unavailable: nothing was saved */ }
+      const title = `🧺 ${state.name} · Basket #${result.id}`, image = state.front || basketArt;
+      Object.assign(state, { name:'', description:'', front:'', back:'', price:'', items:[] });
+      form.reset();
+      close();
+      await publicationCelebration({ title, image,
+        caption:result.listed ? `🏷️ Listed at ${usdc(BigInt(result.listed))} · flying to your blip…` : '🧺 Minted · flying to your blip…',
+        glyphs:['🧺','🌱','⚸','✨','🎁','🌳','🪴','🚀'], clearing:'🌲 🧺 ⚸ 🎁 🧺 🌳 🌲' })
+        .catch(error => console.warn('[Canopy basket celebration]', error));
+      window.dispatchEvent(new CustomEvent('decentcanopy:celebrate-entity', { detail:`decent-creator:${owner}` }));
+      window.dispatchEvent(new CustomEvent('decentcanopy:baskets-changed', { detail:{ maker:owner, id:String(result.id) } }));
     } catch (error) {
       const li = $(`[data-progress="${step}"]`);
       if (li && li.dataset.state !== 'idle') li.dataset.state = 'failed';
