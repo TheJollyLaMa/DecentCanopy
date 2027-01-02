@@ -15,6 +15,7 @@ try {
       <button data-distribute="${owner}">Distribute</button>`});
     if(pathname==='/DecentAirdrop/') return route.fulfill({contentType:'text/html',body:'<form id="airdrop-form"><button type="button" onclick="this.textContent=\'Ready\'">Add Token</button></form>'});
     if(origin==='https://decentagency.space') return route.fulfill({json:{version:1,links:[],editions:[]}});
+    if(origin==='https://ipfs.filebase.io') return route.fulfill({contentType:'image/gif',body:Buffer.from(gif.split(',')[1],'base64')});
     if(origin!==home) return route.abort();
     const file=pathname==='/ethers.js'?'relay/node_modules/ethers/dist/ethers.umd.min.js':pathname.slice(1);
     return route.fulfill({path:fileURLToPath(new URL(file,root)),contentType:types[file.split('.').at(-1)]||'text/javascript'});
@@ -91,7 +92,13 @@ try {
   assert.equal(await rows.count(),2);
   assert.match(await rows.nth(0).locator('.basket-id').textContent(),/#70/);
   assert.match(await rows.nth(0).locator('.basket-regular').textContent(),/USDC|—/);
-  assert.ok(await rows.nth(1).locator('.basket-thumb img').evaluate(i=>i.complete && i.naturalWidth>0),'token art shows in the basket');
+  // IPFS Desktop is aborted here, so the art arrives from the first public gateway, never the placeholder.
+  await rows.nth(1).locator('.basket-thumb img').evaluate(i=>new Promise((ok,fail)=>{
+    const done=()=>i.complete && i.naturalWidth>0 && i.src.startsWith('https://ipfs.filebase.io/ipfs/');
+    if(done()) return ok();
+    const t=setInterval(()=>{ if(done()){clearInterval(t);ok();} },50);
+    setTimeout(()=>{clearInterval(t);fail(Error(`token art shows in the basket (src ${i.src.slice(0,60)})`));},6000);
+  }));
   const amount=rows.nth(1).locator('input');
   await amount.fill('9');await amount.press('Tab');await status(/Capped at the 3/);
   assert.equal(await rows.nth(1).locator('input').inputValue(),'3');
