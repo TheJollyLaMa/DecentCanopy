@@ -431,7 +431,8 @@ export function mountIntroductionsPanel({ win = window, doc = win.document, sour
     if (focus && !pair) { page = pageFor(data, s, focus) || page; focus = ''; }
     const mapped = list(own?.introductions).concat(list(own?.maybe));
     const canEdit = !!viewer && lower(viewer) === lower(member?.wallet) && typeof win.DecentCreators?.linkProjectRepository === 'function';
-    shown = roadmapHtml({ index, data, member, detail: own, people, hidden: hiddenFor(index, member), filter, pair, page, loading: loading && !own,
+    const chosen = !!slug || (!!viewer && lower(viewer) === lower(member?.wallet));
+    shown = roadmapHtml({ index, data, member, detail: own, people, hidden: hiddenFor(index, member), filter, pair, page, loading: loading && !own, chosen,
       introById: id => mapped.find(item => introId(item) === id) || null, canEdit, viewerSlug: memberSlug(findMember(index, { wallet: viewer })) });
     const back = pair ? `<p class="intro-pair-bar"><span>⇄ Pair view</span><button type="button" class="intro-btn is-quiet" data-intro-unpair>✕ ${member ? `Back to ${esc(face(member, people).name)}` : 'Close pair view'}</button></p>` : '';
     body.innerHTML = `${back}${shown.nav}<div class="intro-page" data-intro-page-key="${esc(shown.pages[shown.at]?.key || '')}">${shown.body}</div>

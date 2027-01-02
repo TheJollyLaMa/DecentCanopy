@@ -28,8 +28,10 @@ export function pairsFor(data, slug) {
     conns.push({ id: `self:${slug}`, a: { slug }, b: { slug }, state: 'self', count: list(self.strands).length,
       summary: 'Code in one of your repos fits a need in another.', strands: list(self.strands) });
   }
-  return conns.sort((x, y) => priorityOf(topStrand(y)) - priorityOf(topStrand(x)));
+  return conns.sort((x, y) => isSelf(x) - isSelf(y) || priorityOf(topStrand(y)) - priorityOf(topStrand(x)));
 }
+// Other members first: a link between your own repos always ranks below any connection with someone else.
+const isSelf = conn => conn?.state === 'self' ? 1 : 0;
 export const findPair = (data, id) => {
   const s = String(id || '');
   if (s.startsWith('self:')) return pairsFor(data, s.slice(5)).find(c => c.id === s) || null;
@@ -96,7 +98,7 @@ export function mapFilter(data, filter) {
 export function rankActions(conns, slug, limit = 5) {
   return conns.flatMap(conn => list(conn.strands).filter(s => s?.nextStep).map(strand => ({ conn, strand,
     priority: priorityOf(strand) * (strand.nextStep.who === slug ? 1.15 : 1) })))
-    .sort((a, b) => b.priority - a.priority).slice(0, limit);
+    .sort((a, b) => isSelf(a.conn) - isSelf(b.conn) || b.priority - a.priority).slice(0, limit);
 }
 
 /** The pages, in order. Member mode: summary, connections, self, fresh, wanted, borrow. Pair mode: the pair, then its strands. */
@@ -401,7 +403,8 @@ function borrowPage(ctx) {
 export function roadmapHtml(input) {
   const pairConn = input.pair ? findPair(input.data, input.pair) : null;
   let slug = memberSlug(input.member);
-  if (input.pair && memberSlug(pairConn?.a) !== slug && memberSlug(pairConn?.b) !== slug) slug = '';
+  // In pair view a side is "you" only for the connected wallet or a member picked in 👀 View as, not the beta's default.
+  if (input.pair && (input.chosen === false || (memberSlug(pairConn?.a) !== slug && memberSlug(pairConn?.b) !== slug))) slug = '';
   const filter = input.filter || emptyFilter(), hidden = input.hidden || new Set();
   const all = input.pair ? [] : pairsFor(input.data, slug);
   const shown = applyFilter(all, filter, slug).filter(c => !hidden.has(c.id));
