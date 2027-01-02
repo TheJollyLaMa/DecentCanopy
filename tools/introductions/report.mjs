@@ -3,6 +3,7 @@
 import { forPerson, maybeFor } from './match.mjs';
 import { HAS_TIERS, HEADLINE_TIERS, NEED_TIERS, evidenceWords } from './evidence.mjs';
 import { profileUrl } from './intent.mjs';
+import { READINESS_MAX, licenseFlag, readiness } from './readiness.mjs';
 
 const CANOPY_REPO = 'https://github.com/TheJollyLaMa/DecentCanopy';
 
@@ -47,12 +48,22 @@ export function personInfo(key, snapshot) {
   const members = snapshot.members.filter(m => m.key === key);
   if (members.length) {
     const main = members.find(m => m.wallet === key) || members[0];
-    return { key, name: [...new Set(members.map(m => m.name))].join(' / '), member: true, url: profileUrl(main.wallet), id: main.id };
+    return { key, name: [...new Set(members.map(m => m.name))].join(' / '), member: true, url: profileUrl(main.wallet), id: main.id, wallet: main.wallet };
   }
   const owner = Object.entries(snapshot.owners || {}).find(([, p]) => p.key === key);
   const login = owner?.[0] || String(key).replace(/^github:/, '');
-  return { key, name: owner?.[1]?.name || login, member: false, url: `https://github.com/${login}`, id: `github-${login}` };
+  return { key, name: owner?.[1]?.name || login, member: false, url: `https://github.com/${login}`, id: `github-${login}`, wallet: null };
 }
+
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+/** "≈ 420 lines · 12 functions · 9 tests already written", from the offer's own files; '' when nothing was read. */
+export function savingsText(savings) {
+  if (!savings || !(savings.lines || savings.functions)) return '';
+  const lines = savings.lines >= 100 ? Math.round(savings.lines / 10) * 10 : savings.lines;
+  return `≈ ${plural(lines, 'line')} · ${plural(savings.functions, 'function')} · ${plural(savings.tests || 0, 'test')} already written`;
+}
+export const coverageText = coverage => (coverage ? `covers ${coverage.covered} of ${coverage.total} parts` : '');
+const ownerName = (has, snapshot) => personInfo(has.person, snapshot).name;
 
 const who = p => `[${md(p.name)}](${p.url})${p.member ? '' : ' (not on the Canopy yet)'}`;
 const needLink = need => `[${md(need.source)}](${need.url})`;
@@ -115,11 +126,26 @@ function agentBrief({ me, other, need, has, license }) {
 
 const fence = text => `\`\`\`text\n${text.replace(/```/g, "'''")}\n\`\`\``;
 
+/** Coverage, savings and the license flag of one pair, as a short line. */
+function factsLine(pair, owner, { mine = false, other = '' } = {}) {
+  const flag = pair.has.license ? '' : mine ? `⚖️ No license yet on your repo: add one so ${other} may reuse it` : licenseFlag(pair.has.license, owner);
+  return [pair.coverage && `🧩 ${coverageText(pair.coverage)}`, pair.has.savings && savingsText(pair.has.savings) && `💾 ${savingsText(pair.has.savings)}`, flag]
+    .filter(Boolean).join(' · ');
+}
+
 function oneLine(intro, i) {
   const other = intro.otherInfo, mine = intro.forMe[0], theirs = intro.forThem[0];
   const gift = mine && theirs ? ' · 🔁 return gift' : '';
-  if (mine) return `${i + 1}. ${KIND_EMOJI[mine.has.kind] || '🤝'} ${who(other)} has **${hasLink(mine.has)}** (${tierText(mine.has.evidence)}) → fits your ${quote(mine.need.title)} (${needLink(mine.need)})${gift}`;
-  return `${i + 1}. 🎁 ${who(other)} is heading toward ${quote(theirs.need.title)} (${needLink(theirs.need)}) → your **${hasLink(theirs.has)}** (${tierText(theirs.has.evidence)}) fits`;
+  const facts = factsLine(mine || theirs, mine ? other.name : intro.meInfo.name, { mine: !mine, other: other.name });
+  const tail = facts ? `\n   <sub>${facts}</sub>` : '';
+  if (mine) return `${i + 1}. ${KIND_EMOJI[mine.has.kind] || '🤝'} ${who(other)} has **${hasLink(mine.has)}** (${tierText(mine.has.evidence)}) → fits your ${quote(mine.need.title)} (${needLink(mine.need)})${gift}${tail}`;
+  return `${i + 1}. 🎁 ${who(other)} is heading toward ${quote(theirs.need.title)} (${needLink(theirs.need)}) → your **${hasLink(theirs.has)}** (${tierText(theirs.has.evidence)}) fits${tail}`;
+}
+
+function coverageLines(coverage) {
+  if (!coverage) return [];
+  return [`**Covers** · ${coverageText(coverage)}${coverage.done ? ` (${coverage.done} more already done)` : ''}`, '',
+    ...coverage.parts.map(p => p.covered ? `- ✅ ${md(p.text)} ← [${md(p.bestOfferLabel)}](${p.bestOfferUrl}) (${p.score.toFixed(2)})` : `- ⬜ ${md(p.text)}`), ''];
 }
 
 function section(intro, i, runtimeOf) {
@@ -130,11 +156,15 @@ function section(intro, i, runtimeOf) {
   lines.push(forMe
     ? `**Why you two** · Your ${NEED_LABEL[need.kind] || 'plan'} ${quote(need.title)} (${needLink(need)}) is close in meaning to ${md(other.name)}'s ${md(has.name)}${where} (match ${lead.score.toFixed(2)}).`
     : `**Why you two** · ${md(other.name)} is heading toward ${quote(need.title)} (${needLink(need)}), and your ${md(has.name)}${where} already does something close (match ${lead.score.toFixed(2)}).`);
+  if (lead.qualifiedBy === 'part') lines.push('', `🧩 Found through one part of the need: ${quote(lead.part)} (part match ${lead.partScore.toFixed(2)}).`);
   lines.push('', `**Evidence** · theirs: ${forMe ? tierText(has.evidence) : tierText(need.evidence)} · yours: ${forMe ? tierText(need.evidence) : tierText(has.evidence)} · strength ${lead.strength.toFixed(2)} (meaning × the weaker evidence)`);
   if (has.upstream) lines.push('', `↪️ ${repoLink(has.fullName)} is a fork of ${repoLink(has.upstream)}, so credit may belong upstream too.`);
-  lines.push('', '**What exists**', '', ...whatExists(has), '');
+  lines.push('', ...coverageLines(lead.coverage));
+  if (savingsText(has.savings)) lines.push(`**Already written** · 💾 ${savingsText(has.savings)}`, '');
+  lines.push('**What exists**', '', ...whatExists(has), '');
   lines.push(`**What it could change** · ${runtimeFit(has, runtimeOf(forMe ? need.repo : has.repo))}`, '');
-  lines.push(`**License** · ${license.badge} ${license.asks}`, '');
+  const flag = forMe ? licenseFlag(has.license, other.name) : has.license ? '' : `⚖️ No license yet on your repo: add one so ${other.name} may reuse it`;
+  lines.push(`**License** · ${license.badge} ${flag ? `**${flag}.** ` : ''}${license.asks}`, '');
   const also = [...intro.forMe.slice(forMe ? 1 : 0).map(p => `- ${KIND_EMOJI[p.has.kind] || '🤝'} their ${hasLink(p.has)} (${tierText(p.has.evidence)}) → your ${quote(p.need.title)}`),
     ...intro.forThem.slice(forMe ? 0 : 1).map(p => `- 🔁 your ${hasLink(p.has)} (${tierText(p.has.evidence)}) → their ${quote(p.need.title)} (${needLink(p.need)})`)];
   if (also.length) lines.push(intro.forMe.length && intro.forThem.length ? '**Also, both ways**' : '**Also**', '', ...also, '');
@@ -170,13 +200,31 @@ export function selfPortrait({ key, has, needs, promises = [], repoBy = () => nu
   return { repos: repos.size, capabilities: code.length, needs: mineNeeds.length, tiers, offers, heading, mismatches: filled };
 }
 
-function portraitLines(portrait) {
+const yes = value => (value === true ? '✅' : value === false ? '—' : '❔');
+
+/** "Readiness to share": one summary line (license first, since unlicensed code can't be reused) and a repo-by-repo table. */
+function readinessLines(rows) {
+  if (!rows.length) return [];
+  const n = key => rows.filter(r => r[key] === true || (key === 'license' && r.license) || (key === 'site' && r.site)).length;
+  const unlicensed = rows.length - n('license');
+  const out = [`**Readiness to share** · ${n('license')} of ${rows.length} with a license · ${n('readme')} state a purpose · ${n('tests')} with tests · ${n('ci')} with CI · ${n('issues')} with open issues · ${n('site')} with a live site`, ''];
+  if (unlicensed) out.push(`⚖️ ${plural(unlicensed, 'repo')} ${unlicensed === 1 ? 'has' : 'have'} no license yet, so nobody else may legally reuse ${unlicensed === 1 ? 'its' : 'their'} code. Adding one (MIT or Apache-2.0, for example) makes introductions to your code usable.`, '');
+  const table = ['<details><summary>🚦 Readiness, repo by repo</summary>', '', '| Repo | License | Purpose | Tests | CI | Open issues | Site | Ready |', '| --- | --- | --- | --- | --- | --- | --- | --- |',
+    ...rows.map(r => `| [${md(repoName(r.repo))}](${r.url}) | ${r.license ? md(r.license) : '⚖️ none yet'} | ${yes(r.readme)} | ${yes(r.tests)} | ${yes(r.ci)} | ${r.issues === null ? '❔' : r.openIssues || '—'} | ${r.site ? `[site](${r.site})` : '—'} | ${r.score}/${r.scoreMax} |`),
+    '', '</details>', ''];
+  return { summary: out, table };
+}
+
+function portraitLines(portrait, rows = []) {
   const out = ['## 🪞 Your repos, as we read them', ''];
-  if (!portrait.capabilities) out.push('No public code of yours is on the Canopy map yet, so this reading starts from what you wrote on the Canopy.', '');
+  const repos = Math.max(portrait.repos, rows.length);
+  if (!portrait.capabilities) out.push(`No public code of yours ${rows.length ? 'could be grouped into capabilities' : 'is on the Canopy map yet'}, so this reading starts from what you wrote on the Canopy.`, '');
   else {
     const t = portrait.tiers;
-    out.push(`📚 ${portrait.repos} repo${portrait.repos === 1 ? '' : 's'} read: ${portrait.capabilities} capabilities (🧪 ${t.tested} tested · 🔗 ${t.used} used · 📄 ${t.documented} documented · 🏷️ ${t['name-only']} names only) and ${portrait.needs} needs.`, '');
+    out.push(`📚 ${repos} repo${repos === 1 ? '' : 's'} read: ${portrait.capabilities} capabilities (🧪 ${t.tested} tested · 🔗 ${t.used} used · 📄 ${t.documented} documented · 🏷️ ${t['name-only']} names only) and ${portrait.needs} needs.`, '');
   }
+  const ready = rows.length ? readinessLines(rows) : { summary: [], table: [] };
+  out.push(...ready.summary);
   if (portrait.offers.length) out.push('**Strongest offers**', '', ...portrait.offers.map(h => `- ${hasLink(h)}${h.fullName ? ` · ${md(repoName(h.fullName))}` : ''} · ${tierText(h.evidence)}`), '');
   if (portrait.heading.length) out.push("**Where you're heading**", '', ...portrait.heading.map(n => `- ${quote(n.title)} (${needLink(n)}) · ${tierText(n.evidence)}`), '');
   if (portrait.mismatches.length) {
@@ -184,6 +232,7 @@ function portraitLines(portrait) {
       ? `- 📣 ${m.has.kind === 'offer' ? 'The Canopy map offers' : 'The README says'} ${quote(m.has.name)} (${hasLink({ ...m.has, name: 'source' })}), but no code in ${md(repoName(m.has.fullName))} clearly does it yet.`
       : `- 💤 ${hasLink(m.cap)} in ${md(repoName(m.cap.fullName))}: ${m.cap.symbolCount} functions/classes that no other file or test uses.`), '');
   }
+  out.push(...ready.table);
   out.push('<sub>Read-only for now. If we read something wrong, the note link at the bottom helps the next reading.</sub>', '');
   return out;
 }
@@ -202,47 +251,187 @@ function maybeLines(maybe, key, dropped, snapshot) {
   return out;
 }
 
+export const newIssueUrl = (repo, title, body, max = 6000) => {
+  if (!/^[\w.-]+\/[\w.-]+$/.test(String(repo || ''))) return null;
+  const base = `https://github.com/${repo}/issues/new?title=${encodeURIComponent(title)}&body=`;
+  let text = body, url = base + encodeURIComponent(text);
+  while (url.length > max && text.length > 200) {
+    text = `${text.slice(0, Math.floor(text.length * 0.8)).replace(/\s+\S*$/, '')}\n\n…`;
+    url = base + encodeURIComponent(text);
+  }
+  return url;
+};
+const issuesJson = drafts => drafts.filter(d => newIssueUrl(d.repo, d.title, d.body))
+  .map(d => ({ repo: d.repo, title: d.title, body: d.body, newIssueUrl: newIssueUrl(d.repo, d.title, d.body) }));
+
+const needJson = need => ({ label: need.title, url: need.url, repo: need.fullName || null, source: need.source, kind: need.kind,
+  evidenceText: evidenceWords(need.evidence) });
+const offerJson = (has, owner) => ({ label: has.name, url: has.url, repo: has.fullName || null, tier: has.evidence?.tier || null,
+  evidenceText: evidenceWords(has.evidence), lines: has.savings?.lines ?? null, functions: has.savings?.functions ?? null, tests: has.savings?.tests ?? null,
+  license: has.license || null, licenseFlag: licenseFlag(has.license, owner) || null, savingsText: savingsText(has.savings) || null, kind: has.kind });
+const memberJson = p => ({ slug: p.id, name: p.name, canopyUrl: p.member ? p.url : null, wallet: p.wallet || null, ...(p.member ? {} : { githubUrl: p.url }) });
+
+/** One pair as the UI reads it. `me` is the report's member; the pair goes either way (their code → my need, or mine → theirs). */
+function pairJson(pair, { me, snapshot, rank, week, also = [] }) {
+  const forMe = pair.need.person === me.key;
+  const other = personInfo(forMe ? pair.has.person : pair.need.person, snapshot);
+  const receiver = forMe ? me : other, donor = forMe ? other : me;
+  const ctx = { me: receiver, other: donor, need: pair.need, has: pair.has, license: licenseNote(pair.has.license) };
+  const where = pair.has.fullName ? ` in ${pair.has.fullName}` : '';
+  const facts = [pair.coverage && ` It ${coverageText(pair.coverage)} of the need.`, savingsText(pair.has.savings) && ` Already written: ${savingsText(pair.has.savings).replace(/ already written$/, '').replace(/ · /g, ', ')}.`,
+    licenseFlag(pair.has.license, donor.name) && ` ${licenseFlag(pair.has.license, donor.name)}.`].filter(Boolean).join('');
+  const why = (forMe
+    ? `Your ${NEED_LABEL[pair.need.kind] || 'plan'} "${pair.need.title}" is close in meaning (${pair.score.toFixed(2)}) to ${other.name}'s ${pair.has.name}${where}, which is ${evidenceWords(pair.has.evidence)}.`
+    : `${other.name} is heading toward "${pair.need.title}", and your ${pair.has.name}${where} (${evidenceWords(pair.has.evidence)}) already does something close (${pair.score.toFixed(2)}).`) +
+    (pair.qualifiedBy === 'part' ? ` Found through one part: "${pair.part}" (${pair.partScore.toFixed(2)}).` : '') + facts;
+  return {
+    id: `${week}:${me.id}:${pair.need.id}~${pair.has.id}`, rank, direction: forMe ? 'for-you' : 'from-you', withMember: memberJson(other),
+    offer: offerJson(pair.has, donor.name), need: needJson(pair.need), match: pair.score, strength: pair.strength, coverage: pair.coverage || null,
+    qualifiedBy: pair.qualifiedBy || 'whole', ...(pair.qualifiedBy === 'part' ? { part: { text: pair.part, match: pair.partScore } } : {}),
+    why, suggestedIssues: issuesJson(issueDrafts(ctx)), agentBrief: agentBrief(ctx),
+    ...(also.length ? { also: also.map(p => ({ direction: p.need.person === me.key ? 'for-you' : 'from-you', offer: offerJson(p.has, personInfo(p.has.person, snapshot).name),
+      need: needJson(p.need), match: p.score, strength: p.strength, coverage: p.coverage || null })) } : {}),
+  };
+}
+
+// 🔔 Fresh code: drafts, brief and the one-line phrasing.
+function freshDraft({ f, receiver, donor }) {
+  const { item, need } = f, pr = item.pr, flag = licenseFlag(item.license, donor.name);
+  const body = [
+    `Canopy fresh-code suggestion. ${f.sameMember ? 'Your own' : `${donor.name}'s`} ${pr.repo} just merged #${pr.number} "${pr.title}" (${pr.url}) on ${pr.mergedAt.slice(0, 10)}, which may help with: ${need.title} (${need.url}).`, '',
+    `Changed code: ${item.caps.map(c => `${c.name} (${c.url})`).slice(0, 6).join(', ')}.`, '',
+    f.sameMember ? 'Same owner, so reuse is yours to decide; a shared module may beat a copy.' : `License: ${item.license || 'none'}. ${flag ? `${flag}.` : licenseNote(item.license).asks}`, '',
+    'Reuse decision (fill in): donor file/symbol/commit · reuse / adapt / extract / build new · incompatibilities (runtime, auth, storage, chain, license).', '',
+    `- [ ] Acceptance test: ${need.title}, working in ${need.fullName}.`,
+  ].join('\n');
+  return { repo: need.fullName, title: `Reuse ${pr.repo}#${pr.number} for: ${need.title}`.slice(0, 120), body };
+}
+function freshBrief({ f, receiver, donor }) {
+  const { item, need } = f, pr = item.pr;
+  return [
+    `You are helping ${receiver.name} check whether freshly merged code helps an open need. It is a suggestion: check the fit honestly and ask before changing anything.`, '',
+    `Goal: ${need.title} in ${need.fullName} (${need.url}).`,
+    `Fresh code: ${pr.repo} PR #${pr.number} "${pr.title}" by ${pr.author}, merged ${pr.mergedAt.slice(0, 10)}: ${pr.url} (see its Files tab). ${f.sameMember ? 'Same owner.' : `Owner: ${donor.name}. License: ${item.license || 'none'}. ${licenseFlag(item.license, donor.name) || licenseNote(item.license).asks}`}`,
+    `Changed capabilities:\n${item.caps.slice(0, 6).map(c => `  - ${c.name}: ${c.url}`).join('\n')}`, '',
+    'Steps:',
+    '1. Read the PR diff and the receiving repo. Say plainly if it does not fit.',
+    '2. Decide: reuse as-is, adapt, extract into a shared module, or build new. Note runtime, auth, storage, chain (Base only) and license differences.',
+    `3. If it fits, draft a small change in ${need.fullName} only${f.sameMember ? '' : `, with credit as the license asks; never push to ${donor.name}'s repositories`}.`,
+    `4. Prove it with one acceptance test: ${need.title}.`, '',
+    'Report back: the reuse decision (donor file/symbol/commit, choice, incompatibilities, test result).',
+  ].join('\n');
+}
+function freshJson(f, { snapshot, week, me }) {
+  const donor = personInfo(f.item.person, snapshot), receiver = me, pr = f.item.pr;
+  const why = f.sameMember
+    ? `Your own ${repoName(pr.repo)} just merged code that may help ${repoName(f.need.fullName)}${f.need.kind === 'issue' ? ` #${f.need.url.split('/').pop()}` : ''} (match ${f.score.toFixed(2)}).`
+    : `${donor.name}'s ${repoName(pr.repo)} just merged code that may help your ${repoName(f.need.fullName)}${f.need.kind === 'issue' ? ` #${f.need.url.split('/').pop()}` : ''} (match ${f.score.toFixed(2)}).`;
+  const ctx = { f, receiver, donor };
+  return {
+    id: `${week}:${me.id}:${f.item.id}~${f.need.id}`, pr: { repo: pr.repo, number: pr.number, title: pr.title, url: pr.url, mergedAt: pr.mergedAt, author: pr.author },
+    need: needJson(f.need), sameMember: f.sameMember, withMember: memberJson(donor), match: f.score, strength: f.strength, why,
+    changed: f.item.caps.slice(0, 8).map(c => ({ label: c.name, url: c.url, tier: c.tier })), license: f.item.license || null,
+    licenseFlag: f.sameMember ? null : licenseFlag(f.item.license, donor.name) || null,
+    suggestedIssues: issuesJson([freshDraft(ctx)]), agentBrief: freshBrief(ctx),
+  };
+}
+
+function freshLines(items, snapshot) {
+  if (!items.length) return [];
+  const out = ['## 🔔 Fresh code', '', 'Merged in the last 7 days elsewhere on the map and close to one of your open needs. Fresh code is the easiest to reuse while its author remembers it.', ''];
+  items.forEach((f, i) => {
+    const pr = f.item.pr, donor = personInfo(f.item.person, snapshot), needRef = `[${md(f.need.source)}](${f.need.url})`;
+    const prRef = `**[${md(repoName(pr.repo))} #${pr.number}](${pr.url})** ${quote(pr.title)}`;
+    out.push(f.sameMember
+      ? `${i + 1}. 🔔 Your own ${prRef} just merged code that may help ${needRef} ${quote(f.need.title)} · match ${f.score.toFixed(2)}`
+      : `${i + 1}. 🔔 ${who(donor)}'s ${prRef} just merged code that may help your ${needRef} ${quote(f.need.title)} · match ${f.score.toFixed(2)}`);
+    const flag = f.sameMember ? '' : licenseFlag(f.item.license, donor.name);
+    out.push(`   <sub>changed: ${f.item.caps.slice(0, 4).map(c => `[${md(c.name)}](${c.url})`).join(', ')} · merged ${pr.mergedAt.slice(0, 10)} by ${md(pr.author)}${flag ? ` · ${flag}` : ''}</sub>`);
+  });
+  out.push('');
+  return out;
+}
+
 /**
- * Builds one member's markdown report: { markdown, count, maybe }.
- * `found` is findIntroductions() output; `has`/`needs` are everything read this week.
+ * Builds one member's report: { markdown, json, count, maybe, fresh }.
+ * `found` is findIntroductions() output; `has`/`needs` are everything read this week; `fresh` is matchFresh() output for everyone.
  */
-export function memberReport({ member, week, found, has = [], needs = [], snapshot, repoBy = () => null, stats = {}, options = {} }) {
+export function memberReport({ member, week, found, has = [], needs = [], snapshot, repoBy = () => null, stats = {}, options = {}, fresh = [], generatedAt = null }) {
   const me = personInfo(member.key, snapshot);
   const runtimeOf = repo => {
     const counts = (repoBy(repo)?.caps || []).reduce((m, c) => m.set(c.runtime, (m.get(c.runtime) || 0) + 1), new Map());
     return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0] || '';
   };
-  const mine = forPerson(found.introductions, member.key, options).map(intro => ({ ...intro, otherInfo: personInfo(intro.other, snapshot) }));
+  const mine = forPerson(found.introductions, member.key, options).map(intro => ({ ...intro, otherInfo: personInfo(intro.other, snapshot), meInfo: me }));
   const maybe = maybeFor(found.maybe || [], member.key, mine, options);
+  const freshMine = fresh.filter(f => f.need.person === member.key).slice(0, options.freshPerMember ?? 3);
+  const rows = (snapshot.repos || []).filter(r => r.person?.key === member.key).map(readiness);
+  const portrait = selfPortrait({ key: member.key, has, needs, promises: found.promises, repoBy });
   const read = `${stats.repos ?? snapshot.repos.length} public repos on the Canopy map`;
-  const out = [`# 🤝 Your Canopy introductions · ${week}`, '', ...portraitLines(selfPortrait({ key: member.key, has, needs, promises: found.promises, repoBy })), '---', ''];
+  const out = [`# 🤝 Your Canopy introductions · ${week}`, '', ...portraitLines(portrait, rows), '---', ''];
+  const freshNote = freshMine.length ? ` and ${plural(freshMine.length, 'fresh-code note')} 🔔` : '';
   if (!mine.length) {
-    out.push(`🌿 **No introductions for ${md(me.name)} this week.** The reader looked through ${read} and found no close match backed by used or tested code.`, '');
+    out.push(`🌿 **No introductions for ${md(me.name)} this week**${freshNote}. The reader looked through ${read} and found no close match backed by used or tested code.`, '');
   } else {
-    out.push(`🌱 **${mine.length} introduction${mine.length === 1 ? '' : 's'} for ${md(me.name)} this week**, from ${read}. Suggestions only: keep what helps, ignore the rest.`, '');
+    out.push(`🌱 **${mine.length} introduction${mine.length === 1 ? '' : 's'} for ${md(me.name)} this week**${freshNote}, from ${read}. Suggestions only: keep what helps, ignore the rest.`, '');
     out.push(...mine.map(oneLine), '');
   }
+  if (freshMine.length) out.push('---', '', ...freshLines(freshMine, snapshot));
   if (mine.length) {
     out.push('---', '', '## Why these fit', '');
     mine.forEach((intro, i) => out.push(...section(intro, i, runtimeOf)));
+  }
+  if (mine.length || freshMine.length) {
     out.push('---', '', '## 🔍 Go deeper', '');
     mine.forEach((intro, i) => {
       const lead = intro.forMe[0] || intro.forThem[0];
       const ctx = intro.forMe[0] ? { me, other: intro.otherInfo } : { me: intro.otherInfo, other: me };
       Object.assign(ctx, { need: lead.need, has: lead.has, license: licenseNote(lead.has.license) });
       out.push(`<details><summary>${i + 1}. ${md(intro.otherInfo.name)} · suggested issues and agent brief</summary>`, '');
-      for (const d of issueDrafts(ctx)) out.push(`**📝 Issue draft for ${md(d.repo)}**`, '', `Title: ${md(d.title)}`, '', fence(d.body), '');
+      for (const d of issueDrafts(ctx)) {
+        const url = newIssueUrl(d.repo, d.title, d.body);
+        out.push(`**📝 Issue draft for ${md(d.repo)}**${url ? ` · [open it prefilled](${url})` : ''}`, '', `Title: ${md(d.title)}`, '', fence(d.body), '');
+      }
       out.push('**🤖 Brief for your own AI agent** (copy as is)', '', fence(agentBrief(ctx)), '', '</details>', '');
     });
-  } else {
-    out.push('Introductions start from where you are heading: open issues, a README roadmap and needs on the Canopy map all help the next reading.', '');
+    freshMine.forEach((f, i) => {
+      const ctx = { f, receiver: me, donor: personInfo(f.item.person, snapshot) }, d = freshDraft(ctx), url = newIssueUrl(d.repo, d.title, d.body);
+      out.push(`<details><summary>🔔 ${i + 1}. ${md(repoName(f.item.pr.repo))} #${f.item.pr.number} · suggested issue and agent brief</summary>`, '',
+        `**📝 Issue draft for ${md(d.repo)}**${url ? ` · [open it prefilled](${url})` : ''}`, '', `Title: ${md(d.title)}`, '', fence(d.body), '',
+        '**🤖 Brief for your own AI agent** (copy as is)', '', fence(freshBrief(ctx)), '', '</details>', '');
+    });
   }
+  if (!mine.length) out.push('Introductions start from where you are heading: open issues, a README roadmap and needs on the Canopy map all help the next reading.', '');
   const maybeBlock = maybeLines(maybe, member.key, found.dropped?.[member.key] || 0, snapshot);
   if (maybeBlock.length) out.push('---', '', ...maybeBlock);
   out.push('---', '',
     `<sub>🙅 Not useful? Ignore it; nothing happens unless you act. A one-line [note](${CANOPY_REPO}/issues/new?title=${encodeURIComponent(`Introductions ${week}: feedback from ${me.name}`)}) about a wrong pairing or a wrong reading helps the next one.<br>` +
-    `📖 How this was made: the Agency read each repo's latest commit (functions, classes, comments, imports, and which files and tests mention them), grouped files into capabilities and compared them by meaning with a small local model (${stats.model || 'local embeddings'}). Strength is meaning × the weaker side's evidence. No code was run and nothing was sent to an AI service. This report is public.</sub>`, '');
-  return { markdown: out.join('\n'), count: mine.length, maybe: maybe.length };
+    `📖 How this was made: the Agency read each repo's latest commit (functions, classes, comments, imports, and which files and tests mention them), grouped files into capabilities and compared them by meaning with a small local model (${stats.model || 'local embeddings'}). Strength is meaning × the weaker side's evidence. Needs are split into parts (checklists, acceptance criteria, sections) to show how much an offer covers. No code was run and nothing was sent to an AI service. This report is public.</sub>`, '');
+
+  const memberSlug = member.id;
+  const scores = rows.map(r => r.score);
+  const json = {
+    week, generatedAt, member: { slug: memberSlug, name: member.name, wallet: member.wallet, canopyUrl: profileUrl(member.wallet) },
+    headline: { introductions: mine.length, fresh: freshMine.length, maybe: maybe.length, reposRead: rows.length,
+      readinessScore: scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length * 10) / 10 : null, readinessMax: READINESS_MAX },
+    mirror: {
+      repos: rows.length,
+      counts: { tested: portrait.tiers.tested, used: portrait.tiers.used, documented: portrait.tiers.documented, nameOnly: portrait.tiers['name-only'], needs: portrait.needs },
+      offers: portrait.offers.map(h => ({ label: h.name, url: h.url, repo: h.fullName || null, tier: h.evidence?.tier || null, evidenceText: evidenceWords(h.evidence) })),
+      heading: portrait.heading.map(n => ({ label: n.title, url: n.url, source: n.source })),
+      mismatches: portrait.mismatches.map(m => m.type === 'promise'
+        ? { label: m.has.name, url: m.has.url, repo: m.has.fullName || null, text: `${m.has.kind === 'offer' ? 'The Canopy map offers' : 'The README says'} "${m.has.name}", but no code in ${repoName(m.has.fullName)} clearly does it yet.` }
+        : { label: m.cap.name, url: m.cap.url, repo: m.cap.fullName, text: `${m.cap.symbolCount} functions/classes that no other file or test uses.` }),
+      readiness: rows,
+    },
+    introductions: mine.map((intro, i) => {
+      const lead = intro.forMe[0] || intro.forThem[0];
+      return pairJson(lead, { me, snapshot, rank: i + 1, week, also: [...intro.forMe, ...intro.forThem].filter(p => p !== lead) });
+    }),
+    maybe: maybe.map((pair, i) => pairJson(pair, { me, snapshot, rank: i + 1, week })),
+    fresh: freshMine.map(f => freshJson(f, { snapshot, week, me })),
+  };
+  return { markdown: out.join('\n'), json, count: mine.length, maybe: maybe.length, fresh: freshMine.length };
 }
 
 /** data/introductions.json: the week index the For You card reads. Merging the weekly PR publishes it. */
@@ -250,7 +439,9 @@ export function indexJson({ week, generatedAt, members, stats = {}, published = 
   return {
     version: 1, week, generatedAt, published,
     reader: { repos: stats.repos ?? 0, skipped: (stats.skipped || []).length, symbols: stats.symbols ?? 0, capabilities: stats.capabilities ?? 0,
-      tiers: stats.tiers || {}, has: stats.has ?? 0, needs: stats.needs ?? 0, issuesUnread: stats.issuesUnread ?? 0, model: stats.model || '', minScore: stats.minScore ?? null },
-    members: members.map(({ id, name, wallet, report, count, maybe = 0 }) => ({ id, name, wallet, report, count, maybe })),
+      tiers: stats.tiers || {}, has: stats.has ?? 0, needs: stats.needs ?? 0, parts: stats.parts ?? 0, issuesUnread: stats.issuesUnread ?? 0, model: stats.model || '', minScore: stats.minScore ?? null,
+      thresholds: stats.thresholds || {}, fresh: stats.fresh ?? 0, mergedPulls: stats.mergedPulls ?? 0, unlicensed: stats.unlicensed ?? 0 },
+    // Every member on the map, even with nothing this week; `detail` is the per-member JSON the UI renders.
+    members: members.map(({ id, name, wallet, report, detail = null, count, maybe = 0, fresh = 0 }) => ({ slug: id, id, name, wallet, count, maybe, fresh, detail, report })),
   };
 }

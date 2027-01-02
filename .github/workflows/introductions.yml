@@ -51,17 +51,17 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email 'github-actions[bot]@users.noreply.github.com'
           git switch -c "$branch"
-          git add data/introductions.json "reports/introductions/$week"
+          git add data/introductions.json "data/introductions/$week" "reports/introductions/$week"
           if git diff --cached --quiet; then echo 'No introductions changed.'; exit 0; fi
           git commit -q -m "introductions: $week" -m 'Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>'
           git push -q --force origin "$branch"
           BLOB="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$branch" node -e '
             const i = require("./data/introductions.json"), r = i.reader;
-            const rows = i.members.map(m => `| ${m.name} | ${m.count} | ${m.maybe} | [report](${process.env.BLOB}/${m.report}) |`);
+            const rows = i.members.map(m => `| ${m.name} | ${m.count} | ${m.fresh ?? 0} | ${m.maybe} | [report](${process.env.BLOB}/${m.report}) |`);
             console.log([`🤝 Weekly Canopy introductions for **${i.week}**: suggestions only, for steward review.`, "",
-              `📚 Read ${r.repos} public map repos · ${r.symbols} functions/classes · ${r.capabilities} capabilities · ${r.needs} needs · model ${r.model} · min match ${r.minScore}`, "",
+              `📚 Read ${r.repos} public map repos · ${r.symbols} functions/classes · ${r.capabilities} capabilities · ${r.needs} needs (${r.parts ?? 0} parts) · ${r.mergedPulls ?? 0} merged PRs · model ${r.model} · min match ${r.minScore}`, "",
               ...(r.issuesUnread ? [`⚠️ Open issues could not be read for ${r.issuesUnread} repos, so their needs are missing this week.`, ""] : []),
-              "| Member | Introductions | Maybe | |", "| --- | --- | --- | --- |", ...rows, "",
+              "| Member | Introductions | 🔔 Fresh | Maybe | |", "| --- | --- | --- | --- | --- |", ...rows, "",
               "✅ **Merge to publish**: `published` flips to true on main and members with at least one introduction see a 🤝 card in For You.",
               "🙅 **Close to skip** this week. Nothing is sent to anyone either way."].join("\n"));
           ' > "$RUNNER_TEMP/body.md"

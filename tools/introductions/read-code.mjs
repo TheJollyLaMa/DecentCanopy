@@ -4,6 +4,7 @@ import { parse } from '@babel/parser';
 import { execFile } from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { TEST_PATH } from './readiness.mjs';
 
 const PYTHON = new URL('./python-symbols.py', import.meta.url);
 const NODE_BUILTINS = /^(node:|fs$|fs\/|path$|os$|child_process$|http$|https$|net$|url$|util$|stream$|worker_threads$|readline$|zlib$|events$|process$|assert$)/;
@@ -209,7 +210,6 @@ export function readPython(files, { python = 'python3', run = execFile } = {}) {
 const SKIP_DIR = /(^|\/)(node_modules|vendor|vendors|third_party|dist|build|out|coverage|\.next|\.git|lib\/forge-std|lib\/openzeppelin[^/]*|venv|\.venv|site-packages|__pycache__|test|tests|__tests__|spec|e2e|fixtures|mocks?|artifacts|cache|typechain[^/]*)(\/|$)/i;
 const SKIP_FILE = /(\.min\.[cm]?js|\.[st]\.sol|\.bundle\.js|\.d\.ts|\.test\.[cm]?[jt]sx?|\.spec\.[cm]?[jt]sx?|(^|\/)test_[^/]*\.py|_test\.py|(^|\/)conftest\.py|(^|\/)setup\.py|\.config\.[cm]?[jt]s|(^|\/)(eslint|prettier|babel|jest|vite|webpack|rollup|hardhat|foundry|tailwind|postcss)[^/]*\.[cm]?[jt]s)$/i;
 export const CODE_FILE = /\.(m?js|cjs|jsx|ts|tsx|py|sol|html?)$/i;
-const TEST_PATH = /(^|\/)(test|tests|__tests__|spec|e2e)\/|\.(test|spec)\.[cm]?[jt]sx?$|(^|\/)test_[^/]*\.py$|_test\.py$|\.t\.sol$/i;
 const REFERENCE_FILE = /(^|\/)(package\.json|pyproject\.toml)$|^\.github\/workflows\/[^/]+\.ya?ml$/i;
 const VENDORED = /(^|\/)(node_modules|vendor|vendors|third_party|dist|build|venv|\.venv|site-packages|lib\/forge-std|lib\/openzeppelin[^/]*)\//i;
 
