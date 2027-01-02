@@ -167,7 +167,8 @@ try{
   await visit();await page.getByRole('button',{name:'Mint',exact:true}).click();await ready();await design();
   const nodeHistory=`decentcanopy:canopy-pinned:${owner}`;
   await page.evaluate(k=>localStorage.setItem(k,JSON.stringify({ok:1})),nodeHistory);
-  assert.deepEqual(await card.locator('[data-mint-action]').allTextContents(),['Edit edition','Save & continue']);
+  await action('save').filter({hasText:'⚸ Save for approval'}).waitFor();
+  assert.match(await card.innerText(),/not a mint/);
   await change({chain:'0x1'});await click('save');await status(/creator’s account on Base/);
   await change({chain:'0x2105',account:ethers.ZeroAddress});await click('save');await status(/creator’s account on Base/);
   const draftKey=`decentcanopy:mint-draft:${owner}:${key}`;
@@ -182,7 +183,8 @@ try{
     assert.equal(await page.locator('.publish-celebration').count(),0);
     assert.ok(await page.evaluate(k=>localStorage.getItem(k),draftKey));
     await reopen();await status(/saved design is back/);
-    assert.deepEqual(await card.locator('[data-mint-action]').allTextContents(),['Edit edition','Save & continue']);
+    await action('save').filter({hasText:'⚸ Save for approval'}).waitFor();
+    assert.deepEqual(await card.locator('[data-mint-action]').allTextContents(),['Edit edition','⚸ Save for approval']);
   };
   await change({account:owner});
   await awaitSteward(()=>page.getByRole('button',{name:'Mint',exact:true}).click());
@@ -204,7 +206,7 @@ try{
   assert.deepEqual(await page.evaluate(()=>[window.desktopAttempts,window.pins,window.communityPins||0]),[1,1,0]);
   await click('revise');await click('revise-confirm');
   assert.equal(await read(),null);assert.deepEqual(await txs(),[]);
-  await card.getByRole('button',{name:'Close Supporter mint'}).click();
+  await card.getByRole('button',{name:'Close Supporter mint'}).click();await change({approved:false});
   await page.evaluate(async({owner,key,firstProject,campaign})=>{
     window.canopyReferralForStudio=()=>campaign;
     await window.CanopySupporterMint.open(owner,key,{firstProject});
@@ -312,8 +314,9 @@ try{
   const reset=async props=>{
     await page.evaluate(k=>{localStorage.removeItem(k);sessionStorage.removeItem('mock-chain');},journal);
     await visit();await change({approved:true,confirmations:2,...props});
-    await page.getByRole('button',{name:'Mint',exact:true}).click();await design();await click('save');
-    await action('send').waitFor();await send();
+    // Approved: the review's one press saves, mints and lists; success lands on the arrival.
+    await page.getByRole('button',{name:'Mint',exact:true}).click();await design();
+    assert.equal(await action('finalize').innerText(),'🚀 Mint & list');await click('finalize');
   };
   await reset({operator:true});
   assert.deepEqual(await txs(),['registerAndMintProduct','list']);
