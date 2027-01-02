@@ -564,3 +564,8 @@ img[data-creator-image][hidden] { display: none !important; }
 .creator-qr-status { min-height: 1.5em; margin: 10px 0 0; color: #c7e6cf; }
 .creator-qr-studio { grid-area:2/1/3/-1; min-height:0; }
 .creator-qr-studio iframe { display:block; width:100%; height:100%; border:0; background:#0f231c; }
+
+.creator-dialog[data-editor-midway] [data-draft-tool] { display:none; }
+.creator-fine-print { display:flex; flex-wrap:wrap; gap:.4rem; margin-top:.8rem; }
+.creator-fine-print .fp-info { flex-basis:100%; margin:0; }
+.creator-fine-print[hidden] { display:none; }

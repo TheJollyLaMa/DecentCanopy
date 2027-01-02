@@ -77,7 +77,10 @@ try {
     }
     if(u.pathname.endsWith('/data/decent-creators.json')) return route.fulfill({json:index});
     if(u.pathname.endsWith('/scripts/project-ens.js')) {
-      const original = await route.fetch();
+      // Retry a reset keep-alive socket; a page already navigated away just drops the request.
+      let original = null;
+      for (let attempt = 0; attempt < 3 && !original; attempt++) original = await route.fetch().catch(() => null);
+      if (!original) return route.abort().catch(() => {});
       return route.fulfill({response:original,body:await original.text()+`
       const lookups = window.projectFixtureLookups = [];
       DecentENS.artworkProfile = (name,identity=false) => {
@@ -107,6 +110,27 @@ try {
     },[avatar,banner]);
     const s = await state(id); assert.deepEqual([s.avatar,s.banner],[avatar,banner]);
   }
+  // Success closes the editor, celebrates, then reloads the map onto the published blip.
+  async function landing(entity) {
+    await page.locator('.publish-celebration').waitFor();
+    const deadline = Date.now() + 30000;
+    for (;;) {
+      const here = await page.evaluate(() => !window.beforeLanding && window.CanopyWeave?.currentGraph &&
+        sessionStorage.getItem('decentcanopy-celebrate-v1') === null ? location.href : '').catch(() => '');
+      if (here) {
+        assert.equal(new URL(here).searchParams.get('entity'), entity);
+        await page.waitForLoadState('load');
+        return;
+      }
+      assert.ok(Date.now() < deadline, 'publication lands on its map blip');
+      await page.waitForTimeout(200);
+    }
+  }
+  const publishFrom = async (submitButton, entity) => {
+    await page.evaluate(() => { window.beforeLanding = true; });
+    await submitButton.click();
+    await landing(entity);
+  };
   await page.goto(entityURL(id),{waitUntil:'domcontentloaded'});
   await faces(`${origin}/ens-avatar`,`${origin}/ens-banner`);
   const editor = page.locator('#creator-dialog[open]'), pencil = panel.locator('.project-art-edit');
@@ -115,7 +139,6 @@ try {
   const steps=selected.getByRole('navigation',{name:'Project pages'});
   const show = name => steps.getByRole('button',{name:new RegExp(name)}).click();
   const consent = editor.locator('#creator-public-consent'), submit = editor.locator('#creator-publish');
-  const confirmation = editor.locator('#creator-publish-status');
   await selected.locator('[data-field=description]').fill('Early draft');
   await editor.locator('#creator-next').click();
   await selected.locator('[data-field=website]').fill(`${origin}/field`);
@@ -139,11 +162,8 @@ try {
   await show('Links');
   assert.equal(await consent.isChecked(),false);
   assert.equal(signatures,0);
-  await consent.check(); await submit.click();
-  await confirmation.filter({hasText:'Project published at ipfs://'}).waitFor();
-  assert.equal(await page.locator('#creator-publishing-dialog[open], #creator-published-panel:visible').count(),0);
-  assert.equal(await consent.isChecked(),false);
-  assert.match(await steps.locator('output').innerText(),/Links/);
+  await consent.check(); await publishFrom(submit, id);
+  assert.equal(await page.locator('#creator-dialog[open], #creator-publishing-dialog[open]').count(),0);
   assert.equal(signatures,1); assert.equal(published.record.revision,2); assert.equal(published.record.previousCid,cid);
   assert.equal(published.record.projects[0].description,'Final story');
   assert.equal(published.record.projects[0].website,`${origin}/field`);
@@ -151,7 +171,7 @@ try {
   assert.equal(published.record.projects[0].image,overrides[0]); assert.equal(R.projectBanner(published.record,key),overrides[1]);
   assert.deepEqual(R.projectLedgers(published.record,key),[{address:ROUTER,chainId:8453,label:'Fixture payroll'}]);
   assert.deepEqual(R.projectLedgers(published.record,sibling.key),siblingLinks);
-  await page.reload({waitUntil:'domcontentloaded'}); await faces(...overrides);
+  await faces(...overrides);
   const ledgers=panel.locator('[data-project-leaf=ledgers]');
   await ledgers.locator('summary').click(); assert.match(await ledgers.innerText(),/Fixture payroll/);
   await ledgers.locator('[data-edit-project-ledgers]').click();
@@ -160,12 +180,11 @@ try {
   const prior=published.cid;
   await selected.locator('[data-field=ledgers]').fill('');
   await editor.locator('#creator-next').click();
-  await consent.check(); await submit.click();
-  await confirmation.filter({hasText:'Project published at ipfs://'}).waitFor();
+  await consent.check(); await publishFrom(submit, id);
   assert.equal(signatures,2); assert.equal(published.record.revision,3); assert.equal(published.record.previousCid,prior);
   assert.deepEqual(R.projectLedgers(published.record,key),[]); assert.deepEqual(R.projectLedgers(published.record,sibling.key),siblingLinks);
   assert.deepEqual(published.record.projects[1],record.projects[1]); assert.equal(published.record.bio,record.bio);
-  await page.reload({waitUntil:'domcontentloaded'}); await faces(...overrides);
+  await faces(...overrides);
   await ledgers.locator('summary').click(); assert.match(await ledgers.innerText(),/No Base contracts linked/);
   assert.equal(await page.evaluate(key=>CanopyWeave.currentGraph().associations.some(a=>a.source===key && a.type==='contract-link'),id),false);
   assert.equal(await page.evaluate(()=>window.projectFixtureLookups.includes('field.fixture.eth')),false,'complete explicit artwork needs no ENS request');
@@ -252,8 +271,8 @@ try {
   await editor.locator('[data-field=ledgers]').fill(ledgerAddress+' | Release ledger');
   assert.equal(await submit.isVisible(),false);
   await profileSteps.getByRole('button',{name:/Journey/}).click();
-  await editor.locator('#creator-public-consent').check();await editor.locator('#creator-publish').click();
-  await page.locator('#creator-publishing-dialog[data-state=success]').waitFor();
+  await editor.locator('#creator-public-consent').check();
+  await publishFrom(editor.locator('#creator-publish'), R.projectId(newcomerAddress,newKey));
   assert.equal(signatures,3,'ENS onboarding requires only the normal publication signature');
   assert.equal(published.record.wallet,newcomerAddress);
   assert.deepEqual(R.creatorIdentity(published.record),{ens:'artist.eth',header:origin+'/artist.eth/banner'});
