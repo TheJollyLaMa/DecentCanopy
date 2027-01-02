@@ -145,3 +145,6 @@ vite.config.ts.timestamp-*
 # Cloudflare Worker relay (relay/wrangler.toml) local state and dev secrets
 .wrangler/
 .dev.vars
+
+# Beta build worktrees (tools/build-beta-sites.mjs, local runs)
+.beta-build/
