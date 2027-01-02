@@ -44,6 +44,20 @@ try {
   await picker.setInputFiles(file);
   await dialog.getByRole('button',{name:'Cancel'}).tap();
   assert.equal(await avatar.inputValue(),prior);
+  // Dropping an image on a picker takes the same crop path as choosing it; a stray drop never opens the file in the tab.
+  const drag = (selector,type) => page.evaluate(([selector,type]) => new Promise(resolve => window.splitImage.toBlob(blob => {
+    const data = new DataTransfer(); data.items.add(new File([blob],'drop.png',{type:'image/png'}));
+    const target = document.querySelector(selector), event = new DragEvent(type,{bubbles:true,cancelable:true,dataTransfer:data});
+    target.dispatchEvent(event);
+    resolve([event.defaultPrevented,!!target.closest('.is-image-drop'),document.documentElement.classList.contains('is-image-dragging')]);
+  })),[selector,type]);
+  assert.deepEqual(await drag('[data-shape=avatar] .creator-image-thumb','dragover'),[true,true,true]);
+  assert.deepEqual(await drag('#creator-dialog legend','dragover'),[true,false,true]);
+  assert.deepEqual(await drag('#creator-dialog legend','drop'),[true,false,false]);
+  assert.equal(await dialog.count(),0);
+  assert.deepEqual(await drag('[data-shape=avatar] .creator-image-thumb','drop'),[true,false,false]);
+  await dialog.getByRole('button',{name:'Cancel'}).tap();
+  assert.equal(await avatar.inputValue(),prior);
   const banner = page.locator('#creator-ens-banner');
   await banner.fill(prior);
   await page.locator('#creator-dialog [data-shape=banner] [data-image-file]').first().setInputFiles(file);
@@ -102,5 +116,5 @@ try {
   await dialog.getByRole('button',{name:'Use crop'}).tap();
   await page.locator('[data-image-status]').filter({hasText:'wallet or editor changed'}).waitFor({state:'attached'});
   assert.equal(await page.evaluate(()=>window.prompts),2);
-  console.log('PASS: portrait and banner crop pixels, zoom, recenter, keyboard, drag, touch, cancel, rejected upload, animated banner GIF and wallet change.');
+  console.log('PASS: portrait and banner crop pixels, zoom, recenter, keyboard, drag, touch, cancel, image drop, rejected upload, animated banner GIF and wallet change.');
 } finally { await browser.close(); }

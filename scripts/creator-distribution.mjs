@@ -101,7 +101,7 @@ function open(owner) {
       </fieldset>
       <fieldset><legend>2 · Dress the basket</legend>
         <label>Name<input name="title" maxlength="120" required></label>
-        <div class="basket-line">${['Front · neon basket, or choose yours','Back (optional)'].map((label,i)=>`<label>${label}
+        <div class="basket-line">${['Front · neon basket, or choose yours','Back (optional)'].map((label,i)=>`<label data-image-drop>${label}
           <input type="file" name="${i?'back':'front'}" accept="image/png,image/jpeg,image/webp,image/gif"><img hidden alt="${i?'Back':'Front'} preview"></label>`).join('')}</div>
       </fieldset>
       <fieldset><legend>3 · Set your own price</legend>
