@@ -30,6 +30,14 @@ export function pieceNet(gross, { creatorSale = false, royaltyBps = 0 } = {}, fe
   return { gross, fee, royalty, net: gross - fee - royalty };
 }
 
+// Display only: whole cents from 6-decimal USDC, rounded the seller-safe way
+// ('up' for costs, fees and break-even; 'down' for prices and nets). The math above stays exact.
+export function toCents(value, direction = 'down') {
+  if (value === null || value === undefined) return value;
+  const cent = 10_000n, floor = value - ((value % cent) + cent) % cent;
+  return direction === 'up' && floor !== value ? floor + cent : floor;
+}
+
 // The lowest basket price whose net covers the cost.
 export function breakEven(cost, transferred) {
   if (cost === null || cost === undefined) return null;

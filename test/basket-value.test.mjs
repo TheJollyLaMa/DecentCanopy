@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ethers } from '../relay/node_modules/ethers/lib.esm/index.js';
 import { BASKET_READ_ABI, MULTICALL3, USDC, basketValue, breakEven, costBasis, packedNet, pieceNet, readBaskets, regularValue,
-  unpackedValue } from '../scripts/basket-value.mjs';
+  toCents, unpackedValue } from '../scripts/basket-value.mjs';
 import { BASKETS } from '../scripts/basket-mint.mjs';
 
 const usdc = n => BigInt(Math.round(n * 1e6));
@@ -20,6 +20,17 @@ test('a packed sale pays the 10% royalty only once the basket has moved, and bre
   assert.equal(breakEven(usdc(108), true), 119_999_999n);
   assert.ok(packedNet(119_999_999n, true) >= usdc(108) && packedNet(119_999_998n, true) < usdc(108));
   assert.equal(breakEven(null, true), null);
+});
+
+test('shown amounts are whole cents: break-even and costs round up, nets round down, exact math unchanged', () => {
+  assert.equal(toCents(breakEven(usdc(108), true), 'up'), usdc(120));
+  assert.equal(packedNet(toCents(119_999_999n, 'up'), true) >= usdc(108), true);
+  assert.equal(toCents(usdc(108.923456), 'down'), usdc(108.92));
+  assert.equal(toCents(usdc(108.920001), 'up'), usdc(108.93));
+  assert.equal(toCents(usdc(97.2), 'down'), usdc(97.2));
+  assert.equal(toCents(usdc(97.2), 'up'), usdc(97.2));
+  assert.equal(toCents(-5n, 'down'), -10_000n);
+  assert.equal(toCents(null, 'up'), null);
 });
 
 test('a piece sold alone pays 10% when its creator sells, otherwise 5% plus the creator royalty', () => {

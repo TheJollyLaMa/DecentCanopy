@@ -1,6 +1,6 @@
 // DecentBaskets on the map: woven basket coins in a maker's orbit and the basket's value card.
 import { BASKETS, STANDARDS, shownUnits } from './basket-mint.mjs';
-import { MULTICALL3, USDC, readBaskets, basketValue, costBasis, regularValue } from './basket-value.mjs';
+import { MULTICALL3, USDC, readBaskets, basketValue, costBasis, regularValue, toCents } from './basket-value.mjs';
 import { NFT } from './supporter-connections.mjs';
 import { canopySupporters } from './canopy-emblems.mjs';
 import { element, flipArt } from './creator-sale-card.mjs';
@@ -13,7 +13,7 @@ const GATEWAYS = ['https://gateway.pinata.cloud/ipfs/', 'https://ipfs.io/ipfs/']
 const LIFETIME = 60_000;
 const same = (a, b) => typeof a === 'string' && typeof b === 'string' && a.toLowerCase() === b.toLowerCase();
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]);
-const usdc = value => value === null || value === undefined ? '—' : `${shownUnits(value, 6)} USDC`;
+const usdc = (value, round = 'down') => value === null || value === undefined ? '—' : `${shownUnits(toCents(value, round), 6)} USDC`;
 const mediaUrl = value => window.CanopySupporterModel?.mediaUrl?.(value) ||
   (typeof value === 'string' && value.startsWith('ipfs://') ? `https://ipfs.io/ipfs/${value.slice(7)}` : /^https:\/\//.test(value || '') ? value : '');
 const viewerWallet = () => String(window.decentCanopyWallet?.address || '').toLowerCase();
@@ -165,7 +165,8 @@ function person(wallet, viewer) {
 const MATH = `<span>🧺 <b>Sold packed</b>: the price, less the 10% DecentAgency royalty. The maker’s first sale pays none.</span>
   <span>📦 <b>Unpacked</b>: each piece at its creator’s current listing, less the Market fee: 10% when you made it, otherwise 5% plus the creator’s royalty.</span>
   <span>⚖️ <b>Break-even</b>: the lowest basket price whose net covers your cost.</span>
-  <span>A row turns green only when its net beats the cost. Base gas is extra, and listings can change.</span>`;
+  <span>A row turns green only when its net beats the cost. Base gas is extra, and listings can change.</span>
+  <span>Amounts show whole cents: nets and prices round down; costs, fees and break-even round up.</span>`;
 const COST = {
   maker: ['🧑‍🎨', 'Regular value of what you packed', 'You packed these from your own stock, so the cost is what they list for today, not what you paid. Your first sale of the basket pays no royalty.'],
   bought: ['💳', 'What you paid', 'The price of your DecentBaskets purchase on Base.'],
@@ -176,11 +177,11 @@ function advice(kind, basis, value) {
   const { cost, packed, unpacked, breakEven } = value;
   if (kind === 'unknown') return ['—', 'No cost to compare yet', basis === 'visitor' ? 'It is not listed, so there is no price to weigh.' : 'Canopy needs a cost and current prices to advise.'];
   if (basis === 'visitor') return kind === 'unpack'
-    ? ['📦', 'Buy and unpack', `The pieces net ${usdc(unpacked.net)}, more than the ${usdc(cost)} price.`]
-    : ['⏳', 'Wait', `At ${usdc(cost)}, neither reselling nor unpacking returns a profit.`];
-  if (kind === 'sell') return ['🟢', 'Sell packed', `At ${usdc(packed.gross)} you keep ${usdc(packed.net)}, above your ${usdc(cost)}.`];
-  if (kind === 'unpack') return ['📦', 'Unpack', `The pieces net ${usdc(unpacked.net)}, above your ${usdc(cost)}.`];
-  return ['⏳', 'Hold', `Neither way beats ${usdc(cost)} yet. Break-even is ${usdc(breakEven)}.`];
+    ? ['📦', 'Buy and unpack', `The pieces net ${usdc(unpacked.net)}, more than the ${usdc(cost, 'up')} price.`]
+    : ['⏳', 'Wait', `At ${usdc(cost, 'up')}, neither reselling nor unpacking returns a profit.`];
+  if (kind === 'sell') return ['🟢', 'Sell packed', `At ${usdc(packed.gross)} you keep ${usdc(packed.net)}, above your ${usdc(cost, 'up')}.`];
+  if (kind === 'unpack') return ['📦', 'Unpack', `The pieces net ${usdc(unpacked.net)}, above your ${usdc(cost, 'up')}.`];
+  return ['⏳', 'Hold', `Neither way beats ${usdc(cost, 'up')} yet. Break-even is ${usdc(breakEven, 'up')}.`];
 }
 
 let open = null;
@@ -234,16 +235,16 @@ export function openBasket(basket, opener, { pieces = livePieces } = {}) {
     const unread = 'Base prices could not be read right now.';
     const sale = basis.kind === 'bought' && basket.sales.filter(s => same(s.buyer, viewer)).at(-1);
     const row = (key, head, html, green) => `<tr data-row="${key}"${green ? ' class="is-profit"' : ''}><th scope="row">${head}</th>${html}</tr>`;
-    const money = part => `<td>${usdc(part.gross)}</td><td>${part.fees ? `−${shownUnits(part.fees, 6)}` : '0'}</td><td><b>${usdc(part.net)}</b></td>`;
+    const money = part => `<td>${usdc(part.gross)}</td><td>${part.fees ? `−${shownUnits(toCents(part.fees, 'up'), 6)}` : '0'}</td><td><b>${usdc(part.net)}</b></td>`;
     const makerPending = basis.kind === 'maker' && pending;
-    const cost = makerPending ? '…' : basis.cost !== null ? usdc(basis.cost) : `— ${info(label, basis.kind !== 'maker' ? esc(note)
+    const cost = makerPending ? '…' : basis.cost !== null ? usdc(basis.cost, 'up') : `— ${info(label, basis.kind !== 'maker' ? esc(note)
       : failed ? unread : 'Some pieces have no current price, so their regular value is unknown.')}`;
     const packed = result.packed ? money(result.packed) : `<td colspan="3">— ${info('Not listed', 'The basket has no current price, so there is no packed sale to weigh.')}</td>`;
     const missing = result.unpacked.missing.length;
     const unpacked = pending ? '<td colspan="3">…</td>' : failed ? `<td colspan="3">— ${info('Prices unavailable', unread)}</td>`
       : missing ? `<td colspan="3">— ${info('Missing prices', `${missing} of ${pieces.length} piece${pieces.length === 1 ? ' has' : 's have'} no current price, so Canopy does not add up a partial total.`)}</td>`
       : money(result.unpacked);
-    const breakEven = result.breakEven !== null ? usdc(result.breakEven) : makerPending ? '…' : '—';
+    const breakEven = result.breakEven !== null ? usdc(result.breakEven, 'up') : makerPending ? '…' : '—';
     const hint = facts && advice(result.advice, basis.kind, result);
     value.innerHTML = `<h3>💰 Value ${info('How Canopy works out the value', MATH)}</h3>
       ${failed ? `<p class="basket-value-state" role="alert">⚠️ ${unread} <button type="button" class="toolbar-btn" data-retry>↻ Check again</button></p>`
