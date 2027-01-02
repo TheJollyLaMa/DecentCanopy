@@ -2,27 +2,27 @@
   "schema": "decentcanopy/pin-manifest/v1",
   "schemaVersion": 1,
   "chainId": 8453,
-  "generatedAt": "2027-01-02T00:49:19.180Z",
-  "entryCount": 264,
+  "generatedAt": "2027-01-02T06:45:18.606Z",
+  "entryCount": 266,
   "sources": {
     "decentbusking": {
       "status": "ok",
-      "attemptedAt": "2027-01-02T00:49:08.958Z",
+      "attemptedAt": "2027-01-02T06:45:04.478Z",
       "entries": 346
     },
     "dnft-registry": {
       "status": "ok",
-      "attemptedAt": "2027-01-02T00:49:08.958Z",
-      "tokens": 91,
+      "attemptedAt": "2027-01-02T06:45:04.478Z",
+      "tokens": 92,
       "unresolved": 0
     },
     "decentcanopy": {
       "status": "ok",
-      "attemptedAt": "2027-01-02T00:49:08.958Z"
+      "attemptedAt": "2027-01-02T06:45:04.478Z"
     }
   },
   "apps": {
-    "decentmarket": 181,
+    "decentmarket": 184,
     "decentcanopy": 58,
     "decentvoyager": 3,
     "decentjukebox": 3,
@@ -48,9 +48,9 @@
       "program": "live",
       "fund": "dcanopy-pinners",
       "holds": "Canopy records, creators, Supporter DNFTs, DecentMarket and project sites",
-      "entryCount": 264,
+      "entryCount": 266,
       "apps": {
-        "decentmarket": 181,
+        "decentmarket": 184,
         "decentcanopy": 58,
         "decentvoyager": 3,
         "decentjukebox": 3,
@@ -2236,6 +2236,24 @@
         ],
         "tokenId": "90",
         "kind": 0
+      },
+      {
+        "metadataCid": "bafkreielib3vz3p55fbwhhzovdsffq7o6o5y7kndkjvcdn2h3hqwgtwsnq",
+        "name": "DecentBaskets Supporter",
+        "project": "",
+        "status": "resolved",
+        "cids": [
+          {
+            "cid": "bafybeihzs2kkdxugl6nuzrba5zqmbqy3oneck2fiwqvbbjl52pfmytglpa",
+            "key": "back_image"
+          },
+          {
+            "cid": "bafkreigdzvqngsgqoh6v3sxiseul3g5q2qitzi66xn2h54wz6inumb3zoq",
+            "key": "canopyProfileCid"
+          }
+        ],
+        "tokenId": "91",
+        "kind": 0
       }
     ]
   },
@@ -2923,8 +2941,25 @@
       "apps": [
         "decentmarket"
       ],
-      "projects": [],
+      "projects": [
+        "cauetomaz/atlas-vivo",
+        "cauetomaz/capsula",
+        "cauetomaz/exergiasol",
+        "cauetomaz/gpbr-observer",
+        "cauetomaz/gpbr-toolkit-credit-coomitments-sarafu",
+        "cauetomaz/green-goods",
+        "cauetomaz/grow-observer",
+        "cauetomaz/legal-templates",
+        "cauetomaz/leis",
+        "cauetomaz/observatory-unknown",
+        "cauetomaz/onda-jukebox",
+        "cauetomaz/praca-social",
+        "cauetomaz/v0.1-uniquefy",
+        "exergiasol/exergiasol",
+        "sumitrabliss/paradise-n-genesis"
+      ],
       "sources": [
+        "decentcanopy",
         "dnft-registry"
       ]
     },
@@ -3193,8 +3228,25 @@
       "apps": [
         "decentmarket"
       ],
-      "projects": [],
+      "projects": [
+        "cauetomaz/atlas-vivo",
+        "cauetomaz/capsula",
+        "cauetomaz/exergiasol",
+        "cauetomaz/gpbr-observer",
+        "cauetomaz/gpbr-toolkit-credit-coomitments-sarafu",
+        "cauetomaz/green-goods",
+        "cauetomaz/grow-observer",
+        "cauetomaz/legal-templates",
+        "cauetomaz/leis",
+        "cauetomaz/observatory-unknown",
+        "cauetomaz/onda-jukebox",
+        "cauetomaz/praca-social",
+        "cauetomaz/v0.1-uniquefy",
+        "exergiasol/exergiasol",
+        "sumitrabliss/paradise-n-genesis"
+      ],
       "sources": [
+        "decentcanopy",
         "dnft-registry"
       ]
     },
@@ -3601,6 +3653,23 @@
       ]
     },
     {
+      "cid": "bafkreielib3vz3p55fbwhhzovdsffq7o6o5y7kndkjvcdn2h3hqwgtwsnq",
+      "kinds": [
+        "dnft-metadata"
+      ],
+      "titles": [
+        "DecentBaskets Supporter"
+      ],
+      "apps": [
+        "decentmarket"
+      ],
+      "projects": [],
+      "sources": [
+        "decentcanopy",
+        "dnft-registry"
+      ]
+    },
+    {
       "cid": "bafkreiemcfr3kn25m4yyoyxbg4akyre4g3emhyj2rxdphulq5xjjchd46q",
       "kinds": [
         "dnft-metadata"
@@ -3841,7 +3910,23 @@
         "decentcanopy",
         "decentmarket"
       ],
-      "projects": [],
+      "projects": [
+        "cauetomaz/atlas-vivo",
+        "cauetomaz/capsula",
+        "cauetomaz/exergiasol",
+        "cauetomaz/gpbr-observer",
+        "cauetomaz/gpbr-toolkit-credit-coomitments-sarafu",
+        "cauetomaz/green-goods",
+        "cauetomaz/grow-observer",
+        "cauetomaz/legal-templates",
+        "cauetomaz/leis",
+        "cauetomaz/observatory-unknown",
+        "cauetomaz/onda-jukebox",
+        "cauetomaz/praca-social",
+        "cauetomaz/v0.1-uniquefy",
+        "exergiasol/exergiasol",
+        "sumitrabliss/paradise-n-genesis"
+      ],
       "sources": [
         "decentcanopy",
         "dnft-registry"
@@ -4070,17 +4155,21 @@
     {
       "cid": "bafkreigdzvqngsgqoh6v3sxiseul3g5q2qitzi66xn2h54wz6inumb3zoq",
       "kinds": [
-        "creator-profile"
+        "creator-profile",
+        "dnft-image"
       ],
       "titles": [
-        "TheJollyLaMa"
+        "TheJollyLaMa",
+        "DecentBaskets Supporter"
       ],
       "apps": [
-        "decentcanopy"
+        "decentcanopy",
+        "decentmarket"
       ],
       "projects": [],
       "sources": [
-        "decentcanopy"
+        "decentcanopy",
+        "dnft-registry"
       ]
     },
     {
@@ -4553,7 +4642,23 @@
         "decentcanopy",
         "decentmarket"
       ],
-      "projects": [],
+      "projects": [
+        "cauetomaz/atlas-vivo",
+        "cauetomaz/capsula",
+        "cauetomaz/exergiasol",
+        "cauetomaz/gpbr-observer",
+        "cauetomaz/gpbr-toolkit-credit-coomitments-sarafu",
+        "cauetomaz/green-goods",
+        "cauetomaz/grow-observer",
+        "cauetomaz/legal-templates",
+        "cauetomaz/leis",
+        "cauetomaz/observatory-unknown",
+        "cauetomaz/onda-jukebox",
+        "cauetomaz/praca-social",
+        "cauetomaz/v0.1-uniquefy",
+        "exergiasol/exergiasol",
+        "sumitrabliss/paradise-n-genesis"
+      ],
       "sources": [
         "decentcanopy",
         "dnft-registry"
@@ -4752,6 +4857,24 @@
         "decentmarket"
       ],
       "projects": [],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
+      "cid": "bafybeibygu3wf6277ylumgn5w2qiawl67kvcbx6gy7k4ehmvcjd6hwyqwy",
+      "kinds": [
+        "site"
+      ],
+      "titles": [
+        "DecentCanopy site"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [
+        "thejollylama/decentcanopy"
+      ],
       "sources": [
         "decentcanopy"
       ]
@@ -5004,24 +5127,6 @@
       ]
     },
     {
-      "cid": "bafybeicunl5rhypu5bkgw7j3kjk2mug2uzoddtga3ackx2i6ghwoupww7q",
-      "kinds": [
-        "site"
-      ],
-      "titles": [
-        "DecentCanopy site"
-      ],
-      "apps": [
-        "decentcanopy"
-      ],
-      "projects": [
-        "thejollylama/decentcanopy"
-      ],
-      "sources": [
-        "decentcanopy"
-      ]
-    },
-    {
       "cid": "bafybeid4bkqme7srg3yei4ufxq5jwbvto6qxedpmhgmnyg2c36fe4yqxf4",
       "kinds": [
         "agency-site"
@@ -5142,24 +5247,6 @@
       ],
       "projects": [
         "thejollylama/decenthead"
-      ],
-      "sources": [
-        "decentcanopy"
-      ]
-    },
-    {
-      "cid": "bafybeie77qekjseh4skjefe7zbevm4bmter4hhbweawahrcl7eb7rqbc4u",
-      "kinds": [
-        "canopy-database"
-      ],
-      "titles": [
-        "DecentCanopy data backup"
-      ],
-      "apps": [
-        "decentcanopy"
-      ],
-      "projects": [
-        "thejollylama/decentcanopy"
       ],
       "sources": [
         "decentcanopy"
@@ -5336,6 +5423,24 @@
       ],
       "projects": [
         "thejollylama/decentvoyager"
+      ],
+      "sources": [
+        "decentcanopy"
+      ]
+    },
+    {
+      "cid": "bafybeifgegak7uyjfci4uvwisxtgsfwdrpe43iyerm6zcgtvjuc3brpmi4",
+      "kinds": [
+        "canopy-database"
+      ],
+      "titles": [
+        "DecentCanopy data backup"
+      ],
+      "apps": [
+        "decentcanopy"
+      ],
+      "projects": [
+        "thejollylama/decentcanopy"
       ],
       "sources": [
         "decentcanopy"
@@ -5813,6 +5918,23 @@
       ],
       "sources": [
         "decentcanopy"
+      ]
+    },
+    {
+      "cid": "bafybeihzs2kkdxugl6nuzrba5zqmbqy3oneck2fiwqvbbjl52pfmytglpa",
+      "kinds": [
+        "dnft-image"
+      ],
+      "titles": [
+        "DecentBaskets Supporter"
+      ],
+      "apps": [
+        "decentmarket"
+      ],
+      "projects": [],
+      "sources": [
+        "decentcanopy",
+        "dnft-registry"
       ]
     },
     {
