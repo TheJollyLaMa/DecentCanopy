@@ -7,7 +7,7 @@ npm ci --prefix tools/introductions
 GITHUB_TOKEN=$(gh auth token) node tools/introductions/run.mjs   # --keep --week 2026-W53 --min-score 0.7
 ```
 
-It writes `reports/introductions/<week>/<member>.md` and `data/introductions.json` (`published: false`). The **Canopy Introductions** workflow runs this every Monday and opens a PR for the steward. Merging the PR sets `published: true`, and the 🤝 For You card then links each member to their report (`scripts/introductions-for-you.mjs`).
+It writes `reports/introductions/<week>/<member>.md` and `data/introductions.json` (`published: false`). The **Canopy Introductions** workflow runs this every Monday and opens a PR for the steward. Merging the PR sets `published: true`. Every listed member then gets a 🤝 For You card (`scripts/introductions-for-you.mjs`) that opens the in-app Introductions panel (`scripts/introductions-panel.mjs`, deep link `?open=introductions`). Beta builds (`window.DECENT_BETA`) also show unpublished weeks, add 👀 View as (`&member=<slug>`) and 🤝 suggested map lines, and fall back to the labelled sample week in `data/introductions/sample/` while no real week is present.
 
 ## How it reads
 

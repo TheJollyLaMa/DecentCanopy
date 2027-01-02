@@ -1466,6 +1466,7 @@
     drawTrackHubs(lod, focusContext, world);
     drawBranchEdges(lod, focusContext, world);
     if (showAssoc && (isAgencyMode || isCreatorMode || lod !== 'far')) drawAssociationEdges(focusContext, world);
+    drawIntroductionLines(world);
     if (showRepositoryActivity()) {
       drawRepositoryHeat(focusContext, world);
       drawCommunityPulses(focusContext, world);
@@ -2194,6 +2195,46 @@
 
   // ---- Hit testing --------------------------------------------------------------
 
+  // 🧪 Beta only: faint dotted "🤝 suggested" lines between introduced members (scripts/introductions-for-you.mjs).
+  let introductionMarks = [];
+  function drawIntroductionLines(world) {
+    introductionMarks = [];
+    const lines = window.DECENT_BETA && Array.isArray(window.CanopyIntroductionLines) ? window.CanopyIntroductionLines : [];
+    if (!lines.length) return;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `600 ${11 / zoom}px system-ui, sans-serif`;
+    for (const line of lines) {
+      const source = nodeMap[`decent-creator:${line.a}`], target = nodeMap[`decent-creator:${line.b}`];
+      if (!source || !target || !edgeVisible(source, target, world)) continue;
+      const control = window.CanopyRepositoryActivity.curve(source, target, 0);
+      const mid = window.CanopyRepositoryActivity.curvePoint(source, target, 0, .5);
+      const lit = selectedNode && (selectedNode === source || selectedNode === target);
+      ctx.beginPath();
+      ctx.moveTo(source.x, source.y);
+      ctx.quadraticCurveTo(control.x, control.y, target.x, target.y);
+      ctx.setLineDash([1.5 / zoom, 6 / zoom]);
+      ctx.strokeStyle = hexAlpha('#ffd76a', lit ? .85 : .42);
+      ctx.lineWidth = (lit ? 2.2 : 1.6) / zoom;
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = hexAlpha('#ffd76a', lit ? .95 : .62);
+      ctx.fillText('🤝 suggested', mid.x, mid.y);
+      introductionMarks.push({ x: mid.x, y: mid.y, line });
+    }
+    ctx.restore();
+  }
+  function introductionAt(mx, my) {
+    if (!introductionMarks.length) return null;
+    const world = screenToWorld(mx, my);
+    return introductionMarks.find(mark => Math.abs(mark.x - world.x) <= 44 / zoom && Math.abs(mark.y - world.y) <= 12 / zoom)?.line || null;
+  }
+  function openIntroduction(line) {
+    window.dispatchEvent(new CustomEvent('decentcanopy:introductions-open', { detail: { member: line.member, focus: line.id } }));
+  }
+
   function hitTest(mx, my) {
     if (screenMap) for (const [id,{x,y,w}] of screenMap.names) {
       if (Math.abs(mx-x)<=w/2 && Math.abs(my-y)<=8.5) return nodeMap[id] || null;
@@ -2372,6 +2413,7 @@
       startPurchaseWave({ origins: [id] });
     });
 
+    window.addEventListener('decentcanopy:introduction-lines', scheduleRender);
     window.addEventListener('decentcanopy:focus-entity', event => {
       if (!allEntitiesById[event.detail]) return;
       if (!nodeMap[event.detail]) {
@@ -2455,9 +2497,10 @@
     }
 
     const hit = hitTest(mx, my);
+    if (!hit) canvas.style.cursor = introductionAt(mx, my) ? 'pointer' : 'grab';
     if (hit !== hoveredNode) {
       hoveredNode = hit;
-      canvas.style.cursor = hit ? 'pointer' : 'grab';
+      canvas.style.cursor = hit || introductionAt(mx, my) ? 'pointer' : 'grab';
       if (hit) showTooltip(hit, mx, my);
       else hideTooltip();
       scheduleRender();
@@ -2498,8 +2541,11 @@
     }
     const { mx, my } = mousePos(event);
     const hit = hitTest(mx, my);
+    const introduction = hit ? null : introductionAt(mx, my);
     if (hit) {
       focusNode(hit, { recordHistory: true, openDetails: true });
+    } else if (introduction) {
+      openIntroduction(introduction);
     } else if (focusMode) {
       exitFocus({ keepHistory: true });
     }
@@ -2558,7 +2604,9 @@
     // touchstart prevents the synthetic click so a tap needs its own hit test.
     if (whole && touchPrev) {
       const hit = hitTest(touchPrev.x,touchPrev.y);
+      const introduction = hit ? null : introductionAt(touchPrev.x, touchPrev.y);
       if (hit) focusNode(hit);
+      else if (introduction) openIntroduction(introduction);
       else if (focusMode) exitFocus();
     }
     pointerDown = false;
