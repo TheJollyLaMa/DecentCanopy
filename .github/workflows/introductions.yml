@@ -11,6 +11,8 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  # Without it the token reads every repo's open issues as missing (404), so no issue needs are read.
+  issues: read
 concurrency:
   group: canopy-introductions
   cancel-in-progress: false
@@ -58,6 +60,7 @@ jobs:
             const rows = i.members.map(m => `| ${m.name} | ${m.count} | ${m.maybe} | [report](${process.env.BLOB}/${m.report}) |`);
             console.log([`🤝 Weekly Canopy introductions for **${i.week}**: suggestions only, for steward review.`, "",
               `📚 Read ${r.repos} public map repos · ${r.symbols} functions/classes · ${r.capabilities} capabilities · ${r.needs} needs · model ${r.model} · min match ${r.minScore}`, "",
+              ...(r.issuesUnread ? [`⚠️ Open issues could not be read for ${r.issuesUnread} repos, so their needs are missing this week.`, ""] : []),
               "| Member | Introductions | Maybe | |", "| --- | --- | --- | --- |", ...rows, "",
               "✅ **Merge to publish**: `published` flips to true on main and members with at least one introduction see a 🤝 card in For You.",
               "🙅 **Close to skip** this week. Nothing is sent to anyone either way."].join("\n"));
