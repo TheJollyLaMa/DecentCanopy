@@ -89,6 +89,14 @@ export async function restoreSeries(owner,key,w,c,archive='') {
   await checkCreatorCode(m,w.provider,c.runtimeHashes); await client.verifyProgress(); await w.check();
   return client;
 }
+// The same creator-role and project checks the mint requires, asked before anything is saved.
+export async function stewardApproved(owner,key,w,c) {
+  await w.check();
+  const eth = globalThis.ethers, minter = new eth.Contract(c.minter,CREATOR_MINTER_ABI,w.provider);
+  const [creator, project] = await Promise.all([minter.hasRole(eth.id('CREATOR_ROLE'),owner),
+    minter.isCreatorProjectApproved(owner,eth.id(creatorProjectId(owner,key)))]);
+  return creator && project;
+}
 export async function reviewSeries(owner,key,draft,referral,w,c,firstProjectCampaign='',previousFile) {
   const art = editionFields(draft), plan = mintPlan(draft), id = creatorProjectId(owner,key);
   if (localStorage.getItem(journalKey(owner,key))) throw Error('This project already has a saved series. Close and reopen it to resume.');

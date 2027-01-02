@@ -211,8 +211,44 @@
 }
 @keyframes for-you-burst { to { transform: rotate(var(--a)) translateY(-34px); opacity: 0; } }
 .for-you-empty { margin: 28px 0; text-align: center; font-size: 1.05rem; color: #b9d7cf; }
+/* Wide panel under the creator's own banner: money first, receipts archive last. */
+.for-you-dialog { width: min(1080px, calc(100vw - 24px)); }
+.for-you-dialog > .fp-banner { min-height: clamp(130px, 20vw, 230px); align-items: flex-end; }
+.for-you-dialog > .fp-banner.has-art { background: linear-gradient(180deg, #0e241b00 35%, #0e241bf2), var(--fp-banner) center / cover no-repeat, #0e241b; }
+.for-you-dialog .fp-avatar { width: 72px; height: 72px; }
+.for-you-dialog .cc-cards { grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); align-items: start; }
+.for-you-slot { display: contents; }
+.for-you-dialog .proceeds-card, .for-you-dialog .receipts-card, .for-you-dialog .for-you-empty { grid-column: 1 / -1; }
+.for-you-dialog .cc-card { scroll-margin: 16px; }
+.proceeds-card {
+  border: 3px solid transparent; box-shadow: 0 0 24px #f2d17b33;
+  background: linear-gradient(160deg, #1d3a2b, #0e241b) padding-box,
+    linear-gradient(115deg, #7d5c17, #f9e7a0 16%, #b8892b 30%, #fff6cf 46%, #a47a22 60%, #f2d17b 76%, #7d5c17) border-box;
+  background-size: 100% 100%, 300% 100%; animation: proceeds-shine 5s ease-in-out infinite alternate;
+}
+.proceeds-card .cc-card-head strong { font-size: 1.15rem; color: #fff6cf; }
+.proceeds-card.is-focus { box-shadow: 0 0 0 2px #f2d17b88, 0 0 30px #f2d17b66; }
+@keyframes proceeds-shine { to { background-position: 0 0, 100% 0; } }
+.toolbar-btn.proceeds-collect {
+  justify-self: start; margin-top: 6px; padding: 10px 20px; border: 0; border-radius: 999px; color: #1b1405;
+  background: linear-gradient(115deg, #f9e7a0, #f2d17b 35%, #ffb347 65%, #f9e7a0) 0 0 / 200% 100%;
+  font-size: 1.05rem; font-weight: 800; box-shadow: 0 0 16px #f2d17b66; animation: proceeds-button 3s ease-in-out infinite alternate;
+}
+@keyframes proceeds-button { to { background-position: 100% 0; } }
+.toolbar-btn.proceeds-collect:hover, .toolbar-btn.proceeds-collect:focus-visible { outline: 2px solid #fff6cf; outline-offset: 2px; box-shadow: 0 0 26px #f2d17b99; }
+.toolbar-btn.proceeds-collect:disabled { opacity: .7; cursor: progress; animation: none; }
+.receipts-card { border-color: #f2d17b55; }
+.receipts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 10px 24px; max-height: 340px; margin-top: 8px; overflow: auto; }
+.receipts-grid h3 { margin: 2px 0 6px; font-size: .95rem; color: #f2d17b; }
+.receipts-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.receipts-list > li, .receipts-list > p { margin: 0; padding: 7px 10px; border-radius: 10px; background: #0b1d15; }
+.mint-waiting-card { border-style: dashed; border-color: #7ff3e688; }
+.mint-waiting-card .cc-card-head > span { display: inline-block; animation: for-you-wait 2.4s ease-in-out infinite; }
+@keyframes for-you-wait { 50% { transform: rotate(180deg); } }
+.ankh-menu button.for-you-guide { color: #fff7d6; background: #f2d17b2e; box-shadow: inset 0 0 0 2px #f2d17b, 0 0 18px #f2d17b88; animation: for-you-guide .8s ease-in-out infinite alternate; }
+@keyframes for-you-guide { to { box-shadow: inset 0 0 0 2px #fff6cf, 0 0 28px #f2d17bcc; } }
 @media (prefers-reduced-motion: reduce) {
-  .cc-ens-icon, .for-you-burst i { animation: none; }
+  .cc-ens-icon, .for-you-burst i, .proceeds-card, .toolbar-btn.proceeds-collect, .mint-waiting-card .cc-card-head > span, .ankh-menu button.for-you-guide { animation: none; }
   .ankh-right[data-for-you-new] .ankh-coin { animation: none; border-color: #f2d17b; }
 }
 /* ⚸ Steward approval queue */
