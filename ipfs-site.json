@@ -2,19 +2,24 @@
   "format": "decentcanopy-site-pin",
   "version": 1,
   "provider": "Pinata",
-  "cid": "bafybeibkocwmesuobbeijjf4lr6y4b2h25fiqkxtv7y743hugqwalye44u",
-  "uri": "ipfs://bafybeibkocwmesuobbeijjf4lr6y4b2h25fiqkxtv7y743hugqwalye44u",
+  "cid": "bafybeifcir6py6m3rzrhq5y3rc55plt52bspk6abmn5fiil273hv3mzrya",
+  "uri": "ipfs://bafybeifcir6py6m3rzrhq5y3rc55plt52bspk6abmn5fiil273hv3mzrya",
   "urls": {
-    "inbrowser": "https://bafybeibkocwmesuobbeijjf4lr6y4b2h25fiqkxtv7y743hugqwalye44u.ipfs.inbrowser.link/",
-    "dweb": "https://bafybeibkocwmesuobbeijjf4lr6y4b2h25fiqkxtv7y743hugqwalye44u.ipfs.dweb.link/",
-    "pinata": "https://gateway.pinata.cloud/ipfs/bafybeibkocwmesuobbeijjf4lr6y4b2h25fiqkxtv7y743hugqwalye44u/"
+    "inbrowser": "https://bafybeifcir6py6m3rzrhq5y3rc55plt52bspk6abmn5fiil273hv3mzrya.ipfs.inbrowser.link/",
+    "dweb": "https://bafybeifcir6py6m3rzrhq5y3rc55plt52bspk6abmn5fiil273hv3mzrya.ipfs.dweb.link/",
+    "pinata": "https://gateway.pinata.cloud/ipfs/bafybeifcir6py6m3rzrhq5y3rc55plt52bspk6abmn5fiil273hv3mzrya/"
   },
-  "pinnedAt": "2027-01-02T06:20:22.193Z",
-  "commit": "23f53dba867de951ce18468285fd750966dbaf26",
-  "siteSha256": "1b18a823d0a5d146dc927cabfa7e37d06ab6d04cc49ab7e46fd36d05c7d3ce15",
-  "fileCount": 495,
-  "bytes": 43443625,
+  "pinnedAt": "2027-01-02T06:21:31.358Z",
+  "commit": "0c60b86929a893d7c23ed4f0551f47adc34aa22c",
+  "siteSha256": "acc96f766a70d7c97875003a9a5b52fb9b3873f836cecdde4454bf30ba0bb515",
+  "fileCount": 496,
+  "bytes": 43455140,
   "recent": [
+    {
+      "cid": "bafybeifcir6py6m3rzrhq5y3rc55plt52bspk6abmn5fiil273hv3mzrya",
+      "pinnedAt": "2027-01-02T06:21:31.358Z",
+      "commit": "0c60b86929a893d7c23ed4f0551f47adc34aa22c"
+    },
     {
       "cid": "bafybeibkocwmesuobbeijjf4lr6y4b2h25fiqkxtv7y743hugqwalye44u",
       "pinnedAt": "2027-01-02T06:20:22.193Z",
@@ -34,11 +39,6 @@
       "cid": "bafybeigaicx56nhzzup4ipcvehceirmjqjzo4j2eedkh4wecxorbuen5te",
       "pinnedAt": "2027-01-02T05:41:09.737Z",
       "commit": "49f51922d8ee1c5983ce1c51ef068c334c522bcc"
-    },
-    {
-      "cid": "bafybeidvpovfuvu7vkc7ysoojbsp3rsa34xorydjmgozlsbxp5jozpq3ge",
-      "pinnedAt": "2027-01-02T05:03:05.887Z",
-      "commit": "cb4c0e52f7485c3cc5471641562288feb2e4a8f0"
     }
   ]
 }
