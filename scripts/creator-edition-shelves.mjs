@@ -1,4 +1,4 @@
-import { appendEditionImage, buyControls, element } from './creator-sale-card.mjs';
+import { buyControls, element, flipArt as artwork } from './creator-sale-card.mjs';
 import { listingPictures, onBase, picturesFor, readOrbit } from './creator-sale-inventory.mjs';
 import { loadHolders } from './supporter-ens-lists.mjs';
 import { MINTER } from './creator-history-index.mjs';
@@ -40,27 +40,6 @@ const link = label => {
   a.target = '_blank'; a.rel = 'noopener noreferrer';
   return a;
 };
-
-function artFace(label, urls) {
-  const face = element('span', '', 'shelf-art-face');
-  appendEditionImage(face,urls,label,`${label} unavailable`,true);
-  return face;
-}
-
-function artwork(name, fronts, backs) {
-  const art = element(backs.length ? 'button' : 'div', '', 'shelf-art');
-  const faces = element('span', '', 'shelf-art-faces');
-  faces.append(artFace(`${name} · front`, fronts));
-  if (backs.length) {
-    art.classList.add('shelf-flip');
-    art.setAttribute('aria-label', `Flip artwork: ${name}`);
-    art.setAttribute('aria-pressed', 'false');
-    art.onclick = () => art.setAttribute('aria-pressed', String(art.getAttribute('aria-pressed') !== 'true'));
-    faces.append(artFace(`${name} · back`, backs));
-  }
-  art.append(faces);
-  return art;
-}
 
 function checkout(wallet, row, trigger, quantity) {
   const emblem = officialEmblem(row);
@@ -158,7 +137,7 @@ export function mountCreatorShelves(container, node, data, treeVisit) {
     const bundled = bundledArt(emblem);
     const fronts = [bundled.front, ...(edition.pictures || picturesFor(edition, token, model, mirrorFor)).map(p => p.url)];
     if (token?.image) fronts.push(model.mediaUrl(token.image));
-    const backs = [bundled.back, mirror?.backPreview, model.mediaUrl(token?.properties?.back_image)].filter(Boolean);
+    const backs = [bundled.back, ...(edition.backs || []), mirror?.backPreview, model.mediaUrl(token?.properties?.back_image)].filter(Boolean);
     const version = element('small'), title = element('h4', name), summary = element('p');
     const project = link('Project ↗'), release = link('Release ↗'), nav = element('nav');
     const actions = element('div', '', 'shelf-actions'), offers = element('div', '', 'shelf-offers');

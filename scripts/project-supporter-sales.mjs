@@ -1,5 +1,5 @@
-import { listingPictures, onBase, readOrbit } from './creator-sale-inventory.mjs';
-import { appendEditionImage, element, saleCard } from './creator-sale-card.mjs';
+import { listingArtwork, onBase, readOrbit } from './creator-sale-inventory.mjs';
+import { appendEditionImage, element, flipArt, saleCard } from './creator-sale-card.mjs';
 import { createSaleOrbits } from './creator-sale-orbits.mjs';
 import { holderControls } from './supporter-list-held.mjs';
 import { NFT } from './supporter-connections.mjs';
@@ -29,11 +29,13 @@ window.CanopyProjectSales = {
         const token = snapshot.tokens.find(t => t.chainId===8453 && t.contract.toLowerCase()===collection && t.tokenId===tokenId);
         const {rows:metadataURI} = await onBase(({ethers,provider,blockTag}) =>
           new ethers.Contract(collection,['function uri(uint256) view returns(string)'],provider).uri(tokenId,{blockTag}));
-        const pictures = await listingPictures({tokenId,collection,metadataURI},token,model,
+        const {pictures,backs} = await listingArtwork({tokenId,collection,metadataURI},token,model,
           t => window.CanopyRepositoryActivity?.releaseMirror(window.CanopyRepositoryActivityUI?.getData(),t));
         if (art.isConnected) {
           art.replaceChildren(share,economics);
-          appendEditionImage(art,pictures.map(p=>p.url),`Edition #${tokenId}`,`Edition #${tokenId} · artwork unavailable`);
+          const label = `Edition #${tokenId}`, fronts = pictures.map(p=>p.url);
+          if (backs.length) art.append(flipArt(label,fronts,backs,false));
+          else appendEditionImage(art,fronts,label,`${label} · artwork unavailable`);
         }
       } catch (error) { console.warn('[Canopy edition art]',error.message); }
       if (art.isConnected) ownedBadge(art,collection,tokenId);

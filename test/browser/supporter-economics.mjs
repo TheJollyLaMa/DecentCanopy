@@ -27,7 +27,8 @@ try {
         market: '0x77a4D39E1926dB9870De6172aB8079c2CfA68946', collection: '0xe63EC9f8228720bAAC2fD528C0A6d06B3Dc5439B',
         minter: '0x3E62Ef3E204799fFD658B37b32Ff8A359c0AF4aD', payToken: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
         quantity: '8', priceUnits: '11080000', decimals: 6, symbol: 'USDC', proceeds: '9972000',
-        royalty: '554000', fee: '554000', block: 123 };
+        royalty: '554000', fee: '554000', block: 123, pictures: [{ url: '/assets/creator-canopy/editions/82.webp' }],
+        backs: ['/assets/creator-canopy/editions/82-back.webp'] };
       const { saleCard } = await import('/scripts/creator-sale-card.mjs');
       document.querySelector('main').append(saleCard(`0x${'22'.repeat(20)}`, row, () => window.quoteFresh, () => {}).card);
       document.querySelector('dialog').showModal();
@@ -40,6 +41,17 @@ try {
       return { right: p.right - b.right, bottom: p.bottom - b.bottom, separated: b.top >= share.bottom };
     });
     assert.ok(geometry.right < 10 && geometry.bottom < 10 && geometry.separated);
+    const flip = gallery.getByRole('button', { name: 'Flip artwork: Fern' });
+    const hint = await flip.locator('.flip-hint').evaluate(el => {
+      const h = el.getBoundingClientRect(), a = el.parentElement.getBoundingClientRect();
+      const info = el.closest('.sale-edition-front').querySelector('.edition-economics').getBoundingClientRect();
+      return { centered: Math.abs((h.left + h.right) / 2 - (a.left + a.right) / 2) < 2, bottom: a.bottom - h.bottom, clear: h.right <= info.left };
+    });
+    assert.ok(hint.centered && hint.bottom < 12 && hint.clear, JSON.stringify(hint));
+    await flip.hover();
+    assert.equal(await flip.locator('.shelf-art-faces').evaluate(el => getComputedStyle(el).animationName), 'none', 'reduced motion: no wiggle');
+    await flip.click();
+    assert.equal(await flip.getAttribute('aria-pressed'), 'true');
     await button.click();
     const dialog = page.locator('.supporter-economics[open]');
     assert.ok(await dialog.evaluate(el => el.matches(':modal') && el.scrollWidth <= el.clientWidth + 1));

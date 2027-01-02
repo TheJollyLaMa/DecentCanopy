@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import model from '../scripts/supporter-dnft-model.js';
-import { officialRows, expiry, onBase, picturesFor, listingPictures } from '../scripts/creator-sale-inventory.mjs';
+import { officialRows, expiry, onBase, picturesFor, listingPictures, listingArtwork, backsFor } from '../scripts/creator-sale-inventory.mjs';
 import { orbitSlots, orbitWallet } from '../scripts/creator-sale-orbits.mjs';
 import { canopySupporters, projectEmblem } from '../scripts/canopy-emblems.mjs';
 
@@ -138,6 +138,16 @@ test('a newly listed edition loads its own metadata without waiting for the sche
   assert.deepEqual(await listingPictures(row, matching, model, () => null, () => assert.fail('already indexed')), [
     { url: matching.image, label: 'Image referenced by token metadata' },
   ]);
+});
+
+test('a new edition flips to the back declared in its own live metadata', async () => {
+  const row = { tokenId: '91', collection: chain.nft, metadataURI: 'ipfs://baskets' };
+  const art = await listingArtwork(row, null, model, () => null, async () => ({
+    image: 'ipfs://front', properties: { back_image: 'ipfs://back' } }));
+  assert.deepEqual(art.backs, ['https://ipfs.io/ipfs/back']);
+  const stale = { ...token, tokenId: '91', image: 'ipfs://front', properties: { back_image: 'ipfs://old-back' }, metadataUri: 'ipfs://old' };
+  assert.deepEqual(backsFor(row, stale, model, () => null), [], 'a back from other metadata is never borrowed');
+  assert.deepEqual((await listingArtwork(row, null, model, () => null, async () => ({ image: 'ipfs://front' }))).backs, []);
 });
 
 test('new-edition artwork tries the other public gateway and expands ERC-1155 token IDs', async () => {
