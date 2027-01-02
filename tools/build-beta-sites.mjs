@@ -156,6 +156,7 @@ export function renderHub(index) {
   <meta name="robots" content="noindex">
   <title>${escapeHtml(index.site)} · Beta builds</title>
   <link rel="canonical" href="${escapeHtml(index.live.url)}">
+  <link rel="icon" href="../assets/decentcanopy-ens-favicon.png" type="image/png">
   <style>
     :root { color-scheme: dark; --bg: #07130f; --card: #0f211b; --line: #24443a; --text: #e8f6ef; --muted: #9fbdb1; --accent: #ffd60a; --link: #7ff0c8; }
     * { box-sizing: border-box; }
