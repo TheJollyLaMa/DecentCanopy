@@ -13,7 +13,7 @@ const flush = () => new Promise(resolve => setImmediate(resolve));
 
 function harness({ signatureError, postError, receipt = { status: 'published', cid }, pending = false, load = async () => {}, entries = [] } = {}) {
   const elements = new Map(), callbacks = {}, requests = [], timers = [];
-  const localState = {}, downloads = [];
+  const localState = {}, sessionState = {}, downloads = [], dispatched = [];
   let snapshot, signCalls = 0;
   function element(id) {
     if (elements.has(id)) return elements.get(id);
@@ -108,6 +108,7 @@ function harness({ signatureError, postError, receipt = { status: 'published', c
     CanopyGitHubRepositories: { parseInput: value => value.split(/\r?\n/).map(url => url.trim()).filter(Boolean) },
     decentCanopyWallet: { address: wallet },
     addEventListener: (name, fn) => { callbacks[name] = fn; },
+    dispatchEvent: event => { dispatched.push(event); },
     ethereum: { request: async ({ method }) => {
       if (method === 'eth_accounts') return [window.decentCanopyWallet.address];
       signCalls++;
@@ -121,20 +122,26 @@ function harness({ signatureError, postError, receipt = { status: 'published', c
   }
   window.DecentCreatorRecords = Records;
   vm.runInNewContext(fs.readFileSync(require.resolve('../scripts/project-panel.js'), 'utf8'), { window, URL });
+  const location = new class {
+    hostname = 'localhost'; current = 'http://localhost/index.html';
+    get href() { return this.current; }
+    set href(value) { this.current = new URL(value, this.current).href; }
+  }();
   vm.runInNewContext(source, {
-    window, document: {
+    window, CustomEvent, document: {
       getElementById: element, addEventListener: (name, fn) => { callbacks[name] = fn; },
       createElement: tag => tag === 'fieldset' ? fieldset() : ({ click() {} }),
     },
-    location: new class {
-      hostname = 'localhost'; current = 'http://localhost/index.html';
-      get href() { return this.current; }
-      set href(value) { this.current = new URL(value, this.current).href; }
-    }(), console, TextEncoder, AbortSignal, Date,
+    location, console, TextEncoder, AbortSignal, Date,
     crypto: { randomUUID: () => 'forest' },
     Blob, localStorage: {
       getItem: key => localState[key] || null,
       setItem: (key, value) => { localState[key] = value; },
+    },
+    sessionStorage: {
+      getItem: key => sessionState[key] ?? null,
+      setItem: (key, value) => { sessionState[key] = value; },
+      removeItem: key => { delete sessionState[key]; },
     },
     URL: DownloadURL,
     DecentLedgerProof: { CHAINS: {}, verifyGraph: async graph => graph, browserCache: () => ({}) },
@@ -158,7 +165,7 @@ function harness({ signatureError, postError, receipt = { status: 'published', c
     },
   });
   callbacks.DOMContentLoaded();
-  return { element, window, callbacks, requests, timers, downloads, localState, signCalls: () => signCalls };
+  return { element, window, callbacks, requests, timers, downloads, localState, sessionState, dispatched, location, signCalls: () => signCalls };
 }
 
 async function start(h) {
@@ -199,10 +206,24 @@ test('publishing blocks edits, duplicate submits and dismissal; pending status i
   assert.equal(h.requests.filter(r => r.url.endsWith('/requests')).length, 1);
   h.timers.shift().fn();
   await flush();
-  assertUnlocked(h, 'success');
+  assert.equal(h.element('creator-publishing-dialog').dataset.state, 'success');
+  assert.equal(h.element('creator-form').inert, false);
+  assert.equal(h.element('creator-close').disabled, false);
   assert.match(h.element('creator-publish-status').textContent, /Published at ipfs:/);
-  h.element('creator-publishing-done').fire('click');
+  // Success closes the editor and flies the map to the published creator, with no extra button.
   assert.equal(h.element('creator-publishing-dialog').open, false);
+  assert.equal(h.element('creator-dialog').open, false);
+  assert.equal(h.element('creator-publishing-done').hidden, true);
+  for (let i = 0; i < 5; i++) await flush();
+  const landed = new URL(h.location.href);
+  assert.equal(landed.searchParams.get('entity'), `decent-creator:${wallet}`);
+  assert.equal(landed.searchParams.get('details'), '1');
+  assert.equal(JSON.parse(h.sessionState['decentcanopy-celebrate-v1']).entity, `decent-creator:${wallet}`);
+  h.callbacks['decentcanopy:ready']();
+  assert.deepEqual(h.dispatched.map(e => [e.type, e.detail]), [['decentcanopy:celebrate-entity', `decent-creator:${wallet}`]]);
+  assert.equal(h.sessionState['decentcanopy-celebrate-v1'], undefined);
+  h.callbacks['decentcanopy:ready']();
+  assert.equal(h.dispatched.length, 1, 'the celebration plays once per publication');
 });
 
 test('wallet rejection and relay failures surface errors and unlock without claiming success', async () => {
@@ -282,6 +303,7 @@ test('independent creator can preview, export, publish, unlink and remove a proj
 
   async function publishAndConfirm() {
     if (h.element('creator-publishing-dialog').open) h.element('creator-publishing-done').fire('click');
+    h.element('creator-public-consent').checked = true;
     h.element('creator-form').fire('submit');
     await flush();
     const pollIndex = h.timers.findIndex(timer => timer.ms === 10000);
@@ -364,10 +386,12 @@ test('guided append signs one new project onto the published profile, not unrela
   assert.deepEqual(posted.projects[0], record.projects[0]);
   assert.equal(posted.projects[1].key, 'two'); assert.equal(posted.projects[1].image, seed.image);
   assert.equal(posted.previousCid, cid); assert.equal(posted.name, record.name); assert.equal(posted.rabbitHole, true);
-  assert.equal(h.element('creator-published-panel').hidden, true);
   h.timers.find(timer => timer.ms === 10000).fn(); await flush();
-  assertUnlocked(h, 'success');
-  assert.equal(new URL(h.element('creator-published-panel').href).searchParams.get('entity'), `decent-project:${wallet}:two`);
+  assert.equal(h.element('creator-publishing-dialog').dataset.state, 'success');
+  assert.equal(h.element('creator-dialog').open, false);
+  for (let i = 0; i < 5; i++) await flush();
+  assert.equal(new URL(h.location.href).searchParams.get('entity'), `decent-project:${wallet}:two`);
+  assert.deepEqual(JSON.parse(h.sessionState['decentcanopy-ens-offer-v1']), { wallet, key: 'two' });
   assert.equal(JSON.parse(h.localState['decentcanopy-creator-recent-v1'])[wallet].message, JSON.parse(h.requests.find(r => r.url.endsWith('/requests')).options.body).message);
   const retained = JSON.parse(h.localState[draftKey])[wallet];
   assert.equal(retained.name, 'Unpublished name');

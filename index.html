@@ -28,13 +28,13 @@
     <title>DecentCanopy | Fractal Project Constellation</title>
     <link rel="icon" href="assets/decentcanopy-ens-favicon.png" type="image/png" />
     <link rel="apple-touch-icon" href="assets/decentcanopy-ens-favicon.png" />
-    <link rel="stylesheet" href="styles/spiral.css?v=20270101-sprite" />
+    <link rel="stylesheet" href="styles/spiral.css?v=20270101-celebrate" />
     <link rel="stylesheet" href="styles/decent-head.css?v=20270101-full-sprite" />
     <link rel="stylesheet" href="styles/payroll.css?v=20270101-about" />
     <link rel="stylesheet" href="styles/participation.css?v=20261231-no-artizen" />
     <link rel="stylesheet" href="styles/onboarding.css?v=20270101-sprite" />
     <link rel="stylesheet" href="styles/creator-grove.css" />
-    <link rel="stylesheet" href="styles/creators.css?v=20270101-baskets" />
+    <link rel="stylesheet" href="styles/creators.css?v=20270101-celebrate" />
     <link rel="stylesheet" href="styles/project-panel.css?v=agency-passport-1" />
     <link rel="stylesheet" href="styles/first-project.css" />
   <link rel="stylesheet" href="styles/supporter-dnfts.css?v=20270101-sprite" />
@@ -436,19 +436,20 @@
       <h2 id="creator-title">Your Decent Creator</h2>
       <p id="creator-editor-description">A living home for your projects and what comes next. You don’t need tokens or a payment to publish.</p>
       <p id="creator-wallet"></p>
-      <a id="creator-existing-panel" class="toolbar-btn" hidden>Open my published creator panel →</a>
       <button id="creator-connect" class="toolbar-btn" type="button">Connect my wallet</button>
       <form id="creator-form" class="reward-form" hidden>
         <nav class="creator-roadmap" aria-label="Creator pages" data-creator-profile-only></nav>
-        <section data-editor-page="🌱 Profile">
+        <section data-editor-page="🌱 Profile" data-profile-identity>
         <fieldset class="creator-profile-section" data-creator-profile-only>
         <legend>Creator profile</legend>
         <label>Creator ENS (optional)<input id="creator-ens-name" placeholder="yourname.eth" maxlength="255" autocomplete="off" /></label>
         <small id="creator-ens-status" role="status"></small>
+        <small id="creator-ens-suggestion" data-ens-suggestion hidden></small>
         <button type="button" class="toolbar-btn" data-creator-ens-tree>🌳 Finish ENS setup · all my projects</button>
         <label>Display name <input id="creator-name" required maxlength="100" /></label>
         <label>About you <textarea id="creator-bio" rows="3" maxlength="1200"></textarea></label>
         <label>Website (HTTPS, optional) <input id="creator-website" type="url" /></label>
+        <small id="creator-agency-url" data-agency-url role="status"></small>
         </fieldset>
         </section>
         <section data-editor-page="🎨 Artwork">
@@ -513,13 +514,17 @@
           </div>
         </section>
         <p id="creator-publish-status" class="creator-publish-status" role="status" aria-live="polite" tabindex="-1"></p>
-        <label id="creator-local-consent-label" class="reward-check" data-creator-profile-only><input id="creator-local-consent" type="checkbox" /> Save a draft in this browser. This is not a public or signed update.</label>
-        <button id="creator-preview" class="toolbar-btn" type="button" data-creator-profile-only>Save draft &amp; preview my blip</button>
-        <label data-creator-profile-only>Restore a signed export <input id="creator-import" type="file" accept=".json,application/json" /></label>
+        <label id="creator-local-consent-label" class="reward-check" data-creator-profile-only data-draft-tool><input id="creator-local-consent" type="checkbox" /> Save a draft in this browser. This is not a public or signed update.</label>
+        <button id="creator-preview" class="toolbar-btn" type="button" data-creator-profile-only data-draft-tool>Save draft &amp; preview my blip</button>
+        <label data-creator-profile-only data-draft-tool>Restore a signed export <input id="creator-import" type="file" accept=".json,application/json" /></label>
       </form>
-      <button id="creator-clear" class="toolbar-btn" type="button" data-creator-profile-only>Clear my local draft / preview</button>
-      <p data-creator-profile-only>Only the signing wallet can publish a replacement profile. Wallet control is not proof of legal identity or historical project ownership. Never share private keys, seed phrases, Artizen credentials, or anyone else’s private information.</p>
-      <p data-creator-profile-only>Community IPFS pinning keeps onboarding simple; the repo index and relay currently provide discovery and publishing access. Signed exports can be independently retained and pinned. External avatar/evidence sites may change or disappear.</p>
+      <button id="creator-clear" class="toolbar-btn" type="button" data-creator-profile-only data-draft-tool>Clear my local draft / preview</button>
+      <div id="creator-fine-print" class="creator-fine-print" data-creator-profile-only>
+        <button type="button" class="fp-icon-btn" aria-controls="creator-info-wallet" aria-expanded="false" aria-label="About wallet signing" title="About wallet signing">🔐 ⓘ</button>
+        <button type="button" class="fp-icon-btn" aria-controls="creator-info-storage" aria-expanded="false" aria-label="About where records are kept" title="About where records are kept">📌 ⓘ</button>
+        <p id="creator-info-wallet" class="fp-info" hidden>Only the signing wallet can publish a replacement profile. Wallet control is not proof of legal identity or historical project ownership. Never share private keys, seed phrases, Artizen credentials, or anyone else’s private information.</p>
+        <p id="creator-info-storage" class="fp-info" hidden>Community IPFS pinning keeps onboarding simple; the repo index and relay currently provide discovery and publishing access. Signed exports can be independently retained and pinned. External avatar/evidence sites may change or disappear.</p>
+      </div>
       <p id="creator-status" role="status" aria-live="polite"></p>
     </dialog>
 
@@ -556,7 +561,6 @@
       <p id="creator-publishing-message" role="status" aria-live="polite"></p>
       <p id="creator-publishing-help">Please keep this tab open. Editing is paused while we publish. Approve the signature in your wallet when prompted; no gas or payment is needed.</p>
       <button id="creator-publishing-done" class="toolbar-btn" type="button" hidden>Back to editor</button>
-      <a id="creator-published-panel" class="toolbar-btn" hidden>Open my creator panel →</a>
     </dialog>
 
     <dialog id="canopy-tour-dialog" class="canopy-tour-dialog" aria-labelledby="canopy-tour-title">
@@ -1396,7 +1400,7 @@
     <script src="scripts/ledger-proof.js"></script>
     <script src="scripts/project-panel.js?v=20270101-links"></script>
     <script type="module" src="scripts/supporter-mint-cards.mjs?v=20270101-guided"></script>
-    <script src="scripts/decent-creators.js?v=20270101-gif-banners"></script>
+    <script src="scripts/decent-creators.js?v=20270101-celebrate"></script>
     <script type="module" src="scripts/creator-distribution.mjs?v=20270101-baskets"></script>
     <script type="module" src="scripts/radar-ui.mjs?v=20261231-funding-drop"></script>
     <script type="module" src="scripts/dreach-panel.mjs"></script>
@@ -1405,7 +1409,7 @@
     <script src="scripts/onboarding.js?v=radar-1"></script>
     <script src="scripts/share-view.js?v=20270101-layers"></script>
     <script src="scripts/whole-canopy.js?v=20270101-layers"></script>
-    <script src="scripts/spiral.js?v=20270101-links"></script>
+    <script src="scripts/spiral.js?v=20270101-celebrate"></script>
     <script src="scripts/community-rewards-ui.js"></script>
     <script type="module" src="scripts/canopy-ipfs-ui.mjs"></script>
     <script type="module" src="scripts/creator-grove.mjs?v=20261211-relayed-mint"></script>

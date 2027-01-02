@@ -193,10 +193,12 @@ async function main() {
       }
       assert.match(await steps.locator('output').innerText(),/Links/);
       assert.equal(await page.evaluate(()=>window.prompts.length),before);
+      await page.evaluate(()=>{ window.beforeLanding = true; });
       await page.locator('#creator-public-consent').check(); await page.locator('#creator-publish').click();
-      await page.locator('#creator-published-panel:visible').waitFor();
+      // Success celebrates, then reloads the map onto the new project blip by itself.
+      await page.locator('.publish-celebration').waitFor();
       assert.deepEqual(await page.evaluate(i=>window.prompts.slice(i),before),['personal_sign']);
-      await page.locator('#creator-published-panel').click();
+      await page.waitForFunction(()=>!window.beforeLanding && window.CanopyWeave?.currentGraph && sessionStorage.getItem('decentcanopy-celebrate-v1')===null);
       await page.locator('#details-panel.open .decent-project-panel [data-creator-studio]').waitFor();
       assert.equal(await page.evaluate(()=>window.selected()),true);
       await page.locator(`#details-panel [data-creator-view="decent-creator:${me}"]`).first().click();

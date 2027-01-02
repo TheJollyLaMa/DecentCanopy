@@ -2,11 +2,11 @@
 (function () {
   'use strict';
   const KEY = 'decentcanopy-creator-drafts-v1';
-  const RECENT = 'decentcanopy-creator-recent-v1', OFFER = 'decentcanopy-ens-offer-v1';
+  const RECENT = 'decentcanopy-creator-recent-v1', OFFER = 'decentcanopy-ens-offer-v1', CELEBRATE = 'decentcanopy-celebrate-v1';
   const byId = id => document.getElementById(id);
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   let index = { creators: [] }, editingWallet = null, signed = null, generation = 0, lastGraph = { projects: [], associations: [] };
-  let publishing = false, uploads = 0;
+  let publishing = false, uploads = 0, finale = null, closing = Promise.resolve();
   const scriptUrl = document.currentScript?.src || '';
   let editingProjectKey = null, editingRecord = null, startingProject = null;
   let githubConnection = null, githubLogin = '', githubBusy = false;
@@ -87,7 +87,10 @@
   function panelUrl(address, projectKey = '') {
     const entity = projectKey ? `decent-project:${address}:${projectKey}` : `decent-creator:${address}`;
     const issued = issuedLink(entity);
-    if (issued) return issued;
+    return issued || mapUrl(entity);
+  }
+  // Same-origin map link, so this tab can carry the celebration across the reload.
+  function mapUrl(entity) {
     const url = new URL('index.html', location.href);
     url.searchParams.set('canopy', 'creators');
     url.searchParams.set('view', '1');
@@ -341,6 +344,8 @@
     const current = nav.querySelector('[aria-current="step"]'), next = current.nextElementSibling;
     byId('creator-continue').hidden = !next;
     byId('creator-finish').hidden = !!next;
+    // Draft and backup tools wait on the signing page so each page shows only its own fields.
+    byId('creator-dialog').toggleAttribute('data-editor-midway', !!next);
     byId('creator-publish').disabled = !!next;
     if (next) {
       byId('creator-public-consent').checked = false;
@@ -390,6 +395,39 @@
       if (current()) directory.textContent = `Identity suggestions unavailable: ${error.message}`;
     }
   }
+  // Profile page twin of suggestIdentity: suggest the creator's Agency subname and fill the clean Agency link.
+  async function suggestCreatorIdentity() {
+    const owner = editingWallet, request = generation, entity = `decent-creator:${owner}`;
+    const ens = byId('creator-ens-name'), site = byId('creator-website');
+    const hint = byId('creator-ens-suggestion'), directory = byId('creator-agency-url');
+    const current = () => request === generation && owner === wallet() && byId('creator-dialog').open && !publishing && !editingProjectKey;
+    directory.textContent = 'Checking the Agency directory…';
+    try {
+      const [{ goManifest, shortSlug, shortLink }, { subnameLabel }] = await Promise.all([
+        import('./creator-qr-rules.mjs'), import('./canopy-ens-home.mjs')
+      ]);
+      const manifest = await goManifest();
+      if (!current()) return;
+      const label = shortSlug(manifest, entity) || subnameLabel(byId('creator-name').value);
+      const proposal = label ? `${label}.decentagency.eth` : '';
+      ens.placeholder = proposal || 'yourname.eth';
+      hint.textContent = proposal ? `Suggested only · ${proposal} · not registered here` : '';
+      hint.hidden = !proposal || !!ens.value;
+      const url = shortLink(manifest, entity);
+      if (!url) {
+        directory.textContent = manifest ? 'Your clean Agency link arrives after you publish and the directory refreshes.' : 'Agency directory unavailable. Revisit Profile to retry.';
+        return;
+      }
+      directory.innerHTML = `Agency link · <a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(url)}</a>`;
+      if (!site.value && !site.dataset.edited && !ens.value) {
+        site.value = url;
+        site.dataset.generated = url;
+        signed = null;
+      }
+    } catch (error) {
+      if (current()) directory.textContent = `Identity suggestions unavailable: ${error.message}`;
+    }
+  }
   function editorPages(root, compact = false) {
     const nav = root.querySelector(':scope > .creator-roadmap');
     if (!nav) return;
@@ -403,6 +441,7 @@
       nav.dataset.current = index;
       for (const [i, page] of pages.entries()) page.hidden = i !== index;
       if (pages[index].hasAttribute('data-project-identity')) void suggestIdentity(pages[index]);
+      if (pages[index].hasAttribute('data-profile-identity')) void suggestCreatorIdentity();
       nav.querySelector('[aria-current]')?.removeAttribute('aria-current');
       nav.querySelector(`[data-page="${index}"]`).setAttribute('aria-current','step');
       nav.querySelector('output').value = `${index + 1} / ${pages.length} · ${pages[index].dataset.editorPage}`;
@@ -612,6 +651,8 @@
     byId('creator-name').value = record?.name || '';
     byId('creator-bio').value = record?.bio || '';
     byId('creator-website').value = record?.website || '';
+    delete byId('creator-website').dataset.edited;
+    delete byId('creator-website').dataset.generated;
     byId('creator-avatar').value = record?.avatar || '';
     const identity = DecentCreatorRecords.creatorIdentity(record);
     byId('creator-ens-name').value = identity.ens;
@@ -679,7 +720,6 @@
     delete dialog.dataset.projectStart;
     delete dialog.dataset.startCompact;
     byId('creator-show-full').hidden = true;
-    byId('creator-existing-panel').hidden = true;
     if (!dialog.open) dialog.showModal();
     editingWallet = wallet();
     startingProject = start;
@@ -703,10 +743,6 @@
       if (generation !== request || wallet() !== selected) return;
       const saved = drafts()[selected];
       const published = index.creators.find(e => e.record.wallet === selected)?.record;
-      if (published && !start && !editingProjectKey) {
-        byId('creator-existing-panel').href = panelUrl(selected);
-        byId('creator-existing-panel').hidden = false;
-      }
       editingRecord = editingProjectKey ? published || saved : saved || published;
       byId('creator-bio').required = !published;
       if (start) {
@@ -859,23 +895,33 @@
       localStorage.setItem(KEY, JSON.stringify(saved));
     } catch { draftNotice = ' Your browser-local draft could not be reconciled. Check it before editing again.'; }
     editingRecord = record;
-    if (editingProjectKey && !startingProject) {
-      byId('creator-public-consent').checked = false;
-      status(`Project published at ipfs://${result.cid}.${draftNotice}`);
-      return;
-    }
-    const panelLink = byId('creator-published-panel');
-    panelLink.href = panelUrl(selected);
-    panelLink.textContent = 'Open my creator panel →';
-    panelLink.hidden = false;
+    byId('creator-public-consent').checked = false;
+    const projectKey = startingProject?.key || editingProjectKey;
+    const project = projectKey && record.projects.find(p => p.key === projectKey);
     if (startingProject) {
-      // Land on the project just linked, not the creator.
-      panelLink.href = panelUrl(selected, startingProject.key);
-      panelLink.textContent = `Open ${startingProject.name || 'your project'} →`;
       if (!startingProject.ens) ensOffer = { wallet: selected, key: startingProject.key };
       window.CanopyProjectStart?.published(startingProject.key);
     }
-    status(`Published at ipfs://${result.cid}. Open your creator panel to see the signed record. If indexing is still catching up, reload the Creators map later.${draftNotice}`);
+    // Land on what was just published: the project, or the creator for profile edits.
+    finale = { entity: project ? `decent-project:${selected}:${project.key}` : `decent-creator:${selected}`,
+      title: project?.name || record.name, image: project?.image || record.avatar || '', note: draftNotice.trim() };
+    status(`${project ? 'Project published' : 'Published'} at ipfs://${result.cid}.${draftNotice}`);
+  }
+  // Close the editor, celebrate, then reopen the map on the new blip with this browser's signed copy.
+  async function celebrate({ entity, title, image, note }) {
+    try {
+      sessionStorage.setItem(CELEBRATE, JSON.stringify({ entity, at: Date.now() }));
+      if (ensOffer) sessionStorage.setItem(OFFER, JSON.stringify(ensOffer));
+    } catch { /* storage unavailable: the map still opens on the blip */ }
+    ensOffer = null;
+    byId('creator-publishing-dialog').close();
+    byId('creator-dialog').close();
+    const party = import('./publish-celebration.mjs').then(m => m.publicationCelebration({ title, image, note }))
+      .catch(error => console.warn('[Canopy publish celebration]', error));
+    await party;
+    // The dialog's close handler has started the GitHub disconnect by now; let it finish before leaving.
+    await Promise.race([closing, new Promise(resolve => setTimeout(resolve, 4000))]);
+    location.href = mapUrl(entity);
   }
   function connections(node, e, link) {
     const names = new Map(lastGraph.projects.map(p => [p.id, p.name]));
@@ -1132,15 +1178,20 @@
       byId('creator-name').focus();
     });
     byId('creator-close').addEventListener('click', () => { if (!publishing) byId('creator-dialog').close(); });
+    byId('creator-fine-print').addEventListener('click', event => {
+      const button = event.target.closest('[aria-controls]');
+      if (!button) return;
+      const open = button.getAttribute('aria-expanded') !== 'true';
+      button.setAttribute('aria-expanded', String(open));
+      byId(button.getAttribute('aria-controls')).hidden = !open;
+    });
     byId('creator-dialog').addEventListener('cancel', event => { if (publishing) event.preventDefault(); });
     byId('creator-publishing-dialog').addEventListener('cancel', event => { if (publishing) event.preventDefault(); });
     byId('creator-publishing-dialog').addEventListener('close', () => { if (!publishing) offerProjectEns(); });
-    // Opening the project reloads the page, so the subname offer waits for it there.
-    byId('creator-published-panel').addEventListener('click', () => {
-      if (ensOffer) sessionStorage.setItem(OFFER, JSON.stringify(ensOffer));
-      ensOffer = null;
-    });
+    let offerAfter = 0;
     const pendingOffer = () => {
+      const wait = offerAfter - Date.now();
+      if (wait > 0) { setTimeout(pendingOffer, wait); return; }
       try {
         const offer = JSON.parse(sessionStorage.getItem(OFFER) || 'null');
         if (!offer || offer.wallet !== wallet() || byId('creator-dialog').open ||
@@ -1150,7 +1201,21 @@
         offerProjectEns();
       } catch { sessionStorage.removeItem(OFFER); }
     };
-    window.addEventListener('decentcanopy:ready', pendingOffer);
+    // After a publication reload, fly to the new blip first; any subname offer follows the celebration.
+    window.addEventListener('decentcanopy:ready', () => {
+      let moment = null;
+      try {
+        moment = JSON.parse(sessionStorage.getItem(CELEBRATE) || 'null');
+        sessionStorage.removeItem(CELEBRATE);
+      } catch { /* storage unavailable */ }
+      if (!moment || Date.now() - moment.at > 180000 || new URL(location.href).searchParams.get('entity') !== moment.entity) {
+        pendingOffer();
+        return;
+      }
+      offerAfter = Date.now() + 3000;
+      window.dispatchEvent(new CustomEvent('decentcanopy:celebrate-entity', { detail: moment.entity }));
+      pendingOffer();
+    });
     window.addEventListener('decentcanopy:wallet-change', pendingOffer);
     byId('creator-publishing-done').addEventListener('click', () => {
       byId('creator-publishing-dialog').close();
@@ -1159,7 +1224,7 @@
     byId('creator-dialog').addEventListener('close', () => {
       generation++;
       startingProject = null;
-      disconnectGitHub().catch(error => {
+      closing = disconnectGitHub().catch(error => {
         console.error('[Canopy GitHub disconnect]', error);
         status(`GitHub disconnect was not confirmed: ${error.message}`, true);
       });
@@ -1232,6 +1297,17 @@
     }
     form.addEventListener('input', event => {
       signed = null;
+      const creatorSite = byId('creator-website');
+      if (event.target === creatorSite) {
+        creatorSite.dataset.edited = 'true';
+        delete creatorSite.dataset.generated;
+      } else if (event.target.id === 'creator-ens-name') {
+        byId('creator-ens-suggestion').hidden = !!event.target.value || !byId('creator-ens-suggestion').textContent;
+        if (event.target.value && creatorSite.value === creatorSite.dataset.generated) {
+          creatorSite.value = '';
+          delete creatorSite.dataset.generated;
+        }
+      }
       const identity = event.target.closest('[data-project-identity]');
       if (identity) {
         const site = identity.querySelector('[data-field="website"]');
@@ -1276,7 +1352,7 @@
           byId('creator-close').disabled = true;
           form.setAttribute('aria-busy', 'true');
           dialog.dataset.state = 'working';
-          byId('creator-published-panel').hidden = true;
+          finale = null;
           byId('creator-publishing-done').hidden = true;
           byId('creator-publishing-help').hidden = false;
           publicationStage('Preparing your canopy record', 'Checking your profile before requesting a signature…');
@@ -1295,9 +1371,10 @@
           form.inert = false;
           form.removeAttribute('aria-busy');
           byId('creator-close').disabled = false;
-          if (dialog.dataset.state === 'success' && editingProjectKey && !startingProject) {
-            dialog.close();
-            byId('creator-publish-status').focus();
+          if (dialog.dataset.state === 'success' && finale) {
+            const moment = finale;
+            finale = null;
+            void celebrate(moment);
           } else {
             byId('creator-publishing-title').textContent = dialog.dataset.state === 'success' ? 'Your creator record is published' : 'Publication was not confirmed';
             byId('creator-publishing-help').hidden = true;

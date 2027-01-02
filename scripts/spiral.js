@@ -1478,7 +1478,7 @@
     ctx.restore();
   }
 
-  function startPurchaseWave({ tokenId, creator, projectKey }) {
+  function startPurchaseWave({ tokenId, creator, projectKey, origins }) {
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     if (motion.matches || document.hidden) return;
     purchaseWave?.stop();
@@ -1492,7 +1492,7 @@
     const dialog = document.activeElement?.closest('dialog[open]') || document.querySelector('dialog[open]');
     dialog?.append(sprite);
     const wallet = creator?.toLowerCase();
-    const ids = [nodes.find(n => n.kind === 'edition' && n.id.endsWith(`:${tokenId}`))?.id,
+    const ids = origins || [nodes.find(n => n.kind === 'edition' && n.id.endsWith(`:${tokenId}`))?.id,
       `decent-project:${wallet}:${projectKey}`, `decent-creator:${wallet}`];
     const stop = () => {
       clearTimeout(timeout);
@@ -2362,6 +2362,14 @@
       if ((selectedNode?.kind === 'edition' && selectedNode.id.split(':').at(-1) === detail.tokenId) ||
           (owner && owner === detail.creator?.toLowerCase() && (!selectedNode.creatorProjectKey || selectedNode.creatorProjectKey === detail.projectKey)) ||
           (selectedNode?.kind === 'creator' && [detail.buyer,detail.seller].some(address=>address && owner === address.toLowerCase()))) showDetails(selectedNode);
+    });
+
+    // A just-published creator or project: hone in on its blip and let the funds-style wave ripple out from it.
+    window.addEventListener('decentcanopy:celebrate-entity', ({ detail: id }) => {
+      const node = nodeMap[id];
+      if (!node) return;
+      focusNode(node, { recordHistory: false, openDetails: true });
+      startPurchaseWave({ origins: [id] });
     });
 
     window.addEventListener('decentcanopy:focus-entity', event => {

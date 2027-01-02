@@ -607,6 +607,15 @@ button.sale-edition-front { cursor: pointer; }
 .edition-rain img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: .4rem; }
 @keyframes edition-shower { from { transform: translateY(0) rotate(-18deg); } 85% { opacity: 1; } to { transform: translateY(88dvh) rotate(32deg); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .edition-rain { display: none; } }
+.publish-celebration { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: radial-gradient(circle, #0b2a3acc, #030c12ee 70%); animation: publish-fade var(--hold, 2.4s) ease both; pointer-events: none; }
+.publish-celebration-sprite { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; mix-blend-mode: screen; opacity: .8; }
+.publish-celebration-card { position: relative; z-index: 20; display: grid; justify-items: center; gap: .45rem; max-width: min(22rem, 86vw); padding: 1.3rem 1.6rem; border: 1px solid #6fe3ff88; border-radius: 1.3rem; background: #041a24d9; box-shadow: 0 0 42px #36c8ff55; color: #eafcff; text-align: center; font: 1rem/1.35 system-ui; animation: publish-rise .7s cubic-bezier(.2,1.4,.4,1) both; }
+.publish-celebration-card img { width: 5.5rem; height: 5.5rem; object-fit: cover; border-radius: 50%; border: 2px solid #8ef0ff; box-shadow: 0 0 22px #4ad8ff88; }
+.publish-celebration-card strong { font-size: 1.25rem; }
+.publish-celebration-card small { color: #a9e9f7; }
+@keyframes publish-fade { from { opacity: 0; } 12%, 82% { opacity: 1; } to { opacity: 0; } }
+@keyframes publish-rise { from { transform: scale(.6) translateY(1.5rem); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .publish-celebration, .publish-celebration-card { animation: none; } .publish-celebration-sprite { display: none; } }
 .buy-receipt-toast { position: fixed; z-index: 20; bottom: max(1rem,env(safe-area-inset-bottom)); inset-inline: .75rem; width: fit-content; max-width: calc(100% - 1.5rem); box-sizing: border-box; margin: auto; box-shadow: 0 6px 24px #0008; }
 :is(.buy-receipt,.buy-receipt-toast) a { color: #ffe09f; font-weight: 650; text-underline-offset: .2em; }
 @media (pointer: coarse) {
