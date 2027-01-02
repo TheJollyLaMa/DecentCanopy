@@ -1,6 +1,7 @@
 // ⚸ Steward approval queue: published Canopy projects not yet approved on the creator minter.
 // The steward sees a badge on the admin trees and approves with one tap. The creator gets a ✨ For You card once approved.
 import { creatorJournalKey } from './vendor/market/creator-supporter.mjs';
+import { mintDrafts } from './mint-draft.mjs';
 
 export const UNCAPPED_EDITIONS = (2n ** 64n - 1n).toString();
 const MULTICALL3 = '0xcA11bde05977b3631167028862bE2a173976CA11';
@@ -89,13 +90,26 @@ export function savedSeriesStatus(win, p) {
   }
 }
 
-export function forYouApprovalCard(p, limit, saved = '') {
+export function forYouApprovalCard(p, limit, saved = '', design = false) {
   const capped = limit !== undefined && BigInt(limit) < BigInt(UNCAPPED_EDITIONS);
   return `<article class="cc-card approval-for-you"><div class="cc-card-head"><span aria-hidden="true">✦</span>
     <strong>${esc(p.name)}${saved ? ' · Supporters' : ' is approved'}</strong></div>
-    <p>${saved ? esc(saved) : `Your project can mint Supporters now · ${capped ? `up to ${esc(limit)} editions per series` : 'as many editions as you like'}.`}</p>
-    <button type="button" class="toolbar-btn" data-approval-mint="${esc(p.key)}">${saved ? 'Resume saved series' : '✦ Mint a Supporter series'}</button>
+    <p>${saved ? esc(saved) : `${design ? '🎨 Your saved design is ready · ' : ''}Your project can mint Supporters now · ${capped ? `up to ${esc(limit)} editions per series` : 'as many editions as you like'}.`}</p>
+    <button type="button" class="toolbar-btn" data-approval-mint="${esc(p.key)}">${saved ? 'Resume saved series' : design ? '🎨 Mint my saved design' : '✦ Mint a Supporter series'}</button>
     <button type="button" class="mint-quiet" data-approval-dismiss="${esc(p.key)}">Not now</button></article>`;
+}
+
+// A design saved while the steward has not approved the project yet.
+export function forYouPendingCard(draft) {
+  return `<article class="cc-card approval-for-you mint-waiting-card"><div class="cc-card-head"><span aria-hidden="true">⏳</span>
+    <strong>${esc(draft.project || draft.key)} · waiting for a steward</strong></div>
+    <p>🎨 Design saved · ⚸ in the steward queue · 🔔 your notice lands right here</p>
+    <p class="fp-muted">Find it anytime: ☥ right ankh → ✨ For You</p></article>`;
+}
+
+// Saved designs whose project is not approved yet, skipping any project that already has a series.
+export function pendingDrafts(drafts, approvals, wallet, minted = null, hash = () => '') {
+  return drafts.filter(d => approvals.get(id(wallet, d.key)) !== true && !minted?.has(hash(wallet, d.key)));
 }
 
 function queueCard(p, link) {
@@ -113,7 +127,8 @@ export function queueHtml({ others, own }, link) {
 
 export function mountApprovalQueue({ doc = document, win = window, root, minter, collection, steward, viewer, approve, link, fetchIndex }) {
   const store = win.DecentForYouItems ||= new Map();
-  let projects = [], approvals = new Map(), limits = new Map(), minted = null, reading = null;
+  let projects = [], extra = [], approvals = new Map(), limits = new Map(), minted = null, reading = null, recheck = 0;
+  const drafts = me => me ? mintDrafts(win.localStorage, me) : [];
   const dismissKey = me => `decentcanopy:approval-nudge-dismissed:${me}`;
   const dismissed = me => { try { return new Set(JSON.parse(win.localStorage.getItem(dismissKey(me)) || '[]')); } catch { return new Set(); } };
   function badge(target, count) {
@@ -139,14 +154,23 @@ export function mountApprovalQueue({ doc = document, win = window, root, minter,
     badge(doc.getElementById('admin-tree-button'), count);
     badge(doc.getElementById('approval-queue-title'), count);
     // Until the series read finishes, show nothing rather than a nudge that may be wrong.
-    const mine = minted ? mintNudges(approvedFor(projects, approvals, me), { minted, dismissed: dismissed(me),
-      hasOffice: (wallet, key) => !!win.CanopyOfficeProjects?.officeEdition?.(wallet, key),
-      hash: (wallet, key) => win.ethers.id(`decent-project:${wallet}:${key}`) }) : [];
+    const hash = (wallet, key) => win.ethers.id(`decent-project:${wallet}:${key}`), designs = drafts(me);
+    const known = [...projects, ...extra.filter(p => !projects.some(q => q.wallet === p.wallet && q.key === p.key))];
+    const mine = minted ? mintNudges(approvedFor(known, approvals, me), { minted, dismissed: dismissed(me),
+      hasOffice: (wallet, key) => !!win.CanopyOfficeProjects?.officeEdition?.(wallet, key), hash }) : [];
     store.set('project-approval', mine.map(p => {
-      const saved = savedSeriesStatus(win, p);
+      const saved = savedSeriesStatus(win, p), design = designs.some(d => d.key === p.key);
       return { wallet: p.wallet, key: `approved:${p.wallet}:${p.key}`,
-        html: forYouApprovalCard(p, limits.get(p.wallet), saved), ping: saved ? `${p.name} · ${saved}` : `✦ ${p.name} is approved · mint time ✨` };
+        html: forYouApprovalCard(p, limits.get(p.wallet), saved, design), ping: saved ? `${p.name} · ${saved}` : `✦ ${p.name} is approved · mint time ✨` };
     }));
+    const pending = pendingDrafts(designs, approvals, me, minted, hash);
+    store.set('project-pending', pending.map(d => ({ wallet: me, key: `mint-waiting:${me}:${d.key}`,
+      html: forYouPendingCard(d), ping: `⏳ ${d.project || d.key} · waiting for a steward` })));
+    // Check again every two minutes while a saved design waits, so the approval notice arrives without a reload.
+    if (recheck) { win.clearTimeout(recheck); recheck = 0; }
+    if (pending.length) recheck = win.setTimeout(function again() {
+      if (doc.hidden || reading) recheck = win.setTimeout(again, 120000); else void refresh();
+    }, 120000);
     win.dispatchEvent(new win.CustomEvent('decentcanopy:for-you-items'));
   }
   async function refresh() {
@@ -155,10 +179,13 @@ export function mountApprovalQueue({ doc = document, win = window, root, minter,
     const run = reading = (async () => {
       const provider = new ethers.JsonRpcProvider(BASE_RPC, 8453, { staticNetwork: true });
       try {
-        const next = publishedProjects(await fetchIndex());
-        const read = await readApprovals({ ethers, provider, minter, projects: next });
+        const next = publishedProjects(await fetchIndex()), me = viewer()?.toLowerCase() || '';
+        // The public index can lag a new publication; saved designs are checked on Base directly.
+        const more = drafts(me).filter(d => !next.some(p => p.wallet === me && p.key === d.key))
+          .map(d => ({ wallet: me, creator: me, avatar: '', key: d.key, name: d.project || d.key }));
+        const read = await readApprovals({ ethers, provider, minter, projects: [...next, ...more] });
         const series = ethers.isAddress(collection || '') ? await mintedProjects({ ethers, provider, minter, collection }) : null;
-        if (reading === run) { projects = next; ({ approvals, limits } = read); minted = series; }
+        if (reading === run) { projects = next; extra = more; ({ approvals, limits } = read); minted = series; }
       } catch (error) { if (reading === run) minted = null; console.warn('[Canopy approval queue]', error); }
       finally { provider.destroy(); if (reading === run) reading = null; render(); }
     })();
@@ -189,9 +216,12 @@ export function mountApprovalQueue({ doc = document, win = window, root, minter,
   doc.addEventListener('click', event => { if (event.target.closest('[data-for-you-refresh]')) void refresh(); });
   win.addEventListener('decentcanopy:series-closed', event => {
     if (event.detail?.minted) { minted = null; void refresh(); }
+    else if (drafts(viewer()?.toLowerCase() || '').some(d => !approvals.has(id(viewer().toLowerCase(), d.key)))) void refresh();
     else render();
   });
-  win.addEventListener('storage', event => { if (event.key?.startsWith('decentmarket:creator-supporter:')) render(); });
+  win.addEventListener('storage', event => {
+    if (event.key?.startsWith('decentmarket:creator-supporter:') || event.key?.startsWith('decentcanopy:mint-draft:')) render();
+  });
   win.addEventListener('decentcanopy:wallet-change', () => { render(); void refresh(); });
   win.addEventListener('decentcanopy:admin-open', () => void refresh());
   void refresh();

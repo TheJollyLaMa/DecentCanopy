@@ -53,7 +53,7 @@ export function creditWindow(wallet, eth, through, owed) {
   return withBase(eth, async (provider, url) => {
     if (await provider.getBlockNumber() < through) throw Error('Credit history reader is behind the balance.');
     const span = url === PUBLIC ? 40000 : 500;
-    const left = new Map(owed), closed = new Set(), hints = new Map(), waiting = new Map();
+    const left = new Map(owed), closed = new Set(), hints = new Map(), waiting = new Map(), withdrawals = [];
     for (let end = through, page = 0; end >= 0 && page < 8; end -= span, page++) {
       const logs = await provider.getLogs({ address: SELLER, topics, fromBlock: Math.max(0,end-span+1), toBlock: end });
       if (logs.length > 512) throw Error('Too many Market credits.');
@@ -61,7 +61,11 @@ export function creditWindow(wallet, eth, through, owed) {
         if (log.removed || log.address.toLowerCase() !== SELLER || !HASH.test(log.transactionHash)) continue;
         const { name, args } = iface.parseLog(log), asset = args.token.toLowerCase();
         if (args.account.toLowerCase() !== wallet || !left.has(asset)) continue;
-        if (name === 'Withdrawn') { closed.add(asset); continue; }
+        if (name === 'Withdrawn') {
+          closed.add(asset);
+          withdrawals.push({ tx: log.transactionHash.toLowerCase(), block: log.blockNumber, asset, amount: args.amount });
+          continue;
+        }
         const tx = log.transactionHash.toLowerCase();
         hints.set(tx, { tx, block: log.blockNumber });
         if (!closed.has(asset)) {
@@ -71,7 +75,7 @@ export function creditWindow(wallet, eth, through, owed) {
       }
       if (hints.size >= 12 || ![...left].some(([asset, n]) => n > 0n && !closed.has(asset))) break;
     }
-    return { hints: [...hints.values()].slice(0,12), waiting, left };
+    return { hints: [...hints.values()].slice(0,12), waiting, left, withdrawals };
   }, [PUBLIC, ARCHIVE]);
 }
 

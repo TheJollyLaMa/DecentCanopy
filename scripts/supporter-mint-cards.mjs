@@ -1,4 +1,5 @@
-import { artwork, autoForSale, currentProject, editionFields, journalKey, fitForSale, lockSeries, mintConfig, mintPlan, saleRoom, mintWallet, offerUnits, prepareSeries, restoreSeries, reviewSeries, royaltyBps, savedEditionDraft, checkSavedEdition } from './supporter-mint-session.mjs';
+import { artwork, autoForSale, currentProject, editionFields, journalKey, fitForSale, lockSeries, mintConfig, mintPlan, saleRoom, mintWallet, offerUnits, prepareSeries, restoreSeries, reviewSeries, royaltyBps, savedEditionDraft, checkSavedEdition, stewardApproved } from './supporter-mint-session.mjs';
+import { clearMintDraft, readMintDraft, saveMintDraft } from './mint-draft.mjs';
 import { prepareAndUpload, walletSigner, UPLOAD_STAGES } from './creator-image-upload.mjs';
 import { walletProvider } from './canopy-wallet.mjs';
 import { parseRecipients } from './vendor/market/edition-airdrop.mjs';
@@ -244,12 +245,20 @@ async function openMint(owner,key,campaign='',trigger=document.activeElement) {
     s.d={name:`${p.name} Supporter`,description:p.description||'',image:p.image||'',back:'',amount:'2',list:'1',drop:'0',
       price:'10',royalty:'',give:false,rows:'',hash:''};
     if(localStorage.getItem(journalKey(owner,key))) {
+      clearMintDraft(localStorage,owner,key);
       stage(s,'restore');
       if(campaign?.resume) {
         status.textContent='Checking saved series on Base…';
         await act(s,'restore');
       }
-    } else stage(s,'art');
+    } else {
+      const draft=readMintDraft(localStorage,owner,key);
+      if(draft) Object.assign(s.d,draft.d,{listTouched:true});
+      let ready=false;
+      try { if(draft) { editionFields(s.d); mintPlan(s.d); ready=true; } } catch {}
+      stage(s,ready?'review':'art');
+      if(draft) status.textContent='🎨 Your saved design is back.';
+    }
   });
 }
 function enterCanopy(s) {
@@ -314,11 +323,14 @@ async function act(s,key) {
       if(saved) Object.assign(s.d,saved,{listTouched:true});
     }
   } else if(key==='save') {
+    status.textContent='Checking steward approval…';
+    if(!await stewardApproved(s.owner,s.key,s.w,s.c)) return awaitSteward(s);
     status.textContent='Checking your published project and steward approval…';
     await locked(async()=>{
       const review=await reviewSeries(s.owner,s.key,s.d,s.referral?{referralCampaignId:s.referral}:{},s.w,s.c,s.campaign,s.pinCache);
       s.client=await prepareSeries(review,s.w,s.c,s.pinCache||={},message=>{status.textContent=message;});
     });
+    clearMintDraft(localStorage,s.owner,s.key);
     s.hasProof=true;
   } else {
     const client=s.client,m=client.manifest,j=client.session;
@@ -358,6 +370,20 @@ async function act(s,key) {
   }
 }
 let previewTimer;
+// Not approved yet: keep the design, celebrate, then show where the approval notice will arrive.
+async function awaitSteward(s) {
+  remember(s);
+  saveMintDraft(localStorage,s.owner,s.key,s.d,s.project.name);
+  dialog.close();
+  let image='';
+  try { image=s.d.image?.trim()?artwork(s.d.image.trim()).replace(/^ipfs:\/\//,'https://ipfs.io/ipfs/'):''; } catch {}
+  try {
+    const {publicationCelebration}=await import('./publish-celebration.mjs');
+    await publicationCelebration({title:`${s.project.name} · Supporter edition`,image,caption:'🎨 Design saved · ⚸ in the steward queue',
+      note:'🔔 Your approval notice will wait in ✨ For You',glyphs:['✦','⚸','🔔','✨','🎨','🌱','🎁','🌳'],clearing:'🌲 ✦ ⚸ 🔔 ✨ 🌳 🌲'});
+  } catch(error) { console.warn('[Canopy mint waiting]',error); }
+  window.dispatchEvent(new CustomEvent('decentcanopy:for-you-guide',{detail:{key:`mint-waiting:${s.owner}:${s.key}`}}));
+}
 function refreshProofs(s) {
   if(state!==s || s.stage!=='art') return;
   const box=at('[data-art-proofs]');

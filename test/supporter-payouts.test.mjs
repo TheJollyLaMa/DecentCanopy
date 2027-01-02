@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ethers } from '../relay/node_modules/ethers/lib.esm/index.js';
 import { creditPairs } from '../scripts/deliver-sale-proceeds.mjs';
-import { mountSaleInbox, PAYOUT_ABI } from '../scripts/supporter-payouts.mjs';
+import { mountSaleInbox, PAYOUT_ABI, payoutHistory, readPayouts, savePayout } from '../scripts/supporter-payouts.mjs';
 import { CREATOR_USDC } from '../scripts/vendor/market/supporter-listings.mjs';
 import { NFT, SELLER, PURCHASE, TRANSFERS } from '../scripts/creator-history-index.mjs';
 
@@ -82,6 +82,10 @@ test('For You matches the exact wallet credit, not a similarly sized sale before
   assert.doesNotMatch(waiting.html,/#86|You sold|not yet verified/);
   assert.match(history.html,/You sold your own edition.*#86/);
   assert.doesNotMatch(history.html,/data-payout/);
+  // Proceeds lead For You; one receipts archive closes it, with the Base withdrawal dated.
+  assert.equal(waiting.order, -10);
+  assert.ok(history.key.startsWith(`sale:receipts:${creator}:${tx}`) && history.order === 100);
+  assert.match(history.html,/Paid to your wallet[\s\S]*<strong>1 USDC<\/strong> · [^<]+<a[^>]+basescan\.org\/tx\/0x/);
   win.decentCanopyWallet.address = seller;
   listeners['decentcanopy:wallet-change']();
   const [resale] = await cards();
@@ -92,7 +96,7 @@ test('For You matches the exact wallet credit, not a similarly sized sale before
   const [incomplete] = await cards();
   assert.match(incomplete.html,/Source not yet verified for 9 USDC/);
   assert.doesNotMatch(incomplete.html,/resold|#87/);
-  assert.match(incomplete.html,/Withdraw 9 USDC/);
+  assert.match(incomplete.html,/🎉 Collect 9 USDC 💰/);
 });
 
 test('an open inbox notices Market credits and withdrawals without a wallet change', async t => {
@@ -146,4 +150,15 @@ test('an open inbox notices Market credits and withdrawals without a wallet chan
   poll();
   await settle();
   assert.deepEqual(win.DecentForYouItems.get('sale-proceeds'), []);
+});
+
+test('the receipts archive keeps this browser’s payouts and merges them with Base withdrawals by transaction', () => {
+  const me = '0x' + '7'.repeat(40), usdc = CREATOR_USDC.toLowerCase(), a = '0x' + 'a'.repeat(64), b = '0x' + 'b'.repeat(64);
+  const data = new Map(), storage = { getItem: k => data.get(k) ?? null, setItem: (k, v) => data.set(k, v) };
+  savePayout(storage, me, { tx: a, asset: usdc, amount: '9000000', at: 2000 });
+  savePayout(storage, me, { tx: b, asset: usdc, amount: '500000', at: 3000 });
+  savePayout(storage, me, { tx: 'not a hash', asset: usdc, amount: '1', at: 4000 });
+  assert.deepEqual(readPayouts(storage, me).map(r => r.tx), [b, a]);
+  const merged = payoutHistory(readPayouts(storage, me), [{ tx: a, asset: usdc, amount: 8999999n, time: 1000 }, { tx: '0x' + 'c'.repeat(64), asset: usdc, amount: 1n, time: 500 }]);
+  assert.deepEqual(merged.map(r => [r.tx[2], r.amount, r.time]), [['b', 500000n, 3000], ['a', 8999999n, 2000], ['c', 1n, 500]]);
 });

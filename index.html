@@ -40,7 +40,7 @@
   <link rel="stylesheet" href="styles/supporter-dnfts.css?v=20270101-sprite" />
     <link rel="stylesheet" href="styles/canopy-dcal.css?v=20261229-pinner-preset" />
     <link rel="stylesheet" href="styles/canopy-pinners.css?v=20270101-about" />
-    <link rel="stylesheet" href="styles/canopy-campaigns.css?v=20270101-about" />
+    <link rel="stylesheet" href="styles/canopy-campaigns.css?v=20270101-for-you" />
     <link rel="stylesheet" href="styles/canopy-inviter.css?v=20270101-one-person" />
     <link rel="stylesheet" href="styles/creator-start.css?v=20270101-roadmap" />
     <link rel="stylesheet" href="styles/radar.css?v=20261231-funding-drop" />
@@ -53,8 +53,10 @@
         "./scripts/canopy-wallet.mjs":"./scripts/canopy-wallet.mjs?v=20261229-ambire",
         "./scripts/first-project-campaigns.mjs":"./scripts/first-project-campaigns.mjs?v=20270101-links",
         "./scripts/first-project-settlement.mjs":"./scripts/first-project-settlement.mjs?v=20261229-lock-first",
-        "./scripts/project-approval-queue.mjs":"./scripts/project-approval-queue.mjs?v=20270101-resume",
-        "./scripts/canopy-campaigns.mjs":"./scripts/canopy-campaigns.mjs?v=20270101-one-person",
+        "./scripts/project-approval-queue.mjs":"./scripts/project-approval-queue.mjs?v=20270101-for-you",
+        "./scripts/canopy-campaigns.mjs":"./scripts/canopy-campaigns.mjs?v=20270101-for-you",
+        "./scripts/publish-celebration.mjs":"./scripts/publish-celebration.mjs?v=20270101-for-you",
+        "./scripts/mint-draft.mjs":"./scripts/mint-draft.mjs?v=20270101-for-you",
         "./scripts/canopy-campaign-editor.mjs":"./scripts/canopy-campaign-editor.mjs?v=20261231-no-artizen",
         "./scripts/campaign-gift-escrow.mjs":"./scripts/campaign-gift-escrow.mjs?v=20261229-lock-first",
         "./scripts/vendor/busking/campaign-rules.mjs":"./scripts/vendor/busking/campaign-rules.mjs?v=20261229-lock-first",
@@ -65,11 +67,11 @@
         "./scripts/project-panel-editions.mjs":"./scripts/project-panel-editions.mjs?v=20261212-holder-resale",
         "./scripts/supporter-list-held.mjs":"./scripts/supporter-list-held.mjs?v=20270101-resume",
         "./scripts/edition-wallet.mjs":"./scripts/edition-wallet.mjs?v=20261216-wallet-choice",
-        "./scripts/supporter-payouts.mjs":"./scripts/supporter-payouts.mjs?v=20270101-sources",
+        "./scripts/supporter-payouts.mjs":"./scripts/supporter-payouts.mjs?v=20270101-for-you",
         "./scripts/for-you-signal.mjs":"./scripts/for-you-signal.mjs?v=20261229-proceeds-priority",
         "./scripts/calendar-worker-gas.mjs":"./scripts/calendar-worker-gas.mjs?v=20261216-wallet-choice",
         "./scripts/creator-mint-proof.mjs":"./scripts/creator-mint-proof.mjs?v=20261229-ambire",
-        "./scripts/supporter-mint-session.mjs":"./scripts/supporter-mint-session.mjs?v=20270101-guided",
+        "./scripts/supporter-mint-session.mjs":"./scripts/supporter-mint-session.mjs?v=20270101-for-you",
         "./scripts/vendor/market/creator-supporter.mjs":"./scripts/vendor/market/creator-supporter.mjs?v=20270101-guided",
         "./scripts/canopy-referral-manager.mjs":"./scripts/canopy-referral-manager.mjs?v=20261229-lock-first",
         "./scripts/referral-ongoing.mjs":"./scripts/referral-ongoing.mjs?v=20270101-one-person",
@@ -91,7 +93,7 @@
         "./scripts/creator-sale-orbits.mjs":"./scripts/creator-sale-orbits.mjs?v=20270101-layers",
         "./scripts/creator-trade-history.mjs":"./scripts/creator-trade-history.mjs?v=20261212-holder-resale",
         "./scripts/creator-history-proofs.mjs":"./scripts/creator-history-proofs.mjs?v=20270101-sources",
-        "./scripts/creator-history-reader.mjs":"./scripts/creator-history-reader.mjs?v=20270101-sources",
+        "./scripts/creator-history-reader.mjs":"./scripts/creator-history-reader.mjs?v=20270101-for-you",
         "./scripts/supporter-connections.mjs":"./scripts/supporter-connections.mjs?v=20261212-holder-resale",
         "./scripts/canopy-emblem-checkout.mjs":"./scripts/canopy-emblem-checkout.mjs?v=20270101-sprite",
         "./scripts/creator-tree.mjs":"./scripts/creator-tree.mjs?v=20261212-holder-resale",
@@ -1237,7 +1239,7 @@
         <button type="button" class="fp-icon-btn" data-cc-info aria-controls="for-you-about" aria-expanded="false" aria-label="About For You">ⓘ</button>
         <button type="button" class="fp-icon-btn" data-for-you-close aria-label="Close">✕</button>
       </header>
-      <p id="for-you-about" class="fp-info" hidden>🎁 Gifts from A Decent Agency land here · 🪪 pick your .eth name → a steward registers it to your wallet.</p>
+      <p id="for-you-about" class="fp-info" hidden>💰 Sale proceeds sit on top · 🎁 gifts &amp; ⚸ steward approvals land here · 🪪 pick your .eth name → a steward registers it · 🧾 every payment receipt waits at the bottom.</p>
       <p class="fp-status" data-for-you-status role="status" aria-live="polite"></p>
       <div class="cc-cards" data-for-you-cards></div>
     </dialog>
@@ -1399,7 +1401,7 @@
     <script src="scripts/connection-layout.js?v=agency-passport-1"></script>
     <script src="scripts/ledger-proof.js"></script>
     <script src="scripts/project-panel.js?v=20270101-links"></script>
-    <script type="module" src="scripts/supporter-mint-cards.mjs?v=20270101-image-drop2"></script>
+    <script type="module" src="scripts/supporter-mint-cards.mjs?v=20270101-for-you"></script>
     <script src="scripts/decent-creators.js?v=20270101-image-drop"></script>
     <script type="module" src="scripts/creator-distribution.mjs?v=20270101-image-drop"></script>
     <script type="module" src="scripts/radar-ui.mjs?v=20261231-funding-drop"></script>
@@ -1420,6 +1422,6 @@
     <script type="module" src="scripts/project-supporter-sales.mjs?v=20261213-tokenomics"></script>
     <script type="module" src="scripts/canopy-pinners.mjs?v=20261229-block-repin"></script>
     <script type="module" src="scripts/canopy-fund-us.mjs?v=20270101-about"></script>
-    <script type="module" src="scripts/canopy-campaigns.mjs?v=20270101-one-person"></script>
+    <script type="module" src="scripts/canopy-campaigns.mjs?v=20270101-for-you"></script>
   </body>
 </html>

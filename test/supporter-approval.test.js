@@ -230,3 +230,27 @@ test('For You distinguishes a saved edition from a pending receipt, scoped to cr
   assert.match(card(p), /Check the Base receipt/);
   assert.doesNotMatch(card(p), /not minted|Mint a Supporter series/);
 });
+
+test('a design saved before steward approval waits in For You, then returns as ready to mint', async () => {
+  const { saveMintDraft, readMintDraft, mintDrafts, clearMintDraft } = await import('../scripts/mint-draft.mjs');
+  const { pendingDrafts, forYouPendingCard, forYouApprovalCard } = await import('../scripts/project-approval-queue.mjs');
+  const data = new Map(), storage = { get length() { return data.size; }, key: i => [...data.keys()][i] ?? null,
+    getItem: k => data.get(k) ?? null, setItem: (k, v) => data.set(k, String(v)), removeItem: k => data.delete(k) };
+  const me = '0x' + '2'.repeat(40), other = '0x' + '3'.repeat(40);
+  saveMintDraft(storage, me.toUpperCase(), 'garden', { name: 'Garden Supporter', image: 'ipfs://x', amount: '5', give: true, rows: 'private' }, 'Garden <3>');
+  saveMintDraft(storage, other, 'elsewhere', { name: 'Other' }, 'Other');
+  storage.setItem(`decentcanopy:mint-draft:${me}:broken`, '{');
+  assert.deepEqual(readMintDraft(storage, me, 'garden').d, { name: 'Garden Supporter', image: 'ipfs://x', amount: '5', give: true });
+  const drafts = mintDrafts(storage, me);
+  assert.deepEqual(drafts.map(d => d.key), ['garden']);
+  const hash = (w, k) => id(`decent-project:${w}:${k}`);
+  assert.deepEqual(pendingDrafts(drafts, new Map([[`${me}:garden`, false]]), me).map(d => d.key), ['garden']);
+  assert.deepEqual(pendingDrafts(drafts, new Map(), me).map(d => d.key), ['garden'], 'an index lag still shows the wait');
+  assert.deepEqual(pendingDrafts(drafts, new Map([[`${me}:garden`, true]]), me), []);
+  assert.deepEqual(pendingDrafts(drafts, new Map(), me, new Set([hash(me, 'garden')]), hash), []);
+  const card = forYouPendingCard(drafts[0]);
+  assert.match(card, /Garden &lt;3&gt; · waiting for a steward[\s\S]*ankh → ✨ For You/);
+  assert.match(forYouApprovalCard({ key: 'garden', name: 'Garden' }, undefined, '', true), /saved design is ready[\s\S]*🎨 Mint my saved design/);
+  clearMintDraft(storage, me, 'garden');
+  assert.equal(readMintDraft(storage, me, 'garden'), null);
+});

@@ -750,19 +750,71 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
   const seenKey = me => `decentcanopy:for-you-seen:${me}`;
   const readSeen = me => { try { return new Set(JSON.parse(win.localStorage.getItem(seenKey(me)) || '[]')); } catch { return new Set(); } };
   let sparkled = '';
-  // Other Canopy modules add cards through window.DecentForYouItems (source → [{wallet, key, html, ping}]).
+  // Other Canopy modules add cards through window.DecentForYouItems (source → [{wallet, key, html, ping, order?}]).
+  // Lower `order` sits higher: money waiting for you comes first, the receipts archive last.
   const extraItems = me => me ? [...(win.DecentForYouItems?.values() || [])].flat().filter(item => item?.wallet === me && item.key && item.html) : [];
+  const slot = (key, html) => `<div class="for-you-slot" data-for-you-key="${esc(key)}">${html}</div>`;
+  let forYouFocus = '', forYouBannerFor = null;
+  // The creator's own banner, resolved exactly as the creator panel does (declared header → ENS banner), load-checked.
+  function forYouBanner(me, tries = 0) {
+    const head = forYou.querySelector('.fp-banner'), face = forYou.querySelector('.fp-avatar');
+    const record = me ? creatorFor(me)?.record || null : null, node = me && win.GTPData?.getProjectById?.(`decent-creator:${me}`);
+    const art = node && win.CanopyProjectArt?.get?.(node);
+    const id = `${me}:${record ? record.updatedAt || 'record' : ''}:${art ? 'art' : ''}`;
+    if (!head || forYouBannerFor === id) return;
+    forYouBannerFor = id;
+    const paint = url => {
+      try { url = url ? new URL(url, doc.baseURI).href : ''; } catch { url = ''; }
+      head.style.setProperty('--fp-banner', url ? `url("${url.replace(/["\\\n]/g, encodeURIComponent)}")` : 'none');
+      head.classList.toggle('has-art', !!url);
+    };
+    paint('');
+    const avatar = record?.avatar ? picture(record.avatar) : '';
+    face.innerHTML = avatar ? `<img src="${esc(avatar)}" alt="" referrerpolicy="no-referrer">` : '✨';
+    if (!art) {
+      // The map attaches its artwork resolver after the first paint; try again briefly while For You is open.
+      if (me && tries < 10) setTimeout(() => {
+        if (forYou.open && forYouBannerFor === id) { forYouBannerFor = null; forYouBanner(me, tries + 1); }
+      }, 1000);
+      return;
+    }
+    const show = () => { if (forYouBannerFor === id && art.banner) paint(art.banner); };
+    show();
+    Promise.resolve(art.initial).then(show).then(() => art.ready).then(show)
+      .catch(error => console.warn('[Canopy For You banner]', error));
+  }
+  // Live sources re-render For You while it is open; the highlight survives them for a few seconds.
+  let focusHeld = { key: '', until: 0 };
+  function focusForYou() {
+    const card = key => key && [...forYou.querySelectorAll('[data-for-you-key]')].find(el => el.dataset.forYouKey === key)?.firstElementChild;
+    const target = card(forYouFocus);
+    if (!target) {
+      if (Date.now() < focusHeld.until) card(focusHeld.key)?.classList.add('is-focus');
+      return;
+    }
+    focusHeld = { key: forYouFocus, until: Date.now() + 8000 };
+    forYouFocus = '';
+    forYou.querySelectorAll('.cc-card.is-focus').forEach(el => el.classList.remove('is-focus'));
+    target.classList.add('is-focus');
+    target.scrollIntoView({ block: 'center', behavior: win.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
   function renderForYou() {
     if (!forYou) return;
-    const me = viewer(), gifts = myEnsGifts(state, canopyCampaigns(state), me), extras = extraItems(me);
+    const me = viewer(), gifts = myEnsGifts(state, canopyCampaigns(state), me);
+    const extras = extraItems(me).map((item, index) => ({ item, index }))
+      .sort((a, b) => (Number(a.item.order) || 0) - (Number(b.item.order) || 0) || a.index - b.index).map(entry => entry.item);
     const keys = [...gifts.map(ensGiftKey), ...extras.map(item => item.key)];
     let seen = readSeen(me);
     forYou.querySelector('[data-for-you-who]').innerHTML = me ? person(me) : '👛 Connect a Base wallet to see your gifts';
     if (forYou.open) {
+      forYouBanner(me);
+      const giftCards = gifts.map(g => slot(ensGiftKey(g), ensGiftCardHtml(g.campaign, g.award, { esc, infoScope: 'for-you' })));
+      const first = extras.filter(item => (Number(item.order) || 0) <= 0), last = extras.filter(item => (Number(item.order) || 0) > 0);
       forYou.querySelector('[data-for-you-cards]').innerHTML = !me ? '' : keys.length
-        ? extras.map(item => item.html).join('') + gifts.map(g => ensGiftCardHtml(g.campaign, g.award, { esc, infoScope: 'for-you' })).join('')
+        ? [...first.map(item => slot(item.key, item.html)), ...giftCards, ...last.map(item => slot(item.key, item.html))].join('')
         : '<p class="for-you-empty">🌙 All caught up</p>';
       hydrateTips(forYou);
+      focusForYou();
       if (me && keys.some(key => !seen.has(key))) {
         seen = new Set([...seen, ...keys]);
         try { win.localStorage.setItem(seenKey(me), JSON.stringify([...seen].slice(-200))); } catch {}
@@ -1054,13 +1106,28 @@ export async function mountCanopyCampaigns({ admin, dialog, doc = document }) {
     openDialog(opener.dataset.campaignId || '');
   });
   win.addEventListener('decentcanopy:canopy-campaign-open', event => openDialog(event.detail?.campaignId || ''));
-  function openForYou() {
+  function openForYou(focus = '') {
     if (!forYou) return;
+    forYouFocus = String(focus || '');
     doc.dispatchEvent(new win.CustomEvent('decentcanopy:close-ankh-menus'));
     if (!forYou.open) forYou.showModal();
+    if (!creatorIndex) void loadCreators();
     renderForYou();
     void guard(refresh);
   }
+  win.addEventListener('decentcanopy:for-you-open', event => openForYou(event.detail?.focus));
+  // Show a creator where For You lives: the right ankh opens, ✨ For You glows, then opens on their card.
+  win.addEventListener('decentcanopy:for-you-guide', event => {
+    const focus = event.detail?.key || '', trigger = doc.querySelector('.ankh-right .ankh-grove');
+    const item = doc.querySelector('.ankh-right [role="menuitem"][data-for-you-open]');
+    if (!trigger || !item || trigger.getAttribute('aria-expanded') === 'true' || doc.querySelector('dialog[open]')) { openForYou(focus); return; }
+    trigger.click();
+    item.classList.add('for-you-guide');
+    win.setTimeout(() => {
+      item.classList.remove('for-you-guide');
+      if (!doc.querySelector('dialog[open]')) openForYou(focus);
+    }, win.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 600 : 1600);
+  });
   const openEnsGifts = () => {
     if (!doc.getElementById('payroll-panel')?.classList.contains('open')) doc.getElementById('admin-tree-button')?.click();
     ensDirect.open = true;

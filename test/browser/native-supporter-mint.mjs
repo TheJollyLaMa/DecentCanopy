@@ -170,7 +170,24 @@ try{
   assert.deepEqual(await card.locator('[data-mint-action]').allTextContents(),['Edit edition','Save & continue']);
   await change({chain:'0x1'});await click('save');await status(/creator’s account on Base/);
   await change({chain:'0x2105',account:ethers.ZeroAddress});await click('save');await status(/creator’s account on Base/);
-  await change({account:owner});await click('save');await status(/steward must approve/);assert.equal(await page.evaluate(()=>window.pins||0),0);
+  const draftKey=`decentcanopy:mint-draft:${owner}:${key}`;
+  // Not approved yet: the design is kept, the sprite celebrates, and the creator is guided to ✨ For You.
+  const awaitSteward=async reopen=>{
+    await page.evaluate(()=>{window.guided=null;addEventListener('decentcanopy:for-you-guide',e=>{window.guided=e.detail.key;},{once:true});});
+    await click('save');
+    await page.locator('.publish-celebration').filter({hasText:'in the steward queue'}).waitFor();
+    assert.equal(await card.isVisible(),false);
+    await page.waitForFunction(()=>window.guided,null,{timeout:8000});
+    assert.equal(await page.evaluate(()=>window.guided),`mint-waiting:${owner}:${key}`);
+    assert.equal(await page.locator('.publish-celebration').count(),0);
+    assert.ok(await page.evaluate(k=>localStorage.getItem(k),draftKey));
+    await reopen();await status(/saved design is back/);
+    assert.deepEqual(await card.locator('[data-mint-action]').allTextContents(),['Edit edition','Save & continue']);
+  };
+  await change({account:owner});
+  await awaitSteward(()=>page.getByRole('button',{name:'Mint',exact:true}).click());
+  assert.equal(await page.evaluate(()=>window.pins||0),0);
+  assert.match(await card.innerText(),/Tour crew and venue support/);
   await change({approved:true,mismatch:true});await click('save');await status(/matching edition metadata/);assert.equal(await read(),null);
   await change({mismatch:false,noQuote:true});await click('save');await status(/fee estimate unavailable/);
   assert.ok(await read());assert.equal(await action('save').count(),0);
@@ -193,6 +210,12 @@ try{
     await window.CanopySupporterMint.open(owner,key,{firstProject});
   },{owner,key,firstProject,campaign});
   await design(true);
+  await change({approved:false});
+  await awaitSteward(()=>page.evaluate(({owner,key,firstProject})=>window.CanopySupporterMint.open(owner,key,{firstProject}),{owner,key,firstProject}));
+  assert.equal(await card.locator('img[alt="Token front"]').getAttribute('src'),frontUrl);
+  assert.equal(await card.locator('img[alt="Token back"]').getAttribute('src'),backUrl);
+  assert.match(await card.innerText(),/3\.27% creator royalty/);assert.deepEqual(await txs(),[]);
+  await change({approved:true});
   await page.evaluate(async k=>{
     localStorage.removeItem(k);
     (await import('/scripts/canopy-local-node.mjs')).rememberCanopyNode(localStorage);
@@ -204,8 +227,8 @@ try{
   assert.equal(await read(),null);
   await change({communityOffline:false,mismatch:true});await click('save');await status(/matching edition metadata/);
   assert.equal(await read(),null);assert.deepEqual(await txs(),[]);
-  await change({approved:false,mismatch:false});await click('save');await status(/steward must approve/);
-  await change({approved:true,declineSave:true});await click('save');await action('send').waitFor();
+  await change({mismatch:false,declineSave:true});await click('save');await action('send').waitFor();
+  assert.equal(await page.evaluate(k=>localStorage.getItem(k),draftKey),null);
   assert.equal(await card.locator('h2').innerText(),'Review & mint');
   assert.deepEqual(await page.evaluate(()=>[window.desktopAttempts,window.pins,window.communityPins]),[2,1,1]);
   assert.deepEqual(await txs(),[]);
