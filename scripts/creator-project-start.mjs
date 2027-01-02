@@ -39,7 +39,7 @@ export function open({ wallet = '', name = '', description = '', adding = false,
         <div id="start-about" class="inviter-info-text" hidden>Tap a project emblem to inspect its Supporter edition. Buying is optional and won’t mint your own series. The pyramid plays its film.</div>
         <input data-file type="file" accept="image/png,image/jpeg,image/webp" hidden>
         <input data-ens-avatar type="hidden"><input data-ens-banner type="hidden"><input data-ens-website type="hidden">
-        <button type="button" class="start-image" data-choose><img data-thumb alt="" hidden><span>Add project image</span></button>
+        <button type="button" class="start-image" data-choose data-image-drop="[data-file]"><img data-thumb alt="" hidden><span>Add project image</span></button>
         <small data-art-status role="status"></small>
         <button type="button" class="toolbar-btn" data-edit-ens>Project name &amp; ENS</button>
         <details class="start-host"><summary>Public artwork &amp; IPFS</summary>

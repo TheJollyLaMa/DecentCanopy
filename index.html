@@ -34,7 +34,7 @@
     <link rel="stylesheet" href="styles/participation.css?v=20261231-no-artizen" />
     <link rel="stylesheet" href="styles/onboarding.css?v=20270101-sprite" />
     <link rel="stylesheet" href="styles/creator-grove.css" />
-    <link rel="stylesheet" href="styles/creators.css?v=20270101-celebrate" />
+    <link rel="stylesheet" href="styles/creators.css?v=20270101-image-drop" />
     <link rel="stylesheet" href="styles/project-panel.css?v=agency-passport-1" />
     <link rel="stylesheet" href="styles/first-project.css" />
   <link rel="stylesheet" href="styles/supporter-dnfts.css?v=20270101-sprite" />
@@ -455,13 +455,13 @@
         <section data-editor-page="🎨 Artwork">
         <fieldset class="creator-profile-section" data-creator-profile-only>
         <legend>Creator artwork &amp; location</legend>
-        <div class="creator-image-picker" data-image-picker data-shape="avatar"><span class="creator-image-thumb" aria-hidden="true"><img data-image-preview alt="" referrerpolicy="no-referrer" hidden /><span>👤</span></span>
+        <div class="creator-image-picker" data-image-picker data-image-drop data-shape="avatar"><span class="creator-image-thumb" aria-hidden="true"><img data-image-preview alt="" referrerpolicy="no-referrer" hidden /><span>👤</span></span>
           <div class="creator-image-controls"><strong>Creator portrait</strong><small>Appears on your creator profile, not your Supporter token.</small>
             <button type="button" class="creator-image-upload" data-image-upload>📷 Upload portrait</button>
             <input type="file" accept="image/png,image/jpeg,image/webp" data-image-file hidden />
             <label>…or paste an image link (HTTPS) <input id="creator-avatar" type="url" placeholder="https://…" /></label>
             <small data-image-status role="status" aria-live="polite"></small></div></div>
-        <div class="creator-image-picker" data-image-picker data-shape="banner"><span class="creator-image-thumb" aria-hidden="true"><img data-image-preview alt="" referrerpolicy="no-referrer" hidden /><span>🏞️</span></span>
+        <div class="creator-image-picker" data-image-picker data-image-drop data-shape="banner"><span class="creator-image-thumb" aria-hidden="true"><img data-image-preview alt="" referrerpolicy="no-referrer" hidden /><span>🏞️</span></span>
           <div class="creator-image-controls"><strong>Creator banner</strong><small>Wide 3:1 header across your creator panel. GIFs stay animated. Your ENS banner fills it if you have one.</small>
             <button type="button" class="creator-image-upload" data-image-upload>📷 Upload banner</button>
             <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-image-file hidden />
@@ -1399,12 +1399,13 @@
     <script src="scripts/connection-layout.js?v=agency-passport-1"></script>
     <script src="scripts/ledger-proof.js"></script>
     <script src="scripts/project-panel.js?v=20270101-links"></script>
-    <script type="module" src="scripts/supporter-mint-cards.mjs?v=20270101-guided"></script>
-    <script src="scripts/decent-creators.js?v=20270101-celebrate"></script>
-    <script type="module" src="scripts/creator-distribution.mjs?v=20270101-baskets"></script>
+    <script type="module" src="scripts/supporter-mint-cards.mjs?v=20270101-image-drop2"></script>
+    <script src="scripts/decent-creators.js?v=20270101-image-drop"></script>
+    <script type="module" src="scripts/creator-distribution.mjs?v=20270101-image-drop"></script>
     <script type="module" src="scripts/radar-ui.mjs?v=20261231-funding-drop"></script>
     <script type="module" src="scripts/dreach-panel.mjs"></script>
-    <script type="module" src="scripts/creator-project-start.mjs?v=20270101-roadmap"></script>
+    <script type="module" src="scripts/creator-project-start.mjs?v=20270101-image-drop"></script>
+    <script type="module" src="scripts/image-drop.mjs?v=20270101-image-drop2"></script>
     <script type="module" src="scripts/canopy-ens-home.mjs?v=20261231-no-artizen"></script>
     <script src="scripts/onboarding.js?v=radar-1"></script>
     <script src="scripts/share-view.js?v=20270101-layers"></script>

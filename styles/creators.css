@@ -569,3 +569,8 @@ img[data-creator-image][hidden] { display: none !important; }
 .creator-fine-print { display:flex; flex-wrap:wrap; gap:.4rem; margin-top:.8rem; }
 .creator-fine-print .fp-info { flex-basis:100%; margin:0; }
 .creator-fine-print[hidden] { display:none; }
+
+/* Image drop zones (scripts/image-drop.mjs): every zone glows while a file is dragged; the one under the pointer lights up. */
+.is-image-dragging [data-image-drop] { outline:2px dashed rgba(127,245,255,.55); outline-offset:3px; border-radius:.7rem; transition:outline-color .15s, box-shadow .15s; }
+[data-image-drop].is-image-drop { outline:2px solid #7ff5ff; box-shadow:0 0 0 4px rgba(127,245,255,.16), 0 0 22px rgba(127,245,255,.5); }
+@media (prefers-reduced-motion:reduce) { .is-image-dragging [data-image-drop] { transition:none; } }

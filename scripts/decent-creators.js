@@ -256,7 +256,7 @@
   }
   function imageField(name, label, value, uploadLabel, shape = 'square') {
     const banner = shape === 'banner';
-    return `<div class="creator-image-picker" data-image-picker data-shape="${shape}"><span class="creator-image-thumb" aria-hidden="true">`
+    return `<div class="creator-image-picker" data-image-picker data-image-drop data-shape="${shape}"><span class="creator-image-thumb" aria-hidden="true">`
       + `<img data-image-preview alt="" referrerpolicy="no-referrer" hidden><span>${shape === 'banner' ? '🏞️' : '🌱'}</span></span>`
       + `<div class="creator-image-controls"><strong>${banner ? 'Project banner' : 'Project cover'}</strong><small>${banner ? 'Optional wide 3:1 header. GIFs stay animated. Not used on the token.' : 'Appears on your project and prefills the front of a new Supporter edition.'}</small><button type="button" class="creator-image-upload" data-image-upload>📷 ${esc(uploadLabel)}</button>`
       + `<input type="file" accept="image/png,image/jpeg,image/webp${banner ? ',image/gif' : ''}" data-image-file hidden>`
