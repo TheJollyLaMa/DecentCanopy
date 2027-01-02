@@ -886,6 +886,9 @@ Network-free checks: `npm ci --prefix relay` then `node --test test/ledger-threa
 - Add the `PINATA_JWT` Actions secret with public upload permission. **Publish Decent Creator** uses it for onboarding; **Pin Canopy Data to IPFS** publishes the whole dataset. Include creator index, archive manifest and reward settings in backups. The Pinner Canopy reads the manifest from **Refresh Canopy pin manifest**.
 - Deploy the relay ([In-app requests and the relay](#in-app-requests-and-the-relay)).
 - Set **Settings → Pages → Source → GitHub Actions**. [`publish-site.yml`](.github/workflows/publish-site.yml) deploys `main` on pushes and after creator/reward/backup workflows; bot commits otherwise do not trigger regular push deployments.
+- 🧪 **Beta builds:** push a feature to `beta/<name>` (`git push origin HEAD:beta/<name>`) and the same workflow also
+  publishes it as main + that feature at `/DecentCanopy/beta/<slug>/` for testers; `main` stays the live root.
+  Hub: [/beta/](https://thejollylama.github.io/DecentCanopy/beta/). Steps and caveats: [docs/BETA.md](docs/BETA.md).
 - Fund and activate the shared router's `decentcanopy-repo-dev` allocation with **Base USDC**, approve that asset and recipients, and grant the settlement wallet the necessary router role. Configuring rewards does not fund the router.
 
 ## Data Layer API
