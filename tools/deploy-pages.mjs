@@ -6,6 +6,7 @@
 //
 // Env: ARTIFACT_ID (actions/upload-pages-artifact output), GH_TOKEN (pages: write), id-token: write, standard GITHUB_*.
 // Writes page_url to GITHUB_OUTPUT. Usage: node tools/deploy-pages.mjs [version-suffix]
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 
 const { GITHUB_REPOSITORY: repo, GITHUB_SHA: sha, GITHUB_RUN_ID: runId, GITHUB_RUN_ATTEMPT: attempt = '1' } = process.env;
@@ -38,10 +39,12 @@ async function main() {
   const artifactId = Number(process.env.ARTIFACT_ID);
   if (!repo || !sha || !runId || !token || !artifactId) throw new Error('Needs GITHUB_REPOSITORY, GITHUB_SHA, GITHUB_RUN_ID, GH_TOKEN and ARTIFACT_ID');
   if (!process.env.ACTIONS_ID_TOKEN_REQUEST_URL) throw new Error('Needs permissions: id-token: write');
-  const version = [sha, runId, attempt, process.argv[2]].filter(Boolean).join('-');
+  // Pages answers 404 unless the version looks like a commit SHA, so hash the unique run identity to 40 hex characters.
+  const runKey = [sha, runId, attempt, process.argv[2]].filter(Boolean).join('-');
+  const version = crypto.createHash('sha1').update(runKey).digest('hex');
   const { value: oidc } = await request('GET', process.env.ACTIONS_ID_TOKEN_REQUEST_URL, null, `Bearer ${process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN}`);
   const deployment = await request('POST', `${api}/repos/${repo}/pages/deployments`, { artifact_id: artifactId, pages_build_version: version, oidc_token: oidc });
-  console.log(`Created Pages deployment ${deployment.id} (build version ${version}).`);
+  console.log(`Created Pages deployment ${deployment.id} (build version ${version} = sha1 of ${runKey}).`);
 
   const started = Date.now();
   let errors = 0;
