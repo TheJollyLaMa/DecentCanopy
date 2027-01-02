@@ -47,13 +47,15 @@ export function mintWallet(owner) {
   const raw = walletProvider();
   if (!raw || !window.ethers) throw Error('Connect your creator wallet on Base using the header.');
   const provider = new window.ethers.BrowserProvider(raw,'any',{cacheTimeout:-1});
+  // Public Base RPC for fee quotes; see baseFeeQuote.
+  const feeProvider = new window.ethers.JsonRpcProvider('https://mainnet.base.org',8453,{staticNetwork:true,batchMaxCount:1});
   const check = async () => {
     const [accounts, chain] = await Promise.all([raw.request({method:'eth_accounts'}),raw.request({method:'eth_chainId'})]);
     if (raw !== walletProvider() || accounts?.[0]?.toLowerCase() !== owner || Number(chain) !== 8453 ||
       window.decentCanopyWallet?.address?.toLowerCase() !== owner || window.decentCanopyWallet?.chainId !== 8453)
       throw Error('Switch back to the project creator’s account on Base. No new action was requested.');
   };
-  return { provider, check, async getWallet() { await check(); const signer = await provider.getSigner(owner); await check(); return {address:owner,provider,signer,check}; } };
+  return { provider, feeProvider, check, async getWallet() { await check(); const signer = await provider.getSigner(owner); await check(); return {address:owner,provider,signer,check}; } };
 }
 export async function currentProject(owner,key) {
   const result = await loadPublishedCreator(owner), p = result.record.projects.find(p=>p.key === key);
