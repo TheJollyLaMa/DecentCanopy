@@ -99,11 +99,19 @@ try {
   await page.waitForFunction(owner=>JSON.parse(localStorage.getItem(`decentcanopy:basket-draft:${owner}`)||'{}').assets?.[1]?.amount==='2',owner);
   assert.match(await page.locator('[data-mint]').textContent(),/Mint & list/);
 
+  await page.evaluate(()=>{
+    window.heard=[]; window.approveStates=[];
+    for(const type of ['decentcanopy:celebrate-entity','decentcanopy:baskets-changed']) addEventListener(type,e=>heard.push([type.slice(13),e.detail]));
+    new MutationObserver(()=>{const s=document.querySelector('[data-progress=approve]')?.dataset.state;if(s&&approveStates.at(-1)!==s)approveStates.push(s);})
+      .observe(document.body,{subtree:true,attributes:true,attributeFilter:['data-state']});
+  });
   await page.locator('[data-mint]').click();
-  await page.locator('.basket-result').filter({hasText:'Basket #7'}).filter({hasText:'listed at 12.35 USDC'}).waitFor();
-  assert.ok(await page.locator('[data-mint]').isHidden(),'no second button after the mint');
+  // Minted: the window closes itself, the celebration plays, then the map flies to the maker's blip and its new basket.
+  await page.locator('.creator-distribution').waitFor({state:'detached'});
+  await page.locator('.publish-celebration').filter({hasText:'Basket #7'}).filter({hasText:'Listed at 12.35 USDC'}).waitFor();
+  assert.deepEqual(await page.evaluate(()=>heard),[],'the map moves after the moment, not under it');
   const {calls,pinned,sent,draft,approve}=await page.evaluate(owner=>({calls,pinned,sent:sent.map(t=>({to:t.to,data:t.data,tip:String(t.maxPriorityFeePerGas)})),
-    draft:localStorage.getItem(`decentcanopy:basket-draft:${owner}`),approve:document.querySelector('[data-progress=approve]').dataset.state}),owner);
+    draft:localStorage.getItem(`decentcanopy:basket-draft:${owner}`),approve:approveStates.at(-1)}),owner);
   const nft='0xe63ec9f8228720baac2fd528c0a6d06b3dc5439b', baskets='0x435a9c0db7234e31af25ca4adbea86366c202e0b';
   assert.deepEqual(calls,['paused','pin:basket-front','pin:basket.json',`isApprovedForAll:${nft}`,`estimateGas:${baskets}`,`send:${baskets}`]);
   assert.equal(approve,'skipped');
@@ -120,9 +128,18 @@ try {
 
   assert.equal(await page.locator('.publish-celebration').count(),1,'Canopy celebration plays');
   await page.locator('.publish-celebration').waitFor({state:'detached'});
+  assert.deepEqual(await page.evaluate(()=>heard),[['celebrate-entity',`decent-creator:${owner}`],['baskets-changed',{maker:owner,id:'7'}]]);
+
+  // The next basket starts from an empty form.
+  await page.locator('[data-distribute]').click();
+  await page.locator('[data-tab=basket]').click();
+  assert.equal(await page.locator('[name=title]').inputValue(),'');
+  assert.equal(await page.locator('[name=price]').inputValue(),'');
+  assert.equal(await page.locator('tbody tr').count(),0);
+  assert.ok(await page.locator('[data-mint]').isVisible(),'a fresh mint button');
   await page.setViewportSize({width:320,height:740});
   assert.ok(await page.locator('dialog').evaluate(d=>d.scrollWidth<=d.clientWidth+1),'no sideways scroll on a phone');
   await page.evaluate(()=>{window.decentCanopyWallet=null;window.dispatchEvent(new Event('decentcanopy:wallet-change'));});
   await page.locator('dialog').waitFor({state:'detached'});
-  console.log('PASS: v1 draft restore, drag-to-basket, capped amount, autosave, one-press mint (pin → approval skipped → pack → Packed id), phone width and wallet change.');
+  console.log('PASS: v1 draft restore, drag-to-basket, capped amount, autosave, one-press mint (pin → approval skipped → pack → Packed id), closes and clears itself, celebrates, then flies to the blip; phone width and wallet change.');
 } finally { await browser.close(); }
