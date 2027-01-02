@@ -76,12 +76,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: node tools/build-beta-sites.mjs _site
       - uses: actions/upload-pages-artifact@v3
+        id: upload
         with:
           path: _site
+      # Not actions/deploy-pages: it always sends GITHUB_SHA as the build version, and Pages keeps the old files for a
+      # repeated version (beta branch equal to main, beta deletions, which run on main's SHA, reruns).
       - name: Deploy
         id: deploy
         continue-on-error: true
-        uses: actions/deploy-pages@v4
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ steps.upload.outputs.artifact_id }}
+        run: node tools/deploy-pages.mjs
       # GitHub Pages intermittently reports a just-uploaded artifact as missing or asks to try again later.
       - name: Wait before retrying deploy
         if: steps.deploy.outcome == 'failure'
@@ -89,4 +95,7 @@ jobs:
       - name: Retry deploy
         id: retry
         if: steps.deploy.outcome == 'failure'
-        uses: actions/deploy-pages@v4
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ steps.upload.outputs.artifact_id }}
+        run: node tools/deploy-pages.mjs retry
