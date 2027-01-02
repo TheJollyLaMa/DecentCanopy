@@ -1,8 +1,105 @@
 {
   "version": 1,
-  "week": null,
-  "generatedAt": null,
+  "week": "2026-W53",
+  "generatedAt": "2027-01-02T17:07:25.054Z",
   "published": false,
-  "reader": {},
-  "members": []
+  "reader": {
+    "repos": 55,
+    "skipped": 0,
+    "symbols": 15945,
+    "capabilities": 1908,
+    "tiers": {
+      "tested": 888,
+      "used": 537,
+      "documented": 232,
+      "name-only": 251
+    },
+    "has": 2051,
+    "needs": 248,
+    "parts": 1134,
+    "issuesUnread": 0,
+    "model": "Snowflake/snowflake-arctic-embed-xs",
+    "minScore": 0.7,
+    "thresholds": {
+      "minScore": 0.7,
+      "mutualK": 5,
+      "partMin": 0.66,
+      "partQualify": 0.75,
+      "partFloor": 0.62,
+      "partMutualK": 3,
+      "partDiscount": 0.9,
+      "freshPerMember": 3
+    },
+    "fresh": 3,
+    "mergedPulls": 109,
+    "unlicensed": 13
+  },
+  "members": [
+    {
+      "slug": "bertux",
+      "id": "bertux",
+      "name": "bertux",
+      "wallet": "0x476e2651bf97de8a26e4a05a9c8e00a6efa1390c",
+      "count": 1,
+      "maybe": 1,
+      "fresh": 0,
+      "detail": "data/introductions/2026-W53/bertux.json",
+      "report": "reports/introductions/2026-W53/bertux.md"
+    },
+    {
+      "slug": "coi",
+      "id": "coi",
+      "name": "Coi",
+      "wallet": "0xacd59e854adf632d2322404198624f757c868c97",
+      "count": 1,
+      "maybe": 0,
+      "fresh": 0,
+      "detail": "data/introductions/2026-W53/coi.json",
+      "report": "reports/introductions/2026-W53/coi.md"
+    },
+    {
+      "slug": "gustavito",
+      "id": "gustavito",
+      "name": "Gustavito",
+      "wallet": "0x6543c99d0e073c140fd08a741c6cfdcd1449da94",
+      "count": 0,
+      "maybe": 0,
+      "fresh": 0,
+      "detail": "data/introductions/2026-W53/gustavito.json",
+      "report": "reports/introductions/2026-W53/gustavito.md"
+    },
+    {
+      "slug": "joseph-goats",
+      "id": "joseph-goats",
+      "name": "Joseph Goats",
+      "wallet": "0xe4fa0660aa101c000afd65fec97aa7ec7a544533",
+      "count": 0,
+      "maybe": 0,
+      "fresh": 0,
+      "detail": "data/introductions/2026-W53/joseph-goats.json",
+      "report": "reports/introductions/2026-W53/joseph-goats.md"
+    },
+    {
+      "slug": "thejollylama",
+      "id": "thejollylama",
+      "name": "TheJollyLaMa",
+      "wallet": "0x807061df657a7697c04045da7d16d941861caabc",
+      "count": 2,
+      "maybe": 1,
+      "fresh": 3,
+      "detail": "data/introductions/2026-W53/thejollylama.json",
+      "report": "reports/introductions/2026-W53/thejollylama.md"
+    },
+    {
+      "slug": "withinthevacuum",
+      "id": "withinthevacuum",
+      "name": "Withinthevacuum",
+      "wallet": "0x405bb3cdf23833bb27bad6629b7cd4f01688235f",
+      "count": 0,
+      "maybe": 0,
+      "fresh": 0,
+      "detail": "data/introductions/2026-W53/withinthevacuum.json",
+      "report": "reports/introductions/2026-W53/withinthevacuum.md"
+    }
+  ]
 }

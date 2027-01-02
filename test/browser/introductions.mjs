@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const home = 'http://localhost:8746', root = new URL('../../', import.meta.url);
 const types = { css: 'text/css', json: 'application/json', webp: 'image/webp', png: 'image/png' };
-const unpublished = { version: 2, week: '2026-W53', published: false, reader: { repos: 55 }, members: [{ slug: 'thejollylama', wallet: '0x807061df657a7697c04045da7d16d941861caabc', count: 2, fresh: 1, detail: 'data/introductions/sample/thejollylama.json' }] };
+// The reader v2 fixture week (2026-W01), served where the real week lives.
+const fixtureIndex = JSON.parse(readFileSync(new URL('../fixtures/introductions/index.json', import.meta.url), 'utf8'));
+const unpublished = { ...fixtureIndex, published: false };
 const browser = await chromium.launch();
 try {
   const open = async ({ beta, index, width = 1100, search = '?open=introductions' }) => {
@@ -18,18 +21,19 @@ try {
         <link rel="stylesheet" href="/styles/canopy-pinners.css"><link rel="stylesheet" href="/styles/first-project.css"><link rel="stylesheet" href="/styles/canopy-campaigns.css"><link rel="stylesheet" href="/styles/introductions.css">
         <script type="module">import('/scripts/introductions-for-you.mjs').then(m => { window.intro = m.mountIntroductions({ win: window }); });</script>` });
       if (pathname === '/data/introductions.json') return route.fulfill({ contentType: 'application/json', body: JSON.stringify(index) });
-      const file = pathname.slice(1);
+      const week = pathname.match(/^\/data\/introductions\/2026-W01\/([\w.-]+\.json)$/);
+      const file = week ? `test/fixtures/introductions/${week[1]}` : pathname.slice(1);
       return route.fulfill({ path: fileURLToPath(new URL(file, root)), contentType: types[file.split('.').at(-1)] || 'text/javascript' });
     });
     await page.goto(`${home}/${search}`);
     return { page, context };
   };
 
-  // 🧪 Beta, no wallet, empty live index: the labelled sample week opens on the chosen member.
-  let { page, context } = await open({ beta: true, index: { version: 1, members: [] }, search: '?open=introductions&member=thejollylama' });
+  // 🧪 Beta, no wallet, unpublished week: the panel opens on the chosen member and says live visitors don't see it.
+  let { page, context } = await open({ beta: true, index: unpublished, search: '?open=introductions&member=thejollylama' });
   const dialog = page.locator('#canopy-introductions');
   await page.locator('[data-intro-id="bertux-namenft-ens-directory"]').waitFor();
-  assert.match(await dialog.locator('[data-intro-beta]').textContent(), /Sample week/);
+  assert.match(await dialog.locator('[data-intro-beta]').textContent(), /Not published yet/);
   assert.equal(await page.locator('.intro-person[aria-pressed="true"]').textContent().then(t => /TheJollyLaMa/.test(t)), true, '👀 View as marks the member');
   assert.match(await dialog.textContent(), /covers 3 of 5 parts/);
   assert.match(await dialog.textContent(), /No license yet — ask first/);
@@ -42,7 +46,7 @@ try {
   await page.waitForFunction(() => /Copied ✓|Copy blocked/.test(document.querySelector('[data-intro-copy="bertux-namenft-ens-directory"]').textContent));
   await page.locator('[data-intro-hide="bertux-namenft-ens-directory"]').click();
   assert.equal(await page.locator('[data-intro-id="bertux-namenft-ens-directory"]').count(), 0, '🙅 hides in one press');
-  assert.ok(await page.evaluate(() => Object.keys(localStorage).some(k => k.endsWith(':sample:thejollylama'))));
+  assert.ok(await page.evaluate(() => Object.keys(localStorage).some(k => k.endsWith(':2026-W01:thejollylama'))));
   await page.locator('[data-intro-unhide]').click();
   await page.locator('[data-intro-id="bertux-namenft-ens-directory"]').waitFor();
 
@@ -52,7 +56,7 @@ try {
   await context.close();
 
   // 📱 320px: nothing spills sideways.
-  ({ page, context } = await open({ beta: true, index: { version: 1, members: [] }, width: 320, search: '?open=introductions&member=thejollylama' }));
+  ({ page, context } = await open({ beta: true, index: unpublished, width: 320, search: '?open=introductions&member=thejollylama' }));
   await page.locator('[data-intro-id="bertux-namenft-ens-directory"]').waitFor();
   const overflow = await page.evaluate(() => { const d = document.querySelector('#canopy-introductions'); return d.scrollWidth - d.clientWidth; });
   assert.ok(overflow <= 1, `no sideways scroll at 320px (${overflow}px)`);
@@ -64,5 +68,5 @@ try {
   await page.waitForFunction(() => /with the steward/.test(document.querySelector('[data-intro-body]')?.textContent || ''));
   assert.equal(await page.locator('.intro-view-as').count(), 0);
   await context.close();
-  console.log('PASS: beta opens introductions in-app without a wallet (sample week, View as, copy, hide/unhide, 320px); live keeps unpublished weeks hidden.');
+  console.log('PASS: beta opens introductions in-app without a wallet (unpublished week, View as, copy, hide/unhide, 320px); live keeps unpublished weeks hidden.');
 } finally { await browser.close(); }

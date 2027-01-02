@@ -4,7 +4,14 @@
 import { headline, strength } from './evidence.mjs';
 
 export const QUERY_PREFIX = 'Represent this sentence for searching relevant passages: ';
-export const DEFAULTS = { minScore: 0.7, mutualK: 5, perNeed: 3, perDirection: 3, perMember: 3, maybePerMember: 3, promiseScore: 0.6 };
+// Parts (see intent.mjs needParts) are short, so their similarities run lower and noisier than whole needs (2026-W53: map-wide best
+// 0.746, and most hits ≥ 0.72 were wrong on inspection). A part counts as covered only when the offer (or another used/tested
+// capability of the same person) is the closest used/tested code on the whole map to that part AND reaches partMin.
+// A need whose whole text stays below minScore is introduced through a part only when that part reaches partQualify, the offer is
+// the part's closest on the map and ranks it among its own partMutualK closest parts, and the whole need still reaches partFloor.
+// Such a match counts at partDiscount of its part similarity.
+export const DEFAULTS = { minScore: 0.7, mutualK: 5, perNeed: 3, perDirection: 3, perMember: 3, maybePerMember: 3, promiseScore: 0.6,
+  partMin: 0.66, partQualify: 0.75, partFloor: 0.62, partMutualK: 3, partDiscount: 0.9, freshPerMember: 3 };
 
 const dot = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; };
 const round = x => Math.round(x * 1e4) / 1e4;
@@ -52,16 +59,48 @@ function group(pairs, perDirection) {
  * - promises: README/map claims of a person checked against their own code (best same-repo code similarity).
  */
 export async function findIntroductions({ needs, has, embed, options = {}, samePerson = (a, b) => a === b, isAbout = () => false }) {
-  const { minScore, perNeed, perDirection, promiseScore, mutualK } = { ...DEFAULTS, ...options };
+  const opts = { ...DEFAULTS, ...options };
+  const { minScore, perNeed, perDirection, promiseScore, mutualK } = opts;
   const needVecs = await embedTexts(embed, needs.map(n => n.text), { query: true });
   const hasVecs = await embedTexts(embed, has.map(h => h.text));
+  const partList = needs.flatMap((need, i) => (need.parts || []).length >= 2 ? need.parts.map(part => ({ i, text: part.text })) : []);
+  const partVecs = await embedTexts(embed, partList.map(p => p.text), { query: true });
+  const partsOf = needs.map(() => []);
+  partList.forEach((p, n) => partsOf[p.i].push(n));
+  const rows = new Map();
+  const partRow = n => { if (!rows.has(n)) rows.set(n, Float32Array.from(hasVecs, v => dot(partVecs[n], v))); return rows.get(n); };
+  const lead = has.map((h, j) => j).filter(j => headline(has[j]));
   // A page someone else wrote about you is not an introduction, so those pairs are skipped like same-person ones.
   const scores = needs.map((need, i) => has.map((item, j) => samePerson(need.person, item.person) || isAbout(item, need.person) ? null : round(dot(needVecs[i], hasVecs[j]))));
   // Mutual picks: an offer must also rank the need among its own closest few, so one broad "hub" offer can't match everything.
   const picked = has.map((item, j) => new Set(needs.map((need, i) => [i, scores[i][j]]).filter(([, score]) => score !== null)
     .sort((a, b) => b[1] - a[1] || needs[a[0]].id.localeCompare(needs[b[0]].id)).slice(0, mutualK).map(([i]) => i)));
-  const strong = [], weak = [];
+  const strong = [], weak = [], strongBy = needs.map(() => []);
   const dropped = {};
+  // The closest used/tested code on the whole map to part n, from anyone but the need's own person.
+  const tops = new Map();
+  const onMap = n => {
+    if (!tops.has(n)) {
+      const row = partRow(n), person = needs[partList[n].i].person;
+      let top = null;
+      for (const k of lead) if (!samePerson(has[k].person, person) && !isAbout(has[k], person) && (!top || row[k] > top.score)) top = { k, score: row[k] };
+      tops.set(n, top);
+    }
+    return tops.get(n);
+  };
+  /** Which parts of need i the offer j (or another used/tested capability of the same person) already covers. */
+  const coverage = (i, j) => {
+    if (partsOf[i].length < 2) return null;
+    const parts = partsOf[i].map(n => {
+      const row = partRow(n), top = onMap(n);
+      const pick = !top || row[j] >= top.score ? { k: j, score: row[j] } : samePerson(has[top.k].person, has[j].person) ? top : null;
+      const best = pick && pick.score >= opts.partMin ? pick : null;
+      const offer = best && has[best.k];
+      return { text: partList[n].text, covered: !!best, score: round(best ? best.score : row[j]),
+        bestOfferLabel: offer?.name ?? null, bestOfferUrl: offer?.url ?? null, bestOfferId: offer?.id ?? null };
+    });
+    return { covered: parts.filter(p => p.covered).length, total: parts.length, done: needs[i].partsDone || 0, parts };
+  };
   needs.forEach((need, i) => {
     const scored = { strong: [], weak: [] };
     has.forEach((item, j) => {
@@ -72,9 +111,24 @@ export async function findIntroductions({ needs, has, embed, options = {}, sameP
       else if (item.evidence?.tier === 'name-only') for (const p of [need.person, item.person]) dropped[p] = (dropped[p] || 0) + 1;
       else scored.weak.push(pair);
     });
-    strong.push(...scored.strong.sort(byStrength).slice(0, perNeed));
+    strongBy[i] = scored.strong;
     weak.push(...scored.weak.sort(byStrength).slice(0, 1));
   });
+  // Partial solves: the offer's closest few parts (across everyone else's needs) may introduce a need the whole text missed.
+  for (const j of lead) {
+    const row = partList.map((p, n) => [n, samePerson(needs[p.i].person, has[j].person) || isAbout(has[j], needs[p.i].person) ? -1 : partRow(n)[j]])
+      .filter(([, score]) => score >= 0).sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, opts.partMutualK);
+    for (const [n, partScore] of row) {
+      const i = partList[n].i, score = scores[i][j];
+      if (partScore < opts.partQualify || score === null || score >= minScore || score < opts.partFloor || onMap(n)?.k !== j) continue;
+      if (strongBy[i].some(p => p.has === has[j])) continue;
+      strongBy[i].push({ need: needs[i], has: has[j], score, partScore: round(partScore), part: partList[n].text, qualifiedBy: 'part',
+        strength: round(strength(partScore, has[j], needs[i]) * opts.partDiscount) });
+    }
+  }
+  strongBy.forEach(list => strong.push(...list.sort(byStrength).slice(0, perNeed)));
+  const index = new Map(has.map((h, j) => [h, j]));
+  for (const pair of [...strong, ...weak]) pair.coverage = coverage(needs.indexOf(pair.need), index.get(pair.has));
   const code = has.map((h, j) => [h, j]).filter(([h]) => h.kind === 'code');
   const promises = has.map((h, j) => [h, j]).filter(([h]) => h.kind === 'feature' || h.kind === 'offer').map(([h, j]) => {
     let best = null;
@@ -85,7 +139,8 @@ export async function findIntroductions({ needs, has, embed, options = {}, sameP
     }
     return { has: h, best, missing: !best || best.score < promiseScore };
   });
-  return { pairs: [...strong, ...weak].sort(byStrength), introductions: group(strong, perDirection), maybe: weak.sort(byStrength), dropped, promises };
+  return { pairs: [...strong, ...weak].sort(byStrength), introductions: group(strong, perDirection), maybe: weak.sort(byStrength), dropped, promises,
+    parts: partList.length, vectors: { needs: needVecs } };
 }
 
 /** The top introductions for one person key (never with themselves). */

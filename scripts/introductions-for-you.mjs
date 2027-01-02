@@ -1,10 +1,9 @@
 // 🤝 For You: every member in this week's introductions gets one card; one press opens the Introductions panel in the Canopy.
 // Reads data/introductions.json (written by tools/introductions, published when the steward merges the weekly PR).
 // Live: only a published week. Beta (window.DECENT_BETA, set by the beta build): unpublished weeks too, "👀 View as",
-// ?open=introductions&member=<slug>, a labelled sample week while no real week is on the beta, and 🤝 suggested map lines.
+// ?open=introductions&member=<slug> and 🤝 suggested map lines.
 import { findMember, memberSlug, mountIntroductionsPanel } from './introductions-panel.mjs';
 
-export const SAMPLE_URL = 'data/introductions/sample/index.json';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const tip = (lines, label) => `<span data-cc-tip="${esc(JSON.stringify(lines))}" data-cc-tip-label="${esc(label)}"></span>`;
 const lower = value => String(value || '').toLowerCase();
@@ -48,7 +47,7 @@ export function introductionLines(details) {
   return [...lines.values()];
 }
 
-export function mountIntroductions({ win = window, doc = win.document, fetchImpl = (...args) => win.fetch(...args), url = 'data/introductions.json', sampleUrl = SAMPLE_URL } = {}) {
+export function mountIntroductions({ win = window, doc = win.document, fetchImpl = (...args) => win.fetch(...args), url = 'data/introductions.json' } = {}) {
   const store = win.DecentForYouItems ||= new Map();
   let index = null, creators = null;
   const details = new Map();
@@ -107,14 +106,9 @@ export function mountIntroductions({ win = window, doc = win.document, fetchImpl
     win.dispatchEvent(new win.CustomEvent('decentcanopy:introduction-lines'));
   }
   const ready = (async () => {
-    let failure = null;
-    try { index = await json(url); } catch (error) { failure = error; }
-    if (beta() && (!index?.week || !list(index?.members).length)) {
-      try { index = { ...await json(sampleUrl), sample: true }; failure = null; } catch {}
-    }
-    if (failure) {
-      console.warn('[Canopy introductions]', failure);
-      panel?.fail(failure.message);
+    try { index = await json(url); } catch (error) {
+      console.warn('[Canopy introductions]', error);
+      panel?.fail(error.message);
     }
     render();
     if (doc) {

@@ -81,7 +81,7 @@
 
 /* 🧪 Beta only */
 .intro-beta-chip { display: inline-block; padding: 1px 8px; border-radius: 999px; background: #f2d17b; color: #10261b; font-size: .78rem; font-weight: 700; }
-.intro-sample { margin: 8px 0 0; padding: 8px 12px; border-radius: 10px; border-left: 3px solid #f2d17b; background: #2b2a14; color: #fff3c4; font-size: .9rem; }
+.intro-note { margin: 8px 0 0; padding: 8px 12px; border-radius: 10px; border-left: 3px solid #f2d17b; background: #2b2a14; color: #fff3c4; font-size: .9rem; }
 .intro-view-as { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
 .intro-view-label { color: #f2d17b; font-weight: 700; }
 .intro-person {
@@ -105,3 +105,5 @@
   .intro-actions .intro-btn { flex: 1 1 100%; justify-content: center; }
   .intro-face { width: 30px; height: 30px; }
 }
+.intro-also { display: grid; gap: 4px; }
+.intro-also .intro-list { font-size: .92rem; }

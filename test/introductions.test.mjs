@@ -2,10 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { capabilities } from '../tools/introductions/capabilities.mjs';
 import { codeEvidence, headline, strength } from '../tools/introductions/evidence.mjs';
+import { freshItems, matchFresh, mergedPulls } from '../tools/introductions/fresh.mjs';
+import { needParts } from '../tools/introductions/intent.mjs';
 import { findIntroductions } from '../tools/introductions/match.mjs';
-import { memberReport } from '../tools/introductions/report.mjs';
+import { readiness } from '../tools/introductions/readiness.mjs';
+import { indexJson, memberReport } from '../tools/introductions/report.mjs';
 import { readFileSync } from 'node:fs';
-import { SAMPLE_URL, introductionLines, introductionsItem, mountIntroductions } from '../scripts/introductions-for-you.mjs';
+import { introductionLines, introductionsItem, mountIntroductions } from '../scripts/introductions-for-you.mjs';
 import { findMember, introductionsBodyHtml, readHidden, writeHidden } from '../scripts/introductions-panel.mjs';
 
 const steward = '0x807061df657a7697c04045da7d16d941861caabc', bert = '0x' + 'be'.repeat(20), coi = '0x' + 'c0'.repeat(20), gus = '0x' + '90'.repeat(20);
@@ -46,6 +49,18 @@ test('evidence tiers: stubs are names only, tests beat use, and strength is simi
   const tiers = Object.fromEntries(caps.map(c => [c.entry, c.evidence.tier]));
   assert.deepEqual(tiers, { 'src/app.js': 'tested', 'src/name-registry.js': 'name-only', 'src/wallet-connect.js': 'used' },
     'tested by a test file, used by another file, and a tested but tiny stub stays names only');
+  assert.deepEqual(caps.find(c => c.entry === 'src/app.js').savings, { lines: 1, functions: 2, tests: 1 }, 'savings come from the offer’s own files and tests');
+});
+
+test('need parts: open checklist items and acceptance bullets, boilerplate ignored, sentences as a fallback', () => {
+  const body = ['<!-- template -->', '## Summary', 'Baskets should share royalties.', '', '## Acceptance criteria',
+    '- Split resale royalties between every creator in the basket', '- [x] Deploy the basket contract on Base',
+    '- [ ] Pay out every share in one transaction from the ledger', '- [ ] Add tests', '', '## Screenshots', '- the old flow, for reference only',
+    '', 'Related: #12'].join('\n');
+  assert.deepEqual(needParts(body, 'Royalties'), { parts: [{ text: 'Split resale royalties between every creator in the basket' },
+    { text: 'Pay out every share in one transaction from the ledger' }], done: 1, found: 2 });
+  assert.deepEqual(needParts('The directory should resolve names. It must also cache results for a day. Thanks!').parts.map(p => p.text),
+    ['The directory should resolve names.', 'It must also cache results for a day.']);
 });
 
 test('introductions: never the same person or a page about them, and name-only code never reaches the headline', async () => {
@@ -99,7 +114,7 @@ test('For You: every listed member gets a card that opens the panel in the app; 
   assert.match(introductionsItem(unpublished, steward, { beta: true }).html, /🧪 not published/, 'beta testers see unpublished weeks');
 });
 
-test('For You mount: live hides unpublished weeks; beta shows them and falls back to the labelled sample week', async () => {
+test('For You mount: live hides unpublished weeks; beta shows them; an empty week shows nothing', async () => {
   const listeners = {}, events = [];
   const win = { decentCanopyWallet: { address: steward, chainId: 8453 }, CustomEvent: class { constructor(type) { this.type = type; } },
     dispatchEvent: e => events.push(e.type), addEventListener: (type, fn) => { listeners[type] = fn; } };
@@ -110,9 +125,8 @@ test('For You mount: live hides unpublished weeks; beta shows them and falls bac
   win.DECENT_BETA = { slug: 'introductions', branch: 'beta/introductions' };
   await mountIntroductions({ win, fetchImpl: serve({ 'data/introductions.json': index }) }).ready;
   assert.equal(win.DecentForYouItems.get('introductions')[0].key, 'introductions:2026-W53:2:0');
-  const sample = JSON.parse(readFileSync(new URL('../data/introductions/sample/index.json', import.meta.url), 'utf8'));
-  await mountIntroductions({ win, fetchImpl: serve({ 'data/introductions.json': { version: 1, members: [] }, [SAMPLE_URL]: sample }) }).ready;
-  assert.match(win.DecentForYouItems.get('introductions')[0].key, /^introductions:sample:/);
+  await mountIntroductions({ win, fetchImpl: serve({ 'data/introductions.json': { version: 1, week: null, members: [] } }) }).ready;
+  assert.deepEqual(win.DecentForYouItems.get('introductions'), [], 'no made-up week, even in beta');
   delete win.DECENT_BETA;
   win.decentCanopyWallet = { address: bert, chainId: 8453 };
   listeners['decentcanopy:wallet-change']();
@@ -120,13 +134,14 @@ test('For You mount: live hides unpublished weeks; beta shows them and falls bac
   assert.ok(events.every(type => type === 'decentcanopy:for-you-items'));
 });
 
-const sample = slug => JSON.parse(readFileSync(new URL(`../data/introductions/sample/${slug}.json`, import.meta.url), 'utf8'));
-const sampleIndex = sample('index');
+// Fixture in the reader v2 contract (coi's introduction has no `direction`, so the panel infers it from the repos).
+const fixture = slug => JSON.parse(readFileSync(new URL(`./fixtures/introductions/${slug}.json`, import.meta.url), 'utf8'));
+const fixtureIndex = fixture('index');
 const textOf = html => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 
 test('Introductions panel: generalities first, then cards with coverage, savings, license, actions; fresh code marks your own repo', () => {
-  const member = findMember(sampleIndex, { slug: 'thejollylama' }), detail = sample('thejollylama');
-  const html = introductionsBodyHtml({ index: sampleIndex, member, detail, people: () => ({}) });
+  const member = findMember(fixtureIndex, { slug: 'thejollylama' }), detail = fixture('thejollylama');
+  const html = introductionsBodyHtml({ index: fixtureIndex, member, detail, people: () => ({}) });
   const text = textOf(html);
   const at = needle => { const i = text.indexOf(needle); assert.ok(i >= 0, needle); return i; };
   const order = ['2 🤝 introductions', '🤝 Introductions', 'NameNFT contract', '🔔 Fresh code', '🪞 Your repos, as we read them', '✅ Ready to share'].map(at);
@@ -141,30 +156,118 @@ test('Introductions panel: generalities first, then cards with coverage, savings
   assert.match(html, /data-intro-hide="bertux-namenft-ens-directory"/);
   assert.match(html, /href="https:\/\/github\.com\/[^"]+\/issues\/new\?[^"]*"/, 'suggested issues open prefilled');
   assert.match(text, /🪞 from your own DecentCanopy/);
+  assert.match(text, /72% ✅ ready to share/, 'readinessScore is out of readinessMax');
+  assert.match(text, /DecentCanopy ↗ .*6\/6/, 'each repo shows its readiness score out of its max');
   assert.doesNotMatch(html, /<details|<select/, 'no accordions or dropdowns');
-  const reverse = introductionsBodyHtml({ index: sampleIndex, member: findMember(sampleIndex, { slug: 'bertux' }), detail: sample('bertux'), people: () => ({}) });
-  assert.match(textOf(reverse), /your NameNFT contract ↗ → their ENS directory/, 'the member\'s own offer reads your → their');
+  const reverse = introductionsBodyHtml({ index: fixtureIndex, member: findMember(fixtureIndex, { slug: 'bertux' }), detail: fixture('bertux'), people: () => ({}) });
+  assert.match(textOf(reverse), /your NameNFT contract ↗ → their ENS directory/, 'direction from-you reads your → their');
+  const inferred = introductionsBodyHtml({ index: fixtureIndex, member: findMember(fixtureIndex, { slug: 'coi' }), detail: fixture('coi'), people: () => ({}) });
+  assert.match(textOf(inferred), /your TokenDistributor contract ↗ → their/, 'without a direction, an offer from the member\'s own repo is theirs to give');
+});
+
+test('Introductions panel renders every member of the current week without throwing', () => {
+  const index = JSON.parse(readFileSync(new URL('../data/introductions.json', import.meta.url), 'utf8'));
+  for (const member of index.members || []) {
+    const detail = member.detail ? JSON.parse(readFileSync(new URL(`../${member.detail}`, import.meta.url), 'utf8')) : null;
+    const html = introductionsBodyHtml({ index, member, detail, people: () => ({}) });
+    assert.match(html, /data-intro-headline/, member.slug);
+    assert.doesNotMatch(html, /undefined|NaN|\[object Object\]/, member.slug);
+    if (detail) assert.equal((html.match(/class="cc-card intro-card[ "]/g) || []).length, (detail.introductions?.length || 0) + (detail.maybe?.length || 0) + (detail.fresh?.length || 0), member.slug);
+  }
 });
 
 test('Introductions panel: 🙅 Not useful hides a card per week and member; zero introductions still point somewhere useful', () => {
   const store = new Map(), storage = { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) };
-  writeHidden(storage, 'sample', 'thejollylama', new Set(['bertux-namenft-ens-directory']));
-  assert.deepEqual([...readHidden(storage, 'sample', 'thejollylama')], ['bertux-namenft-ens-directory']);
-  assert.equal(readHidden(storage, '2027-W01', 'thejollylama').size, 0, 'a new week starts fresh');
-  const member = findMember(sampleIndex, { slug: 'thejollylama' });
-  const html = introductionsBodyHtml({ index: sampleIndex, member, detail: sample('thejollylama'), people: () => ({}), hidden: readHidden(storage, 'sample', 'thejollylama') });
+  writeHidden(storage, '2026-W01', 'thejollylama', new Set(['bertux-namenft-ens-directory']));
+  assert.deepEqual([...readHidden(storage, '2026-W01', 'thejollylama')], ['bertux-namenft-ens-directory']);
+  assert.equal(readHidden(storage, '2026-W02', 'thejollylama').size, 0, 'a new week starts fresh');
+  const member = findMember(fixtureIndex, { slug: 'thejollylama' });
+  const html = introductionsBodyHtml({ index: fixtureIndex, member, detail: fixture('thejollylama'), people: () => ({}), hidden: readHidden(storage, '2026-W01', 'thejollylama') });
   assert.doesNotMatch(html, /data-intro-id="bertux-namenft-ens-directory"/);
   assert.match(html, /1 card hidden[\s\S]*data-intro-unhide/);
-  const empty = textOf(introductionsBodyHtml({ index: sampleIndex, member: findMember(sampleIndex, { slug: 'gustavito' }), detail: sample('gustavito'), people: () => ({}) }));
+  const empty = textOf(introductionsBodyHtml({ index: fixtureIndex, member: findMember(fixtureIndex, { slug: 'gustavito' }), detail: fixture('gustavito'), people: () => ({}) }));
   assert.match(empty, /No introductions this week/);
   assert.match(empty, /Link a public repo on your Canopy profile/);
-  const missing = textOf(introductionsBodyHtml({ index: sampleIndex, member: findMember(sampleIndex, { slug: 'joseph-goats' }), detail: null, people: () => ({}) }));
+  const missing = textOf(introductionsBodyHtml({ index: fixtureIndex, member: findMember(fixtureIndex, { slug: 'joseph-goats' }), detail: null, people: () => ({}) }));
   assert.match(missing, /detailed reading isn't in the Canopy/);
 });
 
 test('🧪 Beta map lines: one dotted line per introduced pair, pointing back at the introduction', () => {
-  const lines = introductionLines(['thejollylama', 'bertux', 'coi'].map(sample));
+  const lines = introductionLines(['thejollylama', 'bertux', 'coi'].map(fixture));
   assert.equal(lines.length, 2, 'A→B and B→A draw one line');
   assert.deepEqual(Object.keys(lines[0]).sort(), ['a', 'b', 'id', 'label', 'member']);
   assert.ok(lines.every(line => /^0x[0-9a-f]{40}$/.test(line.a) && /^0x[0-9a-f]{40}$/.test(line.b)));
+});
+
+test('partial solves: one strong part can introduce a need below the whole-need threshold, with coverage, savings and a license flag', async () => {
+  const parts = [text('part pay', unit([0.5, 0.866, 0, 0])), text('part list', [0, 0, 1, 0]), text('part mail', [0, 0, 0, 1])];
+  const royalties = { ...need('royalties', steward, [1, 0, 0, 0]), fullName: 'TheJollyLaMa/DecentBaskets', repo: 'thejollylama/decentbaskets',
+    parts: parts.map(t => ({ text: t })), partsDone: 1 };
+  const offers = [
+    has('payout', bert, [0.66, 0.75, 0, 0], tier('tested', { testedIn: 3 }), { license: null, fullName: 'bertux/payouts', savings: { lines: 423, functions: 12, tests: 9 } }),
+    has('lists', bert, [0, 0, 0.8, 0.6], tier('tested', { testedIn: 1 })), // another of bert's capabilities covers one more part
+    has('near', coi, [0.3, 0.954, 0, 0], tier('used', { usedBy: 2 })), // fits one part closely, but not as closely as bert's payout
+    has('mine', steward, [0, 0, 0, 1], tier('tested', { testedIn: 1 })), // the steward's own code never covers the steward's need
+  ];
+  const found = await findIntroductions({ needs: [royalties], has: offers, embed, options: { minScore: 0.7 } });
+  assert.deepEqual(found.introductions.map(i => i.people), [[bert, steward].sort()], 'whole-need match 0.66 is below 0.70; the part qualifies it');
+  const rival = offers.map(o => o.id === 'near' ? has('near', coi, [0.5, 0.866, 0, 0], tier('used', { usedBy: 2 })) : o);
+  const beaten = await findIntroductions({ needs: [royalties], has: rival, embed, options: { minScore: 0.7 } });
+  assert.deepEqual(beaten.introductions, [], 'a part qualifies only the closest used/tested code on the map');
+  const pair = found.introductions[0].receives[steward][0];
+  assert.deepEqual([pair.has.id, pair.qualifiedBy, pair.score, pair.strength], ['payout', 'part', 0.6606, 0.8825]);
+  assert.deepEqual([pair.coverage.covered, pair.coverage.total, pair.coverage.done], [2, 3, 1]);
+  assert.deepEqual(pair.coverage.parts.map(p => p.bestOfferLabel), ['payout code', 'lists code', null]);
+
+  const snapshot = { repos: [], owners: {}, members: [{ key: steward, wallet: steward, id: 'thejollylama', name: 'TheJollyLaMa' },
+    { key: bert, wallet: bert, id: 'bertux', name: 'bertux' }] };
+  const report = memberReport({ member: snapshot.members[0], week: '2026-W53', found, has: offers, needs: [royalties], snapshot, generatedAt: 'now' });
+  assert.match(report.markdown, /covers 2 of 3 parts · 💾 ≈ 420 lines · 12 functions · 9 tests already written · ⚖️ No license yet — ask bertux before reusing/);
+  const intro = report.json.introductions[0];
+  assert.deepEqual(Object.keys(report.json), ['week', 'generatedAt', 'member', 'headline', 'mirror', 'introductions', 'maybe', 'fresh']);
+  assert.deepEqual(report.json.member, { slug: 'thejollylama', name: 'TheJollyLaMa', wallet: steward, canopyUrl: `https://thejollylama.github.io/DecentCanopy/?view=1&entity=decent-creator:${steward}&details=1` });
+  for (const key of ['introductions', 'fresh', 'reposRead', 'readinessScore']) assert.ok(key in report.json.headline, key);
+  for (const key of ['repos', 'counts', 'offers', 'heading', 'mismatches', 'readiness']) assert.ok(key in report.json.mirror, key);
+  assert.deepEqual(Object.keys(report.json.mirror.counts), ['tested', 'used', 'documented', 'nameOnly', 'needs']);
+  for (const key of ['id', 'rank', 'withMember', 'offer', 'need', 'match', 'strength', 'coverage', 'why', 'suggestedIssues', 'agentBrief']) assert.ok(key in intro, key);
+  assert.deepEqual(intro.withMember, { slug: 'bertux', name: 'bertux', canopyUrl: `https://thejollylama.github.io/DecentCanopy/?view=1&entity=decent-creator:${bert}&details=1`, wallet: bert });
+  assert.deepEqual([intro.offer.lines, intro.offer.functions, intro.offer.tests, intro.offer.license, intro.offer.licenseFlag],
+    [423, 12, 9, null, '⚖️ No license yet — ask bertux before reusing']);
+  assert.deepEqual(Object.keys(intro.need), ['label', 'url', 'repo', 'source', 'kind', 'evidenceText']);
+  assert.deepEqual(intro.suggestedIssues.map(i => i.repo), ['TheJollyLaMa/DecentBaskets', 'bertux/payouts']);
+  for (const issue of intro.suggestedIssues) {
+    assert.ok(issue.newIssueUrl.startsWith(`https://github.com/${issue.repo}/issues/new?title=`) && issue.newIssueUrl.length <= 6000);
+  }
+  const index = indexJson({ week: '2026-W53', generatedAt: 'now', members: [{ id: 'thejollylama', name: 'TheJollyLaMa', wallet: steward, count: 1, fresh: 0,
+    report: 'reports/introductions/2026-W53/thejollylama.md', detail: 'data/introductions/2026-W53/thejollylama.json' }] });
+  assert.equal(index.published, false);
+  for (const key of ['slug', 'wallet', 'name', 'count', 'fresh', 'detail', 'report']) assert.ok(key in index.members[0], key);
+});
+
+test('fresh code: merged PRs match needs in other repos, the same member’s other repos included, never the same repo', async () => {
+  const since = new Date('2026-12-27T00:00:00Z');
+  const pulls = [{ number: 7, merged_at: '2026-12-30T10:00:00Z', updated_at: '2026-12-30T10:00:00Z', user: { login: 'TheJollyLaMa', type: 'User' }, title: 'Ledger export', body: '', html_url: 'u7' },
+    { number: 6, merged_at: '2026-12-30T09:00:00Z', updated_at: '2026-12-30T09:00:00Z', user: { login: 'dependabot[bot]', type: 'Bot' }, title: 'Bump', html_url: 'u6' },
+    { number: 5, merged_at: null, updated_at: '2026-12-29T09:00:00Z', user: { login: 'x', type: 'User' }, title: 'Closed', html_url: 'u5' },
+    { number: 4, merged_at: '2026-12-20T09:00:00Z', updated_at: '2026-12-20T09:00:00Z', user: { login: 'x', type: 'User' }, title: 'Old', html_url: 'u4' }];
+  const merged = await mergedPulls('thejollylama/decentbusking', { since, get: async route => route.includes('/files') ? [{ filename: 'ledger.js' }] : pulls });
+  assert.deepEqual(merged.map(p => [p.number, p.files]), [[7, ['ledger.js']]], 'humans only, merged this week');
+
+  const repo = { repo: 'thejollylama/decentbusking', fullName: 'TheJollyLaMa/DecentBusking', license: 'MIT', person: { key: steward },
+    caps: [{ id: 'c1', name: 'ledger', url: 'https://x/ledger.js', files: ['ledger.js'], symbols: [], evidence: tier('tested', { testedIn: 2 }) }],
+    merged: [...merged, { number: 8, title: 'Docs', body: '', url: 'u8', mergedAt: '2026-12-31T00:00:00Z', author: 'x', files: ['README.md'] }] };
+  const items = freshItems(repo).map(item => ({ ...item, text: text(`pr ${item.id}`, [1, 0, 0]) }));
+  assert.deepEqual(items.map(i => i.id), ['thejollylama/decentbusking!7'], 'a docs-only PR is not fresh code');
+  const mk = (id, person, repoName, vector) => ({ ...need(id, person, vector), repo: repoName.toLowerCase(), fullName: repoName, url: `https://github.com/${repoName}/issues/1` });
+  const needs = [mk('own-other', steward, 'TheJollyLaMa/DecentCanopy', [0.9, 0.436, 0]), mk('same-repo', steward, 'TheJollyLaMa/DecentBusking', [1, 0, 0]),
+    mk('bert', bert, 'bertux/names', [0.8, 0.6, 0]), mk('far', bert, 'bertux/far', [0.5, 0.866, 0])];
+  const fresh = await matchFresh({ items, needs, needVecs: needs.map(n => VECTORS.get(n.text)), embed, options: { minScore: 0.7 } });
+  assert.deepEqual(fresh.map(f => [f.need.id, f.sameMember]), [['own-other', true], ['bert', false]]);
+  const one = await matchFresh({ items, needs: needs.slice(0, 1), needVecs: [VECTORS.get(needs[0].text)], embed, options: { minScore: 0.7, freshPerMember: 0 } });
+  assert.deepEqual(one, [], 'capped per member');
+
+  const row = readiness({ ...repo, license: null, url: 'https://github.com/TheJollyLaMa/DecentBusking', readme: '# Busking\n\nLive music on Base: tips, radio and public ledgers for every performer.',
+    facts: { tests: true, ci: false }, issues: [{}], homepage: '', hasPages: true });
+  assert.deepEqual(row, { repo: 'TheJollyLaMa/DecentBusking', url: 'https://github.com/TheJollyLaMa/DecentBusking', license: null, readme: true, tests: true, ci: false,
+    issues: true, openIssues: 1, site: 'https://thejollylama.github.io/DecentBusking/', score: 4, scoreMax: 6 });
 });

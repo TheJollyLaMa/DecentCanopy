@@ -46,15 +46,17 @@ export function licenseInfo(value) {
   if (COPYLEFT.test(id)) return { kind: 'copyleft', text: `${id} · share alike`, tip: ['⚖️ Copyleft: reuse is welcome', '🔁 Code built on it shares under the same license'] };
   return { kind: 'other', text: id, tip: ['⚖️ Read this license before reusing code', '💬 When unsure, ask the creator'] };
 }
-const licenseChip = value => {
+const licenseChip = (value, flag = '') => {
   const info = licenseInfo(value);
-  return `<span class="intro-chip" data-license="${info.kind}">⚖️ ${esc(info.text)}</span>${tip(info.tip, 'What this license allows')}`;
+  const lines = info.kind === 'none' && flag ? [String(flag), ...info.tip.slice(1)] : info.tip;
+  return `<span class="intro-chip" data-license="${info.kind}">⚖️ ${esc(info.text)}</span>${tip(lines, 'What this license allows')}`;
 };
 
-export const percent = value => {
+/** A score as a percent: out of `max` when given (readiness 5.2 of 6), else 0–1 or 0–100. */
+export const percent = (value, max) => {
   if (value == null || value === '' || !Number.isFinite(Number(value))) return '';
-  const n = Number(value);
-  return `${Math.round(Math.min(100, Math.max(0, n <= 1 ? n * 100 : n)))}%`;
+  const n = Number(value), m = Number(max);
+  return `${Math.round(Math.min(100, Math.max(0, m > 0 ? n / m * 100 : n <= 1 ? n * 100 : n)))}%`;
 };
 
 export const introId = item => String(item?.id || (item?.pr ? `fresh:${item.pr.repo}#${item.pr.number}`
@@ -72,8 +74,9 @@ export function writeHidden(storage, week, slug, ids) {
 
 /** True when the offered code is the viewed member's own (they give), false when it is the other member's (they get). */
 export function offerIsMine(intro, detail) {
-  if (intro?.direction === 'gives' || intro?.offerIsMine === true) return true;
-  if (intro?.direction === 'gets' || intro?.offerIsMine === false) return false;
+  // The reader writes direction 'from-you' (your code → their need) or 'for-you' (their code → your need).
+  if (['from-you', 'gives'].includes(intro?.direction) || intro?.offerIsMine === true) return true;
+  if (['for-you', 'gets'].includes(intro?.direction) || intro?.offerIsMine === false) return false;
   const repo = lower(intro?.offer?.repo);
   if (!repo) return false;
   const mine = [...list(detail?.mirror?.readiness), ...list(detail?.mirror?.offers)].map(r => lower(r?.repo)).filter(Boolean);
@@ -107,7 +110,7 @@ export function coverageHtml(coverage) {
   const total = count(coverage.total) || parts.length, covered = Math.min(total, count(coverage.covered ?? parts.filter(p => p?.covered).length));
   if (!total) return '';
   return `<div class="intro-coverage">
-    <p class="intro-cover-label"><strong>covers ${covered} of ${plural(total, 'part')}</strong></p>
+    <p class="intro-cover-label"><strong>covers ${covered} of ${plural(total, 'part')}</strong>${count(coverage.done) ? ` <span class="intro-muted">· ✔️ ${count(coverage.done)} already done</span>` : ''}</p>
     <div class="intro-meter" role="meter" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${covered}" aria-label="covers ${covered} of ${total} parts"><i style="width:${Math.round(covered / total * 100)}%"></i></div>
     ${parts.length ? `<ul class="intro-parts">${parts.map(part => `<li data-covered="${part?.covered ? 'true' : 'false'}"><span aria-hidden="true">${part?.covered ? '✅' : '⬜'}</span>
       <span>${esc(part?.text || '')}${part?.covered && part?.bestOfferLabel ? ` · ${outLink(part.bestOfferUrl, part.bestOfferLabel)}` : part?.covered ? '' : ' <span class="intro-todo">still to build</span>'}</span></li>`).join('')}</ul>` : ''}
@@ -137,17 +140,28 @@ export function introCardHtml(intro, { detail, people, self, maybe = false } = {
       ${tip(whyLines, `Why ${them.name} and you`)}
     </header>
     <p class="intro-line">${offer} <span class="intro-arrow" aria-hidden="true">→</span> ${need}</p>
-    <div class="intro-chips">${tierChip(intro?.offer)}${licenseChip(intro?.offer?.license)}${Number.isFinite(strength) && strength > 0 ? `<span class="intro-chip">🎯 ${percent(strength)} match</span>` : ''}</div>
+    <div class="intro-chips">${tierChip(intro?.offer)}${licenseChip(intro?.offer?.license, intro?.offer?.licenseFlag)}${Number.isFinite(strength) && strength > 0 ? `<span class="intro-chip">🎯 ${percent(strength)} match</span>` : ''}</div>
     ${coverageHtml(intro?.coverage)}
     ${savingsHtml(intro?.offer)}
+    ${alsoHtml(intro, detail, them.name)}
     ${actions(intro || {}, id)}
   </article>`;
+}
+
+// ➕ Other pairs the reader found between the same two people: one line each, no extra card.
+function alsoHtml(intro, detail, name) {
+  const more = list(intro?.also).slice(0, 4);
+  if (!more.length) return '';
+  return `<div class="intro-also"><p class="intro-muted">➕ Also between ${esc(name)} and you</p><ul class="intro-list">${more.map(item => {
+    const mine = offerIsMine(item, detail);
+    return `<li>${mine ? 'your' : 'their'} ${outLink(item?.offer?.url, item?.offer?.label || 'code', item?.offer?.repo)} <span class="intro-arrow" aria-hidden="true">→</span> ${mine ? 'their' : 'your'} ${outLink(item?.need?.url, item?.need?.label || 'need', item?.need?.repo)} ${tierChip(item?.offer)}</li>`;
+  }).join('')}</ul></div>`;
 }
 
 const when = iso => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? '' : d.toISOString().slice(0, 10); };
 /** One 🔔 fresh-code card: merged this week and close to one of the member's needs. */
 export function freshCardHtml(item, { detail } = {}) {
-  const id = introId(item), pr = item?.pr || {};
+  const id = introId(item), pr = item?.pr || {}, changed = list(item?.changed).slice(0, 4);
   const repo = String(pr.repo || '');
   const from = item?.sameMember ? `🪞 from your own <strong>${esc(shortRepo(repo))}</strong>` : `from <strong>${esc(repo)}</strong>${pr.author ? ` by ${esc(pr.author)}` : ''}`;
   return `<article class="cc-card intro-card intro-fresh" data-intro-id="${esc(id)}"${item?.sameMember ? ' data-same-member' : ''}>
@@ -156,7 +170,8 @@ export function freshCardHtml(item, { detail } = {}) {
       ${item?.why ? tip([item.why], 'Why this fits') : ''}</header>
     <p class="intro-line">${from}${when(pr.mergedAt) ? ` · merged ${esc(when(pr.mergedAt))}` : ''}</p>
     <p class="intro-line"><span class="intro-arrow" aria-hidden="true">→</span> fits your ${outLink(item?.need?.url, item?.need?.label || 'need', item?.need?.repo)}</p>
-    ${Number(item?.match) > 0 ? `<div class="intro-chips"><span class="intro-chip">🎯 ${percent(item.match)} match</span></div>` : ''}
+    ${changed.length ? `<p class="intro-line">🧩 changed: ${changed.map(c => outLink(c?.url, c?.label || 'code')).join(' · ')}</p>` : ''}
+    <div class="intro-chips">${Number(item?.match) > 0 ? `<span class="intro-chip">🎯 ${percent(item.match)} match</span>` : ''}${item?.sameMember ? '' : licenseChip(item?.license, item?.licenseFlag)}</div>
     ${actions(item || {}, id)}
   </article>`;
 }
@@ -166,9 +181,9 @@ export function readinessHtml(rows) {
   return list(rows).map(row => `<li class="intro-ready-row"><span class="intro-ready-repo">${outLink(row?.url || (row?.repo ? `https://github.com/${row.repo}` : ''), shortRepo(row?.repo) || 'repo', row?.repo)}</span>
     <span class="intro-chips">${READY.map(([key, icon, word]) => {
       const value = row?.[key], ok = key === 'license' ? licenseInfo(value).kind !== 'none' : !!value;
-      const text = key === 'license' && ok && typeof value === 'string' ? value : word;
+      const text = key === 'license' && ok && typeof value === 'string' ? value : key === 'issues' && count(row?.openIssues) ? plural(count(row.openIssues), 'open issue') : word;
       return `<span class="intro-chip" data-ok="${ok}"><span aria-hidden="true">${ok ? icon : '⬜'}</span> ${esc(text)}</span>`;
-    }).join('')}${percent(row?.score) ? `<strong class="intro-score">${percent(row.score)}</strong>` : ''}</span></li>`).join('');
+    }).join('')}${row?.score == null ? '' : `<strong class="intro-score">${Number(row.scoreMax) > 0 ? `${esc(row.score)}/${esc(row.scoreMax)}` : percent(row.score)}</strong>`}</span></li>`).join('');
 }
 
 // With no introductions, the next reading gets better from what the member can change themselves.
@@ -189,7 +204,8 @@ function mirrorHtml(detail) {
   const reposRead = count(mirror.repos ?? detail?.headline?.reposRead);
   const countChips = [['📚', reposRead, 'repos read'], ['🧪', counts.tested, 'tested'], ['🔗', counts.used, 'used'], ['📄', counts.documented, 'documented'],
     ['🏷️', counts.nameOnly ?? counts['name-only'], 'names only'], ['🧭', counts.needs, 'needs']]
-    .filter(([, n]) => n != null).map(([icon, n, word]) => `<span class="intro-chip"><span aria-hidden="true">${icon}</span> ${count(n)} ${word}</span>`).join('');
+    .filter(([, n, word]) => n != null && (count(n) > 0 || word === 'repos read'))
+    .map(([icon, n, word]) => `<span class="intro-chip"><span aria-hidden="true">${icon}</span> ${count(n)} ${count(n) === 1 ? word.replace(/^repos/, 'repo').replace(/^needs$/, 'need') : word}</span>`).join('');
   const rows = (items, render) => list(items).length ? `<ul class="intro-list">${list(items).map(render).join('')}</ul>` : '';
   const offers = rows(mirror.offers, o => `<li>${outLink(o?.url, o?.label || 'code', o?.repo)} <span class="intro-muted">· ${esc(shortRepo(o?.repo))}</span> ${tierChip(o)}</li>`);
   const heading = rows(mirror.heading, h => `<li>${outLink(h?.url, h?.label || 'need')} <span class="intro-muted">· ${h?.source === 'issue' ? '🐛 open issue' : h?.source === 'canopy' ? '📄 on the Canopy' : esc(h?.source || '')}</span></li>`);
@@ -219,7 +235,7 @@ export function introductionsBodyHtml({ index, member, detail, people, hidden = 
   const intros = list(detail?.introductions), maybe = list(detail?.maybe), fresh = list(detail?.fresh);
   const shown = items => items.filter(item => !hidden.has(introId(item)));
   const nIntro = detail ? intros.length : count(member.count), nFresh = detail ? fresh.length : count(member.fresh);
-  const ready = percent(headline.readinessScore);
+  const ready = percent(headline.readinessScore, headline.readinessMax);
   const repos = headline.reposRead ?? detail?.mirror?.repos;
   const chips = [`<span class="intro-stat"><b>${nIntro}</b> 🤝 ${nIntro === 1 ? 'introduction' : 'introductions'}</span>`,
     `<span class="intro-stat"><b>${nFresh}</b> 🔔 fresh code</span>`,
@@ -241,7 +257,8 @@ export function introductionsBodyHtml({ index, member, detail, people, hidden = 
     <h3 id="intro-cards-title">🤝 Introductions ${tip(['🤝 Their working code → where you are heading, or yours → theirs', '🧪 Evidence: how much the code is tested and used', '📝 Suggest an issue · 📋 brief an agent · 🙅 hide what does not help'], 'About introductions')}</h3>
     ${introCards || (intros.length ? '<p class="intro-muted">🙅 You hid every introduction this week.</p>' : `<div class="intro-empty">
       <p><strong>🌿 No introductions this week</strong></p>
-      <p class="intro-muted">The reader looked through ${esc(index?.reader?.repos ?? 'the')} public repos and found no close match backed by used or tested code.</p>
+      <p class="intro-muted">${count(repos) ? `The reader looked through ${esc(index?.reader?.repos ?? 'the')} public repos and found no close match backed by used or tested code.`
+        : `No public repo of yours is linked yet, so the reader could only read where you're heading${list(detail?.mirror?.heading).length ? ' and look for code that fits it' : ''}.`}</p>
       ${steps.length ? `<p class="intro-muted">✨ What helps next week's reading:</p><ul class="intro-list">${steps.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}</div>`)}
     ${shown(maybe).length ? `<h4>🌫️ Maybe ${tip(['Close in meaning, but below this week\'s cut-off'], 'Maybe')}</h4>${shown(maybe).map(intro => introCardHtml(intro, { detail, people, self, maybe: true })).join('')}` : ''}
   </section>`;
@@ -340,9 +357,8 @@ export function mountIntroductionsPanel({ win = window, doc = win.document, sour
     banner(member, beta);
     const status = dialog.querySelector('[data-intro-status]'), body = dialog.querySelector('[data-intro-body]');
     const betaBox = dialog.querySelector('[data-intro-beta]');
-    const note = index?.sample ? '🧪 Sample week for testers: real members, illustrative numbers. Live visitors do not see it.'
-      : index?.published === true ? '' : '🧪 Not published yet: live visitors do not see this week.';
-    betaBox.innerHTML = beta ? `${note ? `<p class="intro-sample">${note}</p>` : ''}${viewAsHtml(index, memberSlug(member), people)}` : '';
+    const note = index?.published === true ? '' : '🧪 Not published yet: live visitors do not see this week.';
+    betaBox.innerHTML = beta ? `${note ? `<p class="intro-note">${note}</p>` : ''}${viewAsHtml(index, memberSlug(member), people)}` : '';
     status.textContent = '';
     if (!index) { body.innerHTML = `<p class="intro-muted">${loadError ? `⚠️ ${esc(loadError)}` : '⏳ Reading this week\'s introductions…'}</p>`; hydrate(); return; }
     if (!index.week || (!beta && index.published !== true)) {

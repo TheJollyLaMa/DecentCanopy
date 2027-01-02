@@ -89,7 +89,33 @@ function mentionIndex(readings, refs) {
     if (!r.other) for (const id of new Set(text.match(IDENT) || [])) if (!defines.has(id)) add(idents, id, r.path);
     for (const name of new Set(text.match(FILEISH) || [])) add(fileNames, posix.basename(name).toLowerCase(), r.path);
   }
-  return { idents, fileNames, tests: new Set(refs.tests.map(t => t.path)) };
+  return { idents, fileNames, tests: new Set(refs.tests.map(t => t.path)), testText: new Map(refs.tests.map(t => [t.path, t.text])) };
+}
+
+const TEST_START = /^[ \t]*(?:(?:test|it)(?:\.(?:only|skip|todo))?\s*\(\s*['"`]|(?:async\s+)?def\s+test_?\w*\s*\(|function\s+test\w*\s*\()/gm;
+const escapeRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** Test cases (`test(`/`it(`, `def test_`, Solidity `function test…`) in one test file that mention any of `names`; at least 1 for a file that mentions the code. */
+export function countTestCases(text, names) {
+  const starts = [...String(text || '').matchAll(TEST_START)].map(m => m.index);
+  if (!starts.length || !names.length) return 1;
+  const mention = new RegExp(`(^|[^\\w$])(${names.slice(0, 80).map(escapeRe).join('|')})(?![\\w$])`);
+  let n = 0;
+  starts.forEach((start, i) => { if (mention.test(text.slice(start, starts[i + 1] ?? text.length))) n++; });
+  return n || 1;
+}
+
+/** Non-blank lines that are not only a comment: what someone would not have to write again. */
+export function codeLines(source = '') {
+  let n = 0, block = false;
+  for (const raw of String(source).split('\n')) {
+    const line = raw.trim();
+    if (block) { if (line.includes('*/')) block = false; continue; }
+    if (!line || line.startsWith('//') || line.startsWith('#') || line.startsWith('<!--') || line === '*/' || line.startsWith('* ')) continue;
+    if (line.startsWith('/*')) { block = !line.includes('*/'); continue; }
+    n++;
+  }
+  return n;
 }
 
 /**
@@ -106,10 +132,13 @@ function evidenceFor({ files, symbols, exported, documented, refBy, index }) {
   const others = [...by].filter(r => !inside.has(r));
   const spans = symbols.map(sym => sym.span);
   const stub = symbols.length > 0 && !files.some(f => /\.html?$/i.test(f)) && spans.every(Number.isFinite) && spans.reduce((a, b) => a + b, 0) <= 6;
-  return codeEvidence({
+  // Only distinctive names count a test case as this code's: one-word names such as `register` would count other code's tests too.
+  const caseNames = [...new Set([...names, ...files.map(stem).filter(s => s.length >= 4 && !GENERIC.has(s))])];
+  const testCases = others.filter(r => index.tests.has(r)).reduce((n, r) => n + countTestCases(index.testText.get(r), caseNames), 0);
+  return { testCases, ...codeEvidence({
     testedIn: others.filter(r => index.tests.has(r)).length, usedBy: others.filter(r => !index.tests.has(r)).length,
     front: files.some(f => /^((public|docs|src|app|www|site|web)\/)?index\.html?$/i.test(f)), stub, documented, symbols: symbols.length,
-  });
+  }) };
 }
 
 const rank = (symbol, exported) => (exported.has(symbol.name) ? 4 : 0) + (symbol.doc ? 2 : 0) + (symbol.kind === 'function' ? 0 : 1);
@@ -172,10 +201,14 @@ export function capabilities(repo, readings, refs = { tests: [], others: [] }) {
     const extendsText = symbols.filter(s => s.extends).map(s => `${s.name} extends ${s.extends}`).slice(0, 4).join('; ');
     const evidence = evidenceFor({ files: members, symbols, exported, documented: !!(section || docs.length || symbolDocs), refBy, index });
     const lines = symbols.reduce((n, sym) => n + (Number.isFinite(sym.span) ? sym.span : 0), 0);
+    const { testCases, ...tierFacts } = evidence;
+    // Savings: what already exists in these files, so a reuser would not write it again (no money estimate).
+    const savings = { lines: all.reduce((n, r) => n + codeLines(r.source), 0), functions: symbols.filter(sym => sym.kind !== 'event').length,
+      tests: tierFacts.tier === 'name-only' ? 0 : testCases };
     out.push({
       id: `${repo.repo}:${entry}`, kind: 'code', repo: repo.repo, fullName: repo.fullName, sha: repo.sha, license: repo.license,
       person: repo.person?.key ?? repo.person, entry, files: members.sort(), runtime: runtimes.length === 1 ? runtimes[0] : runtimes.join('+'), name,
-      url: permalink(repo.fullName, repo.sha, entry), symbols: entrySymbols, symbolCount: symbols.length, lines, evidence,
+      url: permalink(repo.fullName, repo.sha, entry), symbols: entrySymbols, symbolCount: symbols.length, lines, savings, evidence: tierFacts,
       summary: (docs[0] || (readme && readme.split(': ').slice(1).join(': ')) || symbolDocs || '').slice(0, 200),
       readmeUrl: section ? permalink(repo.fullName, repo.sha, repo.readmePath || 'README.md', section.line) : '',
       text: [`${words(repoName)}: ${name}.`, docs.join(' '), readme, extendsText, symbolDocs, `Code: ${symbolText}.`]

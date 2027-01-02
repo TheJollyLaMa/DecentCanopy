@@ -1,0 +1,63 @@
+{
+  "week": "2026-W53",
+  "generatedAt": "2027-01-02T17:07:25.054Z",
+  "member": {
+    "slug": "withinthevacuum",
+    "name": "Withinthevacuum",
+    "wallet": "0x405bb3cdf23833bb27bad6629b7cd4f01688235f",
+    "canopyUrl": "https://thejollylama.github.io/DecentCanopy/?view=1&entity=decent-creator:0x405bb3cdf23833bb27bad6629b7cd4f01688235f&details=1"
+  },
+  "headline": {
+    "introductions": 0,
+    "fresh": 0,
+    "maybe": 0,
+    "reposRead": 1,
+    "readinessScore": 2,
+    "readinessMax": 6
+  },
+  "mirror": {
+    "repos": 1,
+    "counts": {
+      "tested": 0,
+      "used": 1,
+      "documented": 1,
+      "nameOnly": 0,
+      "needs": 1
+    },
+    "offers": [
+      {
+        "label": "Mandala Generator — withinthevacuum",
+        "url": "https://github.com/withinthevacuum/W8W-Mandala-Algorithm/blob/2ce630844d72e489f33b333d75f2f197de390ee2/web/mandala-generator.html",
+        "repo": "withinthevacuum/W8W-Mandala-Algorithm",
+        "tier": "used",
+        "evidenceText": "used by 1 other file"
+      }
+    ],
+    "heading": [
+      {
+        "label": "W8W Mandala Algorithm: The W8W Mandala Algorithm explores the idea that nature uses the same fundamental principles to generate an…",
+        "url": "https://thejollylama.github.io/DecentCanopy/?view=1&entity=decent-creator:0x405bb3cdf23833bb27bad6629b7cd4f01688235f&details=1",
+        "source": "Withinthevacuum's Canopy profile · W8W Mandala Algorithm"
+      }
+    ],
+    "mismatches": [],
+    "readiness": [
+      {
+        "repo": "withinthevacuum/W8W-Mandala-Algorithm",
+        "url": "https://github.com/withinthevacuum/W8W-Mandala-Algorithm",
+        "license": "MPL-2.0",
+        "readme": true,
+        "tests": false,
+        "ci": false,
+        "issues": false,
+        "openIssues": 0,
+        "site": null,
+        "score": 2,
+        "scoreMax": 6
+      }
+    ]
+  },
+  "introductions": [],
+  "maybe": [],
+  "fresh": []
+}
