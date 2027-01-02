@@ -1,8 +1,73 @@
 {
   "version": 1,
-  "week": null,
-  "generatedAt": null,
+  "week": "2026-W53",
+  "generatedAt": "2027-01-02T15:42:53.685Z",
   "published": false,
-  "reader": {},
-  "members": []
+  "reader": {
+    "repos": 55,
+    "skipped": 0,
+    "symbols": 15911,
+    "capabilities": 1905,
+    "tiers": {
+      "tested": 886,
+      "used": 537,
+      "documented": 231,
+      "name-only": 251
+    },
+    "has": 2048,
+    "needs": 248,
+    "issuesUnread": 0,
+    "model": "Snowflake/snowflake-arctic-embed-xs",
+    "minScore": 0.7
+  },
+  "members": [
+    {
+      "id": "bertux",
+      "name": "bertux",
+      "wallet": "0x476e2651bf97de8a26e4a05a9c8e00a6efa1390c",
+      "report": "reports/introductions/2026-W53/bertux.md",
+      "count": 1,
+      "maybe": 1
+    },
+    {
+      "id": "coi",
+      "name": "Coi",
+      "wallet": "0xacd59e854adf632d2322404198624f757c868c97",
+      "report": "reports/introductions/2026-W53/coi.md",
+      "count": 1,
+      "maybe": 0
+    },
+    {
+      "id": "gustavito",
+      "name": "Gustavito",
+      "wallet": "0x6543c99d0e073c140fd08a741c6cfdcd1449da94",
+      "report": "reports/introductions/2026-W53/gustavito.md",
+      "count": 0,
+      "maybe": 0
+    },
+    {
+      "id": "joseph-goats",
+      "name": "Joseph Goats",
+      "wallet": "0xe4fa0660aa101c000afd65fec97aa7ec7a544533",
+      "report": "reports/introductions/2026-W53/joseph-goats.md",
+      "count": 0,
+      "maybe": 0
+    },
+    {
+      "id": "thejollylama",
+      "name": "TheJollyLaMa",
+      "wallet": "0x807061df657a7697c04045da7d16d941861caabc",
+      "report": "reports/introductions/2026-W53/thejollylama.md",
+      "count": 2,
+      "maybe": 1
+    },
+    {
+      "id": "withinthevacuum",
+      "name": "Withinthevacuum",
+      "wallet": "0x405bb3cdf23833bb27bad6629b7cd4f01688235f",
+      "report": "reports/introductions/2026-W53/withinthevacuum.md",
+      "count": 0,
+      "maybe": 0
+    }
+  ]
 }
